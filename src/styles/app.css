@@ -433,14 +433,15 @@
   flex-wrap: wrap;
 }
 
-/* Shared coin size: SVG viewBox is cropped to the disc — size to this line’s lh. */
+/* Coin glyph matches digit cap height and stays inline without growing the row. */
 .price-coin {
-  display: block;
-  width: 1lh;
-  height: 1lh;
+  display: inline-block;
+  width: 1em;
+  height: 1cap;
+  max-height: 1em;
   object-fit: contain;
   flex: 0 0 auto;
-  line-height: inherit;
+  vertical-align: -0.12em;
 }
 
 .price-coin-fallback {

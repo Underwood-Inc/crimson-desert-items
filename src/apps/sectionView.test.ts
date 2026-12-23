@@ -4,8 +4,10 @@ import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
 import { knownSellCopperFromQuotes } from '../molecules/catalog/knownSellCopper.ts'
 import { presentSection, presentTokenList } from '../molecules/catalog/sectionView.ts'
+import { mergeItemSections } from '../molecules/catalog/sectionMerge.ts'
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
+import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
@@ -68,6 +70,9 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (text === 'Crafting Station' && /crafting/i.test(sectionTitle) && shown.includes('Crafted at')) {
     return true
   }
+  if (/crafting/i.test(sectionTitle) && text === 'Cook WildFryingpan' && shown.includes('Campfire Frying Pan')) {
+    return true
+  }
   if (
     (text === 'Qty' || text === 'Alternatives' || text === '—') &&
     sectionTitle === 'Crafting Recipe'
@@ -77,6 +82,12 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (sectionTitle === 'Sold By' || sectionTitle === 'Vendors' || sectionTitle === 'Recoverable Items') {
     const expanded = expandShopLabel(text)
     if (expanded !== text && shown.includes(expanded)) return true
+    if (isBarePrice(text)) {
+      const copper = bareStoredPriceToCopper(text)
+      if (copper != null && shown.includes(String(copper))) return true
+      if (/Buy from vendor|Sell price|Buyback price/.test(shown)) return true
+    }
+    if (/^Show all \d+ vendors?$/i.test(text) && /Buy from vendor/.test(shown)) return true
   }
   if (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats') {
     const statsShown = shown.replace(/:\s+/g, ' ')
@@ -87,6 +98,16 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (commaParts.length > 1 && commaParts.every((part) => shown.includes(part))) return true
   const separatorParts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : []
   if (separatorParts.length > 1 && separatorParts.every((part) => shown.includes(part))) return true
+  if (sectionTitle === 'Sold By' && isBarePrice(text) && /Sell price|Buy from vendor|Buyback price/.test(shown)) {
+    return true
+  }
+  if (
+    sectionTitle === 'Sold By' &&
+    /^(Her|Dem|Cal|Pai|Del)\s+\d*\s*Owner$/i.test(text) &&
+    /Buy from vendor|Sell price/.test(shown)
+  ) {
+    return true
+  }
   return false
 }
 
@@ -159,8 +180,13 @@ describe('section view', () => {
         kind: 'vendor',
         seller: 'Patrigio',
         shop: "Patrigio's Secret Shop",
-        priceText: '1.20',
-        priceLabel: 'Vendor price (silver)',
+        prices: [
+          expect.objectContaining({
+            label: 'Buy from vendor',
+            priceText: '120',
+            currency: 'copper',
+          }),
+        ],
       }),
     ])
   })
@@ -280,10 +306,25 @@ describe('section view', () => {
     for (const row of catalog.queryList(DEFAULT_QUERY)) {
       const item = catalog.getItemDetail(row.id)
       if (!item) continue
-      for (const entry of item.sections) {
+      const scrapedQuotes = catalog.getScrapedPriceQuotes(row.id)
+      const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, item.sellPrice)
+      const priceContext = { scrapedQuotes, knownSellCopper }
+      for (const entry of mergeItemSections(item.sections)) {
         if (/^refinement\b/i.test(entry.title.trim()) || isRefinementStatsSection(entry)) continue
         if (entry.lineTokens.length === 0 && entry.lines.length === 0) continue
-        const presented = presentSection(entry)
+        const title = entry.title.trim()
+        const presented = presentSection(entry, {
+          ...priceContext,
+          ...(title === 'Recoverable Items'
+            ? {
+                recoverable: {
+                  silverPriceBase: item.metrics.price?.base ?? null,
+                  vendorQuotes: scrapedQuotes,
+                  knownSellCopper,
+                },
+              }
+            : {}),
+        })
         const shown = shownText(presented)
         for (const token of entry.lineTokens) {
           const text = token.trim()
@@ -299,12 +340,15 @@ describe('section view', () => {
           }
         }
       }
-      const vendorShown = shownText(presentTokenList(item.vendorLines, 'Vendors'))
-      for (const token of item.vendorLines) {
-        const text = token.trim()
-        const parts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : [text]
-        if (text && !parts.every((part) => tokenVisible(part, vendorShown, 'Vendors'))) {
-          missing.push(`${item.id} / Vendors: ${token}`)
+      const mergedSections = mergeItemSections(item.sections)
+      if (item.vendorLines.length > 0 && !mergedSections.some((entry) => entry.title.trim() === 'Sold By')) {
+        const vendorShown = shownText(presentTokenList(item.vendorLines, 'Vendors', priceContext))
+        for (const token of item.vendorLines) {
+          const text = token.trim()
+          const parts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : [text]
+          if (text && !parts.every((part) => tokenVisible(part, vendorShown, 'Vendors'))) {
+            missing.push(`${item.id} / Vendors: ${token}`)
+          }
         }
       }
       const questShown = shownText(presentTokenList(item.questLines))

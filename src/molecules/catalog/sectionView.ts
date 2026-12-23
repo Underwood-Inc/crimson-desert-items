@@ -1,18 +1,22 @@
 import { isBarePrice } from './craftingCost.ts'
 import {
-  pairVendorTokens,
   parseMashedRecoverableLink,
   presentCraftingRecipeView,
   presentCraftingGuideView,
   presentCraftingTableView,
   expandShopLabel,
+  expandCraftStation,
 } from './vendorPresentation.ts'
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
+import { presentSoldBySection } from './soldByPresentation.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
+import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 
 export interface SectionPresentContext {
   recoverable?: RecoverableItemContext
+  scrapedQuotes?: ScrapedPriceQuote[]
+  knownSellCopper?: number | null
 }
 
 export interface SectionChip {
@@ -32,7 +36,7 @@ export type SectionEntry =
       shop: string
       priceText?: string
       priceLabel?: string
-      prices?: Array<{ label: string; priceText: string }>
+      prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
 
 export interface SectionPresentation {
@@ -164,19 +168,17 @@ function pushVendor(
   shop: string,
   priceText?: string,
   priceLabel?: string,
-  prices?: Array<{ label: string; priceText: string }>,
+  prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>,
 ) {
   entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel, prices })
 }
 
-function presentVendorSection(tokens: string[], title: string): SectionPresentation {
-  const separated = title === 'Sold By' || title === 'Vendors' ? expandStoredSeparators(tokens) : tokens
-  const { lines, vendors } = pairVendorTokens(separated)
-  const entries: SectionEntry[] = []
-  const storedLines: string[] = []
-  for (const line of lines) pushLine(storedLines, line, entries)
-  for (const row of vendors) pushVendor(entries, row.seller, row.shop, row.priceText, row.priceLabel)
-  return presentation([], storedLines, [], entries)
+function presentVendorSection(tokens: string[], context?: SectionPresentContext): SectionPresentation {
+  return presentSoldBySection(
+    tokens,
+    context?.scrapedQuotes ?? [],
+    context?.knownSellCopper ?? null,
+  )
 }
 
 function presentRecoverableSection(
@@ -200,7 +202,7 @@ function presentRecoverableSection(
       const prices =
         context != null
           ? labeledRecoverablePrices(shop, after, context)
-          : [{ label: 'Recoverable buyback price', priceText: after, currency: 'silver' as const }]
+          : [{ label: 'Buyback price', priceText: after, currency: 'silver' as const }]
       pushVendor(entries, token, shop, undefined, undefined, prices)
       index += 3
       continue
@@ -246,7 +248,7 @@ function presentCraftingSection(tokens: string[], title: string): SectionPresent
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
   for (const line of view.introLines) pushLine(storedLines, line, entries)
-  if (view.station) pushLine(storedLines, `Crafted at ${view.station}`, entries)
+  if (view.station) pushLine(storedLines, `Crafted at ${expandCraftStation(view.station)}`, entries)
   if (view.materials.length > 0 || view.alternativeGroups.length > 0) {
     pushLine(storedLines, 'Materials', entries)
     for (const line of view.materials) pushLine(storedLines, line, entries)
@@ -559,7 +561,8 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
     }
 
     if (PAIR_LABELS.has(token) && next && !isProse(next) && !PAIR_LABELS.has(next)) {
-      pushChip(chips, token, next, `${token} ${next}`, entries)
+      const value = token === 'Crafted at' ? expandCraftStation(next) ?? next : next
+      pushLine(storedLines, `${token}: ${value}`, entries)
       index += 2
       continue
     }
@@ -583,7 +586,7 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
         extras.push(tokens[cursor] ?? '')
         cursor += 1
       }
-      pushChip(chips, token, extras.join(' '), `${token} ${extras.join(' ')}`, entries)
+      pushLine(storedLines, `${token}: ${extras.join(' ')}`, entries)
       index = cursor
       continue
     }
@@ -606,7 +609,11 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
       continue
     }
 
-    pushChip(chips, token, '', token, entries)
+    if (title !== 'Item Stats' && isName(token) && !PAIR_LABELS.has(token)) {
+      pushLine(storedLines, token, entries)
+    } else {
+      pushChip(chips, token, '', token, entries)
+    }
     index += 1
   }
 
@@ -657,7 +664,7 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   if (/^Sockets \(\d+\)$/.test(title)) return withExtras(section, presentSockets(tokens))
   if (title === 'Rebuy from Merchant') return withExtras(section, presentRebuy(tokens))
   if (title === 'Sold By' || title === 'Vendors') {
-    return withExtras(section, presentVendorSection(tokens, title))
+    return withExtras(section, presentVendorSection(tokens, context))
   }
   if (title === 'Recoverable Items') {
     return withExtras(section, presentRecoverableSection(section, context?.recoverable))
@@ -677,8 +684,12 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   return withExtras(section, presentTokens(tokens, title))
 }
 
-export function presentTokenList(tokens: string[], title = ''): SectionPresentation {
+export function presentTokenList(
+  tokens: string[],
+  title = '',
+  context?: SectionPresentContext,
+): SectionPresentation {
   const cleaned = tokens.map((token) => token.trim()).filter(Boolean)
-  if (title === 'Sold By' || title === 'Vendors') return presentVendorSection(cleaned, title)
+  if (title === 'Sold By' || title === 'Vendors') return presentVendorSection(cleaned, context)
   return presentTokens(cleaned, title)
 }

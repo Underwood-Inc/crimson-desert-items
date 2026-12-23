@@ -33,7 +33,7 @@ function trimCurrencyNumber(value: number): string {
 }
 
 export function displayedCurrency(copper: number): DisplayedCurrency {
-  const unit: StatedCurrency = Math.abs(copper) > 1 ? 'silver' : 'copper'
+  const unit: StatedCurrency = Math.abs(copper) >= COPPER_PER_SILVER ? 'silver' : 'copper'
   const amount = unit === 'silver' ? silverFromCopper(copper) : copper
   const amountText = trimCurrencyNumber(amount)
   return {

@@ -6,7 +6,6 @@ import type {
 } from '../../molecules/catalog/craftingCost.ts'
 import type { ScrapedPriceQuote, VendorPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { formatUnstatedPrice } from '../../molecules/catalog/currency.ts'
-import { dedupeListedQuotes } from '../../molecules/catalog/dedupeListedQuotes.ts'
 import {
   materialLineCostLabel,
   materialSellMatchesListed,
@@ -146,6 +145,14 @@ function ItemPriceReferenceLines({
 
 function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine; assetBaseUrl: string }) {
   const rows: Array<{ key: string; label: string; node: ReactNode }> = []
+  if (line.craftable && line.craftUnit != null) {
+    rows.push({
+      key: 'craft',
+      label: 'Material cost (craft total)',
+      node: <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />,
+    })
+  }
+
   const copperValues = [...new Set(line.copperVendorQuotes.map((quote) => quote.value))]
   if (copperValues.length === 1 && line.copperVendorUnit != null) {
     rows.push({
@@ -158,82 +165,6 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
       key: 'vendor-buys',
       label: 'Buy from vendor (material)',
       node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.copperVendorQuotes} />,
-    })
-  }
-
-  const listedOnly = dedupeListedQuotes(line.listedQuotes)
-  const sellMatchesListed = materialSellMatchesListed(line)
-
-  if (sellMatchesListed) {
-    rows.push({
-      key: 'listed-sell-same',
-      label: 'Listed and sell price',
-      node: (
-        <div className="craft-price-explain">
-          <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />
-          <p className="craft-note craft-note-tight">
-            The same amount is the listed price and the sell price. It is not a vendor buy price, so craft
-            cost stays unknown.
-          </p>
-        </div>
-      ),
-    })
-  } else {
-    if (line.sellCopper != null) {
-      rows.push({
-        key: 'sell',
-        label: 'Sell price (when selling this material)',
-        node: <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />,
-      })
-    } else if (line.sellUnit != null) {
-      rows.push({
-        key: 'sell-stored',
-        label: 'Sell price (stored)',
-        node: <>{formatUnstatedPrice(line.sellPriceText ?? String(line.sellUnit))}</>,
-      })
-    }
-
-    if (listedOnly.length > 0) {
-      rows.push({
-        key: 'listed',
-        label: 'Listed price (no vendor named)',
-        node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={listedOnly} />,
-      })
-    }
-  }
-
-  if (line.silverBase != null) {
-    rows.push({
-      key: 'silver',
-      label: 'Silver Price stat',
-      node: (
-        <>
-          <Price assetBaseUrl={assetBaseUrl} silver={line.silverBase} />
-          {line.silverMax != null && line.silverMax !== line.silverBase ? (
-            <>
-              {' '}
-              <span className="craft-fact-label">max</span>{' '}
-              <Price assetBaseUrl={assetBaseUrl} silver={line.silverMax} />
-            </>
-          ) : null}
-        </>
-      ),
-    })
-  }
-
-  if (line.craftable && line.craftUnit != null) {
-    rows.push({
-      key: 'craft',
-      label: 'Craft cost',
-      node: <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />,
-    })
-  }
-
-  if (line.vendorQuotes.length > 0 && line.copperVendorUnit == null) {
-    rows.push({
-      key: 'stored-vendor',
-      label: 'Stored vendor price (unstated)',
-      node: <StoredVendorPairs quotes={line.vendorQuotes} />,
     })
   }
 
@@ -282,15 +213,6 @@ function MaterialRow({
         </span>
       </div>
       <MaterialPriceKindLines line={line} assetBaseUrl={assetBaseUrl} />
-      {line.lineCost != null &&
-      line.unitCost != null &&
-      line.quantity > 1 &&
-      (line.basis === 'vendor' || line.basis === 'buy') ? (
-        <p className="craft-note craft-note-tight">
-          <span className="craft-fact-label">Vendor unit price</span>{' '}
-          <Price assetBaseUrl={assetBaseUrl} copper={line.unitCost} />
-        </p>
-      ) : null}
       {line.lineCost == null &&
       line.copperVendorUnit == null &&
       line.listedQuotes.length > 0 &&

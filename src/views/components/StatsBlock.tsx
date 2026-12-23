@@ -41,7 +41,7 @@ function PriceAmount({
   if (
     currency == null &&
     priceLabel &&
-    /^(recoverable(?:\s+buyback)?\s+price|sell price)$/i.test(priceLabel.trim()) &&
+    /^(buyback price|sell price)$/i.test(priceLabel.trim()) &&
     /^\d+(?:\.\d+)?$/.test(amountText.trim())
   ) {
     currency = 'silver'

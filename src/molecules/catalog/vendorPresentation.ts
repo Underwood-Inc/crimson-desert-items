@@ -20,15 +20,43 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'WhiteMt Equipment': 'House Lanford Equipment Shop',
   'Anvil Equipment': 'House Serkis Equipment Shop',
   'Crimson Mountains Equipment': 'Crimson Mountains Equipment Shop',
+  'Salt BlackMarket': 'Saltroad Camp Smuggler',
+  'Housing General': 'Greymane Castle Consumables',
+  'Dem 4 Fishing': 'Silvermoon Fishing Dock Vendor',
+  'Camp General': 'Camp Consumables',
+  'Crim Fishing': 'Crimson Desert Fishing Dock Vendor',
+}
+
+const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
+  'Cook WildFryingpan': 'Campfire Frying Pan',
 }
 
 const SHOP_TOKEN =
-  /(?:Equipment Shop|Equipment|Tailor's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch)$/i
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Owner)$/i
+
+export function normalizeVendorShop(shop: string): string {
+  return expandShopLabel(shop, shop).trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+export function expandCraftStation(station: string | null): string | null {
+  if (!station) return station
+  const trimmed = station.trim()
+  return CRAFT_STATION_EXPANSIONS[trimmed] ?? trimmed
+}
 
 export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   const trimmed = shortLabel.trim()
   if (!trimmed) return trimmed
   if (fullHint && fullHint.length > trimmed.length && /shop|equipment|vendor/i.test(fullHint)) {
+    return fullHint
+  }
+  if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(trimmed)) {
+    return expandStreetVendorShort(trimmed)
+  }
+  if (/^(Her|Dem|Cal|Pai|Del)\s+\d+\s+Owner$/i.test(trimmed) && fullHint && /Owner$/i.test(fullHint)) {
+    return fullHint
+  }
+  if (/^(Her|Dem)\s+Owner$/i.test(trimmed) && fullHint && /Owner$/i.test(fullHint)) {
     return fullHint
   }
   return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed
@@ -37,12 +65,39 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
 function looksLikeShopToken(token: string): boolean {
   const text = token.trim()
   if (!text || isBarePrice(text) || isProseToken(text)) return false
+  if (/Apiary Owner$/i.test(text)) return false
+  if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(text)) return true
+  if (/^(Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Vellua|Camp|Crim)\s+.+/i.test(text)) return true
   return SHOP_TOKEN.test(text) || /^Southern Street Vendor|^Northern Street Vendor|^Desert Street Vendor/.test(text)
 }
+
+function expandStreetVendorShort(token: string): string {
+  const match = token.trim().match(/^(South|North|Desert)\s*(\d+)\s*StreetVendor$/i)
+  if (!match) return token
+  const region =
+    match[1] === 'South' ? 'Southern' : match[1] === 'North' ? 'Northern' : 'Desert'
+  return `${region} Street Vendor #${match[2]}`
+}
+
+export const SOLD_BY_CONTEXT_TAGS = new Set([
+  'Housing Furniture',
+  'Housing General',
+  'FlowerPot Artwork',
+  'Housing Consumables',
+  'Housing Cooking',
+  'Airship',
+])
 
 function looksLikeSellerToken(token: string): boolean {
   const text = token.trim()
   if (!text || isBarePrice(text) || isProseToken(text)) return false
+  if (/Apiary Owner$/i.test(text)) return true
+  if (SOLD_BY_CONTEXT_TAGS.has(text)) return false
+  if (/^Only at\b/i.test(text) || /^Once you have\b/i.test(text) || /^After\b/i.test(text)) return false
+  if (/^Trust\s+\d+\s+with\b/i.test(text) || /^Once you know\b/i.test(text) || /^Until\b/i.test(text)) {
+    return false
+  }
+  if (/furniture$/i.test(text) && !/shop/i.test(text)) return false
   if (looksLikeShopToken(text)) return false
   if (/^show all\b/i.test(text)) return false
   return /^[A-Z]/.test(text) && text.length <= 40
@@ -50,6 +105,14 @@ function looksLikeSellerToken(token: string): boolean {
 
 function isProseToken(token: string): boolean {
   const text = token.trim()
+  if (SOLD_BY_CONTEXT_TAGS.has(text)) return true
+  if (/^Only at\b/i.test(text) || /^Once you have\b/i.test(text) || /^After\b/i.test(text)) return true
+  if (/^Trust\s+\d+\s+with\b/i.test(text) || /^Once you know\b/i.test(text) || /^Until\b/i.test(text)) {
+    return true
+  }
+  if (/\bor\b/i.test(text) && /^Only at\b/i.test(text)) return true
+  if (/^After\b/i.test(text) && text.includes('Until')) return true
+  if (text.includes(' · ')) return true
   if (text.length > 90) return true
   if (/\.\s+\S/.test(text)) return true
   if (/[.!?]$/.test(text) && text.split(/\s+/).length > 5) return true
@@ -112,12 +175,22 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 1
       continue
     }
+    if (looksLikeSellerToken(token) && token === next && isBarePrice(tokens[index + 2] ?? '')) {
+      vendors.push({
+        seller: token,
+        shop: expandShopLabel(token, token),
+        priceText: tokens[index + 2] ?? '',
+        priceLabel: 'Buy from vendor',
+      })
+      index += 3
+      continue
+    }
     if (looksLikeSellerToken(token) && looksLikeShopToken(next) && isBarePrice(tokens[index + 2] ?? '')) {
       vendors.push({
         seller: token,
-        shop: expandShopLabel(next),
+        shop: expandShopLabel(next, next),
         priceText: tokens[index + 2] ?? '',
-        priceLabel: 'Vendor price (silver)',
+        priceLabel: 'Buy from vendor',
       })
       index += 3
       continue
@@ -135,15 +208,16 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
         seller: token,
         shop: '',
         priceText: next,
-        priceLabel: 'Vendor price',
+        priceLabel: 'Buy from vendor',
       })
       index += 2
       continue
     }
     if (looksLikeSellerToken(token) && next && !looksLikeShopToken(next) && !isBarePrice(next)) {
+      const shop = expandShopLabel(next, next)
       vendors.push({
         seller: token,
-        shop: expandShopLabel(next, next),
+        shop: /^.+\s+Owner$/i.test(next) && /Owner$/i.test(shop) ? token : shop,
       })
       index += 2
       continue
@@ -183,7 +257,7 @@ export function presentCraftingRecipeView(tokens: string[]): CraftingRecipeView 
     index += 1
   }
   if (tokens[index] === 'Crafted at' && tokens[index + 1]) {
-    station = tokens[index + 1] ?? null
+    station = expandCraftStation(tokens[index + 1] ?? null)
     index += 2
   }
   if (tokens[index] === 'Materials') index += 1

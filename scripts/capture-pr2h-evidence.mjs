@@ -18,6 +18,28 @@ async function snap(page, file, width = 1280) {
   console.log('wrote', `${ARTIFACTS}/${file}`)
 }
 
+async function snapPinnedTooltip(page, file, width = 1280) {
+  await page.setViewportSize({ width, height: 960 })
+  await page.waitForTimeout(400)
+  const tip = page.locator('.tooltip-layer').filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) }).last()
+  await tip.waitFor({ state: 'visible', timeout: 30_000 })
+  await tip.scrollIntoViewIfNeeded()
+  const scroll = tip.locator('.tooltip-scroll')
+  if (await scroll.count()) {
+    await scroll.evaluate((element) => {
+      const soldBy = [...element.querySelectorAll('h3')].find((heading) => heading.textContent?.trim() === 'Sold By')
+      if (soldBy) {
+        soldBy.scrollIntoView({ block: 'start' })
+      } else {
+        element.scrollTop = element.scrollHeight
+      }
+    })
+  }
+  await page.waitForTimeout(300)
+  await tip.screenshot({ path: `${ARTIFACTS}/${file}` })
+  console.log('wrote', `${ARTIFACTS}/${file}`)
+}
+
 async function ready(page) {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
@@ -32,7 +54,7 @@ async function ready(page) {
 }
 
 async function expandSearchResults(page) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 14; attempt += 1) {
     if ((await page.locator('.item-row').count()) > 0) return
     const card = page.locator('.group-card').first()
     if ((await card.count()) === 0) return
@@ -42,12 +64,11 @@ async function expandSearchResults(page) {
 }
 
 async function dismissTooltips(page) {
-  await page.keyboard.press('Escape')
-  await page.waitForTimeout(200)
-  const unpinAll = page.getByRole('button', { name: 'Unpin tooltip' })
-  while ((await unpinAll.count()) > 0) {
-    await unpinAll.last().click({ force: true })
-    await page.waitForTimeout(150)
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const unpins = await page.getByRole('button', { name: 'Unpin tooltip' }).count()
+    if (unpins === 0) break
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(250)
   }
 }
 
@@ -60,20 +81,21 @@ async function leaveCraftingIfOpen(page) {
   await dismissTooltips(page)
 }
 
-async function search(page, query) {
+async function search(page, query, options = {}) {
+  const { keepPins = false } = options
   await leaveCraftingIfOpen(page)
-  await dismissTooltips(page)
+  if (!keepPins) await dismissTooltips(page)
   const searchInput = page.locator('.search-input').first()
   await searchInput.fill('')
   await page.waitForTimeout(250)
   await searchInput.fill(query)
-  await page.waitForTimeout(2400)
+  await page.waitForTimeout(3200)
   await expandSearchResults(page)
 }
 
 /** Open a catalog item whose visible title is exactly `exactName` (not "Recipe: …"). */
-async function openExactItem(page, query, exactName) {
-  await search(page, query)
+async function openExactItem(page, query, exactName, options = {}) {
+  await search(page, query, options)
   const rows = page.locator('.item-row')
   const count = await rows.count()
   let clicked = false
@@ -84,12 +106,15 @@ async function openExactItem(page, query, exactName) {
       .filter(Boolean)
     const primary = lines.find((line) => line !== '—' && line !== 'Any')
     if (primary === exactName) {
-      await dismissTooltips(page)
       const row = rows.nth(index)
       await row.scrollIntoViewIfNeeded()
-      await row.hover({ force: true })
-      await page.waitForTimeout(200)
-      await row.click({ force: true })
+      for (let tryHover = 0; tryHover < 6; tryHover += 1) {
+        await row.hover({ force: true })
+        await row.dispatchEvent('pointerenter')
+        await row.dispatchEvent('mouseenter')
+        await page.waitForTimeout(900)
+        if ((await page.locator('.tooltip-layer').count()) > 0) break
+      }
       clicked = true
       break
     }
@@ -97,22 +122,15 @@ async function openExactItem(page, query, exactName) {
   if (!clicked) {
     throw new Error(`No catalog item row titled ${exactName} after searching ${query}`)
   }
-  await page.waitForTimeout(600)
-  const titledTooltip = page
-    .locator('.tooltip-layer')
-    .filter({ has: page.locator('h2', { hasText: exactName }) })
-    .last()
-  if ((await titledTooltip.count()) > 0) {
-    await titledTooltip.locator('h2').getByText(exactName, { exact: true }).waitFor({ timeout: 30_000 })
-    const pin = titledTooltip.getByRole('button', { name: 'Pin tooltip' })
-    if ((await pin.count()) > 0) {
-      await pin.click({ force: true })
-      await page.waitForTimeout(300)
-    }
-  } else {
-    await page.locator('.item-row.is-active').first().waitFor({ timeout: 10_000 })
-    await page.waitForTimeout(800)
+  const activeRow = page.locator('.item-row.is-active').last()
+  if ((await activeRow.count()) > 0) {
+    const box = await activeRow.boundingBox()
+    if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   }
+  await page.waitForTimeout(400)
+  await page.locator('.tooltip-layer').last().waitFor({ state: 'attached', timeout: 30_000 })
+  await page.getByRole('button', { name: 'Pin tooltip' }).last().click({ force: true })
+  await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 30_000 })
 }
 
 async function openHoneyTeaCrafting(page) {
@@ -133,57 +151,64 @@ const sellHeadings = await page.getByRole('heading', { name: 'Sell price' }).cou
 if (sellHeadings > 1) throw new Error(`Honey Tea shows Sell price heading ${sellHeadings} times`)
 await snap(page, 'honey-tea-crafting-detail-1280.png', 1280)
 await snap(page, 'honey-tea-crafting-detail-900.png', 900)
+await leaveCraftingIfOpen(page)
 
-await openExactItem(page, '@tools @"Fishing Rod"', 'Fishing Rod')
-await page
-  .getByText(/Buy from vendor|Sold by/i)
-  .first()
-  .waitFor({ timeout: 8_000 })
-  .catch(() => {})
-await snap(page, 'fishing-rod-detail-1280.png', 1280)
-
-await openExactItem(page, '@materials "Brimstone"', 'Brimstone')
-await snap(page, 'brimstone-item-detail-1280.png', 1280)
-
-await openExactItem(page, 'honey-10033', 'Honey')
-await snap(page, 'honey-item-detail-1280.png', 1280)
-
-await openExactItem(page, 'tough meat grilled', 'Grilled Meat')
-await snap(page, 'grilled-meat-item-detail-1280.png', 1280)
-
-async function pinCompareItem(page, query, exactName) {
-  await search(page, query)
-  const rows = page.locator('.item-row')
-  const count = await rows.count()
-  for (let index = 0; index < count; index += 1) {
-    const lines = (await rows.nth(index).innerText())
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-    const primary = lines.find((line) => line !== '—' && line !== 'Any')
-    if (primary !== exactName) continue
-    const row = rows.nth(index)
-    await row.scrollIntoViewIfNeeded()
-    await row.click({ force: true })
-    await page.waitForTimeout(800)
-    await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 15_000 })
-    return
-  }
-  throw new Error(`Could not pin ${exactName}`)
+const catalogPage = await browser.newPage()
+await ready(catalogPage)
+await openExactItem(catalogPage, 'honey-10033', 'Honey')
+const honeyText = await catalogPage
+  .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
+  .last()
+  .innerText()
+if (/Vendor price \(silver\)/i.test(honeyText)) throw new Error('Honey still shows Vendor price (silver)')
+if (!/Sell price/i.test(honeyText) || !/Buy from vendor/i.test(honeyText)) {
+  throw new Error('Honey tooltip missing labeled prices')
 }
+await snapPinnedTooltip(catalogPage, 'honey-tooltip-1280.png', 1280)
+await snapPinnedTooltip(catalogPage, 'honey-tooltip-900.png', 900)
+
+await openExactItem(catalogPage, 'tough meat grilled', 'Grilled Meat')
+const meatText = await catalogPage
+  .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
+  .last()
+  .innerText()
+if (!/Sell price/i.test(meatText) || !/Buy from vendor/i.test(meatText)) {
+  throw new Error('Grilled Meat missing labeled sell/vendor prices')
+}
+if (/Vendor price \(silver\)/i.test(meatText)) throw new Error('Grilled Meat still mislabels vendor price')
+await snapPinnedTooltip(catalogPage, 'grilled-meat-tooltip-1280.png', 1280)
+await snapPinnedTooltip(catalogPage, 'grilled-meat-tooltip-900.png', 900)
+
+await openExactItem(catalogPage, '@tools @"Fishing Rod"', 'Fishing Rod')
+const fishingText = await catalogPage
+  .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
+  .last()
+  .innerText()
+if (!/Buy from vendor/i.test(fishingText)) throw new Error('Fishing Rod tooltip missing Buy from vendor labels')
+if (/\bVendor price \(silver\)/i.test(fishingText)) throw new Error('Fishing Rod still shows Vendor price (silver)')
+await snapPinnedTooltip(catalogPage, 'fishing-rod-tooltip-1280.png', 1280)
+await snapPinnedTooltip(catalogPage, 'fishing-rod-tooltip-900.png', 900)
+
 
 const compare = await browser.newPage({ viewport: { width: 1440, height: 960 } })
 await ready(compare)
-await pinCompareItem(compare, '"Ancient Shield"', 'Ancient Shield')
-await pinCompareItem(compare, '"Demeniss Royal Guard Shield"', 'Demeniss Royal Guard Shield')
+await openExactItem(compare, '"Ancient Shield"', 'Ancient Shield', { keepPins: true })
+await openExactItem(compare, '"Demeniss Royal Guard Shield"', 'Demeniss Royal Guard Shield', { keepPins: true })
 await compare.getByRole('button', { name: 'Compare' }).last().click({ force: true })
 await compare.getByText('Pinned comparison').waitFor({ timeout: 30_000 })
 await compare.getByRole('button', { name: 'Full cards' }).click({ force: true })
-await compare.getByText('Buy from vendor', { exact: false }).first().waitFor({ timeout: 30_000 })
-const buybackText = await compare.locator('body').innerText()
+await compare.getByText('Buyback price', { exact: false }).first().waitFor({ timeout: 30_000 })
+const recoverable = compare.getByText('Recoverable Items').first()
+await recoverable.scrollIntoViewIfNeeded()
+const buybackText = await compare.locator('.tooltip-compare, .compare-panel, body').last().innerText()
+if (!/Buyback price/i.test(buybackText)) throw new Error('Comparison missing Buyback price label')
 if (!/(1[,. ]?510|1510)/.test(buybackText)) {
   throw new Error(`Demeniss comparison missing 1,510 buyback; saw: ${buybackText.slice(0, 400)}`)
 }
 await snap(compare, 'demeniss-ancient-comparison-1280.png', 1280)
+await snap(compare, 'demeniss-ancient-comparison-900.png', 900)
 
 await browser.close()

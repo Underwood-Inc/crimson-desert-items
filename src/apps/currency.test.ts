@@ -13,17 +13,20 @@ describe('copper and silver display', () => {
     expect(toCopper(18, 'copper')).toBe(18)
   })
 
-  test('shows silver only when the value exceeds one copper', () => {
+  test('shows copper below 1 silver and silver at or above 100 copper', () => {
     expect(formatDisplayedCurrency(118)).toBe('1.18 silver')
     expect(formatDisplayedCurrency(100)).toBe('1 silver')
-    expect(formatDisplayedCurrency(58)).toBe('0.58 silver')
-    expect(formatDisplayedCurrency(1.5)).toBe('0.015 silver')
+    expect(formatDisplayedCurrency(58)).toBe('58 copper')
+    expect(formatDisplayedCurrency(14)).toBe('14 copper')
+    expect(formatDisplayedCurrency(8)).toBe('8 copper')
+    expect(formatDisplayedCurrency(1.5)).toBe('1.5 copper')
     expect(formatDisplayedCurrency(1)).toBe('1 copper')
     expect(formatDisplayedCurrency(0)).toBe('0 copper')
     expect(formatDisplayedCurrency(-1)).toBe('-1 copper')
     expect(formatDisplayedCurrency(-104)).toBe('-1.04 silver')
     expect(displayedCurrency(1).unit).toBe('copper')
-    expect(displayedCurrency(1.01).unit).toBe('silver')
+    expect(displayedCurrency(99).unit).toBe('copper')
+    expect(displayedCurrency(100).unit).toBe('silver')
   })
 
   test('applies the same single-currency rule to Silver Price amounts', () => {

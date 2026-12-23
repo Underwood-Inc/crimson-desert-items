@@ -25,30 +25,44 @@ export function labeledRecoverablePrices(
   const vendorCopper = vendorCopperForShop(shop, context.vendorQuotes)
   const sellLabel = recoverableSellLabelJustified(sellToken, context.knownSellCopper)
 
-  prices.push({
-    label: sellLabel ? 'Sell price' : 'Recoverable buyback price',
-    priceText: sellToken,
-    currency: 'silver',
-  })
+  if (sellLabel) {
+    prices.push({
+      label: 'Sell price',
+      priceText: sellToken,
+      currency: 'silver',
+    })
+  }
 
   if (vendorCopper != null) {
-    const silver = vendorCopper / 100
-    const buybackLabel = sellLabel
-      ? 'Buy from vendor'
-      : 'Recoverable buyback from vendor'
-    if (Number.isInteger(silver)) {
+    const tokenText = sellToken.trim()
+    if (/^\d+$/.test(tokenText)) {
       prices.push({
-        label: buybackLabel,
-        priceText: String(silver),
+        label: 'Buyback price',
+        priceText: tokenText,
         currency: 'silver',
       })
     } else {
-      prices.push({
-        label: buybackLabel,
-        priceText: String(vendorCopper),
-        currency: 'copper',
-      })
+      const silver = vendorCopper / 100
+      if (Number.isInteger(silver)) {
+        prices.push({
+          label: 'Buyback price',
+          priceText: String(silver),
+          currency: 'silver',
+        })
+      } else {
+        prices.push({
+          label: 'Buyback price',
+          priceText: String(vendorCopper),
+          currency: 'copper',
+        })
+      }
     }
+  } else if (!sellLabel) {
+    prices.push({
+      label: 'Buyback price',
+      priceText: sellToken,
+      currency: 'silver',
+    })
   }
 
   return prices
