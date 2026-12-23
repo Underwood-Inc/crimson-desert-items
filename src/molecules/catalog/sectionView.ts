@@ -1,4 +1,12 @@
 import { isBarePrice } from './craftingCost.ts'
+import {
+  pairVendorTokens,
+  parseMashedRecoverableLink,
+  presentCraftingRecipeView,
+  presentCraftingGuideView,
+  presentCraftingTableView,
+  expandShopLabel,
+} from './vendorPresentation.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 
@@ -6,11 +14,20 @@ export interface SectionChip {
   label: string
   value: string
   stored: string
+  /** When set to price, UI may render the value with coin glyphs. */
+  valueKind?: 'price' | 'text'
 }
 
 export type SectionEntry =
   | { kind: 'chip'; chip: SectionChip }
   | { kind: 'line'; text: string }
+  | {
+      kind: 'vendor'
+      seller: string
+      shop: string
+      priceText?: string
+      priceLabel?: string
+    }
 
 export interface SectionPresentation {
   chips: SectionChip[]
@@ -122,10 +139,129 @@ function extraTexts(section: RestoredSection): string[] {
   return extras
 }
 
-function pushChip(chips: SectionChip[], label: string, value: string, stored: string, entries?: SectionEntry[]) {
-  const chip = { label, value, stored }
+function pushChip(
+  chips: SectionChip[],
+  label: string,
+  value: string,
+  stored: string,
+  entries?: SectionEntry[],
+  valueKind?: SectionChip['valueKind'],
+) {
+  const chip = { label, value, stored, valueKind }
   chips.push(chip)
   entries?.push({ kind: 'chip', chip })
+}
+
+function pushVendor(
+  entries: SectionEntry[],
+  seller: string,
+  shop: string,
+  priceText?: string,
+  priceLabel?: string,
+) {
+  entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel })
+}
+
+function presentVendorSection(tokens: string[], title: string): SectionPresentation {
+  const separated = title === 'Sold By' || title === 'Vendors' ? expandStoredSeparators(tokens) : tokens
+  const { lines, vendors } = pairVendorTokens(separated)
+  const entries: SectionEntry[] = []
+  const storedLines: string[] = []
+  for (const line of lines) pushLine(storedLines, line, entries)
+  for (const row of vendors) pushVendor(entries, row.seller, row.shop, row.priceText, row.priceLabel)
+  return presentation([], storedLines, [], entries)
+}
+
+function presentRecoverableSection(section: RestoredSection): SectionPresentation {
+  const tokens = sectionTokens(section)
+  const entries: SectionEntry[] = []
+  const storedLines: string[] = []
+  let index = 0
+  while (index < tokens.length && isProse(tokens[index] ?? '')) {
+    pushLine(storedLines, tokens[index] ?? '', entries)
+    index += 1
+  }
+  while (index < tokens.length) {
+    const token = tokens[index] ?? ''
+    const next = tokens[index + 1] ?? ''
+    const after = tokens[index + 2] ?? ''
+    if (token && next && isBarePrice(after) && !isBarePrice(token) && !isBarePrice(next)) {
+      pushVendor(
+        entries,
+        token,
+        expandShopLabel(next, next),
+        after,
+        'Buyback price (silver)',
+      )
+      index += 3
+      continue
+    }
+    if (looksLikeSellerShopPair(token, next)) {
+      pushVendor(entries, token, expandShopLabel(next, next))
+      index += 2
+      continue
+    }
+    pushLine(storedLines, token, entries)
+    index += 1
+  }
+  const buybackFromTokens = entries.some(
+    (entry) => entry.kind === 'vendor' && entry.priceText && entry.priceLabel?.includes('Buyback'),
+  )
+  for (const link of section.links ?? []) {
+    if (buybackFromTokens) continue
+    const parsed = parseMashedRecoverableLink(link)
+    if (!parsed) continue
+    const duplicate = entries.some(
+      (entry) =>
+        entry.kind === 'vendor' &&
+        entry.priceText === parsed.priceText &&
+        entry.seller === parsed.seller &&
+        entry.shop === parsed.shop,
+    )
+    if (!duplicate) {
+      pushVendor(
+        entries,
+        parsed.seller,
+        parsed.shop,
+        parsed.priceText,
+        parsed.priceLabel ?? 'Buyback price (silver)',
+      )
+    }
+  }
+  return presentation([], storedLines, [], entries)
+}
+
+function looksLikeSellerShopPair(left: string, right: string): boolean {
+  if (!left || !right) return false
+  if (isBarePrice(left) || isBarePrice(right)) return false
+  return /shop|equipment|vendor|merchant/i.test(right) && !/shop|equipment/i.test(left)
+}
+
+function presentCraftingSection(tokens: string[], title: string): SectionPresentation {
+  const view =
+    title === 'Crafting Recipe' && tokens.includes('Alternatives')
+      ? presentCraftingTableView(tokens)
+      : title === 'Crafting' && !tokens.includes('Crafted at')
+        ? presentCraftingGuideView(tokens)
+        : presentCraftingRecipeView(tokens)
+  const entries: SectionEntry[] = []
+  const storedLines: string[] = []
+  for (const line of view.introLines) pushLine(storedLines, line, entries)
+  if (view.station) pushLine(storedLines, `Crafted at ${view.station}`, entries)
+  if (view.materials.length > 0 || view.alternativeGroups.length > 0) {
+    pushLine(storedLines, 'Materials', entries)
+    for (const line of view.materials) pushLine(storedLines, line, entries)
+    for (const group of view.alternativeGroups) pushLine(storedLines, group, entries)
+  }
+  return presentation([], storedLines, [], entries)
+}
+
+function presentLocationList(tokens: string[]): SectionPresentation {
+  const entries: SectionEntry[] = []
+  const storedLines: string[] = []
+  const parts = tokens.filter((token) => token.trim())
+  if (parts.length > 0) pushLine(storedLines, parts.join(' · '), entries)
+  return presentation([], storedLines, [], entries)
 }
 
 function attachBareVendorPrice(
@@ -136,6 +272,7 @@ function attachBareVendorPrice(
   const last = chips[chips.length - 1]
   if (!last || last.value) return false
   last.value = priceToken
+  last.valueKind = 'price'
   last.stored = `${last.label} ${priceToken}`
   const lastEntry = entries[entries.length - 1]
   if (lastEntry?.kind === 'chip') lastEntry.chip = last
@@ -207,7 +344,9 @@ function presentItemStats(tokens: string[]): SectionPresentation {
     }
 
     if ((ITEM_STAT_VALUE_LABELS.has(token) || (isName(token) && isValue(next))) && next && !isProse(next)) {
-      pushChip(chips, token, next, `${token} ${next}`, entries)
+      const priceKind =
+        ITEM_STAT_VALUE_LABELS.has(token) && (token === 'Buy' || token === 'Sell') ? 'price' : 'text'
+      pushChip(chips, token, next, `${token} ${next}`, entries, priceKind)
       index += 2
       continue
     }
@@ -334,7 +473,7 @@ function presentRebuy(tokens: string[]): SectionPresentation {
   }
   pushChip(chips, 'Location', location, `Location ${location}`, entries)
   pushChip(chips, 'Stock', stock, `Stock ${stock}`, entries)
-  pushChip(chips, 'Price', price, `Price ${price}`, entries)
+  pushChip(chips, 'Price', price, `Price ${price}`, entries, 'price')
   return presentation(chips, storedLines, [], entries)
 }
 
@@ -395,6 +534,8 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
 
     if (VENDOR_PRICE_SECTIONS.has(title) && isBarePrice(token)) {
       if (attachBareVendorPrice(chips, entries, token)) {
+        const last = chips[chips.length - 1]
+        if (last) last.valueKind = 'price'
         index += 1
         continue
       }
@@ -501,6 +642,16 @@ export function presentSection(section: RestoredSection): SectionPresentation {
   if (title === 'Item Stats') return withExtras(section, presentItemStats(expandNamedAlternatives(tokens, title)))
   if (/^Sockets \(\d+\)$/.test(title)) return withExtras(section, presentSockets(tokens))
   if (title === 'Rebuy from Merchant') return withExtras(section, presentRebuy(tokens))
+  if (title === 'Sold By' || title === 'Vendors') {
+    return withExtras(section, presentVendorSection(tokens, title))
+  }
+  if (title === 'Recoverable Items') return withExtras(section, presentRecoverableSection(section))
+  if (CRAFTING_TITLES.has(title) || title === 'Crafting Recipe') {
+    return withExtras(section, presentCraftingSection(tokens, title))
+  }
+  if (title === 'Locations' || title === 'Map Points') {
+    return withExtras(section, presentLocationList(tokens))
+  }
   if ((title === '' || title === section.collection) && tokens.includes('Health') && tokens.includes('Stamina')) {
     return withExtras(section, presentMountStats(tokens))
   }
@@ -508,8 +659,7 @@ export function presentSection(section: RestoredSection): SectionPresentation {
 }
 
 export function presentTokenList(tokens: string[], title = ''): SectionPresentation {
-  return presentTokens(
-    tokens.map((token) => token.trim()).filter(Boolean),
-    title,
-  )
+  const cleaned = tokens.map((token) => token.trim()).filter(Boolean)
+  if (title === 'Sold By' || title === 'Vendors') return presentVendorSection(cleaned, title)
+  return presentTokens(cleaned, title)
 }

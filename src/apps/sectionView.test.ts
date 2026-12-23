@@ -3,6 +3,7 @@ import { DEFAULT_QUERY } from '../molecules/catalog/queryItems.ts'
 import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
 import { presentSection, presentTokenList } from '../molecules/catalog/sectionView.ts'
+import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 
 const catalog = new SqliteItemCatalog(
@@ -21,11 +22,57 @@ function section(id: string, title: string) {
   return found
 }
 
-function shownText(presented: { chips: Array<{ label: string; value: string; stored: string }>; storedLines: string[] }) {
-  return [
+function shownText(presented: {
+  chips: Array<{ label: string; value: string; stored: string }>
+  storedLines: string[]
+  entries: Array<
+    | { kind: 'chip'; chip: { label: string; value: string; stored: string } }
+    | { kind: 'line'; text: string }
+    | { kind: 'vendor'; seller: string; shop: string; priceText?: string }
+  >
+}) {
+  const parts: string[] = []
+  for (const entry of presented.entries) {
+    if (entry.kind === 'chip') {
+      parts.push(entry.chip.label, entry.chip.value, entry.chip.stored)
+    } else if (entry.kind === 'line') {
+      parts.push(entry.text)
+    } else if (entry.kind === 'vendor') {
+      parts.push(entry.seller, entry.shop, entry.priceText ?? '')
+    }
+  }
+  parts.push(
     ...presented.chips.flatMap((chip) => [chip.label, chip.value, chip.stored]),
     ...presented.storedLines,
-  ].join(' ')
+  )
+  return parts.join(' ')
+}
+
+function tokenVisible(text: string, shown: string, sectionTitle: string): boolean {
+  if (!text || text === ',') return true
+  if (shown.includes(text)) return true
+  if (/^x\d+$/i.test(text) && /crafting/i.test(sectionTitle)) {
+    const qty = text.slice(1)
+    if (shown.includes(`${qty} ×`)) return true
+  }
+  if (text === 'Crafting Station' && /crafting/i.test(sectionTitle) && shown.includes('Crafted at')) {
+    return true
+  }
+  if (
+    (text === 'Qty' || text === 'Alternatives' || text === '—') &&
+    sectionTitle === 'Crafting Recipe'
+  ) {
+    return true
+  }
+  if (sectionTitle === 'Sold By' || sectionTitle === 'Vendors' || sectionTitle === 'Recoverable Items') {
+    const expanded = expandShopLabel(text)
+    if (expanded !== text && shown.includes(expanded)) return true
+  }
+  const commaParts = text.split(',').map((part) => part.trim()).filter(Boolean)
+  if (commaParts.length > 1 && commaParts.every((part) => shown.includes(part))) return true
+  const separatorParts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : []
+  if (separatorParts.length > 1 && separatorParts.every((part) => shown.includes(part))) return true
+  return false
 }
 
 describe('section view', () => {
@@ -33,19 +80,27 @@ describe('section view', () => {
     const presented = presentSection(section('acria-sword', 'Item Stats'))
     expect(presented.chips).toEqual(
       expect.arrayContaining([
-        { label: 'Weapons', value: '', stored: 'Weapons' },
-        { label: 'One-Handed Weapons', value: '', stored: 'One-Handed Weapons' },
-        { label: 'Sword', value: '', stored: 'Sword' },
-        { label: 'Legendary', value: '', stored: 'Legendary' },
-        { label: 'Usable by:', value: 'Kliff, Oongka', stored: 'Usable by: Kliff, Oongka' },
-        { label: 'Attack', value: '10 → 30', stored: 'Attack 10 → 30' },
-        { label: 'Critical Rate', value: 'Lv 1 → Lv 2', stored: 'Critical Rate Lv 1 → Lv 2' },
-        { label: 'Destruction I', value: '', stored: 'Destruction I' },
-        { label: 'Insight I', value: '', stored: 'Insight I' },
-        { label: 'Locked', value: '', stored: 'Locked' },
-        { label: 'Source', value: 'Loot', stored: 'Source Loot' },
-        { label: 'Buy', value: '1,170.00', stored: 'Buy 1,170.00' },
-        { label: 'Sell', value: '4.45', stored: 'Sell 4.45' },
+        expect.objectContaining({ label: 'Weapons', value: '', stored: 'Weapons' }),
+        expect.objectContaining({ label: 'One-Handed Weapons', value: '', stored: 'One-Handed Weapons' }),
+        expect.objectContaining({ label: 'Sword', value: '', stored: 'Sword' }),
+        expect.objectContaining({ label: 'Legendary', value: '', stored: 'Legendary' }),
+        expect.objectContaining({
+          label: 'Usable by:',
+          value: 'Kliff, Oongka',
+          stored: 'Usable by: Kliff, Oongka',
+        }),
+        expect.objectContaining({ label: 'Attack', value: '10 → 30', stored: 'Attack 10 → 30' }),
+        expect.objectContaining({
+          label: 'Critical Rate',
+          value: 'Lv 1 → Lv 2',
+          stored: 'Critical Rate Lv 1 → Lv 2',
+        }),
+        expect.objectContaining({ label: 'Destruction I', value: '', stored: 'Destruction I' }),
+        expect.objectContaining({ label: 'Insight I', value: '', stored: 'Insight I' }),
+        expect.objectContaining({ label: 'Locked', value: '', stored: 'Locked' }),
+        expect.objectContaining({ label: 'Source', value: 'Loot', stored: 'Source Loot' }),
+        expect.objectContaining({ label: 'Buy', value: '1,170.00', stored: 'Buy 1,170.00', valueKind: 'price' }),
+        expect.objectContaining({ label: 'Sell', value: '4.45', stored: 'Sell 4.45', valueKind: 'price' }),
       ]),
     )
     expect(presented.storedLines).toEqual(
@@ -62,32 +117,43 @@ describe('section view', () => {
     expect(presented.storedLines).toContain(
       'Shops list it here only after you have found it yourself, so you can buy it back if you lose it.',
     )
-    expect(presented.chips.map((chip) => ({ label: chip.label, value: chip.value }))).toEqual([
-      { label: 'Gurbit', value: '' },
-      { label: 'Equipment Shop', value: '11.7' },
+    expect(presented.entries.filter((entry) => entry.kind === 'vendor')).toEqual([
+      expect.objectContaining({
+        kind: 'vendor',
+        seller: 'Gurbit',
+        shop: 'Equipment Shop',
+        priceText: '11.7',
+        priceLabel: 'Buyback price (silver)',
+      }),
     ])
     expect(shownText(presented)).not.toContain('GurbitEquipment Shop11.7')
   })
 
-  test('attaches bare vendor prices to the preceding shop chip', () => {
-    const presented = presentTokenList(
-      ['Patrigio', "Patrigio's Secret Shop", '1.20'],
-      'Vendors',
-    )
-    expect(presented.chips.map((chip) => ({ label: chip.label, value: chip.value }))).toEqual([
-      { label: 'Patrigio', value: '' },
-      { label: "Patrigio's Secret Shop", value: '1.20' },
+  test('labels bare vendor prices on shop listings', () => {
+    expect(presentTokenList(['Patrigio', "Patrigio's Secret Shop", '1.20'], 'Vendors').entries).toEqual([
+      expect.objectContaining({
+        kind: 'vendor',
+        seller: 'Patrigio',
+        shop: "Patrigio's Secret Shop",
+        priceText: '1.20',
+        priceLabel: 'Vendor price (silver)',
+      }),
     ])
   })
 
-  test('keeps Sold By vendor and shop names as separate stored chips', () => {
+  test('presents Sold By as seller at shop rows', () => {
     const presented = presentSection(section('acria-sword', 'Sold By'))
-    expect(presented.chips).toEqual([
-      { label: 'Gurbit', value: '', stored: 'Gurbit' },
-      { label: 'Crimson Mountains Equipment', value: '', stored: 'Crimson Mountains Equipment' },
+    expect(presented.entries).toEqual([
+      expect.objectContaining({
+        kind: 'vendor',
+        seller: 'Gurbit',
+        shop: 'Crimson Mountains Equipment Shop',
+      }),
     ])
-    const vendors = presentTokenList(detail('acria-sword').vendorLines)
-    expect(vendors.chips.map((chip) => chip.label)).toEqual(['Gurbit', 'Crimson Mountains Equipment'])
+    const vendors = presentTokenList(detail('acria-sword').vendorLines, 'Vendors')
+    expect(vendors.entries).toEqual([
+      expect.objectContaining({ kind: 'vendor', seller: 'Gurbit', shop: 'Crimson Mountains Equipment Shop' }),
+    ])
   })
 
   test('splits stored Sold By condition lists on the stored separator', () => {
@@ -108,20 +174,14 @@ describe('section view', () => {
     expect(order.indexOf('1 → 3 → 4 → 2 → 1 → 3 → 4.')).toBeLessThan(order.indexOf('3. Pick up the Secret Book'))
   })
 
-  test('splits Acria Sword crafting alternatives into separate stored chips', () => {
+  test('presents Acria Sword crafting as recipe lines with any-groups', () => {
     const presented = presentSection(section('acria-sword', 'Crafting Recipes'))
-    expect(presented.chips.map((chip) => chip.label)).toEqual(
-      expect.arrayContaining([
-        'Power Core - Gate of Collapse',
-        'Power Core - Ore of Resipiscence',
-        'Power Core - Casket of Illusions',
-        'Power Core - Crown of Shadows',
-        'Power Core - Spire of Defiance',
-      ]),
-    )
-    expect(shownText(presented)).not.toContain(
-      'Power Core - Gate of Collapse, Power Core - Ore of Resipiscence',
-    )
+    const lines = presented.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)
+    expect(lines.some((line) => line.startsWith('Crafted at'))).toBe(true)
+    expect(lines.some((line) => /^\d+ × /.test(line))).toBe(true)
+    expect(lines.some((line) => line.startsWith('Any '))).toBe(true)
+    expect(shownText(presented)).toContain('Power Core - Gate of Collapse')
+    expect(shownText(presented)).toContain('Power Core - Spire of Defiance')
   })
 
   test('keeps each Acria Sword socket together as one chip', () => {
@@ -166,10 +226,23 @@ describe('section view', () => {
     const presented = presentSection(section('acria-sword', 'Rebuy from Merchant'))
     expect(presented.chips).toEqual(
       expect.arrayContaining([
-        { label: 'Store', value: 'Crimson Mountains Fortress Quartermaster', stored: 'Store Crimson Mountains Fortress Quartermaster' },
-        { label: 'Location', value: 'Crimson Desert', stored: 'Location Crimson Desert' },
-        { label: 'Stock', value: '1', stored: 'Stock 1' },
-        { label: 'Price', value: '1170.00', stored: 'Price 1170.00' },
+        expect.objectContaining({
+          label: 'Store',
+          value: 'Crimson Mountains Fortress Quartermaster',
+          stored: 'Store Crimson Mountains Fortress Quartermaster',
+        }),
+        expect.objectContaining({
+          label: 'Location',
+          value: 'Crimson Desert',
+          stored: 'Location Crimson Desert',
+        }),
+        expect.objectContaining({ label: 'Stock', value: '1', stored: 'Stock 1' }),
+        expect.objectContaining({
+          label: 'Price',
+          value: '1170.00',
+          stored: 'Price 1170.00',
+          valueKind: 'price',
+        }),
       ]),
     )
     expect(presented.storedLines).toContain('Found in the world. Rebuy here if sold or lost')
@@ -189,14 +262,9 @@ describe('section view', () => {
         const shown = shownText(presented)
         for (const token of entry.lineTokens) {
           const text = token.trim()
-          if (!text || text === ',') continue
-          const commaParts = text.split(',').map((part) => part.trim()).filter(Boolean)
-          const separatorParts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : []
-          const visible =
-            shown.includes(text) ||
-            (separatorParts.length > 1 && separatorParts.every((part) => shown.includes(part))) ||
-            (commaParts.length > 1 && commaParts.every((part) => shown.includes(part)))
-          if (!visible) missing.push(`${item.id} / ${entry.title}: ${text}`)
+          if (!tokenVisible(text, shown, entry.title.trim())) {
+            missing.push(`${item.id} / ${entry.title}: ${text}`)
+          }
         }
         for (const line of presented.unsplittable) unsplittable.push(`${item.id} / ${entry.title}: ${line}`)
         if (entry.lineTokens.length > 2 && presented.chips.length === 0 && presented.storedLines.length === 1) {
@@ -206,11 +274,13 @@ describe('section view', () => {
           }
         }
       }
-      const vendorShown = shownText(presentTokenList(item.vendorLines))
+      const vendorShown = shownText(presentTokenList(item.vendorLines, 'Vendors'))
       for (const token of item.vendorLines) {
         const text = token.trim()
         const parts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : [text]
-        if (text && !parts.every((part) => vendorShown.includes(part))) missing.push(`${item.id} / Vendors: ${token}`)
+        if (text && !parts.every((part) => tokenVisible(part, vendorShown, 'Vendors'))) {
+          missing.push(`${item.id} / Vendors: ${token}`)
+        }
       }
       const questShown = shownText(presentTokenList(item.questLines))
       for (const token of item.questLines) {

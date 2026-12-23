@@ -1,0 +1,68 @@
+{
+  "source": "crimsondesert.th.gl",
+  "pages": 792,
+  "before": {
+    "rows": 4065,
+    "vendor": 4037,
+    "sell": 28
+  },
+  "after": {
+    "rows": 11915,
+    "vendor": 11314,
+    "sell": 601
+  },
+  "addedVendor": 7277,
+  "addedVendorStock": 0,
+  "addedSell": 573,
+  "vendorPages": 278,
+  "skippedAmbiguous": 2,
+  "skippedUnmatched": 180,
+  "ambiguousSample": [
+    {
+      "name": "Arrow Rain",
+      "ids": [
+        "abyss_gear-arrow-rain",
+        "ammunition-arrow-rain"
+      ]
+    },
+    {
+      "name": "Fluttering Radiance Plate Boots",
+      "ids": [
+        "armor-fluttering-radiance-plate-boots",
+        "miscellaneous-fluttering-radiance-plate-boots"
+      ]
+    }
+  ],
+  "unmatchedSample": [
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429",
+    "429"
+  ]
+}

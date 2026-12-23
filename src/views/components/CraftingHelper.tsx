@@ -194,7 +194,14 @@ function MaterialRow({
         <span className="craft-qty">{line.quantityText}</span>
         <span className="craft-name">{line.name}</span>
         <span className="craft-line-cost">
-          {line.lineCost == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={line.lineCost} />}
+          {line.lineCost == null ? (
+            <span className="craft-fact-label">Material line cost: unknown</span>
+          ) : (
+            <>
+              <span className="craft-fact-label">Material line cost (copper)</span>
+              <Price assetBaseUrl={assetBaseUrl} copper={line.lineCost} />
+            </>
+          )}
         </span>
       </div>
       {new Set(line.copperVendorQuotes.map((quote) => quote.value)).size > 1 ? (

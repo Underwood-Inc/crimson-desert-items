@@ -1,0 +1,147 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { collectRecipes } from '../src/molecules/catalog/craftingCost.ts'
+import { inferSellCopper } from './thgl-parse.mjs'
+import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
+import { openNodeSqlite } from '../src/plugs/sqlite/nodeSqlite.ts'
+
+const JSONL = new URL('../data/scraped/thgl-prices.jsonl', import.meta.url).pathname
+const VENDOR_JSONL = new URL('../data/scraped/thgl-vendor-stock.jsonl', import.meta.url).pathname
+const REPORT = new URL('../data/scraped/thgl-merge-report.json', import.meta.url).pathname
+const dbPath = new URL('../public/data/crimson-desert-items.sqlite', import.meta.url).pathname
+
+const lines = readFileSync(JSONL, 'utf8').trim().split('\n').filter(Boolean)
+const pages = lines.map((line) => JSON.parse(line))
+/** @type {{ vendorName: string, rows: { itemName: string, copper: number }[] }[]} */
+const vendorPages = existsVendorFile()
+  ? readFileSync(VENDOR_JSONL, 'utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line))
+  : []
+
+function existsVendorFile() {
+  try {
+    readFileSync(VENDOR_JSONL)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const db = new DatabaseSync(dbPath)
+const catalog = new SqliteItemCatalog(openNodeSqlite(dbPath))
+const craftingInput = catalog.listCraftingCatalog()
+const craftableIds = new Set([...collectRecipes(craftingInput).keys()])
+
+const items = db.prepare('SELECT id, name, cannot_sell FROM items').all()
+/** @type {Map<string, string[]>} */
+const byName = new Map()
+for (const item of items) {
+  const key = item.name.trim().toLowerCase()
+  const list = byName.get(key) ?? []
+  list.push(item.id)
+  byName.set(key, list)
+}
+
+const before = {
+  rows: db.prepare('SELECT COUNT(*) AS n FROM scraped_prices').get().n,
+  vendor: db.prepare("SELECT COUNT(*) AS n FROM scraped_prices WHERE kind='vendor'").get().n,
+  sell: db.prepare("SELECT COUNT(*) AS n FROM scraped_prices WHERE kind='sell'").get().n,
+}
+
+const existing = new Set(
+  db
+    .prepare("SELECT item_id, kind, amount, currency, ifnull(vendor_name,'') AS vendor_name FROM scraped_prices")
+    .all()
+    .map((r) => `${r.item_id}|${r.kind}|${r.amount}|${r.currency}|${r.vendor_name}`),
+)
+
+const insert = db.prepare(`
+  INSERT INTO scraped_prices (item_id, kind, amount_text, amount, currency, vendor_name)
+  VALUES (?, ?, ?, ?, ?, ?)
+`)
+
+let addedVendor = 0
+let addedVendorStock = 0
+let addedSell = 0
+let skippedAmbiguous = 0
+let skippedUnmatched = 0
+const ambiguous = []
+const unmatched = []
+
+db.exec('BEGIN')
+for (const page of pages) {
+  const hits = byName.get(page.name.trim().toLowerCase()) ?? []
+  if (hits.length === 0) {
+    skippedUnmatched++
+    unmatched.push(page.name)
+    continue
+  }
+  if (hits.length > 1) {
+    skippedAmbiguous++
+    ambiguous.push({ name: page.name, ids: hits })
+    continue
+  }
+  const itemId = hits[0]
+  const cannotSell = Boolean(items.find((i) => i.id === itemId)?.cannot_sell)
+  const craftableOutput = craftableIds.has(itemId)
+
+  for (const vendor of page.vendors) {
+    const key = `${itemId}|vendor|${vendor.copper}|copper|${vendor.vendorName}`
+    if (existing.has(key)) continue
+    existing.add(key)
+    insert.run(itemId, 'vendor', String(vendor.copper), vendor.copper, 'copper', vendor.vendorName)
+    addedVendor++
+  }
+
+  const sellCopper = inferSellCopper(page, { craftableOutput, cannotSell })
+  if (sellCopper != null) {
+    const key = `${itemId}|sell|${sellCopper}|copper|th.gl PRICE`
+    if (!existing.has(key)) {
+      existing.add(key)
+      insert.run(itemId, 'sell', String(sellCopper), sellCopper, 'copper', 'th.gl PRICE')
+      addedSell++
+    }
+  }
+}
+
+for (const vendorPage of vendorPages) {
+  for (const row of vendorPage.rows ?? []) {
+    const hits = byName.get(row.itemName.trim().toLowerCase()) ?? []
+    if (hits.length !== 1) continue
+    const itemId = hits[0]
+    const key = `${itemId}|vendor|${row.copper}|copper|${vendorPage.vendorName}`
+    if (existing.has(key)) continue
+    existing.add(key)
+    insert.run(itemId, 'vendor', String(row.copper), row.copper, 'copper', vendorPage.vendorName)
+    addedVendorStock++
+  }
+}
+
+db.exec('COMMIT')
+
+const after = {
+  rows: db.prepare('SELECT COUNT(*) AS n FROM scraped_prices').get().n,
+  vendor: db.prepare("SELECT COUNT(*) AS n FROM scraped_prices WHERE kind='vendor'").get().n,
+  sell: db.prepare("SELECT COUNT(*) AS n FROM scraped_prices WHERE kind='sell'").get().n,
+}
+
+const report = {
+  source: 'crimsondesert.th.gl',
+  pages: pages.length,
+  before,
+  after,
+  addedVendor,
+  addedVendorStock,
+  addedSell,
+  vendorPages: vendorPages.length,
+  skippedAmbiguous,
+  skippedUnmatched,
+  ambiguousSample: ambiguous.slice(0, 30),
+  unmatchedSample: unmatched.slice(0, 30),
+}
+writeFileSync(REPORT, JSON.stringify(report, null, 2))
+console.log(JSON.stringify(report, null, 2))
+db.close()

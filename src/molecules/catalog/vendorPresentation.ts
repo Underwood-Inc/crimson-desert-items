@@ -1,0 +1,310 @@
+import { isBarePrice } from './craftingCost.ts'
+
+/** Short Sold By shop tokens → fuller labels seen in Recoverable Items (presentation only). */
+const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
+  'Del Equipment': 'Delesyia Equipment Shop',
+  'Dem Equipment': 'Demeniss Equipment Shop',
+  'Her Equipment': 'Hernand Equipment Shop',
+  'Pai Equipment': 'Pailune Equipment Shop',
+  'Cal Equipment': 'Calphade Equipment Shop',
+  'Kha Equipment': 'Kharonso Equipment Shop',
+  'Tar Equipment': 'Tariv Equipment Shop',
+  'Tash Equipment': 'Tommaso Equipment Shop',
+  'Var Equipment': 'Varnia Equipment Shop',
+  'Str Equipment': 'Stronghelm Forge Equipment Shop',
+  'Skog Equipment': 'Skoghorn Equipment Shop',
+  'Odeck Equipment': 'Odeck Equipment Shop',
+  'Burhum Equipment': 'Sage of the Desert Equipment Shop',
+  'Warspike Equipment': 'House Alfonso Equipment Shop',
+  'Wells Equipment': 'House Wells Equipment Shop',
+  'WhiteMt Equipment': 'House Lanford Equipment Shop',
+  'Anvil Equipment': 'House Serkis Equipment Shop',
+  'Crimson Mountains Equipment': 'Crimson Mountains Equipment Shop',
+}
+
+const SHOP_TOKEN =
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch)$/i
+
+export function expandShopLabel(shortLabel: string, fullHint?: string): string {
+  const trimmed = shortLabel.trim()
+  if (!trimmed) return trimmed
+  if (fullHint && fullHint.length > trimmed.length && /shop|equipment|vendor/i.test(fullHint)) {
+    return fullHint
+  }
+  return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed
+}
+
+function looksLikeShopToken(token: string): boolean {
+  const text = token.trim()
+  if (!text || isBarePrice(text) || isProseToken(text)) return false
+  return SHOP_TOKEN.test(text) || /^Southern Street Vendor|^Northern Street Vendor|^Desert Street Vendor/.test(text)
+}
+
+function looksLikeSellerToken(token: string): boolean {
+  const text = token.trim()
+  if (!text || isBarePrice(text) || isProseToken(text)) return false
+  if (looksLikeShopToken(text)) return false
+  if (/^show all\b/i.test(text)) return false
+  return /^[A-Z]/.test(text) && text.length <= 40
+}
+
+function isProseToken(token: string): boolean {
+  const text = token.trim()
+  if (text.length > 90) return true
+  if (/\.\s+\S/.test(text)) return true
+  if (/[.!?]$/.test(text) && text.split(/\s+/).length > 5) return true
+  return false
+}
+
+export interface VendorListingRow {
+  seller: string
+  shop: string
+  priceText?: string
+  priceLabel?: string
+}
+
+export function parseMashedRecoverableLink(text: string): VendorListingRow | null {
+  const trimmed = text.trim()
+  const priceMatch = trimmed.match(/(\d+(?:\.\d+)?)$/)
+  if (!priceMatch || priceMatch.index == null) return null
+  const head = trimmed.slice(0, priceMatch.index).trim()
+  const priceText = priceMatch[1]
+  if (head.endsWith('Equipment Shop')) {
+    let seller = head.slice(0, -'Equipment Shop'.length).trim()
+    let shop = 'Equipment Shop'
+    const mashed = seller.match(/^([A-Z][a-z]+)([A-Z].+)$/)
+    if (mashed) {
+      seller = mashed[1] ?? seller
+      const tail = mashed[2] ?? ''
+      shop = tail === 'Equipment' ? 'Equipment Shop' : `${tail} Equipment Shop`
+    }
+    if (seller && shop) {
+      return { seller, shop, priceText, priceLabel: 'Buyback price (silver)' }
+    }
+  }
+  const suffixes = [" Tailor's Shop", ' Equipment Shop', ' Shop']
+  for (const suffix of suffixes) {
+    const at = head.lastIndexOf(suffix)
+    if (at <= 0) continue
+    const shop = head.slice(at).trim()
+    let seller = head.slice(0, at).trim()
+    if (!seller || !shop) continue
+    const mashed = seller.match(/^([A-Z][a-z]+)([A-Z].+)$/)
+    if (mashed && suffix === ' Equipment Shop') {
+      seller = mashed[1] ?? seller
+      const shopName = `${mashed[2] ?? ''}${suffix}`.trim()
+      return {
+        seller,
+        shop: shopName,
+        priceText,
+        priceLabel: 'Buyback price (silver)',
+      }
+    }
+    return {
+      seller,
+      shop,
+      priceText,
+      priceLabel: 'Buyback price (silver)',
+    }
+  }
+  return null
+}
+
+export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: VendorListingRow[] } {
+  const lines: string[] = []
+  const vendors: VendorListingRow[] = []
+  let index = 0
+  while (index < tokens.length) {
+    const token = tokens[index] ?? ''
+    const next = tokens[index + 1] ?? ''
+    if (isProseToken(token) || token === ',' || /^[a-z]/.test(token)) {
+      lines.push(token)
+      index += 1
+      continue
+    }
+    if (looksLikeSellerToken(token) && looksLikeShopToken(next) && isBarePrice(tokens[index + 2] ?? '')) {
+      vendors.push({
+        seller: token,
+        shop: expandShopLabel(next),
+        priceText: tokens[index + 2] ?? '',
+        priceLabel: 'Vendor price (silver)',
+      })
+      index += 3
+      continue
+    }
+    if (looksLikeSellerToken(token) && looksLikeShopToken(next)) {
+      vendors.push({
+        seller: token,
+        shop: expandShopLabel(next),
+      })
+      index += 2
+      continue
+    }
+    if (looksLikeSellerToken(token) && isBarePrice(next)) {
+      vendors.push({
+        seller: token,
+        shop: '',
+        priceText: next,
+        priceLabel: 'Vendor price',
+      })
+      index += 2
+      continue
+    }
+    if (looksLikeSellerToken(token) && next && !looksLikeShopToken(next) && !isBarePrice(next)) {
+      vendors.push({
+        seller: token,
+        shop: expandShopLabel(next, next),
+      })
+      index += 2
+      continue
+    }
+    if (looksLikeSellerToken(token)) {
+      vendors.push({ seller: token, shop: '' })
+      index += 1
+      continue
+    }
+    lines.push(token)
+    index += 1
+  }
+  return { lines, vendors }
+}
+
+export interface CraftingRecipeView {
+  introLines: string[]
+  station: string | null
+  materials: string[]
+  alternativeGroups: string[]
+}
+
+export function presentCraftingRecipeView(tokens: string[]): CraftingRecipeView {
+  const introLines: string[] = []
+  const materials: string[] = []
+  const alternativeGroups: string[] = []
+  let station: string | null = null
+  let index = 0
+  while (index < tokens.length && tokens[index] !== 'Crafted at' && tokens[index] !== 'Materials') {
+    if (tokens[index]) introLines.push(tokens[index] ?? '')
+    index += 1
+  }
+  if (tokens[index] === 'Crafted at' && tokens[index + 1]) {
+    station = tokens[index + 1] ?? null
+    index += 2
+  }
+  if (tokens[index] === 'Materials') index += 1
+  while (index < tokens.length) {
+    const token = tokens[index] ?? ''
+    if (token === 'Any') {
+      const qty = tokens[index + 1] ?? ''
+      const group = tokens[index + 2] ?? ''
+      const options = tokens[index + 3] ?? ''
+      alternativeGroups.push(
+        options
+          ? `Any ${qty} × ${group}: ${options}`
+          : `Any ${qty} × ${group}`,
+      )
+      index += 4
+      continue
+    }
+    const qty = token
+    const name = tokens[index + 1] ?? ''
+    if (/^\d+$/.test(qty) && name) {
+      materials.push(`${qty} × ${name}`)
+      index += 2
+      continue
+    }
+    if (
+      (token === 'Required to Learn' || token === 'Required Blueprint' || token === 'Crafting Station') &&
+      name &&
+      !/^\d+$/.test(name)
+    ) {
+      introLines.push(`${token}: ${name}`)
+      index += 2
+      continue
+    }
+    if (token) introLines.push(token)
+    index += 1
+  }
+  return { introLines, station, materials, alternativeGroups }
+}
+
+/** Table-style blocks (name / xQty / — columns). */
+export function presentCraftingTableView(tokens: string[]): CraftingRecipeView {
+  const introLines: string[] = []
+  const materials: string[] = []
+  const alternativeGroups: string[] = []
+  let station: string | null = null
+  let index = 0
+  while (index < tokens.length && tokens[index] !== 'Materials') {
+    const token = tokens[index] ?? ''
+    if (token && token !== 'Qty' && token !== 'Alternatives') introLines.push(token)
+    index += 1
+  }
+  if (tokens[index] === 'Materials') index += 1
+  while (tokens[index] === 'Qty' || tokens[index] === 'Alternatives') index += 1
+  while (index < tokens.length) {
+    const name = tokens[index] ?? ''
+    const qty = tokens[index + 1] ?? ''
+    const dash = tokens[index + 2] ?? ''
+    if (name && /^x\d+$/i.test(qty) && dash === '—') {
+      materials.push(`${qty.slice(1)} × ${name}`)
+      index += 3
+      continue
+    }
+    if (/^x\d+$/i.test(name) && tokens[index - 1]) {
+      materials.push(`${name.slice(1)} × ${tokens[index - 1]}`)
+      index += 1
+      continue
+    }
+    if (name === 'Cooking Griddle' || name === 'Grindstone' || /Griddle|Smith|Plate/i.test(name)) {
+      station = name
+      index += 1
+      continue
+    }
+    if (name && name !== '—') introLines.push(name)
+    index += 1
+  }
+  return { introLines, station, materials, alternativeGroups }
+}
+
+/** Secondary catalog blocks titled "Crafting" (materials with x10 quantities, station list). */
+export function presentCraftingGuideView(tokens: string[]): CraftingRecipeView {
+  const introLines: string[] = []
+  const materials: string[] = []
+  const alternativeGroups: string[] = []
+  let station: string | null = null
+  let index = 0
+  while (index < tokens.length && tokens[index] !== 'Materials') {
+    const left = tokens[index] ?? ''
+    const right = tokens[index + 1] ?? ''
+    if (left === 'Required Blueprint' && right) {
+      introLines.push(`${left}: ${right}`)
+      index += 2
+      continue
+    }
+    if (left) introLines.push(left)
+    index += 1
+  }
+  if (tokens[index] === 'Materials') index += 1
+  while (index < tokens.length) {
+    const token = tokens[index] ?? ''
+    const next = tokens[index + 1] ?? ''
+    if (token === 'Crafting Station') {
+      station = next || station
+      index += 2
+      continue
+    }
+    if (/^x\d+$/i.test(next) && token) {
+      materials.push(`${next.slice(1)} × ${token}`)
+      index += 2
+      continue
+    }
+    if (/^\d+\s+locations?$/i.test(token)) {
+      introLines.push(token)
+      index += 1
+      continue
+    }
+    if (token) introLines.push(token)
+    index += 1
+  }
+  return { introLines, station, materials, alternativeGroups }
+}

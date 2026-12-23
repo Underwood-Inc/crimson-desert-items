@@ -725,9 +725,23 @@
     grid-template-columns: 1fr;
   }
 
+  .craft-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    max-height: calc(100vh - 200px);
+  }
+
+  .craft-list {
+    max-height: min(42vh, 420px);
+    border-bottom: 1px solid var(--border);
+  }
+
   .craft-detail {
     border-left: 0;
-    border-top: 1px solid var(--border);
+    border-top: 0;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
   }
 }
 
@@ -738,9 +752,18 @@
 
   .craft-list-head,
   .craft-row {
-    gap: 6px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
+    gap: 4px;
+    padding: 6px 6px;
+    font-size: 0.68rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.6fr);
+  }
+
+  .craft-list-head span:nth-child(n + 2),
+  .craft-row span:nth-child(n + 2),
+  .craft-list-head button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.65rem;
   }
 
   .craft-controls {
@@ -2220,6 +2243,81 @@ body.is-dragging-tooltip {
   border-radius: 4px;
   padding: 3px 7px;
   font-size: 0.76rem;
+}
+
+.refine-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  flex-wrap: wrap;
+}
+
+.refine-stat-label {
+  color: var(--text-muted);
+}
+
+.refine-stat-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.refine-stat-value .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.section-vendor-list {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.section-vendor-row {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-dark);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.section-vendor-place {
+  color: var(--text-secondary);
+}
+
+.section-vendor-place strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.section-vendor-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em 0.5em;
+  margin-top: 4px;
+  font-size: 0.78rem;
+}
+
+.section-price-kind {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.section-vendor-price .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: 1.2;
 }
 
 .refine-stat b {

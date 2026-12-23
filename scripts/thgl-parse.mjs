@@ -1,0 +1,109 @@
+/** @typedef {{ vendorName: string, copper: number, href: string, text: string }} ThglVendorQuote */
+/** @typedef {{ name: string, href: string, category: string, priceCopper: number | null, vendors: ThglVendorQuote[] }} ThglItemPrices */
+
+const COPPER_RE = /(\d[\d,]*)\s*Copper/i
+const SILVER_RE = /(\d+(?:\.\d+)?)\s*Silver/i
+
+/**
+ * @param {string} text
+ */
+export function parseVendorLinkText(text) {
+  const normalized = text.replace(/\s+/g, ' ').trim()
+  const silver = normalized.match(SILVER_RE)
+  if (silver) {
+    const amount = Number(silver[1].replaceAll(',', ''))
+    if (Number.isFinite(amount)) {
+      const vendorName = normalized.slice(0, silver.index).replace(/\s*·.*$/, '').trim()
+      return {
+        copper: Math.round(amount * 100),
+        currency: 'silver',
+        amountText: silver[1],
+        vendorName,
+      }
+    }
+  }
+  const copperMatches = [...normalized.matchAll(/(\d[\d,]*)\s*Copper/gi)]
+  if (copperMatches.length === 0) return null
+  const last = copperMatches[copperMatches.length - 1]
+  const amount = Number(last[1].replaceAll(',', ''))
+  if (!Number.isFinite(amount)) return null
+  const vendorName = normalized
+    .slice(0, last.index)
+    .replace(/\s*·.*$/, '')
+    .trim()
+  return { copper: amount, currency: 'copper', amountText: last[1], vendorName }
+}
+
+/**
+ * @param {string} bodyText
+ */
+export function parsePriceLine(bodyText) {
+  const lines = bodyText.split('\n').map((l) => l.trim()).filter(Boolean)
+  const idx = lines.indexOf('PRICE')
+  if (idx < 0 || !lines[idx + 1]) return null
+  const raw = lines[idx + 1].replaceAll(',', '')
+  if (!/^\d+(?:\.\d+)?$/.test(raw)) return null
+  const value = Number(raw)
+  if (!Number.isFinite(value)) return null
+  if (raw.includes('.')) return { copper: Math.round(value * 100), amountText: raw, currency: 'silver' }
+  return { copper: value, amountText: raw, currency: 'copper' }
+}
+
+/**
+ * @param {{ name: string, href: string, category: string, bodyText: string, vendorLinkTexts: { href: string, text: string }[] }} input
+ * @returns {ThglItemPrices}
+ */
+export function parseThglItemPage(input) {
+  const price = parsePriceLine(input.bodyText)
+  /** @type {ThglVendorQuote[]} */
+  const vendors = []
+  const seen = new Set()
+  for (const link of input.vendorLinkTexts) {
+    const parsed = parseVendorLinkText(link.text)
+    if (!parsed) continue
+    const vendorName = parsed.vendorName || link.text.split(/\d/)[0]?.trim() || 'Vendor'
+    const key = `${vendorName}|${parsed.copper}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    vendors.push({
+      vendorName,
+      copper: parsed.copper,
+      href: link.href,
+      text: link.text,
+    })
+  }
+  return {
+    name: input.name,
+    href: input.href,
+    category: input.category,
+    priceCopper: price?.copper ?? null,
+    vendors,
+  }
+}
+
+/**
+ * @param {ThglItemPrices} item
+ * @param {{ craftableOutput: boolean, cannotSell: boolean }} flags
+ */
+export function inferSellCopper(item, flags) {
+  if (flags.cannotSell || item.priceCopper == null) return null
+  const vendorCoppers = item.vendors.map((v) => v.copper)
+  if (vendorCoppers.length === 0) return item.priceCopper
+  const minV = Math.min(...vendorCoppers)
+  const maxV = Math.max(...vendorCoppers)
+  const price = item.priceCopper
+  if (flags.craftableOutput) return price
+  if (
+    !flags.craftableOutput &&
+    price === minV &&
+    minV === maxV &&
+    price >= 10_000
+  ) {
+    return null
+  }
+  if (price < minV) return price
+  if (price <= maxV && price >= minV) return price
+  if (price === minV && minV === maxV && price >= 500_000) return null
+  if (price > maxV && vendorCoppers.every((v) => v === price)) return null
+  return null
+}

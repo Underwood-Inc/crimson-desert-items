@@ -19,6 +19,8 @@ import {
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 
+const CRAFTING_SECTION_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
+
 export interface MetricCue {
   mark: string
   tone: 'up' | 'down' | 'same' | 'mixed'
@@ -399,24 +401,24 @@ export function CatalogDetail({
     })
   }
 
-  if (item.craftingAlternatives.length > 0) {
+  const hasCraftingRecipeSection = item.sections.some((entry) =>
+    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
+  )
+  if (item.craftingAlternatives.length > 0 && !hasCraftingRecipeSection) {
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.craftingAlternatives,
       node: (
         <>
           <h3>{CATALOG_COPY.craftingAlternatives}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={item.craftingAlternatives.flatMap((entry) => [
-              ...(entry.label ? [{ label: entry.label, value: '' }] : []),
-              ...(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).map((name) => ({
-                label: name,
-                value: '',
-              })),
-            ])}
-            lines={[]}
-          />
+          <div className="tooltip-notes">
+            {item.craftingAlternatives.map((entry) => (
+              <p className="tooltip-note" key={entry.label || entry.text}>
+                {entry.label ? `${entry.label}: ` : ''}
+                {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
+              </p>
+            ))}
+          </div>
         </>
       ),
     })
