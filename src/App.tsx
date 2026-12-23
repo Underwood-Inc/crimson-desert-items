@@ -189,11 +189,13 @@ export default function App() {
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
       loadDetail={(itemId) => catalog.getItemDetail(itemId)}
-      renderDetail={(item) => (
+      renderDetail={(item, view) => (
         <CatalogDetail
           item={item}
           metricsByKey={metricsByKey}
           categoryImageUrl={iconUrl(categoryImages[item.category] ?? null)}
+          refinementScrub={Boolean(view?.scrubbable)}
+          materialIcon={(name) => catalog.iconForName(name)}
         />
       )}
       renderCompare={(items, close) => (
@@ -204,6 +206,7 @@ export default function App() {
           metricsByKey={metricsByKey}
           categoryImages={categoryImages}
           metricScales={metricScales}
+          materialIcon={(name) => catalog.iconForName(name)}
           onClose={close}
         />
       )}

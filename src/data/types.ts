@@ -89,10 +89,23 @@ export interface RestoredDescription {
   text: string
 }
 
+export interface RestoredTableRow {
+  rowClass: string | null
+  cells: string[]
+}
+
+export interface RestoredTable {
+  headers: string[]
+  rows: RestoredTableRow[]
+}
+
 export interface RestoredSection {
   collection: string
   title: string
   lines: string[]
+  lineTokens: string[]
+  tables: RestoredTable[]
+  links: string[]
 }
 
 export interface RestoredWalkthrough {

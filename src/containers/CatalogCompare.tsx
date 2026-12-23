@@ -16,6 +16,7 @@ interface CatalogCompareProps {
   metricsByKey: Map<string, MetricDefinition>
   categoryImages: Record<string, string | null>
   metricScales: Record<string, { max: number | null }>
+  materialIcon?: (name: string) => string | null
   onClose: () => void
 }
 
@@ -26,9 +27,11 @@ export function CatalogCompare({
   metricsByKey,
   categoryImages,
   metricScales,
+  materialIcon,
   onClose,
 }: CatalogCompareProps) {
   const [mode, setMode] = useState<'cards' | 'diff'>('cards')
+  const [refinementLevel, setRefinementLevel] = useState(10)
   const model = buildMetricComparison(items, metricsByKey, activeId)
   const radar = buildRadarComparison(items, metricsByKey, metricScales)
   const scaleText =
@@ -90,6 +93,10 @@ export function CatalogCompare({
                     metricsByKey={metricsByKey}
                     categoryImageUrl={iconUrl(categoryImages[item.category] ?? null)}
                     metricCues={metricCues}
+                    refinementScrub
+                    refinementLevel={refinementLevel}
+                    onRefinementLevelChange={setRefinementLevel}
+                    materialIcon={materialIcon}
                   />
                 </article>
               )

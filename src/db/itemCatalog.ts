@@ -98,6 +98,59 @@ function parseStoredLines(value: string | null): string[] {
   }
 }
 
+function parseStoredTokens(value: string | null): string[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value) as unknown
+    if (!Array.isArray(parsed)) return parseStoredLines(value)
+    return parsed.map((entry) => (entry == null ? '' : String(entry))).filter((entry) => entry.trim() !== '')
+  } catch {
+    return [value]
+  }
+}
+
+function parseStoredTables(value: string | null): Array<{ headers: string[]; rows: Array<{ rowClass: string | null; cells: string[] }> }> {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((entry) => {
+      if (!entry || typeof entry !== 'object') return []
+      const record = entry as { headers?: unknown; rows?: unknown }
+      const headers = Array.isArray(record.headers) ? record.headers.map((cell) => (cell == null ? '' : String(cell))) : []
+      const rows = Array.isArray(record.rows)
+        ? record.rows.flatMap((row) => {
+            if (!row || typeof row !== 'object') return []
+            const item = row as { rowClass?: unknown; cells?: unknown }
+            const cells = Array.isArray(item.cells) ? item.cells.map((cell) => (cell == null ? '' : String(cell))) : []
+            return [{ rowClass: item.rowClass == null ? null : String(item.rowClass), cells }]
+          })
+        : []
+      return [{ headers, rows }]
+    })
+  } catch {
+    return []
+  }
+}
+
+function parseStoredLinks(value: string | null): string[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value) as unknown
+    if (!Array.isArray(parsed)) return parseStoredLines(value)
+    return parsed.flatMap((entry) => {
+      if (typeof entry === 'string') return entry.trim() ? [entry] : []
+      if (entry && typeof entry === 'object' && 'text' in entry) {
+        const text = String((entry as { text: unknown }).text ?? '').trim()
+        return text ? [text] : []
+      }
+      return []
+    })
+  } catch {
+    return []
+  }
+}
+
 function metricColumn(source: ItemQuery['valueSource']): 'base_value' | 'max_value' {
   return source === 'base' ? 'base_value' : 'max_value'
 }
@@ -124,6 +177,14 @@ export class ItemCatalog {
       throw new Error(`Item count mismatch: expected ${itemCount}, found ${actual?.n ?? 0}.`)
     }
     return { schemaVersion, itemCount }
+  }
+
+  iconForName(name: string): string | null {
+    const row = this.db.get<{ icon: string | null }>(
+      `SELECT icon FROM items WHERE name = ? AND icon IS NOT NULL AND icon != '' LIMIT 1`,
+      [name],
+    )
+    return row?.icon ?? null
   }
 
   listCategories(): string[] {
@@ -683,6 +744,9 @@ export class ItemCatalog {
           ...parseStoredLines(row.tables_json),
           ...parseStoredLines(row.links_json),
         ]),
+        lineTokens: parseStoredTokens(row.lines_json),
+        tables: parseStoredTables(row.tables_json),
+        links: parseStoredLinks(row.links_json),
       }))
   }
 

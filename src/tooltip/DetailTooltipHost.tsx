@@ -52,7 +52,7 @@ export function useDetailTooltip(): DetailTooltipContextValue {
 
 interface DetailTooltipHostProps<T> {
   loadDetail: (id: string) => T | null
-  renderDetail: (detail: T) => ReactNode
+  renderDetail: (detail: T, view?: { scrubbable: boolean }) => ReactNode
   renderCompare?: (details: T[], close: () => void) => ReactNode
   loadingText: string
   pinLabel: string
@@ -137,6 +137,7 @@ export function DetailTooltipHost<T>({
   const [compareOpen, setCompareOpen] = useState(false)
   const [pinNotice, setPinNotice] = useState<string | null>(null)
   const [hoverCoords, setHoverCoords] = useState({ top: 8, left: 8, ready: false })
+  const [altFrozen, setAltFrozen] = useState(false)
   const hoverRef = useRef<HTMLDivElement>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const switchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -148,6 +149,10 @@ export function DetailTooltipHost<T>({
   const exitPoint = useRef<Point | null>(null)
   const pointer = useRef<Point>({ x: 0, y: 0 })
   const followCursor = useRef(true)
+  const altHeld = useRef(false)
+  const altKeys = useRef({ left: false, right: false, generic: false })
+  const hoverElement = useRef<HTMLElement | null>(null)
+  const deferredHover = useRef<{ id: string; element: HTMLElement } | null>(null)
   const detailCache = useRef(new Map<string, T | null>())
   const pinCount = useRef(0)
   const dragState = useRef<{
@@ -181,7 +186,9 @@ export function DetailTooltipHost<T>({
 
   const scheduleHide = useCallback(() => {
     clearHide()
+    if (altHeld.current) return
     hideTimer.current = setTimeout(() => {
+      if (altHeld.current) return
       if (pointerTravelingToTooltip()) return
       if (!hoveringTooltip.current && !hoveringTrigger.current) {
         pendingSwitch.current = null
@@ -209,6 +216,7 @@ export function DetailTooltipHost<T>({
       clearSwitch()
       pendingSwitch.current = null
       hoverIdRef.current = id
+      hoverElement.current = element
       followCursor.current = follow
       setHover({
         id,
@@ -222,6 +230,7 @@ export function DetailTooltipHost<T>({
   const commitPendingSwitch = useCallback(() => {
     const pending = pendingSwitch.current
     if (!pending || hoveringTooltip.current) return
+    if (altHeld.current) return
     if (pointerTravelingToTooltip()) return
     if (!hoveringTrigger.current) return
     openHover(pending.id, pending.element, true)
@@ -306,8 +315,17 @@ export function DetailTooltipHost<T>({
         return pinned.map((entry) => entry.id)
       },
       showFromPointer: (id, element) => {
+        if (altHeld.current && hoverIdRef.current) {
+          followCursor.current = false
+          clearHide()
+          clearSwitch()
+          pendingSwitch.current = null
+          if (hoverIdRef.current !== id) deferredHover.current = { id, element }
+          return
+        }
+        deferredHover.current = null
         hoveringTrigger.current = true
-        followCursor.current = true
+        followCursor.current = !altHeld.current
         if (hoverIdRef.current && hoverIdRef.current !== id) {
           clearHide()
           clearSwitch()
@@ -317,13 +335,18 @@ export function DetailTooltipHost<T>({
           }, 120)
           return
         }
-        openHover(id, element, true)
+        openHover(id, element, !altHeld.current)
       },
       hideFromPointer: () => {
         hoveringTrigger.current = false
-        followCursor.current = false
         exitPoint.current = { ...pointer.current }
         clearSwitch()
+        if (altHeld.current) {
+          followCursor.current = false
+          clearHide()
+          return
+        }
+        followCursor.current = false
         if (pendingSwitch.current && pointerTravelingToTooltip()) {
           clearHide()
           return
@@ -366,9 +389,17 @@ export function DetailTooltipHost<T>({
         setHover(null)
       },
       showFromFocus: (id, element) => {
+        if (altHeld.current && hoverIdRef.current) {
+          clearHide()
+          return
+        }
         openHover(id, element, false)
       },
       hideFromFocus: () => {
+        if (altHeld.current) {
+          clearHide()
+          return
+        }
         scheduleHide()
       },
     }),
@@ -376,17 +407,95 @@ export function DetailTooltipHost<T>({
   )
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+    const altIsHeld = () => altKeys.current.left || altKeys.current.right || altKeys.current.generic
+
+    const freezeShownTooltip = () => {
+      altHeld.current = true
+      setAltFrozen(true)
+      if (!hoverIdRef.current) return
+      followCursor.current = false
+      pendingSwitch.current = null
+      clearSwitch()
+      clearHide()
+    }
+
+    const pointerInside = (element: HTMLElement | null) => {
+      if (!element) return false
+      return pointInRect(pointer.current, element.getBoundingClientRect(), 0)
+    }
+
+    const releaseAltHold = () => {
+      if (!altHeld.current) return
+      altHeld.current = false
+      setAltFrozen(false)
+      const deferred = deferredHover.current
+      deferredHover.current = null
+      if (deferred && pointerInside(deferred.element)) {
+        hoveringTrigger.current = true
+        openHover(deferred.id, deferred.element, true)
+        return
+      }
+      if (!hoverIdRef.current) return
+      if (hoveringTrigger.current || pointerInside(hoverElement.current)) {
+        hoveringTrigger.current = true
+        followCursor.current = true
+        const tip = hoverRef.current?.getBoundingClientRect()
+        if (!tip || !hover) return
+        const placed = placeFollowCursor({
+          cursorX: pointer.current.x,
+          cursorY: pointer.current.y,
+          width: tip.width,
+          height: tip.height,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          avoid: hover.anchor,
+        })
+        setHoverCoords({ top: placed.top, left: placed.left, ready: true })
+        return
+      }
+      if (hoveringTooltip.current) {
+        followCursor.current = false
+        clearHide()
+        return
+      }
+      scheduleHide()
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         pendingSwitch.current = null
         hoverIdRef.current = null
         setHover(null)
         setCompareOpen(false)
         setPinNotice(null)
+        return
       }
+      if (event.key !== 'Alt' && event.code !== 'AltLeft' && event.code !== 'AltRight') return
+      if (event.code === 'AltRight') altKeys.current.right = true
+      else if (event.code === 'AltLeft') altKeys.current.left = true
+      else altKeys.current.generic = true
+      freezeShownTooltip()
     }
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== 'Alt' && event.code !== 'AltLeft' && event.code !== 'AltRight') return
+      if (event.code === 'AltRight') altKeys.current.right = false
+      else if (event.code === 'AltLeft') altKeys.current.left = false
+      else altKeys.current.generic = false
+      if (!altIsHeld()) releaseAltHold()
+    }
+
+    const onWindowBlur = () => {
+      altKeys.current = { left: false, right: false, generic: false }
+      releaseAltHold()
+    }
+
     const onPointerMove = (event: PointerEvent | MouseEvent) => {
       pointer.current = { x: event.clientX, y: event.clientY }
+      if (altHeld.current && !event.altKey) {
+        altKeys.current = { left: false, right: false, generic: false }
+        releaseAltHold()
+      }
       if (dragState.current) {
         event.preventDefault()
         const drag = dragState.current
@@ -403,10 +512,11 @@ export function DetailTooltipHost<T>({
           }),
         )
       }
-      if (followCursor.current && hoverIdRef.current && !hoveringTooltip.current) {
+      if (!altHeld.current && followCursor.current && hoverIdRef.current && !hoveringTooltip.current) {
         if (followFrame.current == null) {
           followFrame.current = window.requestAnimationFrame(() => {
             followFrame.current = null
+            if (altHeld.current || !followCursor.current) return
             const tip = hoverRef.current?.getBoundingClientRect()
             if (!tip || !hover) return
             const placed = placeFollowCursor({
@@ -434,17 +544,21 @@ export function DetailTooltipHost<T>({
       document.body.classList.remove('is-dragging-tooltip')
       window.getSelection()?.removeAllRanges()
     }
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', onWindowBlur)
     window.addEventListener('pointermove', onPointerMove)
     window.addEventListener('mousemove', onPointerMove)
     window.addEventListener('pointerup', onPointerUp)
     return () => {
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', onWindowBlur)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('mousemove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
     }
-  }, [commitPendingSwitch, hover])
+  }, [commitPendingSwitch, hover, openHover, scheduleHide])
 
   useLayoutEffect(() => {
     if (!hover || !hoverRef.current) return
@@ -453,7 +567,7 @@ export function DetailTooltipHost<T>({
     const available = Math.max(spaceBelow, spaceAbove, 240)
     hoverRef.current.style.maxHeight = `${Math.min(available, window.innerHeight - 16)}px`
     const tip = hoverRef.current.getBoundingClientRect()
-    const placed = followCursor.current
+    const placed = followCursor.current && !altHeld.current
       ? placeFollowCursor({
           cursorX: pointer.current.x,
           cursorY: pointer.current.y,
@@ -534,7 +648,7 @@ export function DetailTooltipHost<T>({
             onCompareToggle={() => setCompareOpen((open) => !open)}
             onDragPointerDown={(event) => startDrag(entry.key, event)}
           >
-            {entry.detail ? renderDetail(entry.detail) : <p>{loadingText}</p>}
+            {entry.detail ? renderDetail(entry.detail, { scrubbable: true }) : <p>{loadingText}</p>}
           </FloatingPanel>,
           document.body,
         )
@@ -574,11 +688,15 @@ export function DetailTooltipHost<T>({
               }}
               onPointerLeave={() => {
                 hoveringTooltip.current = false
+                if (altHeld.current) {
+                  clearHide()
+                  return
+                }
                 scheduleHide()
               }}
               onPinToggle={pinHover}
             >
-              {hover.detail ? renderDetail(hover.detail) : <p>{loadingText}</p>}
+              {hover.detail ? renderDetail(hover.detail, { scrubbable: altFrozen }) : <p>{loadingText}</p>}
             </FloatingPanel>,
             document.body,
           )

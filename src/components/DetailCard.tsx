@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface DetailTableCell {
@@ -26,7 +27,13 @@ export interface DetailTextSection {
   text: string
 }
 
-export type DetailSection = DetailTableSection | DetailListSection | DetailTextSection
+export interface DetailNodeSection {
+  kind: 'node'
+  title: string
+  node: ReactNode
+}
+
+export type DetailSection = DetailTableSection | DetailListSection | DetailTextSection | DetailNodeSection
 
 export interface DetailMetaLine {
   text: string
@@ -81,7 +88,7 @@ export function DetailCard({
       </header>
       {sections.map((section, sectionIndex) => (
         <section className="tooltip-section" key={`${section.title}-${sectionIndex}`}>
-          <h3>{section.title}</h3>
+          {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
           {section.kind === 'text' ? <p>{section.text}</p> : null}
           {section.kind === 'list' ? (
             <ul>
