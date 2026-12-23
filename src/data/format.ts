@@ -38,6 +38,18 @@ export function slotLabel(item: { category: string; subcategory: string | null }
   return item.subcategory ?? categoryLabel(item.category)
 }
 
+export function itemTypeLabel(tier: string | null): string {
+  return tier && tier.trim() ? tier : 'No tier'
+}
+
+export function slotGroupKey(subcategory: string | null): string {
+  return subcategory && subcategory.trim() ? subcategory : ''
+}
+
+export function slotGroupLabel(subcategory: string | null): string {
+  return subcategory && subcategory.trim() ? subcategory : 'No slot'
+}
+
 export function rarityClass(rarity: string | null): string {
   if (!rarity) return 'rarity-none'
   return `rarity-${rarity.toLowerCase()}`
@@ -99,6 +111,18 @@ export function stripCommentary(text: string): string {
   return text.replace(COMMENTARY_PATTERN, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim()
 }
 
+const SPECIFIC_LOCATION =
+  /\b(zone|landmark|coordinates?|map reference|nearest)\b|\b-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\b/i
+
+export function withUnconfirmedSpot(text: string): string {
+  const trimmed = text.trim()
+  if (!trimmed) return 'The exact spot is unconfirmed.'
+  if (/exact spot is unconfirmed/i.test(trimmed)) return trimmed
+  if (SPECIFIC_LOCATION.test(trimmed)) return trimmed.endsWith('.') ? trimmed : `${trimmed}.`
+  const base = trimmed.endsWith('.') ? trimmed : `${trimmed}.`
+  return `${base} The exact spot is unconfirmed.`
+}
+
 export function acquisitionLines(acquisition: Acquisition): string[] {
   switch (acquisition.type) {
     case 'crafting': {
@@ -130,16 +154,24 @@ export function acquisitionLines(acquisition: Acquisition): string[] {
         : ['Quest reward.']
     }
     case 'world_location': {
+      const summary = acquisition.summary.trim()
+      if (summary) return [withUnconfirmedSpot(summary)]
       const locations = acquisition.locations ?? []
-      return locations.length > 0
-        ? [`Found at ${locations.join(', ')}.`]
-        : ['Found in the world.']
+      return [
+        withUnconfirmedSpot(
+          locations.length > 0 ? `Found at ${locations.join(', ')}.` : 'Found in the world.',
+        ),
+      ]
     }
     case 'world_object': {
+      const summary = acquisition.summary.trim()
+      if (summary) return [withUnconfirmedSpot(summary)]
       const objects = acquisition.objects ?? []
-      return objects.length > 0
-        ? [`Found on ${objects.join(', ')}.`]
-        : ['Found on a world object.']
+      return [
+        withUnconfirmedSpot(
+          objects.length > 0 ? `Found in ${objects.join(', ')}.` : 'Found on a world object.',
+        ),
+      ]
     }
     case 'container': {
       const containers = acquisition.containers ?? []

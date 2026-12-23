@@ -1,4 +1,4 @@
-import { categoryLabel, slotLabel } from '../data/format.ts'
+import { categoryLabel, itemTypeLabel, slotLabel } from '../data/format.ts'
 import type {
   Acquisition,
   ItemQuery,
@@ -6,7 +6,9 @@ import type {
   ListItem,
   MetricDefinition,
   MetricUnit,
+  MetricValue,
 } from '../data/types.ts'
+import { COLUMN_SORT_KEYS } from '../data/types.ts'
 import { buildSearchClause } from './searchSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 
@@ -28,6 +30,10 @@ interface ItemRow {
   metric_base: number | null
   metric_max: number | null
   usable_by: string | null
+  acquisition_status: string | null
+  location_text: string | null
+  acquisition_text: string | null
+  taming_method: string | null
 }
 
 function asNullableNumber(value: SqlValue | undefined): number | null {
@@ -35,9 +41,61 @@ function asNullableNumber(value: SqlValue | undefined): number | null {
   return typeof value === 'number' ? value : Number(value)
 }
 
+function uniqueLines(lines: string[]): string[] {
+  const seen = new Set<string>()
+  const unique: string[] = []
+  for (const line of lines) {
+    const text = line.trim()
+    if (!text || seen.has(text)) continue
+    seen.add(text)
+    unique.push(text)
+  }
+  return unique
+}
+
 function splitCsv(value: string | null): string[] {
   if (!value) return []
   return value.split(',').map((part) => part.trim()).filter(Boolean)
+}
+
+function storedText(value: unknown): string[] {
+  if (value == null || value === '') return []
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return [String(value)]
+  }
+  if (Array.isArray(value)) {
+    if (value.every((entry) => entry == null || typeof entry !== 'object')) {
+      const line = value.map((entry) => (entry == null ? '' : String(entry))).join(' ').trim()
+      return line ? [line] : []
+    }
+    return value.flatMap((entry) => storedText(entry))
+  }
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    if (Array.isArray(record.rows)) {
+      const headers = Array.isArray(record.headers)
+        ? [record.headers.map((cell) => (cell == null ? '' : String(cell))).join(' ').trim()].filter(Boolean)
+        : []
+      return [...headers, ...record.rows.flatMap((row) => storedText(row))]
+    }
+    if (Array.isArray(record.cells)) {
+      return storedText(record.cells)
+    }
+    if (typeof record.text === 'string' && record.text.trim()) {
+      return [record.text]
+    }
+    return Object.values(record).flatMap((entry) => storedText(entry))
+  }
+  return []
+}
+
+function parseStoredLines(value: string | null): string[] {
+  if (!value) return []
+  try {
+    return storedText(JSON.parse(value) as unknown)
+  } catch {
+    return [value]
+  }
 }
 
 function metricColumn(source: ItemQuery['valueSource']): 'base_value' | 'max_value' {
@@ -46,6 +104,8 @@ function metricColumn(source: ItemQuery['valueSource']): 'base_value' | 'max_val
 
 export class ItemCatalog {
   private readonly db: SqlClient
+  private metricKeys: Set<string> | null = null
+  private metricsByItem: Map<string, Record<string, MetricValue>> | null = null
 
   constructor(db: SqlClient) {
     this.db = db
@@ -72,6 +132,101 @@ export class ItemCatalog {
       .map((row) => row.key)
   }
 
+  listCategoryIcons(): Record<string, string | null> {
+    const icons: Record<string, string | null> = {}
+    for (const category of this.listCategories()) {
+      icons[category] = null
+    }
+    const rows = this.db.all<{ category: string; icon: string }>(
+      `SELECT category, icon
+       FROM items
+       WHERE icon IS NOT NULL AND icon != ''
+       ORDER BY category, name`,
+    )
+    for (const row of rows) {
+      if (icons[row.category] == null) {
+        icons[row.category] = row.icon
+      }
+    }
+    return icons
+  }
+
+  listSlotIcons(): Record<string, string | null> {
+    const icons: Record<string, string | null> = {}
+    const rows = this.db.all<{ category: string; subcategory: string | null; icon: string }>(
+      `SELECT category, subcategory, icon
+       FROM items
+       WHERE icon IS NOT NULL AND icon != ''
+       ORDER BY category, subcategory, name`,
+    )
+    for (const row of rows) {
+      const key = `${row.category}\t${row.subcategory ?? ''}`
+      if (icons[key] == null) icons[key] = row.icon
+    }
+    return icons
+  }
+
+  listItemTypeIcons(): Record<string, string | null> {
+    const icons: Record<string, string | null> = {}
+    const rows = this.db.all<{
+      category: string
+      subcategory: string | null
+      tier: string | null
+      icon: string
+    }>(
+      `SELECT category, subcategory, tier, icon
+       FROM items
+       WHERE icon IS NOT NULL AND icon != ''
+       ORDER BY category, subcategory, tier, name`,
+    )
+    for (const row of rows) {
+      const key = `${row.category}\t${row.subcategory ?? ''}\t${row.tier ?? ''}`
+      if (icons[key] == null) icons[key] = row.icon
+    }
+    return icons
+  }
+
+  getPetMountAcquisitionStats(): {
+    rows: number
+    specificSource: number
+    genericTamingOnly: number
+    unknown: number
+    petsSpecific: number
+    mountsSpecific: number
+    petsGeneric: number
+    mountsGeneric: number
+    mountsUnknown: number
+  } {
+    const count = (sql: string) => this.db.get<{ n: number }>(sql)?.n ?? 0
+    return {
+      rows: count('SELECT COUNT(*) AS n FROM pet_mount_acquisition'),
+      specificSource: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'specific_source'`,
+      ),
+      genericTamingOnly: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'generic_taming_only'`,
+      ),
+      unknown: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'unknown'`,
+      ),
+      petsSpecific: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'specific_source' AND category = 'pets'`,
+      ),
+      mountsSpecific: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'specific_source' AND category = 'mounts'`,
+      ),
+      petsGeneric: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'generic_taming_only' AND category = 'pets'`,
+      ),
+      mountsGeneric: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'generic_taming_only' AND category = 'mounts'`,
+      ),
+      mountsUnknown: count(
+        `SELECT COUNT(*) AS n FROM pet_mount_acquisition WHERE acquisition_status = 'unknown' AND category = 'mounts'`,
+      ),
+    }
+  }
+
   listSubcategories(category: string): string[] {
     if (category === 'all') {
       return this.db
@@ -90,6 +245,82 @@ export class ItemCatalog {
         [category],
       )
       .map((row) => row.subcategory)
+  }
+
+  listMetricScales(): Record<string, { max: number | null; rule: 'max_refined' | 'max_present' | 'unscalable' }> {
+    const scales: Record<string, { max: number | null; rule: 'max_refined' | 'max_present' | 'unscalable' }> = {}
+    for (const metric of this.listMetrics()) {
+      scales[metric.key] = { max: null, rule: 'unscalable' }
+    }
+    const rows = this.db.all<{
+      metric_key: string
+      max_refined: number | null
+      max_present: number | null
+      refined_count: number
+    }>(
+      `SELECT
+         metric_key,
+         MAX(max_value) AS max_refined,
+         MAX(base_value) AS max_present,
+         SUM(CASE WHEN max_value IS NOT NULL THEN 1 ELSE 0 END) AS refined_count
+       FROM item_metrics
+       GROUP BY metric_key`,
+    )
+    for (const row of rows) {
+      if (row.refined_count > 0 && row.max_refined != null && row.max_refined > 0) {
+        scales[row.metric_key] = { max: row.max_refined, rule: 'max_refined' }
+      } else if (row.max_present != null && row.max_present > 0) {
+        scales[row.metric_key] = { max: row.max_present, rule: 'max_present' }
+      }
+    }
+    for (const metric of this.listMetrics()) {
+      const scale = scales[metric.key]
+      if (scale?.max === 99999) {
+        const next = this.db.get<{ max: number | null }>(
+          `SELECT MAX(max_value) AS max
+           FROM item_metrics
+           WHERE metric_key = ? AND max_value IS NOT NULL AND max_value <> 99999`,
+          [metric.key],
+        )
+        if (next?.max != null && next.max > 0) {
+          scales[metric.key] = { max: next.max, rule: scale.rule }
+        }
+      }
+    }
+    return scales
+  }
+
+  listCategoryMetricScales(): Record<string, Record<string, { max: number | null; rule: 'max_refined' | 'max_present' | 'unscalable' }>> {
+    const scales: Record<string, Record<string, { max: number | null; rule: 'max_refined' | 'max_present' | 'unscalable' }>> = {}
+    const rows = this.db.all<{
+      category: string
+      metric_key: string
+      max_refined: number | null
+      max_present: number | null
+      refined_count: number
+    }>(
+      `SELECT
+         i.category,
+         im.metric_key,
+         MAX(im.max_value) AS max_refined,
+         MAX(im.base_value) AS max_present,
+         SUM(CASE WHEN im.max_value IS NOT NULL THEN 1 ELSE 0 END) AS refined_count
+       FROM item_metrics im
+       JOIN items i ON i.id = im.item_id
+       GROUP BY i.category, im.metric_key`,
+    )
+    for (const row of rows) {
+      const categoryScales = scales[row.category] ?? {}
+      if (row.refined_count > 0 && row.max_refined != null && row.max_refined > 0) {
+        categoryScales[row.metric_key] = { max: row.max_refined, rule: 'max_refined' }
+      } else if (row.max_present != null && row.max_present > 0) {
+        categoryScales[row.metric_key] = { max: row.max_present, rule: 'max_present' }
+      } else {
+        categoryScales[row.metric_key] = { max: null, rule: 'unscalable' }
+      }
+      scales[row.category] = categoryScales
+    }
+    return scales
   }
 
   listMetrics(): MetricDefinition[] {
@@ -152,6 +383,10 @@ export class ItemCatalog {
     if (query.dlc === 'base') where.push('i.is_dlc = 0')
     if (query.quest === 'quest') where.push('i.is_quest_reward = 1')
     if (query.quest === 'other') where.push('i.is_quest_reward = 0')
+    if (query.acquisitionStatus !== 'all') {
+      where.push('p.acquisition_status = ?')
+      params.push(query.acquisitionStatus)
+    }
 
     const search = buildSearchClause(query.search)
     if (search) {
@@ -167,7 +402,8 @@ export class ItemCatalog {
     }
 
     const joinType = query.bestInSlot ? 'INNER' : 'LEFT'
-    const order = this.buildOrderBy(query, valueColumn)
+    const joinMetric = this.sortMetricKey(query)
+    const order = this.buildOrderBy(query, valueColumn, joinMetric)
     const sql = `
       SELECT
         i.id,
@@ -194,15 +430,21 @@ export class ItemCatalog {
               ELSE 4
             END
           )
-        ) AS usable_by
+        ) AS usable_by,
+        p.acquisition_status,
+        p.location_text,
+        p.acquisition_text,
+        p.taming_method
       FROM items i
+      LEFT JOIN pet_mount_acquisition p ON p.item_id = i.id
       ${joinType} JOIN item_metrics m
         ON m.item_id = i.id AND m.metric_key = ?
       ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
       ${order}
     `
 
-    const rows = this.db.all<ItemRow>(sql, [selectedMetric, ...params])
+    const rows = this.db.all<ItemRow>(sql, [joinMetric, ...params])
+    const metricsByItem = this.loadMetricsByItem()
     return rows.map((row) => ({
       id: row.id,
       name: row.name,
@@ -216,8 +458,18 @@ export class ItemCatalog {
       isQuestReward: Boolean(row.is_quest_reward),
       metricBase: asNullableNumber(row.metric_base),
       metricMax: asNullableNumber(row.metric_max),
+      metrics: metricsByItem.get(row.id) ?? {},
       categoryLabel: categoryLabel(row.category),
       slotLabel: slotLabel(row),
+      itemTypeLabel: itemTypeLabel(row.tier),
+      petMountAcquisition: row.acquisition_status
+        ? {
+            status: row.acquisition_status,
+            locationText: row.location_text,
+            acquisitionText: row.acquisition_text,
+            tamingMethod: row.taming_method,
+          }
+        : null,
     }))
   }
 
@@ -230,10 +482,19 @@ export class ItemCatalog {
       rarity: string | null
       tier: string | null
       summary: string | null
+      description: string | null
       icon: string | null
       is_dlc: number
       is_quest_reward: number
       abyss_sockets: number | null
+      cannot_sell: number
+      destroyed_on_break: number
+      has_dlc_chip: number
+      is_new_in_dlc: number
+      buy_price: string | null
+      sell_price: string | null
+      source_label: string | null
+      variant_of: string | null
     }>('SELECT * FROM items WHERE id = ?', [itemId])
     if (!item) return null
 
@@ -328,6 +589,8 @@ export class ItemCatalog {
       tier: item.tier,
       usableBy,
       summary: item.summary ?? '',
+      description: item.description ?? '',
+      descriptions: this.readDescriptions(itemId),
       icon: item.icon,
       metrics,
       effects,
@@ -337,11 +600,156 @@ export class ItemCatalog {
           : { sockets: item.abyss_sockets, preSlotted },
       refinement,
       acquisition,
+      buyPrice: item.buy_price,
+      sellPrice: item.sell_price,
+      sourceLabel: item.source_label,
+      variantOf: item.variant_of,
+      sections: this.readSections(itemId),
+      walkthroughs: this.readWalkthroughs(itemId),
+      mapPoints: this.readMapPoints(itemId),
+      vendorLines: this.readLineTable('item_vendors_full', itemId),
+      questLines: this.readLineTable('item_quest_rewards_full', itemId),
+      craftingAlternatives: this.readCraftingAlternatives(itemId),
+      refinementAlternatives: this.readRefinementAlternatives(itemId),
+      petMountAcquisition: this.readPetMountAcquisition(itemId),
       flags: {
         isDlc: Boolean(item.is_dlc),
         isQuestReward: Boolean(item.is_quest_reward),
+        cannotSell: Boolean(item.cannot_sell),
+        destroyedOnBreak: Boolean(item.destroyed_on_break),
+        hasDlcChip: Boolean(item.has_dlc_chip),
+        isNewInDlc: Boolean(item.is_new_in_dlc),
       },
     }
+  }
+
+  private readPetMountAcquisition(itemId: string) {
+    const row = this.db.get<{
+      acquisition_status: string
+      location_text: string | null
+      acquisition_text: string | null
+      taming_method: string | null
+    }>(
+      `SELECT acquisition_status, location_text, acquisition_text, taming_method
+       FROM pet_mount_acquisition
+       WHERE item_id = ?`,
+      [itemId],
+    )
+    if (!row) return null
+    return {
+      status: row.acquisition_status,
+      locationText: row.location_text,
+      acquisitionText: row.acquisition_text,
+      tamingMethod: row.taming_method,
+    }
+  }
+
+  private readDescriptions(itemId: string) {
+    return this.db
+      .all<{ collection: string; slug: string; description: string }>(
+        `SELECT collection, slug, description
+         FROM item_descriptions
+         WHERE item_id = ?
+         ORDER BY collection, slug`,
+        [itemId],
+      )
+      .map((row) => ({
+        collection: row.collection,
+        slug: row.slug,
+        text: row.description,
+      }))
+  }
+
+  private readSections(itemId: string) {
+    return this.db
+      .all<{
+        collection: string
+        title: string | null
+        lines_json: string | null
+        tables_json: string | null
+        links_json: string | null
+      }>(
+        `SELECT collection, title, lines_json, tables_json, links_json
+         FROM item_sections
+         WHERE item_id = ?
+         ORDER BY collection, position`,
+        [itemId],
+      )
+      .map((row) => ({
+        collection: row.collection,
+        title: row.title?.trim() || row.collection,
+        lines: uniqueLines([
+          ...parseStoredLines(row.lines_json),
+          ...parseStoredLines(row.tables_json),
+          ...parseStoredLines(row.links_json),
+        ]),
+      }))
+  }
+
+  private readWalkthroughs(itemId: string) {
+    return this.db
+      .all<{ section_type: string; text: string }>(
+        `SELECT section_type, text
+         FROM item_walkthroughs
+         WHERE item_id = ?
+         ORDER BY id`,
+        [itemId],
+      )
+      .map((row) => ({ sectionType: row.section_type, text: row.text }))
+  }
+
+  private readMapPoints(itemId: string) {
+    return this.db.all<{ x: number; y: number }>(
+      `SELECT x, y FROM item_map_points WHERE item_id = ? ORDER BY position`,
+      [itemId],
+    )
+  }
+
+  private readLineTable(table: 'item_vendors_full' | 'item_quest_rewards_full', itemId: string) {
+    return this.db
+      .all<{ lines_json: string | null; tables_json: string | null; links_json: string | null }>(
+        `SELECT lines_json, tables_json, links_json FROM ${table} WHERE item_id = ?`,
+        [itemId],
+      )
+      .flatMap((row) =>
+        uniqueLines([
+          ...parseStoredLines(row.lines_json),
+          ...parseStoredLines(row.tables_json),
+          ...parseStoredLines(row.links_json),
+        ]),
+      )
+  }
+
+  private readCraftingAlternatives(itemId: string) {
+    return this.db
+      .all<{ group_name: string; alternatives_text: string }>(
+        `SELECT group_name, alternatives_text
+         FROM item_crafting_alternatives
+         WHERE item_id = ?
+         ORDER BY id`,
+        [itemId],
+      )
+      .map((row) => ({ label: row.group_name, text: row.alternatives_text }))
+  }
+
+  private readRefinementAlternatives(itemId: string) {
+    return this.db
+      .all<{
+        level: string | null
+        alt_label: string
+        material_name: string
+        quantity: string | null
+      }>(
+        `SELECT level, alt_label, material_name, quantity
+         FROM item_refinement_alternatives
+         WHERE item_id = ?
+         ORDER BY id`,
+        [itemId],
+      )
+      .map((row) => ({
+        label: [row.level, row.alt_label].filter(Boolean).join(' '),
+        text: [row.quantity, row.material_name].filter(Boolean).join(' '),
+      }))
   }
 
   private readAcquisition(row: {
@@ -401,20 +809,93 @@ export class ItemCatalog {
     }
   }
 
-  private buildOrderBy(query: ItemQuery, valueColumn: 'base_value' | 'max_value'): string {
+  private sortMetricKey(query: ItemQuery): string {
+    if (query.bestInSlot) return query.metricKey
+    if (this.isMetricKey(query.sortKey)) return query.sortKey
+    return query.metricKey
+  }
+
+  private isMetricKey(value: string): boolean {
+    if (!this.metricKeys) {
+      this.metricKeys = new Set(this.listMetrics().map((metric) => metric.key))
+    }
+    return this.metricKeys.has(value)
+  }
+
+  private loadMetricsByItem(): Map<string, Record<string, MetricValue>> {
+    if (this.metricsByItem) return this.metricsByItem
+    const grouped = new Map<string, Record<string, MetricValue>>()
+    const rows = this.db.all<{
+      item_id: string
+      metric_key: string
+      base_value: number
+      max_value: number
+    }>('SELECT item_id, metric_key, base_value, max_value FROM item_metrics')
+    for (const row of rows) {
+      const current = grouped.get(row.item_id) ?? {}
+      current[row.metric_key] = { base: row.base_value, max: row.max_value }
+      grouped.set(row.item_id, current)
+    }
+    this.metricsByItem = grouped
+    return grouped
+  }
+
+  private buildOrderBy(
+    query: ItemQuery,
+    valueColumn: 'base_value' | 'max_value',
+    joinMetric: string,
+  ): string {
     const direction = query.bestInSlot || query.sortDirection === 'desc' ? 'DESC' : 'ASC'
-    const metricSort = query.bestInSlot || (query.sortKey !== 'name' && Boolean(query.metricKey))
     const parts: string[] = []
 
     if (query.bestInSlot && query.groupBySlot) {
       parts.push(`COALESCE(i.subcategory, i.category) ASC`)
     }
-    if (metricSort) {
+
+    if (query.bestInSlot || (joinMetric && this.isMetricKey(query.sortKey))) {
       parts.push(`CASE WHEN m.${valueColumn} IS NULL THEN 1 ELSE 0 END ASC`)
       parts.push(`m.${valueColumn} ${query.bestInSlot ? 'DESC' : direction}`)
+    } else if (query.sortKey === 'rarity') {
+      parts.push(`CASE WHEN i.rarity IS NULL OR i.rarity = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`CASE i.rarity
+        WHEN 'Common' THEN 1
+        WHEN 'Uncommon' THEN 2
+        WHEN 'Rare' THEN 3
+        WHEN 'Epic' THEN 4
+        WHEN 'Legendary' THEN 5
+        ELSE 6
+      END ${direction}`)
+    } else if (query.sortKey === 'category') {
+      parts.push(`i.category ${direction}`)
+    } else if (query.sortKey === 'slot') {
+      parts.push(`CASE WHEN i.subcategory IS NULL OR i.subcategory = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`i.subcategory ${direction}`)
+    } else if (query.sortKey === 'itemType') {
+      parts.push(`CASE WHEN i.tier IS NULL OR i.tier = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`i.tier ${direction}`)
+    } else if (query.sortKey === 'usableBy') {
+      parts.push(`CASE WHEN usable_by IS NULL OR usable_by = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`usable_by ${direction}`)
+    } else if (query.sortKey === 'flags') {
+      parts.push(`(i.is_dlc * 2 + i.is_quest_reward) ${direction}`)
+    } else if (query.sortKey === 'acquisitionStatus') {
+      parts.push(`CASE WHEN p.acquisition_status IS NULL OR p.acquisition_status = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`p.acquisition_status ${direction}`)
+    } else if (query.sortKey === 'locationText') {
+      parts.push(`CASE WHEN p.location_text IS NULL OR p.location_text = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`p.location_text ${direction}`)
+    } else if (query.sortKey === 'acquisitionText') {
+      parts.push(`CASE WHEN p.acquisition_text IS NULL OR p.acquisition_text = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`p.acquisition_text ${direction}`)
+    } else if (query.sortKey === 'tamingMethod') {
+      parts.push(`CASE WHEN p.taming_method IS NULL OR p.taming_method = '' THEN 1 ELSE 0 END ASC`)
+      parts.push(`p.taming_method ${direction}`)
+    } else if (query.sortKey === 'name' || COLUMN_SORT_KEYS.includes(query.sortKey as never)) {
+      parts.push(`i.name ${direction}`)
     } else {
       parts.push(`i.name ${direction}`)
     }
+
     parts.push('i.name ASC')
     return `ORDER BY ${parts.join(', ')}`
   }

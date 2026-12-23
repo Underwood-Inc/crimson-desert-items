@@ -9,8 +9,60 @@ export interface SqlFragment {
 const ITEM_TEXT = `lower(
   i.id || ' ' || i.name || ' ' || i.category || ' ' ||
   ifnull(i.subcategory, '') || ' ' || ifnull(i.rarity, '') || ' ' ||
-  ifnull(i.tier, '') || ' ' ||
-  ifnull((SELECT GROUP_CONCAT(u.character, ' ') FROM item_usable_by u WHERE u.item_id = i.id), '')
+  ifnull(i.tier, '') || ' ' || ifnull(i.summary, '') || ' ' || ifnull(i.description, '') || ' ' ||
+  ifnull(i.buy_price, '') || ' ' || ifnull(i.sell_price, '') || ' ' ||
+  ifnull(i.source_label, '') || ' ' || ifnull(i.variant_of, '') || ' ' || ifnull(i.icon, '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(d.description, ' ') FROM item_descriptions d WHERE d.item_id = i.id), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(ifnull(s.title, '') || ' ' || ifnull(s.lines_json, '') || ' ' || ifnull(s.tables_json, '') || ' ' || ifnull(s.links_json, ''), ' ')
+    FROM item_sections s WHERE s.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(w.section_type || ' ' || w.text, ' ') FROM item_walkthroughs w WHERE w.item_id = i.id), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(v.lines_json || ' ' || ifnull(v.tables_json, '') || ' ' || ifnull(v.links_json, ''), ' ') FROM item_vendors_full v WHERE v.item_id = i.id), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(q.lines_json || ' ' || ifnull(q.tables_json, '') || ' ' || ifnull(q.links_json, ''), ' ') FROM item_quest_rewards_full q WHERE q.item_id = i.id), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(c.group_name || ' ' || c.alternatives_text, ' ') FROM item_crafting_alternatives c WHERE c.item_id = i.id), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(ifnull(r.level, '') || ' ' || r.alt_label || ' ' || r.material_name || ' ' || ifnull(r.quantity, ''), ' ') FROM item_refinement_alternatives r WHERE r.item_id = i.id), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(
+      ifnull(pma.location_text, '') || ' ' || ifnull(pma.acquisition_text, '') || ' ' || ifnull(pma.taming_method, '') || ' ' || ifnull(pma.acquisition_status, ''),
+      ' '
+    )
+    FROM pet_mount_acquisition pma WHERE pma.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(u.character, ' ') FROM item_usable_by u WHERE u.item_id = i.id), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(e.name || ' ' || ifnull(e.category, ''), ' ')
+    FROM item_effects e WHERE e.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(m.key || ' ' || m.label || ' ' || m.unit || ' ' || m.metric_group, ' ')
+    FROM item_metrics im
+    JOIN metrics m ON m.key = im.metric_key
+    WHERE im.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(ifnull(p.name, '') || ' ' || ifnull(p.effect, ''), ' ')
+    FROM abyss_preslotted p WHERE p.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(rs.stat_key, ' ') FROM refinement_stats rs WHERE rs.item_id = i.id), '') || ' ' ||
+  ifnull((SELECT GROUP_CONCAT(rm.name, ' ') FROM refinement_materials rm WHERE rm.item_id = i.id), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(
+      a.type || ' ' || ifnull(a.summary, '') || ' ' || ifnull(a.station, '') || ' ' || ifnull(a.blueprint, ''),
+      ' '
+    )
+    FROM acquisitions a WHERE a.item_id = i.id
+  ), '') || ' ' ||
+  ifnull((
+    SELECT GROUP_CONCAT(
+      d.kind || ' ' || ifnull(d.name, '') || ' ' || ifnull(d.detail, '') || ' ' ||
+      ifnull(d.rate, '') || ' ' || ifnull(d.chance, ''),
+      ' '
+    )
+    FROM acquisitions a
+    JOIN acquisition_details d ON d.acquisition_id = a.id
+    WHERE a.item_id = i.id
+  ), '')
 )`
 
 function escapeLike(value: string): string {

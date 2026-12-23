@@ -1,0 +1,115 @@
+import type { PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
+
+export interface FloatingPanelProps {
+  panelRef: Ref<HTMLDivElement>
+  top: number
+  left: number
+  visible: boolean
+  pinned: boolean
+  wide?: boolean
+  pinLabel: string
+  unpinLabel: string
+  dragLabel: string
+  showCompare?: boolean
+  compareActive?: boolean
+  compareLabel?: string
+  exitCompareLabel?: string
+  zIndex: number
+  children: ReactNode
+  onPointerEnter: () => void
+  onPointerLeave: () => void
+  onPinToggle: () => void
+  onCompareToggle?: () => void
+  onDragPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void
+}
+
+export function FloatingPanel({
+  panelRef,
+  top,
+  left,
+  visible,
+  pinned,
+  wide = false,
+  pinLabel,
+  unpinLabel,
+  dragLabel,
+  showCompare = false,
+  compareActive = false,
+  compareLabel = 'Compare',
+  exitCompareLabel = 'Exit compare',
+  zIndex,
+  children,
+  onPointerEnter,
+  onPointerLeave,
+  onPinToggle,
+  onCompareToggle,
+  onDragPointerDown,
+}: FloatingPanelProps) {
+  return (
+    <div
+      ref={panelRef}
+      className={[
+        'tooltip-layer',
+        pinned ? 'is-pinned' : '',
+        wide ? 'is-comparing' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      role="tooltip"
+      tabIndex={-1}
+      style={{
+        top,
+        left,
+        zIndex,
+        visibility: visible ? 'visible' : 'hidden',
+      }}
+      onMouseEnter={onPointerEnter}
+      onMouseLeave={onPointerLeave}
+    >
+      <div
+        className={pinned ? 'tooltip-chrome is-draggable' : 'tooltip-chrome'}
+        onPointerDown={
+          pinned
+            ? (event) => {
+                event.preventDefault()
+                onDragPointerDown?.(event)
+              }
+            : undefined
+        }
+      >
+        {pinned ? (
+          <span className="tooltip-drag" aria-hidden="true">
+            {dragLabel}
+          </span>
+        ) : (
+          <span />
+        )}
+        <div className="tooltip-actions">
+          {showCompare ? (
+            <button
+              type="button"
+              className={compareActive ? 'tooltip-compare is-active' : 'tooltip-compare'}
+              aria-label={compareActive ? exitCompareLabel : compareLabel}
+              title={compareActive ? exitCompareLabel : compareLabel}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={onCompareToggle}
+            >
+              {compareActive ? exitCompareLabel : compareLabel}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={pinned ? 'tooltip-pin is-pinned' : 'tooltip-pin'}
+            aria-label={pinned ? unpinLabel : pinLabel}
+            title={pinned ? unpinLabel : pinLabel}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={onPinToggle}
+          >
+            {pinned ? '📌' : '📍'}
+          </button>
+        </div>
+      </div>
+      <div className="tooltip-scroll">{children}</div>
+    </div>
+  )
+}

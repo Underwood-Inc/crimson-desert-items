@@ -13,13 +13,13 @@
   --warning: #ffc107;
   --danger: #ea2b1f;
   --info: #6495ed;
-  --text: #f9f9f9;
-  --text-secondary: #b8b8b8;
-  --text-muted: #888888;
+  --text: #efe8dc;
+  --text-secondary: #c4bbae;
+  --text-muted: #9a9184;
   --glass-bg: rgba(37, 32, 23, 0.95);
   --glass-bg-dark: rgba(26, 22, 17, 0.98);
   --glass-border: rgba(61, 54, 39, 0.8);
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -43,7 +43,8 @@ body {
   font-family: var(--font-family);
   background: var(--bg);
   color: var(--text);
-  line-height: 1.5;
+  line-height: 1.4;
+  font-variant-ligatures: none;
 }
 
 button,

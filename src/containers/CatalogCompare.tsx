@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import { CompareDialog } from '../components/CompareDialog.tsx'
+import { CompareTable } from '../components/CompareTable.tsx'
+import { RadarChart } from '../components/RadarChart.tsx'
+import { CATALOG_COPY } from '../data/catalogCopy.ts'
+import { buildMetricComparison } from '../data/compareItems.ts'
+import { buildRadarComparison, seriesColor } from '../data/compareRadar.ts'
+import { iconUrl } from '../data/format.ts'
+import type { ItemRecord, MetricDefinition } from '../data/types.ts'
+import { CatalogDetail } from './CatalogDetail.tsx'
+
+interface CatalogCompareProps {
+  open: boolean
+  items: ItemRecord[]
+  activeId: string
+  metricsByKey: Map<string, MetricDefinition>
+  categoryImages: Record<string, string | null>
+  metricScales: Record<string, { max: number | null }>
+  onClose: () => void
+}
+
+export function CatalogCompare({
+  open,
+  items,
+  activeId,
+  metricsByKey,
+  categoryImages,
+  metricScales,
+  onClose,
+}: CatalogCompareProps) {
+  const [mode, setMode] = useState<'cards' | 'diff'>('cards')
+  const model = buildMetricComparison(items, metricsByKey, activeId)
+  const radar = buildRadarComparison(items, metricsByKey, metricScales)
+  const scaleText =
+    radar.axes.length > 0
+      ? `${CATALOG_COPY.radarScale} ${radar.axes
+          .map((axis) => `${axis.label} ${axis.max.toLocaleString('en-US')}`)
+          .join('; ')}.`
+      : undefined
+  const omittedText =
+    radar.omitted.length > 0
+      ? `${CATALOG_COPY.radarOmitted} ${radar.omitted.map((entry) => entry.label).join(', ')}.`
+      : undefined
+  const radarNote = [scaleText, omittedText].filter(Boolean).join(' ') || undefined
+
+  return (
+    <CompareDialog
+      open={open}
+      title={CATALOG_COPY.compareTitle}
+      closeLabel={CATALOG_COPY.closeCompare}
+      cardsLabel={CATALOG_COPY.compareCards}
+      diffLabel={CATALOG_COPY.compareDiff}
+      mode={mode}
+      onModeChange={setMode}
+      onClose={onClose}
+    >
+      <div
+        className={
+          mode === 'cards'
+            ? `compare-layout is-cards${items.length >= 3 ? ' is-triple' : ''}`
+            : 'compare-layout is-diff'
+        }
+      >
+        <RadarChart
+          title={CATALOG_COPY.radarTitle}
+          axes={radar.axes}
+          series={radar.series.map((entry, index) => ({
+            ...entry,
+            color: seriesColor(index),
+          }))}
+          emptyText={CATALOG_COPY.radarEmpty}
+          note={radarNote}
+        />
+        {mode === 'cards' ? (
+          <div className="compare-cards">
+            {items.map((item) => {
+              const metricCues = Object.fromEntries(
+                model.rows
+                  .filter((row) => item.metrics[row.key] != null)
+                  .flatMap((row) => {
+                    const cell = row.cells[items.findIndex((entry) => entry.id === item.id)]
+                    if (!cell || cell.direction === 'none' || !cell.mark) return []
+                    return [[row.key, { mark: cell.mark, tone: cell.direction }]]
+                  }),
+              )
+              return (
+                <article key={item.id} className="compare-card">
+                  <CatalogDetail
+                    item={item}
+                    metricsByKey={metricsByKey}
+                    categoryImageUrl={iconUrl(categoryImages[item.category] ?? null)}
+                    metricCues={metricCues}
+                  />
+                </article>
+              )
+            })}
+          </div>
+        ) : (
+          <CompareTable
+            title={CATALOG_COPY.compareDiff}
+            metricLabel={CATALOG_COPY.metric}
+            columns={model.columns}
+            rows={model.rows}
+            emptyText={CATALOG_COPY.compareEmpty}
+          />
+        )}
+      </div>
+    </CompareDialog>
+  )
+}
