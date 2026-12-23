@@ -59,6 +59,24 @@ export function mergeItemSections(sections: RestoredSection[]): RestoredSection[
     ) {
       continue
     }
+    if (key === 'Dispatch Operations' || key === 'Dispatch') {
+      const introPrefix = 'Camp dispatch operations that can reward this item.'
+      let start = 0
+      if (
+        section.lineTokens[0]?.trim().startsWith(introPrefix.slice(0, 24)) &&
+        existing.lineTokens.some((token) => token.trim().startsWith(introPrefix.slice(0, 24)))
+      ) {
+        start = 1
+      }
+      for (let index = start; index < section.lineTokens.length; index += 1) {
+        const token = section.lineTokens[index] ?? ''
+        if (token) existing.lineTokens.push(token)
+      }
+      for (const line of section.lines) {
+        if (!existing.lines.includes(line)) existing.lines.push(line)
+      }
+      continue
+    }
     for (const token of section.lineTokens) {
       if (!existing.lineTokens.includes(token)) existing.lineTokens.push(token)
     }

@@ -231,16 +231,27 @@ describe('section view', () => {
     expect(presented.storedLines).toContain(
       'Shops list it here only after you have found it yourself, so you can buy it back if you lose it.',
     )
-    expect(presented.entries.filter((entry) => entry.kind === 'vendor')).toEqual([
-      expect.objectContaining({
-        kind: 'vendor',
-        seller: 'Gurbit',
-        shop: 'Equipment Shop',
-        prices: expect.arrayContaining([
-          expect.objectContaining({ label: 'Sell price', priceText: '11.7' }),
-        ]),
-      }),
-    ])
+    const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendorEntries).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'vendor',
+          seller: '',
+          shop: '',
+          prices: expect.arrayContaining([
+            expect.objectContaining({ label: 'Sell price', priceText: '11.7' }),
+          ]),
+        }),
+        expect.objectContaining({
+          kind: 'vendor',
+          seller: 'Gurbit',
+          shop: 'Equipment Shop',
+          prices: expect.arrayContaining([
+            expect.objectContaining({ label: 'Buyback price' }),
+          ]),
+        }),
+      ]),
+    )
     expect(shownText(presented)).not.toContain('GurbitEquipment Shop11.7')
   })
 

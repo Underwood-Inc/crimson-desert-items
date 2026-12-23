@@ -25,10 +25,7 @@ describe('recoverable pricing labels', () => {
         },
       ],
     })
-    expect(prices).toEqual([
-      { label: 'Sell price', priceText: '15.1', currency: 'silver' },
-      { label: 'Buyback price', priceText: '1510', currency: 'silver' },
-    ])
+    expect(prices).toEqual([{ label: 'Buyback price', priceText: '1510', currency: 'silver' }])
   })
 
   test('Black Lion Earring shows token 5 as silver-scale 5, not 0.05', () => {
@@ -73,7 +70,12 @@ describe('recoverable pricing labels', () => {
     })
     const vendorRows = presented.entries.filter((e) => e.kind === 'vendor')
     expect(vendorRows.length).toBeGreaterThan(0)
-    const prices = vendorRows[0]?.kind === 'vendor' ? vendorRows[0].prices : []
+    const sellRow = vendorRows.find(
+      (row) => row.kind === 'vendor' && row.seller === '' && row.shop === '',
+    )
+    expect(sellRow).toBeUndefined()
+    const shopRow = vendorRows.find((row) => row.kind === 'vendor' && row.seller.length > 0)
+    const prices = shopRow?.kind === 'vendor' ? shopRow.prices : []
     expect(prices).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: 'Buyback price', priceText: '1510' }),

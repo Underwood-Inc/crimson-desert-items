@@ -25,14 +25,6 @@ export function labeledRecoverablePrices(
   const vendorCopper = vendorCopperForShop(shop, context.vendorQuotes)
   const sellLabel = recoverableSellLabelJustified(sellToken, context.knownSellCopper)
 
-  if (sellLabel) {
-    prices.push({
-      label: 'Sell price',
-      priceText: sellToken,
-      currency: 'silver',
-    })
-  }
-
   if (vendorCopper != null) {
     const tokenText = sellToken.trim()
     if (/^\d+$/.test(tokenText)) {

@@ -7,6 +7,8 @@ import {
   normalizeVendorShop,
   pairVendorTokens,
   parseMashedSoldByToken,
+  parseMashedDuplicateSoldByToken,
+  parseDuplicateSellerSoldByLine,
   parseSpacedSoldByLine,
   type VendorListingRow,
 } from './vendorPresentation.ts'
@@ -247,13 +249,20 @@ export function collectSoldByRows(
   const separated = expandStoredSeparators(tokens)
   const { lines, vendors: pairedStored } = pairVendorTokens(separated)
   const mashedPairs = separated
-    .map((token) => parseMashedSoldByToken(token))
+    .map((token) => parseMashedSoldByToken(token) ?? parseMashedDuplicateSoldByToken(token))
     .filter((row): row is VendorListingRow => row != null)
-  const spacedPairs = extraLines.flatMap((line) => parseSpacedSoldByLine(line))
+  const spacedPairs = extraLines.flatMap((line) => [
+    ...parseSpacedSoldByLine(line),
+    ...parseDuplicateSellerSoldByLine(line),
+  ])
+  const duplicateMashFromLines = extraLines
+    .map((line) => parseMashedDuplicateSoldByToken(line.trim()))
+    .filter((row): row is VendorListingRow => row != null)
   const storedPairs = [
     ...pairedStored,
     ...mashedPairs,
     ...spacedPairs,
+    ...duplicateMashFromLines,
     ...pricedRowsFromDuplicateTokens(separated).filter(
       (row) =>
         !pairedStored.some(
@@ -323,7 +332,6 @@ export function collectSoldByRows(
     if (stored.priceText) {
       const pricedCopper = bareStoredPriceToCopper(stored.priceText)
       if (pricedCopper == null) continue
-      if (sellCopper != null && pricedCopper === sellCopper && vendorQuotes.length > 0) continue
       if (isShortGeneralShop(shop) && seller && readableProvisionerShop.has(seller)) continue
       upsertVendorRow(seller, shop, pricedCopper)
       continue
@@ -392,6 +400,36 @@ export function collectSoldByRows(
     if (seller) row.seller = seller
   }
 
+  const provisionerQuote = vendorQuotes.find((quote) => /Provisioner'?s Shop/i.test(quote.label))
+  const provisionerCopper =
+    provisionerQuote != null ? toCopper(provisionerQuote.value, provisionerQuote.currency) : null
+  for (const stored of pairedStored) {
+    const seller = stored.seller.trim()
+    if (!seller || stored.priceText) continue
+    const shop = stored.shop.trim()
+    if (!isShortGeneralShop(shop)) continue
+    if (readableProvisionerShop.has(seller)) continue
+    if (vendors.some((row) => row.seller.trim() === seller)) continue
+    if (provisionerCopper == null) continue
+    upsertVendorRow(seller, expandShopLabel(shop, seller), provisionerCopper)
+  }
+  vendors = [...byShop.values()]
+  mergeDuplicateShops()
+
+  const hasUnmappedGeneralSeller = pairedStored.some(
+    (stored) =>
+      stored.seller.trim() &&
+      isShortGeneralShop(stored.shop) &&
+      !readableProvisionerShop.has(stored.seller.trim()),
+  )
+  if (hasUnmappedGeneralSeller && provisionerCopper != null) {
+    vendors = vendors.filter((row) => {
+      if (row.seller.trim()) return true
+      if (!/Provisioner'?s Shop$/i.test(row.shop.trim())) return true
+      return !row.prices.some((price) => price.copper === provisionerCopper)
+    })
+  }
+
   for (const row of vendors) {
     const req =
       trustByOwner.get(row.seller.trim().toLowerCase()) ??
@@ -448,13 +486,20 @@ export function collectSoldByRows(
     return true
   })
 
-  vendors = vendors.filter(
-    (row) =>
-      !(
-        row.seller.trim() === 'Street' &&
-        /^Vendor South$/i.test(row.shop.trim())
-      ),
-  )
+  vendors = vendors.filter((row) => {
+    if (row.seller.trim() === 'Street' && /^Vendor South$/i.test(row.shop.trim())) return false
+    const seller = row.seller.trim()
+    if (!seller || row.shop.trim()) return true
+  if (/Fishing Dock Vendor$/i.test(seller)) {
+      return !vendors.some(
+        (other) =>
+          other !== row &&
+          other.shop.trim() === expandShopLabel(seller, seller) &&
+          other.seller.trim() !== seller,
+      )
+    }
+    return true
+  })
 
   vendors = vendors
     .map((row) => {

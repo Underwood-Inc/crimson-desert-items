@@ -170,7 +170,24 @@ if (/Vendor price \(silver\)/i.test(honeyText)) throw new Error('Honey still sho
 if (!/Sell price/i.test(honeyText) || !/Buy from vendor/i.test(honeyText)) {
   throw new Error('Honey tooltip missing labeled prices')
 }
-await snapPinnedTooltip(catalogPage, 'honey-sold-by-1280.png', 'Honey', 1280)
+await snapPinnedTooltip(catalogPage, 'honey-sold-by-full-1280.png', 'Honey', 1280)
+if (!/Honeywood Apiary Owner/i.test(await catalogPage.locator('.tooltip-layer').filter({ has: catalogPage.getByRole('heading', { name: 'Honey', exact: true }) }).last().innerText())) {
+  throw new Error('Honey Sold By missing apiary vendors')
+}
+const honeyTip = catalogPage
+  .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('heading', { name: 'Honey', exact: true }) })
+  .last()
+await honeyTip.locator('.tooltip-scroll').evaluate((element) => {
+  const scroll = element
+  const gathering = [...scroll.querySelectorAll('p,li,span,div')].find((node) =>
+    node.textContent?.trim().startsWith('Honey Gathering'),
+  )
+  gathering?.scrollIntoView({ block: 'center' })
+})
+await catalogPage.waitForTimeout(400)
+await honeyTip.screenshot({ path: `${ARTIFACTS}/honey-dispatch-operations-1280.png` })
+console.log('wrote', `${ARTIFACTS}/honey-dispatch-operations-1280.png`)
 
 await dismissTooltips(catalogPage)
 await openExactItem(catalogPage, 'tough meat grilled', 'Grilled Meat')
@@ -226,21 +243,19 @@ await compare.getByText('Pinned comparison').waitFor({ timeout: 30_000 })
 await compare.getByRole('button', { name: 'Full cards' }).click({ force: true })
 await compare.getByText('Buyback price', { exact: false }).first().waitFor({ timeout: 30_000 })
 await compare.locator('.compare-card').first().waitFor({ state: 'visible', timeout: 30_000 })
-const compareCard = compare.locator('.compare-card').nth(1)
-const compareScroll = compareCard.locator('.tooltip-scroll')
+const ancientCard = compare.locator('.compare-card').filter({
+  has: compare.getByRole('heading', { name: 'Ancient Shield', exact: true }),
+})
+const compareScroll = ancientCard.locator('.tooltip-scroll')
 if ((await compareScroll.count()) > 0) {
-  await compareScroll.evaluate((element) => {
-    element.scrollTop = element.scrollHeight
-  })
-  await compare.waitForTimeout(300)
   for (const title of ['Sold By', 'Recoverable Items']) {
     await compareScroll.evaluate((element, sectionTitle) => {
       const heading = [...element.querySelectorAll('h3')].find((h) => h.textContent?.trim() === sectionTitle)
       heading?.scrollIntoView({ block: 'start' })
     }, title)
-    await compare.waitForTimeout(250)
+    await compare.waitForTimeout(300)
   }
-  await compareCard.screenshot({ path: `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png` })
+  await ancientCard.screenshot({ path: `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png` })
   console.log('wrote', `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png`)
 } else {
   await snap(compare, 'shield-compare-soldby-recoverable-1280.png', 1280)

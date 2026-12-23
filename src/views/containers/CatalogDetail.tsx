@@ -12,6 +12,7 @@ import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
 import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
+import { filterLocationTokens } from '../../molecules/catalog/locationPresentation.ts'
 import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import {
@@ -423,10 +424,15 @@ export function CatalogDetail({
     const sectionTitle = section.title.trim()
     if (sectionTitle === 'Location' && sectionTitleSet.has('Locations')) continue
     if (sectionTitle === 'Locations' && questRewardTokens.size > 0) {
-      const lineTokens = section.lineTokens.filter((token) => !questRewardTokens.has(token.trim()))
-      const lines = section.lines.filter((line) => !questRewardTokens.has(line.trim()))
-      if (lineTokens.length === 0 && lines.length === 0) continue
-      section = { ...section, lineTokens, lines }
+      const lineTokens = filterLocationTokens(section.lineTokens, questRewardTokens)
+      if (lineTokens.length === 0) continue
+      section = { ...section, lineTokens, lines: [] }
+    }
+    if (
+      refinement.kind === 'gauge' &&
+      (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats' || sectionTitle === 'Refinement')
+    ) {
+      continue
     }
     if (
       sectionTitle === 'Vendors' &&

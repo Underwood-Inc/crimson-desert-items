@@ -8,6 +8,7 @@ import {
   expandCraftStation,
 } from './vendorPresentation.ts'
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
+import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { presentSoldBySection } from './soldByPresentation.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
@@ -197,6 +198,19 @@ function presentRecoverableSection(
   const tokens = sectionTokens(section)
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
+  if (context != null) {
+    const sellToken = tokens.find((token) =>
+      recoverableSellLabelJustified(token.trim(), context.knownSellCopper),
+    )
+    if (sellToken) {
+      entries.push({
+        kind: 'vendor',
+        seller: '',
+        shop: '',
+        prices: [{ label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' }],
+      })
+    }
+  }
   let index = 0
   while (index < tokens.length && isProse(tokens[index] ?? '')) {
     pushLine(storedLines, tokens[index] ?? '', entries)

@@ -130,6 +130,49 @@ export interface VendorListingRow {
 }
 
 /** Seller name immediately followed by shop name and trailing copper/silver amount (no spaces). */
+/** e.g. Pollengarth Apiary Owner Pollengarth Apiary Owner 20, with optional Trust line before price. */
+export function parseDuplicateSellerSoldByLine(line: string): VendorListingRow[] {
+  const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
+  if (!trimmed) return []
+  const rows: VendorListingRow[] = []
+  const pattern =
+    /([A-Za-z][A-Za-z0-9\s'’]+?)\s+\1(?:\s+(Trust\s+\d+\s+with\s+[\w\s'’]+?))?\s+(\d+(?:\.\d+)?)/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(trimmed))) {
+    const seller = match[1]?.trim() ?? ''
+    const priceText = match[3] ?? ''
+    if (!seller || !isBarePrice(priceText)) continue
+    rows.push({
+      seller,
+      shop: seller,
+      priceText,
+      priceLabel: 'Buy from vendor',
+    })
+  }
+  return rows
+}
+
+export function parseMashedDuplicateSoldByToken(text: string): VendorListingRow | null {
+  const trimmed = text.trim()
+  const priceMatch = trimmed.match(/(\d+(?:\.\d+)?)$/)
+  if (!priceMatch || priceMatch.index == null) return null
+  const priceText = priceMatch[1] ?? ''
+  if (!isBarePrice(priceText)) return null
+  const head = trimmed.slice(0, priceMatch.index)
+  const trustSplit = head.match(/^(.+?)\1(Trust\s+\d+\s+with\s+.+?)$/i)
+  if (trustSplit?.[1]) {
+    const seller = trustSplit[1].trim()
+    if (!seller) return null
+    return { seller, shop: seller, priceText, priceLabel: 'Buy from vendor' }
+  }
+  const half = head.length / 2
+  if (half < 2 || head.length % 2 !== 0) return null
+  const a = head.slice(0, half).trim()
+  const b = head.slice(half).trim()
+  if (a !== b || !a) return null
+  return { seller: a, shop: a, priceText, priceLabel: 'Buy from vendor' }
+}
+
 export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
   const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
   if (!trimmed) return []

@@ -704,6 +704,13 @@
   padding: 0.2rem 0.65rem 0.2rem 0;
 }
 
+.craft-ingredient-table td:first-child {
+  min-width: 9.5em;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 .craft-ingredient-table th {
   color: var(--muted, #a89f92);
   font-weight: 600;
