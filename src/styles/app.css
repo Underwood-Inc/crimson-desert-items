@@ -676,6 +676,19 @@
   color: var(--text);
 }
 
+.craft-sell-quote-list {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.craft-sell-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+}
+
 .craft-material,
 .craft-group {
   padding: 8px 0;
@@ -2384,10 +2397,18 @@ body.is-dragging-tooltip {
 }
 
 .section-price-kind {
-  color: var(--text-muted);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.section-vendor-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.65em;
 }
 
 .section-vendor-price .price {
@@ -2534,12 +2555,21 @@ body.is-dragging-tooltip {
 }
 
 .craft-price-kind-row dd > .price,
-.craft-price-kind-row dd > .craft-vendor-pairs,
+.craft-price-kind-row dd > .craft-vendor-pairs {
+  display: block;
+  width: 100%;
+}
+
+.craft-price-kind-row dd > .price,
 .craft-price-kind-row dd > .figure {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.28em;
   flex-wrap: wrap;
+}
+
+.craft-vendor-amount .price {
+  align-items: center;
 }
 
 .refine-stored {

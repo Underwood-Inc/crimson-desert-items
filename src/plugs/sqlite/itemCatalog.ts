@@ -8,6 +8,7 @@ import type { MetricValue } from '../../atoms/metricValue.ts'
 import { COLUMN_SORT_KEYS } from '../../atoms/catalogQuery.ts'
 import { parseVendorPriceQuotes } from '../../molecules/catalog/craftingCost.ts'
 import { dedupeListedQuotes } from '../../molecules/catalog/dedupeListedQuotes.ts'
+import { filterRedundantStoredVendorQuotes } from '../../molecules/catalog/filterRedundantVendorQuotes.ts'
 import { scrapedPriceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import type {
   CraftingCatalogInput,
@@ -538,7 +539,10 @@ export class SqliteItemCatalog implements ItemCatalog {
         cannotSell: Boolean(row.cannot_sell),
         silverBase: asNullableNumber(row.silver_base ?? undefined),
         silverMax: asNullableNumber(row.silver_max ?? undefined),
-        vendorQuotes: vendorQuotesByItem.get(row.id) ?? [],
+        vendorQuotes: filterRedundantStoredVendorQuotes(
+          vendorQuotesByItem.get(row.id) ?? [],
+          scrapedQuotesByItem.get(row.id) ?? [],
+        ),
         scrapedQuotes: scrapedQuotesByItem.get(row.id) ?? [],
       }))
 

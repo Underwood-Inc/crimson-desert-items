@@ -16,9 +16,9 @@ describe('stored crafting catalog', () => {
     const summary = summarizeCraftProfits(rows)
     expect(summary.craftable).toBe(1648)
     expect(summary.complete + summary.incomplete).toBe(1648)
-    expect(summary.complete).toBe(325)
-    expect(summary.missingSellPrice).toBe(984)
-    expect(summary.missingMaterialPrice).toBe(989)
+    expect(summary.complete).toBe(331)
+    expect(summary.missingSellPrice).toBe(1033)
+    expect(summary.missingMaterialPrice).toBe(884)
     const ancient = rows.find((row) => row.itemId === 'ancient-shield')
     expect(ancient?.complete).toBe(false)
     expect(summary.incomplete).toBeGreaterThan(0)
@@ -34,9 +34,8 @@ describe('stored crafting catalog', () => {
         ...(row.detail?.groups.flatMap((group) => group.options) ?? []),
       ])
       .find((line) => line.name === 'Honey')
-    expect(honey?.vendorUnit).toBe(8)
-    expect(new Set(honey?.vendorQuotes.map((quote) => quote.value))).toEqual(new Set([8, 20]))
     expect(honey?.copperVendorUnit).toBe(8)
+    expect(honey?.vendorQuotes.map((quote) => quote.value)).toEqual([])
     const nested = rows.find((row) =>
       row.detail?.materials.some((line) => line.craftable) ||
       row.detail?.groups.some((group) => group.options.some((option) => option.craftable)),

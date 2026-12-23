@@ -8,10 +8,10 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 325,
-    "incomplete": 1323,
-    "missingMaterialPrice": 989,
-    "missingSellPrice": 984,
+    "complete": 331,
+    "incomplete": 1317,
+    "missingMaterialPrice": 884,
+    "missingSellPrice": 1033,
     "cannotSell": 43
   },
   "incompleteSample": [
@@ -65,6 +65,20 @@
       "sellCopper": 533
     },
     {
+      "itemId": "abyssbane-ii",
+      "name": "Abyssbane II",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1060
+    },
+    {
+      "itemId": "abyssbane-iii",
+      "name": "Abyssbane III",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2133
+    },
+    {
       "itemId": "acria-sword",
       "name": "Acria Sword",
       "status": "Incomplete: material price unknown",
@@ -77,6 +91,20 @@
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 513
+    },
+    {
+      "itemId": "aegis-ii",
+      "name": "Aegis II",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1060
+    },
+    {
+      "itemId": "aegis-iii",
+      "name": "Aegis III",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2167
     },
     {
       "itemId": "aeserion-bow",
@@ -161,36 +189,8 @@
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 1750
-    },
-    {
-      "itemId": "ancient-reckoning",
-      "name": "Ancient Reckoning",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1580
-    },
-    {
-      "itemId": "ancient-relic",
-      "name": "Ancient Relic",
-      "status": "Incomplete: stored as cannot sell",
-      "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "ancient-retribution",
-      "name": "Ancient Retribution",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1973
-    },
-    {
-      "itemId": "ancient-ring",
-      "name": "Ancient Ring",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1750
     }
   ],
-  "materialMissingCount": 989,
-  "sellMissingCount": 327
+  "materialMissingCount": 884,
+  "sellMissingCount": 425
 }

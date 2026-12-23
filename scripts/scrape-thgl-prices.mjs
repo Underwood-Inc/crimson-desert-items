@@ -51,12 +51,43 @@ async function scrapeEntry(context, entry) {
     const h1 = (await page.locator('h1').first().textContent())?.trim() ?? ''
     const name = h1 && h1 !== '429' ? h1 : entry.name
     const bodyText = await page.locator('body').innerText()
-    const vendorLinkTexts = await page.locator('a[href*="/db/vendors/"]').evaluateAll((els) =>
-      els.map((a) => ({
-        href: a.getAttribute('href') ?? '',
-        text: a.textContent ?? '',
-      })),
-    )
+    const vendorLinkTexts = await page.evaluate(() => {
+      const soldByHeader = [...document.querySelectorAll('div')].find(
+        (el) => el.textContent?.trim() === 'Sold by',
+      )
+      const block = soldByHeader?.parentElement
+      const links = block
+        ? [...block.querySelectorAll('a[href*="/db/vendors/"]')]
+        : []
+      if (links.length > 0) {
+        return links.map((a) => ({
+          href: a.getAttribute('href') ?? '',
+          text: a.textContent ?? '',
+        }))
+      }
+      const flow = [...document.querySelectorAll('h2,section')].find((el) =>
+        /crafting flowchart/i.test(el.textContent ?? ''),
+      )
+      const flowRoot = flow?.closest('section') ?? flow?.parentElement
+      const flowSet = new Set(
+        flowRoot ? [...flowRoot.querySelectorAll('a[href*="/db/vendors/"]')] : [],
+      )
+      return [...document.querySelectorAll('a[href*="/db/vendors/"]')]
+        .filter((a) => !flowSet.has(a))
+        .map((a) => ({
+          href: a.getAttribute('href') ?? '',
+          text: a.textContent ?? '',
+        }))
+    })
+    const descriptionLead = bodyText
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .find((line, i, arr) => {
+        const next = arr[i + 1]
+        if (next === 'PRICE' && line.length >= 40) return true
+        return false
+      }) ?? null
     const parsed = parseThglItemPage({
       name,
       href: entry.href,
@@ -64,6 +95,7 @@ async function scrapeEntry(context, entry) {
       bodyText,
       vendorLinkTexts,
     })
+    if (descriptionLead) parsed.descriptionLead = descriptionLead
     if (parsed.name === '429' || /^429$/.test(parsed.name) || bodyText.includes('Too Many Requests')) {
       return null
     }

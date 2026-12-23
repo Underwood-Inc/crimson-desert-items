@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { collectRecipes } from '../src/molecules/catalog/craftingCost.ts'
 import { inferSellCopper, parseVendorLinkText, streetVendorFromHref } from './thgl-parse.mjs'
+import { resolveItemForThglPage } from './thgl-item-resolve.mjs'
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../src/plugs/sqlite/nodeSqlite.ts'
 
@@ -37,14 +38,21 @@ const catalog = new SqliteItemCatalog(openNodeSqlite(dbPath))
 const craftingInput = catalog.listCraftingCatalog()
 const craftableIds = new Set([...collectRecipes(craftingInput).keys()])
 
-const items = db.prepare('SELECT id, name, category, cannot_sell FROM items').all()
+const items = db.prepare('SELECT id, name, category, cannot_sell, description FROM items').all()
 /** @type {Map<string, string[]>} */
 const byName = new Map()
+/** @type {Map<string, { description: string | null, cannot_sell: boolean, category: string | null }>} */
+const itemsById = new Map()
 for (const item of items) {
   const key = item.name.trim().toLowerCase()
   const list = byName.get(key) ?? []
   list.push(item.id)
   byName.set(key, list)
+  itemsById.set(item.id, {
+    description: item.description ?? null,
+    cannot_sell: Boolean(item.cannot_sell),
+    category: item.category ?? null,
+  })
 }
 
 const before = {
@@ -70,41 +78,36 @@ let addedVendorStock = 0
 let addedSell = 0
 let skippedAmbiguous = 0
 let skippedUnmatched = 0
+let skippedDescriptionMismatch = 0
 const ambiguous = []
 const unmatched = []
+const descriptionMismatch = []
+/** @type {Map<string, string>} */
+const hrefToItemId = new Map()
 
-db.exec("DELETE FROM scraped_prices WHERE vendor_name IN ('th.gl listed price', 'th.gl PRICE') AND kind = 'vendor'")
-db.exec(`
-  DELETE FROM scraped_prices
-  WHERE kind = 'vendor'
-    AND (vendor_name LIKE '% Street Vendor #'
-      OR vendor_name LIKE '% Street Vendor # ·%')
-`)
-db.exec(`
-  DELETE FROM scraped_prices
-  WHERE kind = 'listed'
-    AND id NOT IN (
-      SELECT MIN(id)
-      FROM scraped_prices
-      WHERE kind = 'listed'
-      GROUP BY item_id, amount, currency, ifnull(vendor_name, '')
-    )
-`)
+const removedBeforeRebuild = db.prepare('SELECT COUNT(*) AS n FROM scraped_prices').get().n
+db.exec('DELETE FROM scraped_prices')
+existing.clear()
+
 db.exec('BEGIN')
 for (const page of pages) {
-  const hits = byName.get(page.name.trim().toLowerCase()) ?? []
-  if (hits.length === 0) {
-    skippedUnmatched++
-    unmatched.push(page.name)
+  const resolved = resolveItemForThglPage(page, byName, itemsById)
+  if (!resolved.itemId) {
+    if (resolved.reason === 'description_mismatch') {
+      skippedDescriptionMismatch++
+      descriptionMismatch.push({ name: page.name, href: page.href })
+    } else if (resolved.reason === 'ambiguous') {
+      skippedAmbiguous++
+      ambiguous.push({ name: page.name, ids: resolved.candidateIds ?? [] })
+    } else {
+      skippedUnmatched++
+      unmatched.push(page.name)
+    }
     continue
   }
-  if (hits.length > 1) {
-    skippedAmbiguous++
-    ambiguous.push({ name: page.name, ids: hits })
-    continue
-  }
-  const itemId = hits[0]
-  const itemRow = items.find((i) => i.id === itemId)
+  const itemId = resolved.itemId
+  hrefToItemId.set(page.href, itemId)
+  const itemRow = itemsById.get(itemId)
   const cannotSell = Boolean(itemRow?.cannot_sell)
   const craftableOutput = craftableIds.has(itemId)
   const materialCategory =
@@ -148,9 +151,8 @@ for (const page of pages) {
 
 for (const vendorPage of vendorPages) {
   for (const row of vendorPage.rows ?? []) {
-    const hits = byName.get(row.itemName.trim().toLowerCase()) ?? []
-    if (hits.length !== 1) continue
-    const itemId = hits[0]
+    const itemId = row.itemHref ? (hrefToItemId.get(row.itemHref) ?? null) : null
+    if (!itemId) continue
     const key = `${itemId}|vendor|${row.copper}|copper|${vendorPage.vendorName}`
     if (existing.has(key)) continue
     existing.add(key)
@@ -172,14 +174,18 @@ const report = {
   pages: pages.length,
   before,
   after,
+  removedBeforeRebuild,
   addedVendor,
   addedVendorStock,
   addedSell,
   vendorPages: vendorPages.length,
   skippedAmbiguous,
   skippedUnmatched,
+  skippedDescriptionMismatch,
+  hrefMappings: hrefToItemId.size,
   ambiguousSample: ambiguous.slice(0, 30),
   unmatchedSample: unmatched.slice(0, 30),
+  descriptionMismatchSample: descriptionMismatch.slice(0, 30),
 }
 writeFileSync(REPORT, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))

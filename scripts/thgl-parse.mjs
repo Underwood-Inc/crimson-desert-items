@@ -1,5 +1,5 @@
 /** @typedef {{ vendorName: string, copper: number, href: string, text: string }} ThglVendorQuote */
-/** @typedef {{ name: string, href: string, category: string, priceCopper: number | null, vendors: ThglVendorQuote[] }} ThglItemPrices */
+/** @typedef {{ name: string, href: string, category: string, priceCopper: number | null, descriptionLead: string | null, vendors: ThglVendorQuote[] }} ThglItemPrices */
 
 const COPPER_RE = /(\d[\d,]*)\s*Copper/i
 const SILVER_RE = /(\d+(?:\.\d+)?)\s*Silver/i
@@ -93,16 +93,37 @@ export function parsePriceLine(bodyText) {
   return { copper: value, amountText: raw, currency: 'copper' }
 }
 
+export function parseDescriptionLead(bodyText) {
+  const lines = bodyText
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+  const skip = new Set(['PRICE', 'MAX STACK', 'SOLD BY', 'Sold by', 'CRAFTED BY', 'Crafted By'])
+  for (const line of lines) {
+    if (skip.has(line)) break
+    if (/^Database\b/i.test(line)) continue
+    if (line.length < 40 || !/[.!?]$/.test(line)) continue
+    return line
+  }
+  for (const line of lines) {
+    if (skip.has(line)) break
+    if (/^Database\b/i.test(line)) continue
+    if (line.length >= 40 && /[A-Za-z]/.test(line)) return line
+  }
+  return null
+}
+
 /**
  * @param {{ name: string, href: string, category: string, bodyText: string, vendorLinkTexts: { href: string, text: string }[] }} input
  * @returns {ThglItemPrices}
  */
 export function parseThglItemPage(input) {
   const price = parsePriceLine(input.bodyText)
+  const descriptionLead = parseDescriptionLead(input.bodyText)
   /** @type {ThglVendorQuote[]} */
   const vendors = []
   const seen = new Set()
-  for (const link of input.vendorLinkTexts) {
+  for (const link of input.vendorLinkTexts ?? []) {
     const parsed = parseVendorLinkText(link.text, link.href)
     if (!parsed) continue
     const vendorName = parsed.vendorName || link.text.split(/\d/)[0]?.trim() || 'Vendor'
@@ -121,6 +142,7 @@ export function parseThglItemPage(input) {
     href: input.href,
     category: input.category,
     priceCopper: price?.copper ?? null,
+    descriptionLead,
     vendors,
   }
 }

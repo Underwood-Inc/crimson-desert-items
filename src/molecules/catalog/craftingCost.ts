@@ -96,6 +96,7 @@ export interface CraftProfitRow {
   vendorQuotes: VendorPriceQuote[]
   copperVendorQuotes: ScrapedPriceQuote[]
   listedQuotes: ScrapedPriceQuote[]
+  scrapedQuotes: ScrapedPriceQuote[]
   cannotSell: boolean
   silverBase: number | null
   silverMax: number | null
@@ -667,14 +668,26 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
         materialLine(name, 1, '1', stack),
       )
       const known = options.filter((option) => option.unitCost != null)
+      const priced = options.filter(
+        (option) => option.copperVendorUnit != null || option.unitCost != null,
+      )
+      const unpriced = options.filter(
+        (option) => option.copperVendorUnit == null && option.unitCost == null,
+      )
       const groupComplete = options.length > 0 && known.length === options.length
       const cheapest = groupComplete
         ? [...known].sort((left, right) => (left.unitCost ?? 0) - (right.unitCost ?? 0))[0]
-        : undefined
+        : priced.length > 0
+          ? [...priced].sort(
+              (left, right) => (left.unitCost ?? left.copperVendorUnit ?? 0) - (right.unitCost ?? right.copperVendorUnit ?? 0),
+            )[0]
+          : undefined
       const lineCost =
         cheapest?.unitCost == null ? null : cheapest.unitCost * ingredient.quantity
       if (lineCost == null) complete = false
       else total += lineCost
+      const pricedNames = priced.map((option) => option.name).join(', ')
+      const unpricedNames = unpriced.map((option) => option.name).join(', ')
       groups.push({
         groupName: ingredient.groupName,
         quantity: ingredient.quantity,
@@ -685,7 +698,9 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
         complete: groupComplete,
         note: groupComplete
           ? `Any ${ingredient.quantityText} × ${ingredient.groupName}: lowest named-vendor unit cost is ${cheapest?.name ?? ''}.`
-          : `Any ${ingredient.quantityText} × ${ingredient.groupName} needs a named vendor price or complete craft cost for every type member.`,
+          : priced.length > 0
+            ? `Priced alternatives: ${pricedNames}. Line cost stays unknown because other allowed alternatives (${unpricedNames}) have no named vendor or complete craft cost.`
+            : `Any ${ingredient.quantityText} × ${ingredient.groupName} needs a named vendor price or complete craft cost for every type member.`,
       })
     }
 
@@ -741,6 +756,7 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       listedQuotes: dedupeListedQuotes(
         (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
       ),
+      scrapedQuotes: item.scrapedQuotes ?? [],
       cannotSell: item.cannotSell,
       silverBase: item.silverBase,
       silverMax: item.silverMax,

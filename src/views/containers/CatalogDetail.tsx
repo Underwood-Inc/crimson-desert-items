@@ -339,12 +339,20 @@ export function CatalogDetail({
     })
   }
 
+  const sectionTitleSet = new Set(item.sections.map((entry) => entry.title.trim()))
   const seenStats = new Set<string>()
   for (const section of item.sections) {
     if (section.lines.length === 0 && section.lineTokens.length === 0) continue
     if (/^refinement\b/i.test(section.title.trim())) continue
     if (isRefinementStatsSection(section)) continue
     if (item.abyssGear && section.title.trim() === 'Sockets') continue
+    const sectionTitle = section.title.trim()
+    if (
+      sectionTitle === 'Vendors' &&
+      (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By'))
+    ) {
+      continue
+    }
     if (isStatsSection(section)) {
       const key = statsSectionKey(section)
       if (seenStats.has(key)) continue
@@ -393,7 +401,7 @@ export function CatalogDetail({
     })
   }
 
-  if (item.vendorLines.length > 0) {
+  if (item.vendorLines.length > 0 && !sectionTitleSet.has('Sold By') && !sectionTitleSet.has('Recoverable Items')) {
     const presented = presentTokenList(item.vendorLines, CATALOG_COPY.vendors)
     sections.push({
       kind: 'node',

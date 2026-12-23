@@ -1,0 +1,62 @@
+import { describe, expect, test } from 'vitest'
+import { descriptionsMatch, resolveItemForThglPage } from '../../scripts/thgl-item-resolve.mjs'
+
+describe('th.gl page to catalog item', () => {
+  test('matches honey trade goods description to catalog honey item', () => {
+    const byName = new Map([['honey', ['honey-10033']]])
+    const itemsById = new Map([
+      [
+        'honey-10033',
+        {
+          description:
+            'A sticky liquid harvested from beehives, adding strong sweetness to food. It is also used in medicine and preserved food.',
+        },
+      ],
+    ])
+    const resolved = resolveItemForThglPage(
+      {
+        name: 'Honey',
+        href: '/db/miscellaneous/item_trade_honey_02',
+        descriptionLead:
+          'A sticky liquid harvested from beehives, adding strong sweetness to food. It is also used in medicine.',
+      },
+      byName,
+      itemsById,
+    )
+    expect(resolved.itemId).toBe('honey-10033')
+  })
+
+  test('rejects material honey page when catalog stores trade honey description', () => {
+    const byName = new Map([['honey', ['honey-10033']]])
+    const itemsById = new Map([
+      [
+        'honey-10033',
+        {
+          description:
+            'A sticky liquid harvested from beehives, adding strong sweetness to food. It is also used in medicine and preserved food.',
+        },
+      ],
+    ])
+    const resolved = resolveItemForThglPage(
+      {
+        name: 'Honey',
+        href: '/db/materials/item_honey',
+        descriptionLead:
+          'Made from concentrated sucrose gathered by the bees from flowers. Delivers a rich sweetness with a hint of floral aroma.',
+      },
+      byName,
+      itemsById,
+    )
+    expect(resolved.itemId).toBeNull()
+    expect(resolved.reason).toBe('description_mismatch')
+  })
+
+  test('description lead prefix match for brimstone material', () => {
+    expect(
+      descriptionsMatch(
+        'A rare mineral highly valued in alchemy alongside mercury. It has long been sought after for its use in gunpowder production.',
+        'A rare mineral highly valued in alchemy alongside mercury. It has long been sought after for its use in gunpowder.',
+      ),
+    ).toBe(true)
+  })
+})
