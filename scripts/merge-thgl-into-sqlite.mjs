@@ -37,7 +37,7 @@ const catalog = new SqliteItemCatalog(openNodeSqlite(dbPath))
 const craftingInput = catalog.listCraftingCatalog()
 const craftableIds = new Set([...collectRecipes(craftingInput).keys()])
 
-const items = db.prepare('SELECT id, name, cannot_sell FROM items').all()
+const items = db.prepare('SELECT id, name, category, cannot_sell FROM items').all()
 /** @type {Map<string, string[]>} */
 const byName = new Map()
 for (const item of items) {
@@ -87,8 +87,13 @@ for (const page of pages) {
     continue
   }
   const itemId = hits[0]
-  const cannotSell = Boolean(items.find((i) => i.id === itemId)?.cannot_sell)
+  const itemRow = items.find((i) => i.id === itemId)
+  const cannotSell = Boolean(itemRow?.cannot_sell)
   const craftableOutput = craftableIds.has(itemId)
+  const materialCategory =
+    page.category === 'materials' ||
+    page.category === 'miscellaneous' ||
+    page.category === 'consumables'
 
   for (const vendor of page.vendors) {
     const key = `${itemId}|vendor|${vendor.copper}|copper|${vendor.vendorName}`
@@ -96,6 +101,20 @@ for (const page of pages) {
     existing.add(key)
     insert.run(itemId, 'vendor', String(vendor.copper), vendor.copper, 'copper', vendor.vendorName)
     addedVendor++
+  }
+
+  if (
+    page.vendors.length === 0 &&
+    page.priceCopper != null &&
+    materialCategory &&
+    !craftableOutput
+  ) {
+    const key = `${itemId}|vendor|${page.priceCopper}|copper|th.gl listed price`
+    if (!existing.has(key)) {
+      existing.add(key)
+      insert.run(itemId, 'vendor', String(page.priceCopper), page.priceCopper, 'copper', 'th.gl listed price')
+      addedVendor++
+    }
   }
 
   const sellCopper = inferSellCopper(page, { craftableOutput, cannotSell })

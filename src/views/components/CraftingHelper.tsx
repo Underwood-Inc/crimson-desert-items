@@ -85,7 +85,7 @@ function ItemPriceReferenceLines({
   if (selected.copperVendorQuotes.length > 0) {
     rows.push({
       key: 'vendor-copper',
-      label: 'Vendor purchase price (copper)',
+      label: 'Vendor purchase price',
       node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={selected.copperVendorQuotes} />,
     })
   }
@@ -93,7 +93,7 @@ function ItemPriceReferenceLines({
   if (selected.vendorQuotes.length > 0) {
     rows.push({
       key: 'vendor-stored',
-      label: 'Stored vendor price (currency not stated)',
+      label: 'Stored vendor price (unstated)',
       node: <StoredVendorPairs quotes={selected.vendorQuotes} />,
     })
   }
@@ -101,7 +101,7 @@ function ItemPriceReferenceLines({
   if (selected.silverBase != null) {
     rows.push({
       key: 'silver-metric',
-      label: 'Silver Price (base → max)',
+      label: 'Silver Price',
       node: (
         <>
           <Price assetBaseUrl={assetBaseUrl} silver={selected.silverBase} />
@@ -132,13 +132,13 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (copperValues.length === 1 && line.copperVendorUnit != null) {
     rows.push({
       key: 'vendor-buy',
-      label: 'Outright vendor buy (copper)',
+      label: 'Outright vendor buy',
       node: <Price assetBaseUrl={assetBaseUrl} copper={line.copperVendorUnit} />,
     })
   } else if (copperValues.length > 1) {
     rows.push({
       key: 'vendor-buys',
-      label: 'Outright vendor buys (copper)',
+      label: 'Outright vendor buys',
       node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.copperVendorQuotes} />,
     })
   }
@@ -146,7 +146,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (line.sellCopper != null) {
     rows.push({
       key: 'sell',
-      label: 'Sell value (copper)',
+      label: 'Sell value',
       node: <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />,
     })
   } else if (line.sellUnit != null) {
@@ -160,7 +160,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (line.silverBase != null) {
     rows.push({
       key: 'silver',
-      label: 'Silver Price (base)',
+      label: 'Silver Price',
       node: (
         <>
           <Price assetBaseUrl={assetBaseUrl} silver={line.silverBase} />
@@ -179,7 +179,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (line.craftable && line.craftUnit != null) {
     rows.push({
       key: 'craft',
-      label: 'Craft cost (copper)',
+      label: 'Craft cost',
       node: <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />,
     })
   }
@@ -187,7 +187,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (line.vendorQuotes.length > 0 && line.copperVendorUnit == null) {
     rows.push({
       key: 'stored-vendor',
-      label: 'Stored vendor price (currency not stated)',
+      label: 'Stored vendor price (unstated)',
       node: <StoredVendorPairs quotes={line.vendorQuotes} />,
     })
   }
@@ -221,10 +221,10 @@ function MaterialRow({
     line.lineCost == null
       ? 'Material line cost: unknown'
       : line.basis === 'craft'
-        ? 'Material line cost (copper, craft cost)'
+        ? 'Material line cost (craft)'
         : line.basis === 'buy'
-          ? 'Material line cost (copper, buy price)'
-          : 'Material line cost (copper, vendor buy)'
+          ? 'Material line cost (buy)'
+          : 'Material line cost (vendor)'
 
   return (
     <div className="craft-material" style={{ marginLeft: depth * 14 }}>

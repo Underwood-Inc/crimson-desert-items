@@ -10,6 +10,7 @@ import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
+import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
 import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import {
@@ -56,8 +57,9 @@ export function CatalogDetail({
     () => ({
       silverPriceBase: item.metrics.price?.base ?? null,
       vendorQuotes: scrapedVendorQuotes,
+      knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
     }),
-    [item.metrics.price?.base, scrapedVendorQuotes],
+    [item.metrics.price?.base, item.sellPrice, scrapedVendorQuotes],
   )
   const refinement = useMemo(
     () => buildRefinementView(item, metricsByKey, (name) => materialIcon?.(name) ?? null),
@@ -161,7 +163,9 @@ export function CatalogDetail({
     })
   }
 
-  const metricEntries = Object.entries(item.metrics)
+  const metricEntries = Object.entries(item.metrics).filter(
+    ([key]) => !(key === 'sockets' && item.abyssGear),
+  )
 
   if (metricEntries.length > 0) {
     sections.push({
@@ -212,10 +216,20 @@ export function CatalogDetail({
   }
 
   if (item.abyssGear) {
+    const socketMetric = item.metrics.sockets
+    const socketLine =
+      socketMetric != null
+        ? `${socketMetric.base} / ${socketMetric.max} ${CATALOG_COPY.sockets}`
+        : `${item.abyssGear.sockets} ${CATALOG_COPY.sockets}`
     sections.push({
-      kind: 'text',
+      kind: 'node',
       title: CATALOG_COPY.abyssGear,
-      text: `${item.abyssGear.sockets} ${CATALOG_COPY.sockets}`,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.abyssGear}</h3>
+          <p className="tooltip-note">{socketLine}</p>
+        </>
+      ),
     })
     if (item.abyssGear.preSlotted.length > 0) {
       sections.push({
@@ -224,14 +238,13 @@ export function CatalogDetail({
         node: (
           <>
             <h3>{CATALOG_COPY.preSlotted}</h3>
-            <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-              chips={item.abyssGear.preSlotted.map((slot) => ({
-                label: slot.effect ? `${slot.name} — ${slot.effect}` : slot.name,
-                value: '',
-              }))}
-              lines={[]}
-            />
+            <div className="tooltip-notes">
+              {item.abyssGear.preSlotted.map((slot) => (
+                <p className="tooltip-note" key={slot.name}>
+                  {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
+                </p>
+              ))}
+            </div>
           </>
         ),
       })

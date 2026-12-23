@@ -1,17 +1,26 @@
-import { bareStoredPriceToCopper, bareVendorPriceProps, isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 
 export interface RecoverableItemContext {
   silverPriceBase: number | null
   vendorQuotes: ScrapedPriceQuote[]
+  /** Known sell value in copper from scraped sell rows or stored sell price. */
+  knownSellCopper: number | null
 }
 
 export interface LabeledRecoverablePrice {
   label: string
   priceText: string
+  currency?: 'copper' | 'silver'
 }
 
-/** Recoverable numeric tokens are sell-value displays, not shop repurchase prices. */
+function recoverableTokenMatchesSell(token: string, knownSellCopper: number | null): boolean {
+  if (knownSellCopper == null) return false
+  const asCopper = bareStoredPriceToCopper(token)
+  return asCopper != null && asCopper === knownSellCopper
+}
+
+/** Recoverable numeric tokens are only sell prices when they match the catalog sell value. */
 export function labeledRecoverablePrices(
   shop: string,
   sellToken: string,
@@ -20,11 +29,10 @@ export function labeledRecoverablePrices(
   const prices: LabeledRecoverablePrice[] = []
   if (!isBarePrice(sellToken)) return prices
 
-  const props = bareVendorPriceProps(sellToken)
-  if (props?.silver != null) {
-    prices.push({ label: 'Sell price (silver)', priceText: sellToken })
-  } else if (props?.copper != null) {
-    prices.push({ label: 'Sell price (silver)', priceText: sellToken })
+  if (recoverableTokenMatchesSell(sellToken, context.knownSellCopper)) {
+    prices.push({ label: 'Sell price', priceText: sellToken })
+  } else {
+    prices.push({ label: 'Recoverable price', priceText: sellToken })
   }
 
   const shopKey = shop.trim().toLowerCase()
@@ -37,25 +45,27 @@ export function labeledRecoverablePrices(
   if (vendor) {
     if (vendor.currency === 'silver') {
       prices.push({
-        label: 'Vendor purchase price (silver)',
+        label: 'Vendor purchase price',
         priceText: String(vendor.value),
+        currency: 'silver' as const,
       })
     } else {
       const silver = vendor.value / 100
       if (Number.isInteger(silver)) {
-        prices.push({ label: 'Vendor purchase price (silver)', priceText: String(silver) })
+        prices.push({ label: 'Vendor purchase price', priceText: String(silver), currency: 'silver' as const })
       } else {
-        prices.push({ label: 'Vendor purchase price (copper)', priceText: String(vendor.value) })
+        prices.push({ label: 'Vendor purchase price', priceText: String(vendor.value), currency: 'copper' as const })
       }
     }
-  } else if (context.silverPriceBase != null) {
-    const sellCopper = bareStoredPriceToCopper(sellToken)
-    if (sellCopper == null || context.silverPriceBase * 100 !== sellCopper) {
-      prices.push({
-        label: 'Vendor purchase price (silver)',
-        priceText: String(context.silverPriceBase),
-      })
-    }
+  } else if (
+    context.silverPriceBase != null &&
+    recoverableTokenMatchesSell(sellToken, context.knownSellCopper)
+  ) {
+    prices.push({
+      label: 'Vendor purchase price',
+      priceText: String(context.silverPriceBase),
+      currency: 'silver',
+    })
   }
 
   return prices

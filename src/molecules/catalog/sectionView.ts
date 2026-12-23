@@ -198,7 +198,9 @@ function presentRecoverableSection(
     if (token && next && isBarePrice(after) && !isBarePrice(token) && !isBarePrice(next)) {
       const shop = expandShopLabel(next, next)
       const prices =
-        context != null ? labeledRecoverablePrices(shop, after, context) : [{ label: 'Sell price', priceText: after }]
+        context != null
+          ? labeledRecoverablePrices(shop, after, context)
+          : [{ label: 'Recoverable price', priceText: after }]
       pushVendor(entries, token, shop, undefined, undefined, prices)
       index += 3
       continue
@@ -655,6 +657,9 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
     return withExtras(section, presentCraftingSection(tokens, title))
   }
   if (title === 'Locations' || title === 'Map Points') {
+    return withExtras(section, presentLocationList(tokens))
+  }
+  if (title === 'Location') {
     return withExtras(section, presentLocationList(tokens))
   }
   if ((title === '' || title === section.collection) && tokens.includes('Health') && tokens.includes('Stamina')) {

@@ -1,0 +1,196 @@
+{
+  "sourcesChecked": [
+    "public/data/crimson-desert-items.sqlite item_stats buy/sell",
+    "item_sections Sold By vendor tokens",
+    "scraped_prices from crimsondesert.th.gl item pages (vendor links + PRICE line)",
+    "scraped_prices th.gl listed price for materials without vendor links",
+    "data/scraped/thgl-vendor-stock.jsonl (merged when present)"
+  ],
+  "summary": {
+    "craftable": 1648,
+    "complete": 428,
+    "incomplete": 1220,
+    "missingMaterialPrice": 566,
+    "missingSellPrice": 1067,
+    "cannotSell": 43
+  },
+  "incompleteSample": [
+    {
+      "itemId": "abalone-porridge",
+      "name": "Abalone Porridge",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 284
+    },
+    {
+      "itemId": "abyssal-assimilation",
+      "name": "Abyssal Assimilation",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 360
+    },
+    {
+      "itemId": "abyssal-dragon-armor",
+      "name": "Abyssal Dragon Armor",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "abyssal-fusion",
+      "name": "Abyssal Fusion",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "abyssal-rays",
+      "name": "Abyssal Rays",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2013
+    },
+    {
+      "itemId": "abyssbane-i",
+      "name": "Abyssbane I",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 533
+    },
+    {
+      "itemId": "aegis-i",
+      "name": "Aegis I",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 513
+    },
+    {
+      "itemId": "ancient-bamboo-stalk",
+      "name": "Ancient Bamboo Stalk",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 128
+    },
+    {
+      "itemId": "ancient-relic",
+      "name": "Ancient Relic",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "ancient-retribution",
+      "name": "Ancient Retribution",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1973
+    },
+    {
+      "itemId": "ancient-tree-branch",
+      "name": "Ancient Tree Branch",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 128
+    },
+    {
+      "itemId": "ancient-wrath",
+      "name": "Ancient Wrath",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2033
+    },
+    {
+      "itemId": "antler-tea",
+      "name": "Antler Tea",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 155
+    },
+    {
+      "itemId": "apollonias-elixir",
+      "name": "Apollonia's Elixir",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 300
+    },
+    {
+      "itemId": "apollonias-greater-elixir",
+      "name": "Apollonia's Greater Elixir",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 600
+    },
+    {
+      "itemId": "apollonias-lesser-elixir",
+      "name": "Apollonia's Lesser Elixir",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 100
+    },
+    {
+      "itemId": "shields-apprentice-cooks-frying-pan",
+      "name": "Apprentice Cook's Frying Pan",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "weapons-apprentice-cooks-frying-pan",
+      "name": "Apprentice Cook's Frying Pan",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "apprentice-cooks-jar-lid",
+      "name": "Apprentice Cook's Jar Lid",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 80
+    },
+    {
+      "itemId": "apprentice-cooks-kitchen-knife",
+      "name": "Apprentice Cook's Kitchen Knife",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 80
+    },
+    {
+      "itemId": "apprentice-cooks-ladle",
+      "name": "Apprentice Cook's Ladle",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 80
+    },
+    {
+      "itemId": "aptitude-i",
+      "name": "Aptitude I",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 460
+    },
+    {
+      "itemId": "abyss_gear-arrow-rain",
+      "name": "Arrow Rain",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "ammunition-arrow-rain",
+      "name": "Arrow Rain",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "ascended-incarnate",
+      "name": "Ascended Incarnate",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2603
+    }
+  ],
+  "materialMissingCount": 566,
+  "sellMissingCount": 640
+}

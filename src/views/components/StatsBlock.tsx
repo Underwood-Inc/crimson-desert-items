@@ -16,7 +16,7 @@ export type StatsBlockEntry =
       shop: string
       priceText?: string
       priceLabel?: string
-      prices?: Array<{ label: string; priceText: string }>
+      prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
@@ -29,24 +29,21 @@ function chipValueIsPrice(chip: StatsBlockChip): boolean {
 
 function PriceAmount({
   amountText,
-  priceLabel,
+  currency,
   assetBaseUrl,
 }: {
   amountText: string
   priceLabel?: string
+  currency?: 'copper' | 'silver'
   assetBaseUrl: string
 }) {
-  if (priceLabel && /silver/i.test(priceLabel) && /^\d+(?:\.\d+)?$/.test(amountText.trim())) {
+  if (currency === 'silver' && /^\d+(?:\.\d+)?$/.test(amountText.trim())) {
     const value = Number(amountText)
-    if (Number.isFinite(value)) {
-      return <Price assetBaseUrl={assetBaseUrl} silver={value} />
-    }
+    if (Number.isFinite(value)) return <Price assetBaseUrl={assetBaseUrl} silver={value} />
   }
-  if (priceLabel && /copper/i.test(priceLabel) && /^\d+$/.test(amountText.trim())) {
+  if (currency === 'copper' && /^\d+$/.test(amountText.trim())) {
     const value = Number(amountText)
-    if (Number.isFinite(value)) {
-      return <Price assetBaseUrl={assetBaseUrl} copper={value} />
-    }
+    if (Number.isFinite(value)) return <Price assetBaseUrl={assetBaseUrl} copper={value} />
   }
   const props = bareVendorPriceProps(amountText)
   if (props) return <Price assetBaseUrl={assetBaseUrl} {...props} />
@@ -87,7 +84,7 @@ function VendorRow({
   shop: string
   priceText?: string
   priceLabel?: string
-  prices?: Array<{ label: string; priceText: string }>
+  prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
   assetBaseUrl: string
 }) {
   const place =
@@ -106,7 +103,12 @@ function VendorRow({
       {(prices ?? (priceText ? [{ label: priceLabel ?? 'Price', priceText }] : [])).map((row) => (
         <div className="section-vendor-price" key={`${row.label}-${row.priceText}`}>
           <span className="section-price-kind">{row.label}</span>
-          <PriceAmount amountText={row.priceText} priceLabel={row.label} assetBaseUrl={assetBaseUrl} />
+          <PriceAmount
+            amountText={row.priceText}
+            priceLabel={row.label}
+            currency={row.currency}
+            assetBaseUrl={assetBaseUrl}
+          />
         </div>
       ))}
     </div>

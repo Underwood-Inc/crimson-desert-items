@@ -2,9 +2,10 @@ import { describe, expect, test } from 'vitest'
 import { labeledRecoverablePrices } from '../molecules/catalog/recoverablePricing.ts'
 
 describe('recoverable pricing labels', () => {
-  test('labels Ancient Shield recoverable token as sell value and shop purchase from scrape', () => {
+  test('labels Ancient Shield recoverable token as sell when it matches scraped sell', () => {
     const prices = labeledRecoverablePrices('Delesyia Equipment Shop', '15.1', {
       silverPriceBase: 1510,
+      knownSellCopper: 1510,
       vendorQuotes: [
         {
           value: 151_000,
@@ -16,14 +17,15 @@ describe('recoverable pricing labels', () => {
       ],
     })
     expect(prices).toEqual([
-      { label: 'Sell price (silver)', priceText: '15.1' },
-      { label: 'Vendor purchase price (silver)', priceText: '1510' },
+      { label: 'Sell price', priceText: '15.1' },
+      { label: 'Vendor purchase price', priceText: '1510', currency: 'silver' },
     ])
   })
 
-  test('labels integer recoverable token as silver sell and scraped vendor purchase', () => {
+  test('does not call an integer recoverable token a sell price when it disagrees with stored sell', () => {
     const prices = labeledRecoverablePrices('Demeniss Equipment Shop', '5', {
       silverPriceBase: 2500,
+      knownSellCopper: 2500,
       vendorQuotes: [
         {
           value: 50_000,
@@ -35,8 +37,8 @@ describe('recoverable pricing labels', () => {
       ],
     })
     expect(prices).toEqual([
-      { label: 'Sell price (silver)', priceText: '5' },
-      { label: 'Vendor purchase price (silver)', priceText: '500' },
+      { label: 'Recoverable price', priceText: '5' },
+      { label: 'Vendor purchase price', priceText: '500', currency: 'silver' },
     ])
   })
 })

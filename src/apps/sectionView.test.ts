@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { DEFAULT_QUERY } from '../molecules/catalog/queryItems.ts'
 import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
+import { knownSellCopperFromQuotes } from '../molecules/catalog/knownSellCopper.ts'
 import { presentSection, presentTokenList } from '../molecules/catalog/sectionView.ts'
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
@@ -128,10 +129,12 @@ describe('section view', () => {
 
   test('keeps recoverable vendor, shop, and price apart and hides the mashed link', () => {
     const item = detail('acria-sword')
+    const scraped = catalog.getScrapedPriceQuotes('acria-sword')
     const presented = presentSection(section('acria-sword', 'Recoverable Items'), {
       recoverable: {
         silverPriceBase: item.metrics.price?.base ?? null,
-        vendorQuotes: catalog.getScrapedPriceQuotes('acria-sword'),
+        vendorQuotes: scraped,
+        knownSellCopper: knownSellCopperFromQuotes(scraped, item.sellPrice),
       },
     })
     expect(presented.storedLines).toContain(
@@ -143,7 +146,7 @@ describe('section view', () => {
         seller: 'Gurbit',
         shop: 'Equipment Shop',
         prices: expect.arrayContaining([
-          expect.objectContaining({ label: 'Sell price (silver)', priceText: '11.7' }),
+          expect.objectContaining({ label: 'Sell price', priceText: '11.7' }),
         ]),
       }),
     ])
