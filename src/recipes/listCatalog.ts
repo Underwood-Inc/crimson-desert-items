@@ -1,0 +1,100 @@
+import type {
+  CatalogMeta,
+  DrillPath,
+  GroupLevel,
+  GroupSummary,
+  ListItem,
+  ListRow,
+} from '../atoms/catalogList.ts'
+import type { ItemQuery } from '../atoms/catalogQuery.ts'
+import type { MetricDefinition } from '../atoms/metricDefinition.ts'
+import {
+  buildListRows,
+  buildResultSummary,
+  drillLevel,
+  scopeItems,
+  summarizeGroups,
+} from '../molecules/catalog/queryItems.ts'
+import { buildAtFacets, facetMatchesExactly, type AtFacet } from '../molecules/search/atSuggestions.ts'
+import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
+import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
+
+export interface CatalogListingInput {
+  catalog: ItemCatalog
+  query: ItemQuery
+  drill: DrillPath
+  metrics: MetricDefinition[]
+  meta: CatalogMeta
+  categories: string[]
+  allSubcategories: string[]
+  rarities: string[]
+  tiers: string[]
+  characters: string[]
+}
+
+export interface CatalogListing {
+  subcategories: string[]
+  atFacets: AtFacet[]
+  filteredItems: ListItem[]
+  listedItems: ListItem[]
+  level: GroupLevel | 'items'
+  groups: GroupSummary[]
+  rows: ListRow[]
+  selectedMetric: MetricDefinition | undefined
+  summaryLines: string[]
+  visibleCount: number
+}
+
+export function listCatalog(input: CatalogListingInput): CatalogListing {
+  const metricsByKey = new Map(input.metrics.map((metric) => [metric.key, metric]))
+  const atFacets = buildAtFacets({
+    categories: input.categories,
+    subcategories: input.allSubcategories,
+    metrics: input.metrics,
+    rarities: input.rarities,
+    tiers: input.tiers,
+    characters: input.characters,
+  })
+  const catalogQuery = {
+    ...input.query,
+    search: dropIncompleteAtToken(input.query.search, (token) =>
+      facetMatchesExactly(atFacets, token),
+    ),
+  }
+  const filteredItems = input.catalog.queryList({ ...catalogQuery, bestInSlot: false })
+  const listedItems = catalogQuery.bestInSlot
+    ? input.catalog.queryList(catalogQuery)
+    : scopeItems(filteredItems, input.drill)
+  const level = input.query.bestInSlot ? 'items' : drillLevel(input.drill)
+  const groups = level === 'items' ? [] : summarizeGroups(listedItems, level)
+  const rows = level === 'items' ? buildListRows(listedItems, input.query) : []
+  const selectedMetric = input.query.metricKey ? metricsByKey.get(input.query.metricKey) : undefined
+  const withMetric = input.query.metricKey
+    ? filteredItems.filter((item) => item.metrics[input.query.metricKey] != null).length
+    : 0
+  const slotGroupCount = new Set(listedItems.map((item) => item.slotLabel)).size
+  const visibleCount =
+    input.query.bestInSlot || level === 'items' ? listedItems.length : filteredItems.length
+  return {
+    subcategories: input.catalog.listSubcategories(input.query.category),
+    atFacets,
+    filteredItems,
+    listedItems,
+    level,
+    groups,
+    rows,
+    selectedMetric,
+    summaryLines: buildResultSummary({
+      catalogCount: input.meta.itemCount,
+      matchedFilters: filteredItems.length,
+      listed: visibleCount,
+      withMetric,
+      metricLabel: selectedMetric?.label ?? null,
+      valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
+      bestInSlot: input.query.bestInSlot,
+      groupBySlot: input.query.groupBySlot,
+      slotGroupCount,
+    }),
+    visibleCount,
+  }
+}

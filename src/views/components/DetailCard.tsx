@@ -1,0 +1,143 @@
+import type { ReactNode } from 'react'
+import { ThumbLabel } from './ThumbLabel.tsx'
+
+export interface DetailTableCell {
+  text: string
+  node?: ReactNode
+  mark?: string
+  tone?: 'up' | 'down' | 'same' | 'mixed'
+}
+
+export interface DetailTableSection {
+  kind: 'table'
+  title: string
+  columns: string[]
+  rows: Array<Array<string | DetailTableCell>>
+  tableClassName?: string
+}
+
+export interface DetailListSection {
+  kind: 'list'
+  title: string
+  items: string[]
+}
+
+export interface DetailTextSection {
+  kind: 'text'
+  title: string
+  text: string
+}
+
+export interface DetailNodeSection {
+  kind: 'node'
+  title: string
+  node: ReactNode
+}
+
+export type DetailSection = DetailTableSection | DetailListSection | DetailTextSection | DetailNodeSection
+
+export interface DetailMetaLine {
+  text: string
+  imageUrl?: string | null
+  missingImageText?: string
+}
+
+export interface DetailCardProps {
+  title: string
+  titleClassName?: string
+  metaLines: Array<string | DetailMetaLine>
+  imageUrl: string | null
+  imageFallback: string
+  sections: DetailSection[]
+  className?: string
+}
+
+export function DetailCard({
+  title,
+  titleClassName,
+  metaLines,
+  imageUrl,
+  imageFallback,
+  sections,
+  className,
+}: DetailCardProps) {
+  return (
+    <article className={className}>
+      <header className="tooltip-header">
+        {imageUrl ? (
+          <img className="tooltip-icon" src={imageUrl} alt="" />
+        ) : (
+          <span className="icon-fallback tooltip-icon">{imageFallback}</span>
+        )}
+        <div>
+          <h2 className={titleClassName}>{title}</h2>
+          {metaLines.map((line) => {
+            const meta = typeof line === 'string' ? { text: line } : line
+            return (
+              <div className="tooltip-meta" key={meta.text}>
+                {meta.imageUrl !== undefined || meta.missingImageText ? (
+                  <ThumbLabel
+                    text={meta.text}
+                    imageUrl={meta.imageUrl}
+                    missingImageText={meta.missingImageText}
+                  />
+                ) : (
+                  meta.text
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </header>
+      <div className="tooltip-body">
+        {sections.map((section, sectionIndex) => (
+          <section className="tooltip-section" key={`${section.title}-${sectionIndex}`}>
+            {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
+            {section.kind === 'text' ? <p>{section.text}</p> : null}
+            {section.kind === 'list' ? (
+              <div className="tooltip-notes">
+                {section.items.map((item, index) => (
+                  <p
+                    className={/^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note'}
+                    key={`${section.title}-${index}`}
+                  >
+                    {item}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+            {section.kind === 'table' ? (
+              <table className={section.tableClassName ?? 'metric-table'}>
+                <thead>
+                  <tr>
+                    {section.columns.map((column) => (
+                      <th key={column}>{column}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {section.rows.map((row, rowIndex) => (
+                    <tr key={`${section.title}-${rowIndex}`}>
+                      {row.map((cell, index) => {
+                        const model = typeof cell === 'string' ? { text: cell } : cell
+                        return (
+                          <td
+                            key={`${section.title}-${rowIndex}-${index}`}
+                            className={model.tone ? `metric-cue is-${model.tone}` : undefined}
+                          >
+                            {model.mark ? <span className="metric-mark">{model.mark}</span> : null}
+                            {model.node ?? model.text}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
+          </section>
+        ))}
+      </div>
+    </article>
+  )
+}

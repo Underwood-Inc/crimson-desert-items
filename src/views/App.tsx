@@ -1,0 +1,219 @@
+import { AppHeader } from './components/AppHeader.tsx'
+import { DrillBar } from './components/DrillBar.tsx'
+import { InstallButton } from './components/InstallButton.tsx'
+import { StatusMessage } from './components/StatusMessage.tsx'
+import { SummaryPanel } from './components/SummaryPanel.tsx'
+import { CatalogCompare } from './containers/CatalogCompare.tsx'
+import { CatalogCrafting } from './containers/CatalogCrafting.tsx'
+import { CatalogDetail } from './containers/CatalogDetail.tsx'
+import { CatalogFilters } from './containers/CatalogFilters.tsx'
+import { CatalogGroups, slotImageKey } from './containers/CatalogGroups.tsx'
+import { CatalogTable } from './containers/CatalogTable.tsx'
+import {
+  bestInSlotSuffix,
+  CATALOG_COPY,
+  catalogStats,
+  showingCount,
+} from '../molecules/catalog/catalogCopy.ts'
+import { categoryLabel, slotGroupLabel } from '../molecules/catalog/categoryLabels.ts'
+import { iconUrl } from '../molecules/catalog/publicAssets.ts'
+import { useCatalogSession } from '../organisms/useCatalogSession.ts'
+import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
+import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
+import type { RecentSearchStore } from '../sockets/RecentSearchStore.ts'
+import { DetailTooltipHost } from './tooltip/DetailTooltipHost.tsx'
+import '../styles/app.css'
+
+interface AppProps {
+  openCatalog: () => Promise<ItemCatalog>
+  recentSearches: RecentSearchStore
+  installPrompt: InstallPrompt
+  assetBaseUrl: string
+}
+
+export default function App({ openCatalog, recentSearches, installPrompt, assetBaseUrl }: AppProps) {
+  const session = useCatalogSession(openCatalog, installPrompt)
+
+  if (session.error) {
+    return <StatusMessage text={session.error} />
+  }
+
+  if (!session.bootstrap || !session.listing) {
+    return <StatusMessage text={CATALOG_COPY.opening} />
+  }
+
+  const { bootstrap, listing, query, drill } = session
+  const { catalog, meta, metrics, categories, allSubcategories, rarities, tiers, characters } = bootstrap
+  const { categoryImages, slotImages, itemTypeImages, metricScales } = bootstrap
+  const countText = showingCount(
+    listing.visibleCount,
+    meta.itemCount,
+    query.bestInSlot && listing.selectedMetric
+      ? bestInSlotSuffix(listing.selectedMetric.label, query.valueSource)
+      : '',
+  )
+
+  return (
+    <DetailTooltipHost
+      loadingText={CATALOG_COPY.loadingDetail}
+      pinLabel={CATALOG_COPY.pinTooltip}
+      unpinLabel={CATALOG_COPY.unpinTooltip}
+      dragLabel={CATALOG_COPY.dragTooltip}
+      compareLabel={CATALOG_COPY.compareTooltip}
+      exitCompareLabel={CATALOG_COPY.exitCompare}
+      maxPins={3}
+      pinLimitText={CATALOG_COPY.pinLimit}
+      loadDetail={(itemId) => catalog.getItemDetail(itemId)}
+      renderDetail={(item, view) => (
+        <CatalogDetail
+          item={item}
+          metricsByKey={session.metricsByKey}
+          categoryImageUrl={iconUrl(categoryImages[item.category] ?? null, assetBaseUrl)}
+          refinementScrub={Boolean(view?.scrubbable)}
+          materialIcon={(name) => catalog.iconForName(name)}
+          assetBaseUrl={assetBaseUrl}
+        />
+      )}
+      renderCompare={(items, close) => (
+        <CatalogCompare
+          open
+          items={items}
+          activeId={items[0]?.id ?? ''}
+          metricsByKey={session.metricsByKey}
+          categoryImages={categoryImages}
+          metricScales={metricScales}
+          materialIcon={(name) => catalog.iconForName(name)}
+          assetBaseUrl={assetBaseUrl}
+          onClose={close}
+        />
+      )}
+    >
+      <div className="app-shell">
+        <AppHeader
+          title={CATALOG_COPY.title}
+          subtitle={CATALOG_COPY.subtitle}
+          stats={catalogStats(meta.itemCount, metrics.length)}
+          action={
+            <>
+              <button
+                type="button"
+                className={session.craftingOpen ? 'install-button is-active' : 'install-button'}
+                onClick={() => session.setCraftingOpen((open) => !open)}
+              >
+                {session.craftingOpen ? 'Back to catalog' : 'Crafting helper'}
+              </button>
+              {session.installAvailable ? (
+                <InstallButton
+                  label={CATALOG_COPY.installApp}
+                  onClick={() => {
+                    void installPrompt.prompt()
+                  }}
+                />
+              ) : null}
+            </>
+          }
+        />
+        <CatalogFilters
+          query={query}
+          categories={categories}
+          subcategories={listing.subcategories}
+          allSubcategories={allSubcategories}
+          rarities={rarities}
+          tiers={tiers}
+          characters={characters}
+          categoryImages={categoryImages}
+          metrics={metrics}
+          recentSearchStore={recentSearches}
+          assetBaseUrl={assetBaseUrl}
+          onChange={session.updateQuery}
+        />
+        {session.craftingOpen ? (
+          <CatalogCrafting catalog={catalog} search={query.search} assetBaseUrl={assetBaseUrl} />
+        ) : (
+          <>
+        <SummaryPanel lines={listing.summaryLines} />
+        {listing.level === 'items' ? (
+          <>
+            <DrillBar
+              navLabel={CATALOG_COPY.groupNav}
+              crumbs={[
+                {
+                  label: CATALOG_COPY.allCategories,
+                  onClick: () => session.setDrill({ category: null, slot: null, itemType: null }),
+                },
+                ...(drill.category
+                  ? [
+                      {
+                        label: categoryLabel(drill.category),
+                        imageUrl: iconUrl(categoryImages[drill.category] ?? null, assetBaseUrl),
+                        missingImageText: categoryImages[drill.category]
+                          ? undefined
+                          : CATALOG_COPY.noCategoryImage,
+                        onClick: () =>
+                          session.setDrill({ category: drill.category, slot: null, itemType: null }),
+                      },
+                    ]
+                  : []),
+                ...(drill.category && drill.slot !== null
+                  ? [
+                      {
+                        label: slotGroupLabel(drill.slot || null),
+                        imageUrl: iconUrl(
+                          slotImages[slotImageKey(drill.category, drill.slot || null)] ?? null,
+                          assetBaseUrl,
+                        ),
+                        missingImageText: slotImages[slotImageKey(drill.category, drill.slot || null)]
+                          ? undefined
+                          : CATALOG_COPY.noCategoryImage,
+                        onClick: () =>
+                          session.setDrill({
+                            category: drill.category,
+                            slot: drill.slot,
+                            itemType: null,
+                          }),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            <CatalogTable
+              rows={listing.rows}
+              metric={listing.selectedMetric}
+              valueSource={query.valueSource}
+              sortKey={query.sortKey}
+              sortDirection={query.sortDirection}
+              categoryImages={categoryImages}
+              showAcquisition={
+                listing.listedItems.length > 0 &&
+                listing.listedItems.every((item) => item.petMountAcquisition != null)
+              }
+              onSort={session.sortBy}
+              footerText={countText}
+              hintText={CATALOG_COPY.hoverHint}
+              search={query.search}
+              onClearFilters={session.clearFilters}
+              assetBaseUrl={assetBaseUrl}
+            />
+          </>
+        ) : (
+          <CatalogGroups
+            level={listing.level}
+            groups={listing.groups}
+            drill={drill}
+            categoryImages={categoryImages}
+            slotImages={slotImages}
+            itemTypeImages={itemTypeImages}
+            onDrill={session.setDrill}
+            footerText={countText}
+            hintText={CATALOG_COPY.hoverHint}
+            search={query.search}
+            onClearFilters={session.clearFilters}
+            assetBaseUrl={assetBaseUrl}
+          />
+        )}
+          </>
+        )}
+      </div>
+    </DetailTooltipHost>
+  )
+}

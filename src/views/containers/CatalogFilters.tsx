@@ -1,0 +1,240 @@
+import { useEffect, useMemo, useState } from 'react'
+import { FilterPanel } from '../components/FilterPanel.tsx'
+import {
+  CATALOG_COPY,
+  filterSelects,
+  metricMenuOptions,
+  sortSelectOptions,
+} from '../../molecules/catalog/catalogCopy.ts'
+import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
+import type { AcquisitionStatusFilter, CharacterFilter, ColumnSortKey, DlcFilter, ItemQuery, QuestFilter } from '../../atoms/catalogQuery.ts'
+import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
+import { COLUMN_SORT_KEYS } from '../../atoms/catalogQuery.ts'
+import { buildAtFacets, suggestAtFacets } from '../../molecules/search/atSuggestions.ts'
+import {
+  readActiveAtToken,
+  replaceActiveAtToken,
+} from '../../molecules/search/parseSearchQuery.ts'
+import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
+
+interface CatalogFiltersProps {
+  query: ItemQuery
+  categories: string[]
+  subcategories: string[]
+  allSubcategories: string[]
+  rarities: string[]
+  tiers: string[]
+  characters: string[]
+  categoryImages: Record<string, string | null>
+  metrics: MetricDefinition[]
+  recentSearchStore: RecentSearchStore
+  assetBaseUrl: string
+  onChange: (patch: Partial<ItemQuery>) => void
+}
+
+export function CatalogFilters({
+  query,
+  categories,
+  subcategories,
+  allSubcategories,
+  rarities,
+  tiers,
+  characters,
+  categoryImages,
+  metrics,
+  recentSearchStore,
+  assetBaseUrl,
+  onChange,
+}: CatalogFiltersProps) {
+  const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const options = filterSelects({
+    categories,
+    subcategories,
+    categoryImages,
+    categoryImageUrl: (icon) => iconUrl(icon, assetBaseUrl),
+  })
+  const facets = useMemo(
+    () =>
+      buildAtFacets({
+        categories,
+        subcategories: allSubcategories,
+        metrics,
+        rarities,
+        tiers,
+        characters,
+      }),
+    [categories, allSubcategories, metrics, rarities, tiers, characters],
+  )
+  const activeAt = readActiveAtToken(query.search)
+  const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
+
+  useEffect(() => {
+    setRecentSearches(recentSearchStore.read())
+  }, [])
+
+  const commitSearch = (value: string) => {
+    setRecentSearches(recentSearchStore.remember(value))
+  }
+
+  return (
+    <FilterPanel
+      searchValue={query.search}
+      searchLabel={CATALOG_COPY.searchLabel}
+      searchPlaceholder={CATALOG_COPY.searchPlaceholder}
+      searchSyntax={CATALOG_COPY.searchSyntax}
+      searchHint={CATALOG_COPY.searchHint}
+      onSearchChange={(search) => onChange({ search })}
+      recentSearches={recentSearches}
+      searchSuggestions={searchSuggestions}
+      recentLabel={CATALOG_COPY.recentSearches}
+      clearRecentLabel={CATALOG_COPY.clearRecentSearches}
+      removeRecentLabel={CATALOG_COPY.removeRecentSearch}
+      suggestionLabel={CATALOG_COPY.searchFilters}
+      showRecentSearches={!query.search.trim()}
+      showSearchSuggestions={Boolean(activeAt)}
+      onPickRecentSearch={(search) => onChange({ search })}
+      onRemoveRecentSearch={(search) => setRecentSearches(recentSearchStore.remove(search))}
+      onClearRecentSearches={() => setRecentSearches(recentSearchStore.clear())}
+      onPickSearchSuggestion={(suggestion) =>
+        onChange({ search: replaceActiveAtToken(query.search, suggestion.insertText) })
+      }
+      onSearchCommit={commitSearch}
+      primarySelects={[
+        {
+          id: 'category',
+          label: CATALOG_COPY.category,
+          value: query.category,
+          options: options.category,
+          menuAlign: 'end',
+          avoidSelector: '.group-card',
+          onChange: (category) => onChange({ category, subcategory: 'all' }),
+        },
+        {
+          id: 'rarity',
+          label: CATALOG_COPY.rarity,
+          value: query.rarity,
+          options: options.rarity,
+          onChange: (rarity) => onChange({ rarity }),
+        },
+        {
+          id: 'metric',
+          label: CATALOG_COPY.metric,
+          value: query.metricKey,
+          options: metricMenuOptions(metrics),
+          searchable: true,
+          searchPlaceholder: CATALOG_COPY.searchMetrics,
+          assetBaseUrl,
+          onChange: (metricKey) =>
+            onChange({
+              metricKey,
+              sortKey: metricKey || 'name',
+              sortDirection: metricKey ? 'desc' : 'asc',
+            }),
+        },
+      ]}
+      overflowLabel={CATALOG_COPY.moreFilters}
+      overflowSelects={[
+        {
+          id: 'subcategory',
+          label: CATALOG_COPY.subcategory,
+          value: query.subcategory,
+          options: options.subcategory,
+          searchable: true,
+          searchPlaceholder: CATALOG_COPY.subcategory,
+          onChange: (subcategory) => onChange({ subcategory }),
+        },
+        {
+          id: 'character',
+          label: CATALOG_COPY.usableCharacter,
+          value: query.character,
+          options: options.character,
+          onChange: (character) => onChange({ character: character as CharacterFilter }),
+        },
+        {
+          id: 'dlc',
+          label: CATALOG_COPY.dlcFilter,
+          value: query.dlc,
+          options: options.dlc,
+          onChange: (dlc) => onChange({ dlc: dlc as DlcFilter }),
+        },
+        {
+          id: 'quest',
+          label: CATALOG_COPY.questFilter,
+          value: query.quest,
+          options: options.quest,
+          onChange: (quest) => onChange({ quest: quest as QuestFilter }),
+        },
+        {
+          id: 'acquisition-status',
+          label: CATALOG_COPY.acquisitionStatusFilter,
+          value: query.acquisitionStatus,
+          options: options.acquisitionStatus,
+          onChange: (acquisitionStatus) =>
+            onChange({ acquisitionStatus: acquisitionStatus as AcquisitionStatusFilter }),
+        },
+        {
+          id: 'value',
+          label: CATALOG_COPY.value,
+          value: query.valueSource,
+          options: options.value,
+          onChange: (valueSource) =>
+            onChange({ valueSource: valueSource as ItemQuery['valueSource'] }),
+        },
+        {
+          id: 'sort',
+          label: CATALOG_COPY.sort,
+          value:
+            COLUMN_SORT_KEYS.includes(query.sortKey as ColumnSortKey) ||
+            metrics.some((metric) => metric.key === query.sortKey)
+              ? query.sortKey
+              : 'name',
+          options: sortSelectOptions(metrics),
+          searchable: true,
+          searchPlaceholder: CATALOG_COPY.searchMetrics,
+          onChange: (sortKey) => {
+            const metric = metrics.some((entry) => entry.key === sortKey)
+            onChange({
+              sortKey,
+              metricKey: metric ? sortKey : query.metricKey,
+            })
+          },
+        },
+        {
+          id: 'direction',
+          label: CATALOG_COPY.direction,
+          value: query.sortDirection,
+          disabled: query.bestInSlot,
+          options: options.direction,
+          onChange: (sortDirection) =>
+            onChange({ sortDirection: sortDirection as ItemQuery['sortDirection'] }),
+        },
+      ]}
+      toggles={[
+        {
+          id: 'best-in-slot',
+          label: CATALOG_COPY.bestInSlot,
+          checked: query.bestInSlot,
+          onChange: (bestInSlot) =>
+            onChange({
+              bestInSlot,
+              metricKey:
+                bestInSlot && !query.metricKey
+                  ? CATALOG_COPY.defaultBestInSlotMetric
+                  : query.metricKey,
+              sortKey: bestInSlot
+                ? query.metricKey || CATALOG_COPY.defaultBestInSlotMetric
+                : query.sortKey,
+              sortDirection: bestInSlot ? 'desc' : query.sortDirection,
+            }),
+        },
+        {
+          id: 'group-by-slot',
+          label: CATALOG_COPY.groupBySlot,
+          checked: query.bestInSlot && query.groupBySlot,
+          disabled: !query.bestInSlot,
+          onChange: (groupBySlot) => onChange({ groupBySlot }),
+        },
+      ]}
+    />
+  )
+}

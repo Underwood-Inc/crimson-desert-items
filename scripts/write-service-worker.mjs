@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const template = readFileSync(join(root, 'src/pwa/service-worker.js'), 'utf8')
+const template = readFileSync(join(root, 'src/plugs/browser/service-worker.js'), 'utf8')
 
 function walk(directory) {
   const entries = []

@@ -1,0 +1,443 @@
+import { useEffect, useMemo, useState } from 'react'
+import { MetricPrice, PriceCopy } from '../components/Price.tsx'
+import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
+import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
+import { StatsBlock } from '../components/StatsBlock.tsx'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
+import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
+import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
+import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
+import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
+import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
+import {
+  isRefinementStatsSection,
+  isStatsSection,
+  statsSectionKey,
+} from '../../molecules/catalog/statsView.ts'
+import type { ItemRecord } from '../../atoms/itemRecord.ts'
+import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
+
+export interface MetricCue {
+  mark: string
+  tone: 'up' | 'down' | 'same' | 'mixed'
+}
+
+interface CatalogDetailProps {
+  item: ItemRecord
+  metricsByKey: Map<string, MetricDefinition>
+  categoryImageUrl: string | null
+  metricCues?: Record<string, MetricCue>
+  refinementScrub?: boolean
+  refinementLevel?: number
+  onRefinementLevelChange?: (level: number) => void
+  materialIcon?: (name: string) => string | null
+  assetBaseUrl: string
+}
+
+export function CatalogDetail({
+  item,
+  metricsByKey,
+  categoryImageUrl,
+  metricCues,
+  refinementScrub = false,
+  refinementLevel,
+  onRefinementLevelChange,
+  materialIcon,
+  assetBaseUrl,
+}: CatalogDetailProps) {
+  const refinement = useMemo(
+    () => buildRefinementView(item, metricsByKey, (name) => materialIcon?.(name) ?? null),
+    [item, materialIcon, metricsByKey],
+  )
+  const [localLevel, setLocalLevel] = useState<number | null>(null)
+  useEffect(() => {
+    setLocalLevel(null)
+  }, [item.id])
+  const selectedLevel = refinementLevel ?? localLevel ?? refinement.maxLevel
+  const setLevel = (level: number) => {
+    setLocalLevel(level)
+    onRefinementLevelChange?.(level)
+  }
+  const sections: DetailSection[] = []
+  const descriptionTexts = [
+    item.description,
+    ...item.descriptions.map((entry) => entry.text),
+  ].filter((text, index, all) => text.trim() !== '' && all.indexOf(text) === index)
+
+  if (descriptionTexts.length === 1 && descriptionTexts[0]) {
+    sections.push({
+      kind: 'text',
+      title: CATALOG_COPY.description,
+      text: descriptionTexts[0],
+    })
+  } else if (descriptionTexts.length > 1) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.description,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.description}</h3>
+          <div className="tooltip-notes">
+            {descriptionTexts.map((text) => (
+              <p className="tooltip-note" key={text}>
+                {text}
+              </p>
+            ))}
+          </div>
+        </>
+      ),
+    })
+  }
+
+  if (item.petMountAcquisition) {
+    const acquisition = item.petMountAcquisition
+    sections.push({
+      kind: 'text',
+      title: CATALOG_COPY.acquisitionStatus,
+      text: acquisition.status,
+    })
+    if (acquisition.locationText) {
+      sections.push({
+        kind: 'text',
+        title: CATALOG_COPY.locationText,
+        text: acquisition.locationText,
+      })
+    }
+    if (acquisition.acquisitionText) {
+      sections.push({
+        kind: 'text',
+        title: CATALOG_COPY.acquisitionText,
+        text: acquisition.acquisitionText,
+      })
+    }
+    if (acquisition.tamingMethod) {
+      sections.push({
+        kind: 'text',
+        title: CATALOG_COPY.tamingMethod,
+        text: acquisition.tamingMethod,
+      })
+    }
+  }
+
+  const restoredDetails = [
+    item.flags.cannotSell ? CATALOG_COPY.cannotSell : null,
+    item.flags.destroyedOnBreak ? CATALOG_COPY.destroyedOnBreak : null,
+    item.flags.hasDlcChip ? CATALOG_COPY.dlcChip : null,
+    item.flags.isNewInDlc ? CATALOG_COPY.newInDlc : null,
+    item.buyPrice ? `${CATALOG_COPY.buyPrice} ${item.buyPrice}` : null,
+    item.sellPrice ? `${CATALOG_COPY.sellPrice} ${item.sellPrice}` : null,
+    item.sourceLabel ? `${CATALOG_COPY.sourceLabel} ${item.sourceLabel}` : null,
+    item.variantOf ? `${CATALOG_COPY.variantOf} ${item.variantOf}` : null,
+  ].filter((line): line is string => Boolean(line))
+
+  if (restoredDetails.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.restoredDetails,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.restoredDetails}</h3>
+          <StatsBlock
+            chips={restoredDetails.map((text) => ({ label: text, value: '' }))}
+            lines={[]}
+          />
+        </>
+      ),
+    })
+  }
+
+  const metricEntries = Object.entries(item.metrics)
+
+  if (metricEntries.length > 0) {
+    sections.push({
+      kind: 'table',
+      title: CATALOG_COPY.metrics,
+      columns: [CATALOG_COPY.metric, CATALOG_COPY.base, CATALOG_COPY.max],
+      rows: metricEntries.map(([key, value]) => {
+        const definition = metricsByKey.get(key)
+        const cue = metricCues?.[key]
+        const unit = definition?.unit ?? 'flat'
+        const maxText = formatMetricValue(value.max, unit)
+        const baseText = formatMetricValue(value.base, unit)
+        const metricLabel = definition?.label ?? key
+        return [
+          {
+            text: metricLabel,
+            node: <PriceCopy text={metricLabel} assetBaseUrl={assetBaseUrl} />,
+          },
+          { text: baseText, node: <MetricPrice value={value.base} unit={unit} assetBaseUrl={assetBaseUrl} /> },
+          cue
+            ? { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} />, mark: cue.mark, tone: cue.tone }
+            : { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} /> },
+        ]
+      }),
+    })
+  }
+
+  if (item.effects.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.effects,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.effects}</h3>
+          <StatsBlock
+            chips={item.effects.map((effect) => ({ label: effect.name, value: '' }))}
+            lines={[]}
+          />
+        </>
+      ),
+    })
+  }
+
+  if (item.abyssGear) {
+    sections.push({
+      kind: 'text',
+      title: CATALOG_COPY.abyssGear,
+      text: `${item.abyssGear.sockets} ${CATALOG_COPY.sockets}`,
+    })
+    if (item.abyssGear.preSlotted.length > 0) {
+      sections.push({
+        kind: 'node',
+        title: CATALOG_COPY.preSlotted,
+        node: (
+          <>
+            <h3>{CATALOG_COPY.preSlotted}</h3>
+            <StatsBlock
+              chips={item.abyssGear.preSlotted.map((slot) => ({
+                label: slot.effect ? `${slot.name} — ${slot.effect}` : slot.name,
+                value: '',
+              }))}
+              lines={[]}
+            />
+          </>
+        ),
+      })
+    }
+  }
+
+  if (refinement.kind === 'single') {
+    const singleLevel = refinement.levels[0]
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.refinement,
+      node: (
+        <RefinementSingle
+          title={CATALOG_COPY.refinement}
+          label={refinement.singleLabel}
+          lines={refinement.singleText}
+          priceLabel={singleLevel?.priceLabel}
+          priceSilver={singleLevel?.priceSilver}
+          priceText={singleLevel?.price}
+          assetBaseUrl={assetBaseUrl}
+        />
+      ),
+    })
+  } else if (refinement.kind === 'gauge') {
+    const wanted = refinementScrub ? selectedLevel : refinement.maxLevel
+    const readout =
+      refinement.levels.find((level) => level.level === wanted) ??
+      [...refinement.levels].reverse().find((level) => level.level <= wanted) ??
+      refinement.levels[refinement.levels.length - 1]
+    if (readout) {
+      const shown = readout
+      sections.push({
+        kind: 'node',
+        title: CATALOG_COPY.refinement,
+        node: (
+          <RefinementGauge
+            title={CATALOG_COPY.refinement}
+            interactive={refinementScrub}
+            minLevel={refinement.minLevel}
+            maxLevel={refinement.maxLevel}
+            minLabel={refinement.levels[0]?.label ?? `+${refinement.minLevel}`}
+            maxLabel={refinement.levels[refinement.levels.length - 1]?.label ?? `+${refinement.maxLevel}`}
+            level={shown.level}
+            readout={{
+              ...shown,
+              materials: shown.materials.map((chip) => ({ ...chip, icon: iconUrl(chip.icon, assetBaseUrl) })),
+              materialSets: shown.materialSets.map((entry) => ({
+                ...entry,
+                chips: entry.chips.map((chip) => ({ ...chip, icon: iconUrl(chip.icon, assetBaseUrl) })),
+              })),
+              alternatives: shown.alternatives.map((alternative) => ({
+                ...alternative,
+                chips: alternative.chips.map((chip) => ({ ...chip, icon: iconUrl(chip.icon, assetBaseUrl) })),
+              })),
+            }}
+            curves={refinement.curves}
+            altLevels={refinement.altLevels}
+            artifactLevel={refinement.artifactLevel}
+            leftover={refinement.leftover}
+            leftoverNotes={refinement.leftoverNotes}
+            assetBaseUrl={assetBaseUrl}
+            statsLabel={CATALOG_COPY.stats}
+            materialsLabel={CATALOG_COPY.materials}
+            orLabel={CATALOG_COPY.or}
+            reachedFromLabel={CATALOG_COPY.reachedFrom}
+            altMarkerLabel={CATALOG_COPY.duplicateGearPath}
+            artifactMarkerLabel={CATALOG_COPY.abyssArtifactFirst}
+            onLevelChange={setLevel}
+          />
+        ),
+      })
+    }
+  }
+
+  if (item.acquisition.length > 0) {
+    const acquisitionItems = item.acquisition.flatMap((entry) => acquisitionLines(entry))
+    const acquisitionChips = acquisitionItems.flatMap((text) => {
+      const match = text.match(/^([^:]{1,40}):\s+(.+)$/)
+      if (!match || /[.!?]$/.test(text)) return []
+      return [{ label: match[1] ?? text, value: match[2] ?? '', stored: text }]
+    })
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.acquisition,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.acquisition}</h3>
+          {acquisitionChips.length === acquisitionItems.length ? (
+            <StatsBlock chips={acquisitionChips} lines={[]} />
+          ) : (
+            <div className="tooltip-notes">
+              {acquisitionItems.map((text) => (
+                <p className="tooltip-note" key={text}>
+                  {text}
+                </p>
+              ))}
+            </div>
+          )}
+        </>
+      ),
+    })
+  }
+
+  const seenStats = new Set<string>()
+  for (const section of item.sections) {
+    if (section.lines.length === 0 && section.lineTokens.length === 0) continue
+    if (/^refinement\b/i.test(section.title.trim())) continue
+    if (isRefinementStatsSection(section)) continue
+    if (isStatsSection(section)) {
+      const key = statsSectionKey(section)
+      if (seenStats.has(key)) continue
+      seenStats.add(key)
+    }
+    const presented = presentSection(section)
+    sections.push({
+      kind: 'node',
+      title: section.title,
+      node: (
+        <>
+          <h3>{section.title}</h3>
+          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+        </>
+      ),
+    })
+  }
+
+  for (const walkthrough of item.walkthroughs) {
+    if (!walkthrough.text.trim()) continue
+    sections.push({
+      kind: 'text',
+      title: walkthrough.sectionType || CATALOG_COPY.walkthrough,
+      text: walkthrough.text,
+    })
+  }
+
+  if (item.mapPoints.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.mapPoints,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.mapPoints}</h3>
+          <StatsBlock
+            chips={item.mapPoints.map((point) => ({ label: `${point.x}, ${point.y}`, value: '' }))}
+            lines={[]}
+          />
+        </>
+      ),
+    })
+  }
+
+  if (item.vendorLines.length > 0) {
+    const presented = presentTokenList(item.vendorLines, CATALOG_COPY.vendors)
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.vendors,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.vendors}</h3>
+          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+        </>
+      ),
+    })
+  }
+
+  if (item.questLines.length > 0) {
+    const presented = presentTokenList(item.questLines)
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.questRewards,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.questRewards}</h3>
+          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+        </>
+      ),
+    })
+  }
+
+  if (item.craftingAlternatives.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.craftingAlternatives,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.craftingAlternatives}</h3>
+          <StatsBlock
+            chips={item.craftingAlternatives.flatMap((entry) => [
+              ...(entry.label ? [{ label: entry.label, value: '' }] : []),
+              ...(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).map((name) => ({
+                label: name,
+                value: '',
+              })),
+            ])}
+            lines={[]}
+          />
+        </>
+      ),
+    })
+  }
+
+  const usable =
+    item.usableBy.length > 0
+      ? `${CATALOG_COPY.usableBy} ${item.usableBy.join(', ')}`
+      : CATALOG_COPY.noCharacterRestriction
+
+  return (
+    <DetailCard
+      title={item.name}
+      titleClassName={rarityClass(item.rarity)}
+      metaLines={[
+        {
+          text: [item.rarity, item.tier, item.subcategory ?? categoryLabel(item.category)]
+            .filter(Boolean)
+            .join(' · '),
+          imageUrl: categoryImageUrl,
+          missingImageText: categoryImageUrl ? undefined : CATALOG_COPY.noCategoryImage,
+        },
+        `${usable}${item.flags.isDlc ? ` · ${CATALOG_COPY.dlc}` : ''}${
+          item.flags.isQuestReward ? ` · ${CATALOG_COPY.questReward}` : ''
+        }`,
+      ]}
+      imageUrl={iconUrl(item.icon, assetBaseUrl)}
+      imageFallback={CATALOG_COPY.noIcon}
+      sections={sections}
+      className={rarityClass(item.rarity)}
+    />
+  )
+}

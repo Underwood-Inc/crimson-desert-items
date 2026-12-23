@@ -1,0 +1,31 @@
+srcRoot: src
+
+importAliases:
+  $molecules/: molecules
+  $organisms/: organisms
+  $recipes/: recipes
+  $views/: views
+  $apps/: apps
+
+analysis:
+  defaultDepth: exhaustive
+  useTsMorph: true
+  couplingHotspotThreshold: 10
+
+svelteProps:
+  enabled: true
+  maxProps: 4
+
+fileSize:
+  apps:
+    maxLines: 350
+    severity: warning
+  molecules:
+    maxLines: 800
+    severity: warning
+  recipes:
+    maxLines: 600
+    severity: warning
+
+canonAllowlist:
+  enabled: true

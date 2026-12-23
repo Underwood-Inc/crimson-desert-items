@@ -1,3 +1,19 @@
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #1a1611;
   --bg-dark: #0f0e0b;
@@ -19,7 +35,7 @@
   --glass-bg: rgba(37, 32, 23, 0.95);
   --glass-bg-dark: rgba(26, 22, 17, 0.98);
   --glass-border: rgba(61, 54, 39, 0.8);
-  --font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-family: 'IBM Plex Mono', ui-monospace, monospace;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -41,6 +57,7 @@ body,
 
 body {
   font-family: var(--font-family);
+  letter-spacing: 0.04em;
   background: var(--bg);
   color: var(--text);
   line-height: 1.4;
@@ -51,6 +68,8 @@ button,
 input,
 select {
   font-family: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
 }
 
 button {
