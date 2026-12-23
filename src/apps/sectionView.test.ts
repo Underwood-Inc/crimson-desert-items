@@ -62,8 +62,22 @@ describe('section view', () => {
     expect(presented.storedLines).toContain(
       'Shops list it here only after you have found it yourself, so you can buy it back if you lose it.',
     )
-    expect(presented.chips.map((chip) => chip.label)).toEqual(['Gurbit', 'Equipment Shop', '11.7'])
+    expect(presented.chips.map((chip) => ({ label: chip.label, value: chip.value }))).toEqual([
+      { label: 'Gurbit', value: '' },
+      { label: 'Equipment Shop', value: '11.7' },
+    ])
     expect(shownText(presented)).not.toContain('GurbitEquipment Shop11.7')
+  })
+
+  test('attaches bare vendor prices to the preceding shop chip', () => {
+    const presented = presentTokenList(
+      ['Patrigio', "Patrigio's Secret Shop", '1.20'],
+      'Vendors',
+    )
+    expect(presented.chips.map((chip) => ({ label: chip.label, value: chip.value }))).toEqual([
+      { label: 'Patrigio', value: '' },
+      { label: "Patrigio's Secret Shop", value: '1.20' },
+    ])
   })
 
   test('keeps Sold By vendor and shop names as separate stored chips', () => {

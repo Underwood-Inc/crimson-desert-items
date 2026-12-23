@@ -271,6 +271,11 @@ export function DetailTooltipHost<T>({
 
   const pinHover = useCallback(() => {
     if (!hover) return
+    if (pinned.some((entry) => entry.id === hover.id)) {
+      hoverIdRef.current = null
+      setHover(null)
+      return
+    }
     if (blockedByPinLimit(pinned)) {
       setPinNotice(pinLimitText ?? 'Unpin one item before pinning another.')
       return
@@ -355,12 +360,18 @@ export function DetailTooltipHost<T>({
         scheduleHide()
       },
       togglePinned: (id, element) => {
+        setPinNotice(null)
+        if (pinned.some((entry) => entry.id === id)) {
+          setPinned((existing) => existing.filter((entry) => entry.id !== id))
+          hoverIdRef.current = null
+          setHover(null)
+          return
+        }
         if (blockedByPinLimit(pinned)) {
           openHover(id, element, false)
           setPinNotice(pinLimitText ?? 'Unpin one item before pinning another.')
           return
         }
-        setPinNotice(null)
         openHover(id, element, false)
         pinCount.current += 1
         const placed = placeBesideAnchor(

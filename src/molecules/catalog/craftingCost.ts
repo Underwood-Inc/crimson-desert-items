@@ -108,8 +108,43 @@ export interface CraftProfitRow {
 
 const RECIPE_STOP = new Set(['Required to Learn', 'Required Blueprint', 'Crafting Station'])
 
-function isBarePrice(text: string): boolean {
+export function isBarePrice(text: string): boolean {
   return /^\d+(?:\.\d+)?$/.test(text.trim())
+}
+
+/** Bare vendor tokens: integers are copper, decimals are silver (e.g. 1.20 → 1.2 silver). */
+export function bareVendorPriceProps(text: string): { copper?: number; silver?: number } | null {
+  const trimmed = text.trim()
+  if (!isBarePrice(trimmed)) return null
+  const value = Number(trimmed)
+  if (!Number.isFinite(value)) return null
+  return trimmed.includes('.') ? { silver: value } : { copper: value }
+}
+
+/** Stored catalog_2 vendor tokens and bare Item Stats prices use decimal silver, integer copper. */
+export function bareStoredPriceToCopper(text: string | null | undefined): number | null {
+  if (text == null) return null
+  const props = bareVendorPriceProps(text)
+  if (!props) return null
+  if (props.silver != null) return toCopper(props.silver, 'silver')
+  return props.copper ?? null
+}
+
+export function vendorQuoteToCopper(quote: VendorPriceQuote): number | null {
+  return bareStoredPriceToCopper(quote.text)
+}
+
+function copperVendorAmountsForItem(item: CraftingItemPrice): number[] {
+  const amounts: number[] = []
+  for (const quote of item.scrapedQuotes ?? []) {
+    if (quote.kind !== 'vendor') continue
+    amounts.push(toCopper(quote.value, quote.currency))
+  }
+  for (const quote of item.vendorQuotes ?? []) {
+    const copper = vendorQuoteToCopper(quote)
+    if (copper != null) amounts.push(copper)
+  }
+  return amounts
 }
 
 export function parseVendorPriceQuotes(tokens: string[]): VendorPriceQuote[] {
@@ -403,25 +438,34 @@ function sharedCopperVendor(matches: CraftingItemPrice[]): {
   const quotes = matches.flatMap((item) =>
     (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'vendor'),
   )
-  if (matches.length === 0 || quotes.length === 0) return { unit: null, quotes }
-  const perMatch = matches.map((item) =>
-    (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'vendor'),
-  )
-  if (perMatch.some((entry) => entry.length === 0)) return { unit: null, quotes }
-  const lows = perMatch.map((entry) =>
-    Math.min(...entry.map((quote) => toCopper(quote.value, quote.currency))),
-  )
+  if (matches.length === 0) return { unit: null, quotes }
+  const perMatch = matches.map((item) => copperVendorAmountsForItem(item))
+  if (perMatch.every((amounts) => amounts.length === 0)) return { unit: null, quotes }
+  if (perMatch.some((amounts) => amounts.length === 0)) return { unit: null, quotes }
+  const lows = perMatch.map((amounts) => Math.min(...amounts))
   if (lows.some((value) => value !== lows[0])) return { unit: null, quotes }
   return { unit: lows[0] ?? null, quotes }
 }
 
+function sharedBuyCopper(matches: CraftingItemPrice[]): number | null {
+  if (matches.length === 0) return null
+  const values = matches.map((item) => bareStoredPriceToCopper(item.buyPrice))
+  if (values.some((value) => value == null)) return null
+  const first = values[0] ?? null
+  if (values.some((value) => value !== first)) return null
+  return first
+}
+
 function sharedCopperSell(matches: CraftingItemPrice[]): number | null {
   if (matches.length !== 1 || !matches[0] || matches[0].cannotSell) return null
-  const sells = (matches[0].scrapedQuotes ?? []).filter((quote) => quote.kind === 'sell')
-  if (sells.length === 0) return null
-  const values = sells.map((quote) => toCopper(quote.value, quote.currency))
-  if (values.some((value) => value !== values[0])) return null
-  return values[0] ?? null
+  const item = matches[0]
+  const sells = (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'sell')
+  if (sells.length > 0) {
+    const values = sells.map((quote) => toCopper(quote.value, quote.currency))
+    if (values.some((value) => value !== values[0])) return null
+    return values[0] ?? null
+  }
+  return bareStoredPriceToCopper(item.sellPrice)
 }
 
 function sharedSilver(matches: CraftingItemPrice[]): { base: number | null; max: number | null } {
@@ -521,7 +565,14 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
     const sell = sharedSell(matches)
     const sellCopper = sharedCopperSell(matches)
     const silver = sharedSilver(matches)
-    const purchaseUnit = copperVendor.unit
+    let purchaseUnit = copperVendor.unit
+    if (purchaseUnit == null) {
+      purchaseUnit = sharedBuyCopper(matches)
+    }
+    const usedBuyFallback =
+      copperVendor.unit == null &&
+      purchaseUnit != null &&
+      sharedBuyCopper(matches) === purchaseUnit
     const craftableMatches = matches.filter((item) => (recipesByItem.get(item.id) ?? []).length > 0)
     let craftUnit: number | null = null
     let nested: CraftCostResult | null = null
@@ -548,8 +599,14 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
     }
 
     const chosen = chooseUnitCost(purchaseUnit, craftUnit)
+    const basis =
+      chosen.basis === 'unknown' ? chosen.basis : usedBuyFallback ? 'buy' : chosen.basis
     const note =
-      chosen.basis === 'unknown' ? vendor.note || buy.note || craftNote || 'Price unknown' : chosen.note
+      chosen.basis === 'unknown'
+        ? vendor.note || buy.note || craftNote || 'Price unknown'
+        : usedBuyFallback
+          ? 'Buy price'
+          : chosen.note
     return {
       name,
       quantity,
@@ -569,7 +626,7 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       craftUnit,
       unitCost: chosen.unitCost,
       lineCost: chosen.unitCost == null ? null : chosen.unitCost * quantity,
-      basis: chosen.basis,
+      basis,
       craftable: craftableMatches.length > 0,
       note,
       nested,

@@ -1,3 +1,4 @@
+import { isBarePrice } from './craftingCost.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 
@@ -38,6 +39,7 @@ const QUANTITY_THEN_NAME = new Set(['Crafting Recipes'])
 const CRAFTING_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 const SOCKET_STAT_LABELS = new Set(['Attack', 'Attack Speed', 'Critical Rate', 'Defense', 'Movement Speed'])
 const REBUY_LABELS = ['Store', 'Location', 'Stock', 'Price']
+const VENDOR_PRICE_SECTIONS = new Set(['Sold By', 'Vendors', 'Recoverable Items'])
 
 function compact(value: string): string {
   return value.replace(/\s+/g, '').toLowerCase()
@@ -124,6 +126,20 @@ function pushChip(chips: SectionChip[], label: string, value: string, stored: st
   const chip = { label, value, stored }
   chips.push(chip)
   entries?.push({ kind: 'chip', chip })
+}
+
+function attachBareVendorPrice(
+  chips: SectionChip[],
+  entries: SectionEntry[],
+  priceToken: string,
+): boolean {
+  const last = chips[chips.length - 1]
+  if (!last || last.value) return false
+  last.value = priceToken
+  last.stored = `${last.label} ${priceToken}`
+  const lastEntry = entries[entries.length - 1]
+  if (lastEntry?.kind === 'chip') lastEntry.chip = last
+  return true
 }
 
 function pushLine(storedLines: string[], text: string, entries?: SectionEntry[]) {
@@ -376,6 +392,13 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
     }
 
     flush()
+
+    if (VENDOR_PRICE_SECTIONS.has(title) && isBarePrice(token)) {
+      if (attachBareVendorPrice(chips, entries, token)) {
+        index += 1
+        continue
+      }
+    }
 
     if (isProse(token) || token === ',' || /^[a-z]/.test(token)) {
       sentence.push(token)

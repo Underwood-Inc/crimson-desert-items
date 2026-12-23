@@ -114,6 +114,44 @@ describe('craft profit', () => {
     expect(basket?.complete).toBe(false)
   })
 
+  test('uses stored Sold By vendor quotes when scraped copper vendor rows are absent', () => {
+    const withStoredVendor: CraftingCatalogInput = {
+      items: [
+        {
+          id: 'fiber',
+          name: 'Plant Fiber',
+          buyPrice: null,
+          sellPrice: '0.12',
+          cannotSell: false,
+          silverBase: null,
+          silverMax: null,
+          vendorQuotes: [{ value: 6, text: '6', label: 'Vendor' }],
+        },
+        {
+          id: 'rope',
+          name: 'Rope',
+          buyPrice: null,
+          sellPrice: '0.30',
+          cannotSell: false,
+          silverBase: null,
+          silverMax: null,
+        },
+      ],
+      recipes: [
+        {
+          itemId: 'rope',
+          title: 'Crafting Recipes',
+          tokens: ['Crafted at', 'Craft', 'Materials', '2', 'Plant Fiber'],
+        },
+      ],
+      alternatives: [],
+    }
+    const row = buildCraftProfitRows(withStoredVendor).find((entry) => entry.itemId === 'rope')
+    expect(row?.craftCostCopper).toBe(12)
+    expect(row?.sellCopper).toBe(30)
+    expect(row?.complete).toBe(true)
+  })
+
   test('computes profit from copper vendor cost and a sell price with stated currency', () => {
     const blade = buildCraftProfitRows(input).find((row) => row.itemId === 'blade')
     expect(blade?.craftCostCopper).toBe(6)
@@ -142,7 +180,7 @@ describe('craft profit', () => {
           id: 'blade',
           name: 'Test Blade',
           buyPrice: null,
-          sellPrice: '20',
+          sellPrice: '20 silver coins',
           cannotSell: false,
           silverBase: null,
           silverMax: null,
@@ -159,11 +197,11 @@ describe('craft profit', () => {
     }
     const blade = buildCraftProfitRows(unstated).find((row) => row.itemId === 'blade')
     expect(blade?.craftCostCopper).toBe(6)
-    expect(blade?.sellValue).toBe(20)
+    expect(blade?.sellValue).toBeNull()
     expect(blade?.sellCopper).toBeNull()
     expect(blade?.profitCopper).toBeNull()
     expect(blade?.complete).toBe(false)
-    expect(blade?.status).toContain('currency not stated')
+    expect(blade?.status).toContain('Sell price unknown')
   })
 
   test('sorts complete profits ahead of incomplete rows', () => {
