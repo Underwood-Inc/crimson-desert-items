@@ -25,7 +25,11 @@ describe('recoverable sell labels', () => {
       if (!isBarePrice(token)) continue
       const shop = expandShopLabel(section.lineTokens[section.lineTokens.length - 2] ?? '')
       const quotes = catalog.getScrapedPriceQuotes(itemId)
-      const knownSell = knownSellCopperFromQuotes(quotes, item.sellPrice)
+      const knownSell = knownSellCopperFromQuotes(
+        quotes,
+        item.sellPrice,
+        item.metrics.price?.base ?? null,
+      )
       const prices = labeledRecoverablePrices(shop, token, {
         silverPriceBase: item.metrics.price?.base ?? null,
         vendorQuotes: quotes,

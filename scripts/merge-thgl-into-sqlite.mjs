@@ -2,7 +2,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { collectRecipes } from '../src/molecules/catalog/craftingCost.ts'
 import { inferSellCopper, parseVendorLinkText, streetVendorFromHref } from './thgl-parse.mjs'
-import { resolveItemForThglPage } from './thgl-item-resolve.mjs'
+import { resolveItemForThglPage, resolveItemIdForVendorStock } from './thgl-item-resolve.mjs'
+
+const INDEX_PATH = new URL('../data/scraped/thgl-item-index.json', import.meta.url).pathname
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../src/plugs/sqlite/nodeSqlite.ts'
 
@@ -84,6 +86,17 @@ const unmatched = []
 const descriptionMismatch = []
 /** @type {Map<string, string>} */
 const hrefToItemId = new Map()
+const thglIndex = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
+/** @type {Map<string, { name: string, href: string }>} */
+const indexByHref = new Map(thglIndex.map((entry) => [entry.href, entry]))
+/** @type {Map<string, string>} */
+const descriptionByHref = new Map(
+  pages.filter((p) => p.href && p.descriptionLead).map((p) => [p.href, p.descriptionLead]),
+)
+
+let skippedStockMismatch = 0
+let skippedStockAmbiguous = 0
+let skippedStockUnmatched = 0
 
 const removedBeforeRebuild = db.prepare('SELECT COUNT(*) AS n FROM scraped_prices').get().n
 db.exec('DELETE FROM scraped_prices')
@@ -149,10 +162,28 @@ for (const page of pages) {
   }
 }
 
+const stockCtx = {
+  indexByHref,
+  hrefToItemIdFromPages: hrefToItemId,
+  descriptionByHref,
+  byName,
+  itemsById,
+}
+
 for (const vendorPage of vendorPages) {
   for (const row of vendorPage.rows ?? []) {
-    const itemId = row.itemHref ? (hrefToItemId.get(row.itemHref) ?? null) : null
-    if (!itemId) continue
+    const resolved = resolveItemIdForVendorStock(
+      { itemHref: row.itemHref, itemName: row.itemName },
+      stockCtx,
+    )
+    if (!resolved.itemId) {
+      if (resolved.reason === 'description_mismatch') skippedStockMismatch++
+      else if (resolved.reason === 'ambiguous') skippedStockAmbiguous++
+      else skippedStockUnmatched++
+      continue
+    }
+    const itemId = resolved.itemId
+    if (row.itemHref) hrefToItemId.set(row.itemHref, itemId)
     const key = `${itemId}|vendor|${row.copper}|copper|${vendorPage.vendorName}`
     if (existing.has(key)) continue
     existing.add(key)
@@ -182,7 +213,13 @@ const report = {
   skippedAmbiguous,
   skippedUnmatched,
   skippedDescriptionMismatch,
+  skippedStockMismatch,
+  skippedStockAmbiguous,
+  skippedStockUnmatched,
   hrefMappings: hrefToItemId.size,
+  itemsWithVendorPrice: db
+    .prepare("SELECT COUNT(DISTINCT item_id) AS n FROM scraped_prices WHERE kind='vendor'")
+    .get().n,
   ambiguousSample: ambiguous.slice(0, 30),
   unmatchedSample: unmatched.slice(0, 30),
   descriptionMismatchSample: descriptionMismatch.slice(0, 30),

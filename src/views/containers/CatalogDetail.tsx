@@ -57,7 +57,11 @@ export function CatalogDetail({
     () => ({
       silverPriceBase: item.metrics.price?.base ?? null,
       vendorQuotes: scrapedVendorQuotes,
-      knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
+      knownSellCopper: knownSellCopperFromQuotes(
+        scrapedVendorQuotes,
+        item.sellPrice,
+        item.metrics.price?.base ?? null,
+      ),
     }),
     [item.metrics.price?.base, item.sellPrice, scrapedVendorQuotes],
   )

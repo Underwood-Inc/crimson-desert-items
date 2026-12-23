@@ -33,15 +33,18 @@ export function labeledRecoverablePrices(
 
   if (vendorCopper != null) {
     const silver = vendorCopper / 100
+    const buybackLabel = sellLabel
+      ? 'Buy from vendor'
+      : 'Recoverable buyback from vendor'
     if (Number.isInteger(silver)) {
       prices.push({
-        label: 'Buy from vendor',
+        label: buybackLabel,
         priceText: String(silver),
         currency: 'silver',
       })
     } else {
       prices.push({
-        label: 'Buy from vendor',
+        label: buybackLabel,
         priceText: String(vendorCopper),
         currency: 'copper',
       })

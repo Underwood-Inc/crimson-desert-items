@@ -38,8 +38,27 @@ export function filterRedundantStoredVendorQuotes(
       if (scrapedCopper !== copper) return false
       if (vendorLabelsMatch(quote.label, scraped.label)) return true
       const stored = compactVendorLabel(quote.label)
-      return stored.includes('street vendor') && scraped.label.toLowerCase().includes('street vendor')
+      return (
+        stored.includes('street vendor') && scraped.label.toLowerCase().includes('street vendor')
+      )
     })
     return !duplicate
+  })
+}
+
+/** Drop stored vendor lines superseded by scraped buy prices at the same copper amount. */
+export function storedVendorQuotesBesideScraped(
+  stored: VendorPriceQuote[],
+  scraped: ScrapedPriceQuote[],
+): VendorPriceQuote[] {
+  const vendorScraped = scraped.filter((quote) => quote.kind === 'vendor')
+  if (vendorScraped.length === 0) return stored
+  const scrapedCoppers = new Set(
+    vendorScraped.map((entry) => toCopper(entry.value, entry.currency)),
+  )
+  return stored.filter((quote) => {
+    const copper = vendorQuoteToCopper(quote)
+    if (copper == null) return true
+    return !scrapedCoppers.has(copper)
   })
 }

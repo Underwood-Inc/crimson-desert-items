@@ -11,6 +11,7 @@ import {
   materialLineCostLabel,
   materialSellMatchesListed,
 } from '../../molecules/catalog/materialQuotePresentation.ts'
+import { storedVendorQuotesBesideScraped } from '../../molecules/catalog/filterRedundantVendorQuotes.ts'
 import { labeledSellQuotes } from '../../molecules/catalog/sellQuotePresentation.ts'
 import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import { InfoTip } from './InfoTip.tsx'
@@ -103,11 +104,15 @@ function ItemPriceReferenceLines({
     })
   }
 
-  if (selected.vendorQuotes.length > 0) {
+  const storedVendorQuotes = storedVendorQuotesBesideScraped(
+    selected.vendorQuotes,
+    selected.scrapedQuotes ?? [],
+  )
+  if (storedVendorQuotes.length > 0) {
     rows.push({
       key: 'vendor-stored',
       label: 'Stored vendor price (unstated)',
-      node: <StoredVendorPairs quotes={selected.vendorQuotes} />,
+      node: <StoredVendorPairs quotes={storedVendorQuotes} />,
     })
   }
 
@@ -568,6 +573,9 @@ export function CraftingHelper({
                             ) : (
                               'Sell price unknown'
                             )
+                          }
+                          if (sellQuotes.length === 1 && sellQuotes[0]!.label === 'Sell price') {
+                            return <Price assetBaseUrl={assetBaseUrl} copper={sellQuotes[0]!.copper} />
                           }
                           return (
                             <div className="craft-sell-quote-list">

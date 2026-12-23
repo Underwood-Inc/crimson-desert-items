@@ -8,9 +8,9 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 331,
-    "incomplete": 1317,
-    "missingMaterialPrice": 884,
+    "complete": 283,
+    "incomplete": 1365,
+    "missingMaterialPrice": 1029,
     "missingSellPrice": 1033,
     "cannotSell": 43
   },
@@ -191,6 +191,6 @@
       "sellCopper": 1750
     }
   ],
-  "materialMissingCount": 884,
-  "sellMissingCount": 425
+  "materialMissingCount": 1029,
+  "sellMissingCount": 329
 }

@@ -18,6 +18,51 @@ export function descriptionsMatch(catalogDescription, pageDescription) {
   return false
 }
 
+/**
+ * Map vendor-stock row to catalog item_id using item href, scraped descriptions, or unique name.
+ * @param {{ itemHref?: string | null, itemName?: string }} row
+ * @param {{
+ *   indexByHref: Map<string, { name: string, href: string }>,
+ *   hrefToItemIdFromPages: Map<string, string>,
+ *   descriptionByHref: Map<string, string>,
+ *   byName: Map<string, string[]>,
+ *   itemsById: Map<string, { description: string | null }>,
+ * }} ctx
+ */
+export function resolveItemIdForVendorStock(row, ctx) {
+  const href = row.itemHref ?? null
+  if (href && ctx.hrefToItemIdFromPages.has(href)) {
+    return { itemId: ctx.hrefToItemIdFromPages.get(href) ?? null, reason: 'scraped_page' }
+  }
+  const indexEntry = href ? ctx.indexByHref.get(href) : null
+  const name = (indexEntry?.name ?? row.itemName ?? '').trim()
+  if (!name) return { itemId: null, reason: 'unmatched' }
+  const descriptionLead = href ? (ctx.descriptionByHref.get(href) ?? null) : null
+  if (descriptionLead || indexEntry) {
+    const resolved = resolveItemForThglPage(
+      { name, href: href ?? '', descriptionLead: descriptionLead ?? '' },
+      ctx.byName,
+      ctx.itemsById,
+    )
+    if (resolved.itemId) return { itemId: resolved.itemId, reason: 'description_or_name' }
+    if (resolved.reason === 'description_mismatch') {
+      return { itemId: null, reason: 'description_mismatch' }
+    }
+    if (resolved.reason === 'ambiguous') {
+      return { itemId: null, reason: 'ambiguous' }
+    }
+  }
+  const hits = ctx.byName.get(name.toLowerCase()) ?? []
+  if (hits.length === 1) {
+    const item = ctx.itemsById.get(hits[0])
+    if (descriptionLead && item?.description && !descriptionsMatch(item.description, descriptionLead)) {
+      return { itemId: null, reason: 'description_mismatch' }
+    }
+    return { itemId: hits[0] ?? null, reason: 'unique_name' }
+  }
+  return { itemId: null, reason: hits.length === 0 ? 'unmatched' : 'ambiguous' }
+}
+
 export function resolveItemForThglPage(page, byName, itemsById) {
   const hits = byName.get(page.name.trim().toLowerCase()) ?? []
   if (hits.length === 0) {

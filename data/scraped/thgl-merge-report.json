@@ -2,24 +2,28 @@
   "source": "crimsondesert.th.gl",
   "pages": 848,
   "before": {
-    "rows": 4572,
-    "vendor": 3666,
-    "sell": 729
-  },
-  "after": {
     "rows": 2223,
     "vendor": 1317,
     "sell": 729
   },
-  "removedBeforeRebuild": 4572,
+  "after": {
+    "rows": 4519,
+    "vendor": 3613,
+    "sell": 729
+  },
+  "removedBeforeRebuild": 2223,
   "addedVendor": 1493,
-  "addedVendorStock": 1,
+  "addedVendorStock": 2297,
   "addedSell": 729,
   "vendorPages": 278,
   "skippedAmbiguous": 3,
   "skippedUnmatched": 0,
   "skippedDescriptionMismatch": 54,
-  "hrefMappings": 791,
+  "skippedStockMismatch": 53,
+  "skippedStockAmbiguous": 2,
+  "skippedStockUnmatched": 113,
+  "hrefMappings": 1977,
+  "itemsWithVendorPrice": 1499,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",

@@ -5,6 +5,7 @@ import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 export function knownSellCopperFromQuotes(
   scrapedQuotes: ScrapedPriceQuote[],
   storedSellPrice: string | null,
+  silverPriceBase: number | null = null,
 ): number | null {
   const sells = scrapedQuotes.filter((quote) => quote.kind === 'sell')
   if (sells.length > 0) {
@@ -12,5 +13,10 @@ export function knownSellCopperFromQuotes(
     if (values.some((value) => value !== values[0])) return null
     return values[0] ?? null
   }
-  return bareStoredPriceToCopper(storedSellPrice)
+  const fromStored = bareStoredPriceToCopper(storedSellPrice)
+  if (fromStored != null) return fromStored
+  if (silverPriceBase != null && Number.isFinite(silverPriceBase)) {
+    return Math.round(silverPriceBase)
+  }
+  return null
 }

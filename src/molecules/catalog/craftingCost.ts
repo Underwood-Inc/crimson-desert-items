@@ -675,31 +675,37 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
         (option) => option.copperVendorUnit == null && option.unitCost == null,
       )
       const groupComplete = options.length > 0 && known.length === options.length
-      const cheapest = groupComplete
+      const cheapestComplete = groupComplete
         ? [...known].sort((left, right) => (left.unitCost ?? 0) - (right.unitCost ?? 0))[0]
-        : priced.length > 0
-          ? [...priced].sort(
-              (left, right) => (left.unitCost ?? left.copperVendorUnit ?? 0) - (right.unitCost ?? right.copperVendorUnit ?? 0),
-            )[0]
-          : undefined
+        : undefined
       const lineCost =
-        cheapest?.unitCost == null ? null : cheapest.unitCost * ingredient.quantity
+        cheapestComplete?.unitCost == null
+          ? null
+          : cheapestComplete.unitCost * ingredient.quantity
       if (lineCost == null) complete = false
       else total += lineCost
       const pricedNames = priced.map((option) => option.name).join(', ')
       const unpricedNames = unpriced.map((option) => option.name).join(', ')
+      const cheapestPriced =
+        !groupComplete && priced.length > 0
+          ? [...priced].sort(
+              (left, right) =>
+                (left.unitCost ?? left.copperVendorUnit ?? 0) -
+                (right.unitCost ?? right.copperVendorUnit ?? 0),
+            )[0]
+          : undefined
       groups.push({
         groupName: ingredient.groupName,
         quantity: ingredient.quantity,
         quantityText: ingredient.quantityText,
         options,
         lineCost,
-        chosenName: cheapest?.name ?? null,
+        chosenName: cheapestComplete?.name ?? cheapestPriced?.name ?? null,
         complete: groupComplete,
         note: groupComplete
-          ? `Any ${ingredient.quantityText} × ${ingredient.groupName}: lowest named-vendor unit cost is ${cheapest?.name ?? ''}.`
-          : priced.length > 0
-            ? `Priced alternatives: ${pricedNames}. Line cost stays unknown because other allowed alternatives (${unpricedNames}) have no named vendor or complete craft cost.`
+          ? `Any ${ingredient.quantityText} × ${ingredient.groupName}: lowest named-vendor unit cost is ${cheapestComplete?.name ?? ''}.`
+          : priced.length > 0 && unpriced.length > 0
+            ? `Priced alternatives: ${pricedNames}. Other allowed alternatives (${unpricedNames}) have no named vendor or complete craft cost, so this requirement is incomplete and is not included in the material total.`
             : `Any ${ingredient.quantityText} × ${ingredient.groupName} needs a named vendor price or complete craft cost for every type member.`,
       })
     }
