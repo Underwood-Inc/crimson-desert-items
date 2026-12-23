@@ -91,10 +91,8 @@ const ancientCraftRow = page.locator('.craft-row').filter({ hasText: 'Ancient Sh
 await ancientCraftRow.scrollIntoViewIfNeeded()
 await ancientCraftRow.click()
 await page.getByText(/Abyss Cell/i).first().waitFor({ timeout: 60000 })
-await page
-  .getByText(/Listed and sell price \(same amount/i)
-  .first()
-  .waitFor({ timeout: 60000 })
+await page.getByText(/Listed and sell price/i).first().waitFor({ timeout: 60000 })
+await page.getByText(/not a vendor buy price/i).first().waitFor({ timeout: 60000 })
 const abyssPrices = await page
   .locator('.craft-material')
   .filter({ hasText: 'Abyss Cell' })
@@ -103,7 +101,12 @@ const abyssPrices = await page
 if (abyssPrices > 1) throw new Error('Abyss Cell shows duplicate price amounts')
 const thglLabel = await page.getByText('th.gl listed price').count()
 if (thglLabel > 0) throw new Error('Internal th.gl listed label visible in crafting helper')
-await page.getByText(/Listed and sell price \(same amount/i).first().waitFor({ timeout: 60000 }).catch(() => {})
+const duplicateCraftNote = await page
+  .locator('.craft-material')
+  .filter({ hasText: 'Abyss Cell' })
+  .getByText(/Craft cost stays unknown: only a listed price/i)
+  .count()
+if (duplicateCraftNote > 0) throw new Error('Duplicate craft-cost note on Abyss Cell')
 await page.getByText(/Material line cost: unknown/i).first().waitFor({ timeout: 60000 })
 await snap('crafting-helper-ancient-shield-detail.png')
 

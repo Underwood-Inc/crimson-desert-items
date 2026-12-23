@@ -922,3 +922,5 @@
 {"name":"Yellow Rosemary","href":"/db/materials/item_rosemary_yellow","category":"materials","priceCopper":8,"vendors":[]}
 {"name":"Zebra Longwing Butterfly","href":"/db/materials/item_zebra_heliconian","category":"materials","priceCopper":10,"vendors":[]}
 {"name":"Zebra Swallowtail","href":"/db/materials/item_zebra_swallowtail","category":"materials","priceCopper":10,"vendors":[]}
+{"name":"Brimstone","href":"/db/miscellaneous/item_trade_sulfur_02","category":"miscellaneous","priceCopper":9,"vendors":[{"vendorName":"Saltroad Camp Smuggler","copper":9,"href":"/db/vendors/vendor_store_salt_blackmarket","text":"Saltroad Camp Smuggler9 Copper · Available after completing \"Principles of the Saltroad Merchants\" in the quest \"Tales of the Crimson Desert Merchants\"."}]}
+{"name":"Honey","href":"/db/miscellaneous/item_trade_honey_02","category":"miscellaneous","priceCopper":8,"vendors":[{"vendorName":"Silvermoon Fishing Dock Vendor","copper":8,"href":"/db/vendors/vendor_store_dem_4_fishing","text":"Silvermoon Fishing Dock Vendor8 Copper · Available after completing the quest \"The Day the Moonlight Waned\"."}]}

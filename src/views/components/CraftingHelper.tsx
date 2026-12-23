@@ -7,6 +7,7 @@ import type {
 import type { ScrapedPriceQuote, VendorPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { formatUnstatedPrice } from '../../molecules/catalog/currency.ts'
 import { dedupeListedQuotes } from '../../molecules/catalog/dedupeListedQuotes.ts'
+import { materialSellMatchesListed } from '../../molecules/catalog/materialQuotePresentation.ts'
 import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import { InfoTip } from './InfoTip.tsx'
 import { Price, PriceCopy } from './Price.tsx'
@@ -149,18 +150,21 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   }
 
   const listedOnly = dedupeListedQuotes(line.listedQuotes)
-  const listedCopper = listedOnly.length === 1 ? listedOnly[0]?.value : null
-  const sellMatchesListed =
-    line.sellCopper != null &&
-    listedCopper != null &&
-    line.sellCopper === listedCopper &&
-    line.copperVendorUnit == null
+  const sellMatchesListed = materialSellMatchesListed(line)
 
   if (sellMatchesListed) {
     rows.push({
       key: 'listed-sell-same',
-      label: 'Listed and sell price (same amount; not a vendor purchase)',
-      node: <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />,
+      label: 'Listed and sell price',
+      node: (
+        <div className="craft-price-explain">
+          <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />
+          <p className="craft-note craft-note-tight">
+            The same amount is the listed price and the sell price. It is not a vendor buy price, so craft
+            cost stays unknown.
+          </p>
+        </div>
+      ),
     })
   } else {
     if (line.sellCopper != null) {
@@ -276,8 +280,9 @@ function MaterialRow({
       {line.lineCost == null &&
       line.copperVendorUnit == null &&
       line.listedQuotes.length > 0 &&
-      line.vendorQuotes.length === 0 ? (
-        <p className="craft-note">
+      line.vendorQuotes.length === 0 &&
+      !materialSellMatchesListed(line) ? (
+        <p className="craft-note craft-note-tight">
           Craft cost stays unknown: only a listed price is known, not a named vendor purchase.
         </p>
       ) : null}

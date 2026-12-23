@@ -16,23 +16,11 @@ mkdirSync(dirname(OUT_PATH), { recursive: true })
 const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
 const targets = new Set(JSON.parse(readFileSync(TARGET_NAMES_PATH, 'utf8')).map((n) => n.toLowerCase()))
 
-/** @type {Map<string, { name: string, href: string, category: string }>} */
-const nameToEntry = new Map()
-for (const entry of index) {
-  const key = entry.name.toLowerCase()
-  const existing = nameToEntry.get(key)
-  if (!existing) nameToEntry.set(key, entry)
-}
-
-const hrefs = []
-for (const name of targets) {
-  const entry = nameToEntry.get(name)
-  if (entry) hrefs.push(entry)
-}
-
+/** Queue every index row whose name is in targets (duplicate names can have different hrefs). */
 const seenHref = new Set()
 const queue = []
-for (const entry of hrefs) {
+for (const entry of index) {
+  if (!targets.has(entry.name.toLowerCase())) continue
   if (seenHref.has(entry.href)) continue
   seenHref.add(entry.href)
   queue.push(entry)

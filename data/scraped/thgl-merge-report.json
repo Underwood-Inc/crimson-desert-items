@@ -1,15 +1,15 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 924,
+  "pages": 926,
   "before": {
-    "rows": 12951,
+    "rows": 12953,
     "vendor": 11859,
-    "sell": 869
+    "sell": 871
   },
   "after": {
-    "rows": 12951,
+    "rows": 12953,
     "vendor": 11859,
-    "sell": 869
+    "sell": 871
   },
   "addedVendor": 0,
   "addedVendorStock": 0,
