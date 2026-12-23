@@ -19,6 +19,18 @@ function Trigger({ id, label }: { id: string; label: string }) {
   )
 }
 
+function PinTrigger({ id, label }: { id: string; label: string }) {
+  const tooltip = useDetailTooltip()
+  return (
+    <button
+      type="button"
+      onClick={(event) => tooltip.togglePinned(id, event.currentTarget)}
+    >
+      {label}
+    </button>
+  )
+}
+
 function renderHost() {
   return render(
     <DetailTooltipHost
@@ -48,6 +60,30 @@ function panelPosition(panel: HTMLElement) {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+})
+
+describe('DetailTooltipHost pinned instances', () => {
+  test('opens at most one pinned tooltip per item id', () => {
+    render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+      >
+        <PinTrigger id="sword" label="Pin sword" />
+      </DetailTooltipHost>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Pin sword' })
+    fireEvent.click(trigger)
+    fireEvent.click(trigger)
+    fireEvent.click(trigger)
+    expect(screen.getAllByRole('button', { name: 'Unpin tooltip' })).toHaveLength(1)
+  })
 })
 
 describe('DetailTooltipHost Alt freeze', () => {

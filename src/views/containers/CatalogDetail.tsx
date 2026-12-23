@@ -140,6 +140,7 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.restoredDetails}</h3>
           <StatsBlock
+            assetBaseUrl={assetBaseUrl}
             chips={restoredDetails.map((text) => ({ label: text, value: '' }))}
             lines={[]}
           />
@@ -184,6 +185,7 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.effects}</h3>
           <StatsBlock
+            assetBaseUrl={assetBaseUrl}
             chips={item.effects.map((effect) => ({ label: effect.name, value: '' }))}
             lines={[]}
           />
@@ -206,6 +208,7 @@ export function CatalogDetail({
           <>
             <h3>{CATALOG_COPY.preSlotted}</h3>
             <StatsBlock
+            assetBaseUrl={assetBaseUrl}
               chips={item.abyssGear.preSlotted.map((slot) => ({
                 label: slot.effect ? `${slot.name} — ${slot.effect}` : slot.name,
                 value: '',
@@ -300,7 +303,8 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.acquisition}</h3>
           {acquisitionChips.length === acquisitionItems.length ? (
-            <StatsBlock chips={acquisitionChips} lines={[]} />
+            <StatsBlock
+            assetBaseUrl={assetBaseUrl} chips={acquisitionChips} lines={[]} />
           ) : (
             <div className="tooltip-notes">
               {acquisitionItems.map((text) => (
@@ -332,7 +336,8 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{section.title}</h3>
-          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+          <StatsBlock
+            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
         </>
       ),
     })
@@ -355,6 +360,7 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.mapPoints}</h3>
           <StatsBlock
+            assetBaseUrl={assetBaseUrl}
             chips={item.mapPoints.map((point) => ({ label: `${point.x}, ${point.y}`, value: '' }))}
             lines={[]}
           />
@@ -371,7 +377,8 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.vendors}</h3>
-          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+          <StatsBlock
+            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
         </>
       ),
     })
@@ -385,7 +392,8 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.questRewards}</h3>
-          <StatsBlock chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
+          <StatsBlock
+            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
         </>
       ),
     })
@@ -399,6 +407,7 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.craftingAlternatives}</h3>
           <StatsBlock
+            assetBaseUrl={assetBaseUrl}
             chips={item.craftingAlternatives.flatMap((entry) => [
               ...(entry.label ? [{ label: entry.label, value: '' }] : []),
               ...(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).map((name) => ({

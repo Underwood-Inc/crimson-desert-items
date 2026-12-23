@@ -1,6 +1,9 @@
 .app-shell {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 100%;
   min-height: 100vh;
   background: var(--bg);
@@ -60,6 +63,8 @@
   padding: 16px 24px;
   background: var(--card);
   border-bottom: 1px solid var(--border);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .toolbar-compact {
@@ -239,8 +244,21 @@
 }
 
 .search-icon {
-  left: 12px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  line-height: 1;
   pointer-events: none;
+}
+
+.search-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .search-clear {
@@ -269,9 +287,12 @@
   border-radius: var(--radius-md);
   background: var(--card);
   min-height: 0;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   flex: 1;
+  overflow: hidden;
 }
 
 .craft-helper-head {
@@ -361,8 +382,9 @@
 
 .craft-layout {
   display: grid;
-  grid-template-columns: minmax(460px, 1.15fr) minmax(360px, 0.85fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   min-height: 0;
+  min-width: 0;
   flex: 1;
 }
 
@@ -370,6 +392,7 @@
 .craft-detail {
   overflow: auto;
   min-height: 0;
+  min-width: 0;
   max-height: calc(100vh - 220px);
 }
 
@@ -381,9 +404,10 @@
 .craft-list-head,
 .craft-row {
   display: grid;
-  grid-template-columns: minmax(160px, 1.6fr) repeat(3, minmax(108px, 0.7fr));
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 0.7fr));
   gap: 8px;
   width: 100%;
+  min-width: 0;
   text-align: left;
   align-items: center;
   padding: 6px 12px;
@@ -704,6 +728,23 @@
   .craft-detail {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 720px) {
+  .craft-helper {
+    margin: 8px 8px 12px;
+  }
+
+  .craft-list-head,
+  .craft-row {
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+  }
+
+  .craft-controls {
+    width: 100%;
   }
 }
 

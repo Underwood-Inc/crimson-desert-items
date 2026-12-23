@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  bareStoredPriceToCopper,
   parseCraftingRecipeTokens,
   parseVendorPriceQuotes,
 } from '../molecules/catalog/craftingCost.ts'
@@ -62,5 +63,11 @@ describe('vendor price tokens', () => {
         '5.40',
       ]).map((quote) => quote.value),
     ).toEqual([5.4])
+  })
+
+  test('converts bare stored vendor text to copper using silver decimals', () => {
+    expect(bareStoredPriceToCopper('18')).toBe(18)
+    expect(bareStoredPriceToCopper('1.20')).toBe(120)
+    expect(bareStoredPriceToCopper('not a price')).toBeNull()
   })
 })

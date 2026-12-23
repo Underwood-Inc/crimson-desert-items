@@ -463,11 +463,9 @@ export class SqliteItemCatalog implements ItemCatalog {
       }
     }
     const vendorRows = this.db.all<{ item_id: string; lines_json: string | null }>(
-      `SELECT item_id, lines_json FROM item_sections
-       WHERE title = 'Sold By' AND collection = 'catalog_2'
+      `SELECT item_id, lines_json FROM item_sections WHERE title = 'Sold By'
        UNION ALL
-       SELECT item_id, lines_json FROM item_vendors_full
-       WHERE collection = 'catalog_2'`,
+       SELECT item_id, lines_json FROM item_vendors_full`,
     )
     for (const row of vendorRows) {
       const quotes = parseVendorPriceQuotes(parseStoredTokens(row.lines_json))
