@@ -7,6 +7,7 @@ import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import type { MetricValue } from '../../atoms/metricValue.ts'
 import { COLUMN_SORT_KEYS } from '../../atoms/catalogQuery.ts'
 import { parseVendorPriceQuotes } from '../../molecules/catalog/craftingCost.ts'
+import { dedupeListedQuotes } from '../../molecules/catalog/dedupeListedQuotes.ts'
 import { scrapedPriceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import type {
   CraftingCatalogInput,
@@ -435,7 +436,7 @@ export class SqliteItemCatalog implements ItemCatalog {
       `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scraped_prices'`,
     )
     if (!table) return []
-    return this.db
+    const quotes = this.db
       .all<{
         kind: string
         amount_text: string
@@ -456,6 +457,9 @@ export class SqliteItemCatalog implements ItemCatalog {
         currency: row.currency as 'copper' | 'silver',
         kind: row.kind as ScrapedPriceQuote['kind'],
       }))
+    const listed = dedupeListedQuotes(quotes.filter((quote) => quote.kind === 'listed'))
+    const rest = quotes.filter((quote) => quote.kind !== 'listed')
+    return [...rest, ...listed]
   }
 
   listCraftingCatalog(): CraftingCatalogInput {

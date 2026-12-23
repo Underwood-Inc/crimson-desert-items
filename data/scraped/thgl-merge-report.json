@@ -1,21 +1,21 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 629,
+  "pages": 924,
   "before": {
-    "rows": 12019,
-    "vendor": 11314,
-    "sell": 612
+    "rows": 13099,
+    "vendor": 12007,
+    "sell": 869
   },
   "after": {
-    "rows": 12112,
-    "vendor": 11314,
-    "sell": 612
+    "rows": 13099,
+    "vendor": 12007,
+    "sell": 869
   },
-  "addedVendor": 93,
+  "addedVendor": 0,
   "addedVendorStock": 0,
   "addedSell": 0,
   "vendorPages": 278,
-  "skippedAmbiguous": 2,
+  "skippedAmbiguous": 9,
   "skippedUnmatched": 0,
   "ambiguousSample": [
     {
@@ -30,6 +30,55 @@
       "ids": [
         "armor-fluttering-radiance-plate-boots",
         "miscellaneous-fluttering-radiance-plate-boots"
+      ]
+    },
+    {
+      "name": "Dolphin",
+      "ids": [
+        "dolphin",
+        "mount-dolphin"
+      ]
+    },
+    {
+      "name": "Eagle Ray",
+      "ids": [
+        "eagle-ray",
+        "mount-eagle-ray"
+      ]
+    },
+    {
+      "name": "Electric Ray",
+      "ids": [
+        "electric-ray",
+        "mount-electric-ray"
+      ]
+    },
+    {
+      "name": "Giant Manta Ray",
+      "ids": [
+        "giant-manta-ray",
+        "mount-giant-manta-ray"
+      ]
+    },
+    {
+      "name": "Golden Shark",
+      "ids": [
+        "golden-shark",
+        "mount-golden-shark"
+      ]
+    },
+    {
+      "name": "Hammerhead Shark",
+      "ids": [
+        "hammerhead-shark",
+        "mount-hammerhead-shark"
+      ]
+    },
+    {
+      "name": "Manta Ray",
+      "ids": [
+        "manta-ray",
+        "mount-manta-ray"
       ]
     }
   ],

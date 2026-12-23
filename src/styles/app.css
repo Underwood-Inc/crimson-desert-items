@@ -2279,6 +2279,51 @@ body.is-dragging-tooltip {
   font-size: 0.76rem;
 }
 
+.tooltip-body .refine-readout .refine-stat,
+.compare-card .refine-stat,
+.stats-block .refine-stat,
+.stats-block .refine-stats.is-plain .refine-stat {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.tooltip-body .refine-chip,
+.compare-card .refine-chip {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  display: inline;
+  font-size: inherit;
+}
+
+.tooltip-body .refine-chips,
+.compare-card .refine-chips,
+.stats-block .refine-stats {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.section-vendor-row {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.craft-alt-list {
+  margin: 4px 0 8px 1.1em;
+  padding: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
 .refine-stat-chip {
   display: inline-flex;
   align-items: baseline;
@@ -2315,10 +2360,6 @@ body.is-dragging-tooltip {
 }
 
 .section-vendor-row {
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-dark);
   font-size: 0.8rem;
   line-height: 1.35;
 }

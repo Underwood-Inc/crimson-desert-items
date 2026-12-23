@@ -74,6 +74,16 @@ const ambiguous = []
 const unmatched = []
 
 db.exec("DELETE FROM scraped_prices WHERE vendor_name IN ('th.gl listed price', 'th.gl PRICE') AND kind = 'vendor'")
+db.exec(`
+  DELETE FROM scraped_prices
+  WHERE kind = 'listed'
+    AND id NOT IN (
+      SELECT MIN(id)
+      FROM scraped_prices
+      WHERE kind = 'listed'
+      GROUP BY item_id, amount, currency, ifnull(vendor_name, '')
+    )
+`)
 db.exec('BEGIN')
 for (const page of pages) {
   const hits = byName.get(page.name.trim().toLowerCase()) ?? []
@@ -105,7 +115,7 @@ for (const page of pages) {
   }
 
   if (page.vendors.length === 0 && page.priceCopper != null && materialCategory && !craftableOutput) {
-    const key = `${itemId}|listed|${page.priceCopper}|copper|th.gl listed price`
+    const key = `${itemId}|listed|${page.priceCopper}|copper|`
     if (!existing.has(key)) {
       existing.add(key)
       insert.run(itemId, 'listed', String(page.priceCopper), page.priceCopper, 'copper', null)

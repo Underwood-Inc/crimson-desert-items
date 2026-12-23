@@ -1,3 +1,4 @@
+import { dedupeListedQuotes } from './dedupeListedQuotes.ts'
 import { toCopper } from './currency.ts'
 
 import type {
@@ -629,8 +630,8 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorQuotes: vendor.quotes,
       copperVendorUnit: copperVendor.unit,
       copperVendorQuotes: copperVendor.quotes,
-      listedQuotes: matches.flatMap((item) =>
-        (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
+      listedQuotes: dedupeListedQuotes(
+        matches.flatMap((item) => (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed')),
       ),
       sellPriceText: sell.text,
       sellUnit: sell.value,
@@ -737,7 +738,9 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorUnit,
       vendorQuotes,
       copperVendorQuotes,
-      listedQuotes: (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
+      listedQuotes: dedupeListedQuotes(
+        (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
+      ),
       cannotSell: item.cannotSell,
       silverBase: item.silverBase,
       silverMax: item.silverMax,

@@ -41,7 +41,7 @@ function PriceAmount({
   if (
     currency == null &&
     priceLabel &&
-    /^(recoverable price|sell price)$/i.test(priceLabel.trim()) &&
+    /^(recoverable(?:\s+buyback)?\s+price|sell price)$/i.test(priceLabel.trim()) &&
     /^\d+(?:\.\d+)?$/.test(amountText.trim())
   ) {
     currency = 'silver'
@@ -189,8 +189,20 @@ export function StatsBlock({
           )
         }
         if (group.kind === 'chips') {
+          const labelOnly = group.chips.every((chip) => !chip.value?.trim())
+          if (labelOnly) {
+            return (
+              <div className="tooltip-notes" key={`chips-${groupIndex}`}>
+                {group.chips.map((chip, index) => (
+                  <p className="tooltip-note" key={`${chip.label}-${index}`}>
+                    {chip.label}
+                  </p>
+                ))}
+              </div>
+            )
+          }
           return (
-            <div className="refine-stats" key={`chips-${groupIndex}`}>
+            <div className="refine-stats is-plain" key={`chips-${groupIndex}`}>
               {group.chips.map((chip, index) => (
                 <Chip chip={chip} assetBaseUrl={assetBaseUrl} key={`${chip.label}-${chip.value}-${index}`} />
               ))}

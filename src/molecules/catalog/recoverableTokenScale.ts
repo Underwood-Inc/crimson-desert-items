@@ -24,16 +24,9 @@ export function vendorCopperForShop(
   return toCopper(vendor.value, vendor.currency)
 }
 
-export function recoverableSellLabelJustified(
-  token: string,
-  knownSellCopper: number | null,
-  vendorCopper: number | null,
-  silverPriceBase: number | null,
-): boolean {
+/** True only when a stored or scraped sell quote matches the recoverable token. */
+export function recoverableSellLabelJustified(token: string, knownSellCopper: number | null): boolean {
   const tokenCopper = recoverableTokenCopper(token)
-  if (tokenCopper == null) return false
-  if (knownSellCopper != null && tokenCopper === knownSellCopper) return true
-  if (vendorCopper == null || silverPriceBase == null) return false
-  if (tokenCopper * 100 !== vendorCopper) return false
-  return tokenCopper === silverPriceBase
+  if (tokenCopper == null || knownSellCopper == null) return false
+  return tokenCopper === knownSellCopper
 }

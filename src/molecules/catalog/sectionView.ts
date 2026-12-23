@@ -200,7 +200,7 @@ function presentRecoverableSection(
       const prices =
         context != null
           ? labeledRecoverablePrices(shop, after, context)
-          : [{ label: 'Recoverable price', priceText: after, currency: 'silver' as const }]
+          : [{ label: 'Recoverable buyback price', priceText: after, currency: 'silver' as const }]
       pushVendor(entries, token, shop, undefined, undefined, prices)
       index += 3
       continue
