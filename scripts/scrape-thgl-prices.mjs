@@ -60,8 +60,8 @@ async function scrapeEntry(context, entry) {
   try {
     await page.goto(`${BASE}${entry.href}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
     await page.waitForTimeout(1200)
-    const name =
-      (await page.locator('h1').first().textContent())?.trim() || entry.name
+    const h1 = (await page.locator('h1').first().textContent())?.trim() ?? ''
+    const name = h1 && h1 !== '429' ? h1 : entry.name
     const bodyText = await page.locator('body').innerText()
     const vendorLinkTexts = await page.locator('a[href*="/db/vendors/"]').evaluateAll((els) =>
       els.map((a) => ({
@@ -76,7 +76,13 @@ async function scrapeEntry(context, entry) {
       bodyText,
       vendorLinkTexts,
     })
-  return parsed
+    if (parsed.name === '429' || /^429$/.test(parsed.name) || bodyText.includes('Too Many Requests')) {
+      return null
+    }
+    if (!parsed.priceCopper && parsed.vendors.length === 0) {
+      return null
+    }
+    return parsed
   } finally {
     await page.close()
   }
@@ -92,6 +98,7 @@ for (let i = 0; i < work.length; i += concurrency) {
   const batch = work.slice(i, i + concurrency)
   const results = await Promise.all(batch.map((entry) => scrapeEntry(context, entry)))
   for (const row of results) {
+    if (!row) continue
     appendFileSync(OUT_PATH, `${JSON.stringify(row)}\n`)
     done.add(row.href)
   }

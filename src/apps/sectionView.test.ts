@@ -28,7 +28,13 @@ function shownText(presented: {
   entries: Array<
     | { kind: 'chip'; chip: { label: string; value: string; stored: string } }
     | { kind: 'line'; text: string }
-    | { kind: 'vendor'; seller: string; shop: string; priceText?: string }
+    | {
+        kind: 'vendor'
+        seller: string
+        shop: string
+        priceText?: string
+        prices?: Array<{ label: string; priceText: string }>
+      }
   >
 }) {
   const parts: string[] = []
@@ -39,6 +45,9 @@ function shownText(presented: {
       parts.push(entry.text)
     } else if (entry.kind === 'vendor') {
       parts.push(entry.seller, entry.shop, entry.priceText ?? '')
+      for (const price of entry.prices ?? []) {
+        parts.push(price.label, price.priceText)
+      }
     }
   }
   parts.push(
@@ -68,6 +77,11 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
     const expanded = expandShopLabel(text)
     if (expanded !== text && shown.includes(expanded)) return true
   }
+  if (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats') {
+    const statsShown = shown.replace(/:\s+/g, ' ')
+    if (statsShown.includes(text)) return true
+  }
+  if (sectionTitle === 'Locations' && /^Show 0 more$/i.test(text)) return true
   const commaParts = text.split(',').map((part) => part.trim()).filter(Boolean)
   if (commaParts.length > 1 && commaParts.every((part) => shown.includes(part))) return true
   const separatorParts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : []
@@ -113,7 +127,13 @@ describe('section view', () => {
   })
 
   test('keeps recoverable vendor, shop, and price apart and hides the mashed link', () => {
-    const presented = presentSection(section('acria-sword', 'Recoverable Items'))
+    const item = detail('acria-sword')
+    const presented = presentSection(section('acria-sword', 'Recoverable Items'), {
+      recoverable: {
+        silverPriceBase: item.metrics.price?.base ?? null,
+        vendorQuotes: catalog.getScrapedPriceQuotes('acria-sword'),
+      },
+    })
     expect(presented.storedLines).toContain(
       'Shops list it here only after you have found it yourself, so you can buy it back if you lose it.',
     )
@@ -122,8 +142,9 @@ describe('section view', () => {
         kind: 'vendor',
         seller: 'Gurbit',
         shop: 'Equipment Shop',
-        priceText: '11.7',
-        priceLabel: 'Buyback price (silver)',
+        prices: expect.arrayContaining([
+          expect.objectContaining({ label: 'Sell price (silver)', priceText: '11.7' }),
+        ]),
       }),
     ])
     expect(shownText(presented)).not.toContain('GurbitEquipment Shop11.7')
@@ -184,17 +205,17 @@ describe('section view', () => {
     expect(shownText(presented)).toContain('Power Core - Spire of Defiance')
   })
 
-  test('keeps each Acria Sword socket together as one chip', () => {
+  test('keeps each Acria Sword socket together as one line', () => {
     const sockets = presentSection(section('acria-sword', 'Sockets (2)'))
-    expect(sockets.chips.map((chip) => chip.stored)).toEqual([
+    expect(sockets.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)).toEqual([
       'Destruction I — 1 Attack',
       'Insight I — Lv 1 Critical Rate',
     ])
     expect(shownText(sockets)).not.toContain('Destruction I1 Attack')
     const socketStats = presentSection(section('acria-sword', 'Socket Stats'))
-    expect(socketStats.chips).toEqual([
-      { label: 'Attack', value: '+1', stored: 'Attack +1' },
-      { label: 'Critical Rate', value: 'Lv.1', stored: 'Critical Rate Lv.1' },
+    expect(socketStats.entries.filter((entry) => entry.kind === 'line')).toEqual([
+      { kind: 'line', text: 'Attack: +1' },
+      { kind: 'line', text: 'Critical Rate: Lv.1' },
     ])
   })
 
@@ -208,8 +229,9 @@ describe('section view', () => {
         if (!match) continue
         const presented = presentSection(entry)
         const expected = Number(match[1])
-        if (presented.chips.length !== expected) {
-          mismatches.push(`${item.id} ${entry.title}: ${presented.chips.map((chip) => chip.stored).join(' | ')}`)
+        const lineCount = presented.entries.filter((row) => row.kind === 'line').length
+        if (lineCount !== expected) {
+          mismatches.push(`${item.id} ${entry.title}: ${presented.entries.map((row) => (row.kind === 'line' ? row.text : '')).join(' | ')}`)
         }
         const shown = shownText(presented)
         for (const token of entry.lineTokens) {

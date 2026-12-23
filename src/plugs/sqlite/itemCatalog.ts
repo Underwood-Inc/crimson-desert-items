@@ -429,6 +429,34 @@ export class SqliteItemCatalog implements ItemCatalog {
     return scales
   }
 
+  getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[] {
+    const table = this.db.get<{ name: string }>(
+      `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scraped_prices'`,
+    )
+    if (!table) return []
+    return this.db
+      .all<{
+        kind: string
+        amount_text: string
+        amount: number
+        currency: string | null
+        vendor_name: string | null
+      }>(
+        `SELECT kind, amount_text, amount, currency, vendor_name
+         FROM scraped_prices WHERE item_id = ? AND currency IN ('copper','silver')
+         ORDER BY id`,
+        [itemId],
+      )
+      .filter((row) => row.kind === 'vendor' || row.kind === 'buy' || row.kind === 'sell')
+      .map((row) => ({
+        value: Number(row.amount),
+        text: row.amount_text,
+        label: row.vendor_name ?? row.kind,
+        currency: row.currency as 'copper' | 'silver',
+        kind: row.kind as ScrapedPriceQuote['kind'],
+      }))
+  }
+
   listCraftingCatalog(): CraftingCatalogInput {
     const vendorQuotesByItem = new Map<string, VendorPriceQuote[]>()
     const scrapedQuotesByItem = new Map<string, ScrapedPriceQuote[]>()

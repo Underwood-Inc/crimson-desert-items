@@ -140,7 +140,7 @@ export function buildRefinementView(
           const name = header.trim()
           if (!name || name === 'Level') return
           if (/^price$/i.test(name)) {
-            draft.priceLabel = name
+            draft.priceLabel = 'Silver Price'
             uniquePush(draft.prices, cell)
             return
           }
@@ -344,7 +344,7 @@ export function buildRefinementView(
       return level.price ? [level.price] : []
     })
     curves.push({
-      label: views.find((level) => level.priceLabel)?.priceLabel ?? 'Price',
+      label: views.find((level) => level.priceLabel)?.priceLabel ?? 'Silver Price',
       range: shown.length > 1 ? `${shown[0]} → ${shown[shown.length - 1]}` : (shown[0] ?? ''),
       values: prices,
       price: true,

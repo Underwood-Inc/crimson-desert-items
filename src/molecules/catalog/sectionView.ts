@@ -7,8 +7,13 @@ import {
   presentCraftingTableView,
   expandShopLabel,
 } from './vendorPresentation.ts'
+import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
+
+export interface SectionPresentContext {
+  recoverable?: RecoverableItemContext
+}
 
 export interface SectionChip {
   label: string
@@ -27,6 +32,7 @@ export type SectionEntry =
       shop: string
       priceText?: string
       priceLabel?: string
+      prices?: Array<{ label: string; priceText: string }>
     }
 
 export interface SectionPresentation {
@@ -158,8 +164,9 @@ function pushVendor(
   shop: string,
   priceText?: string,
   priceLabel?: string,
+  prices?: Array<{ label: string; priceText: string }>,
 ) {
-  entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel })
+  entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel, prices })
 }
 
 function presentVendorSection(tokens: string[], title: string): SectionPresentation {
@@ -172,7 +179,10 @@ function presentVendorSection(tokens: string[], title: string): SectionPresentat
   return presentation([], storedLines, [], entries)
 }
 
-function presentRecoverableSection(section: RestoredSection): SectionPresentation {
+function presentRecoverableSection(
+  section: RestoredSection,
+  context?: RecoverableItemContext,
+): SectionPresentation {
   const tokens = sectionTokens(section)
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
@@ -186,13 +196,10 @@ function presentRecoverableSection(section: RestoredSection): SectionPresentatio
     const next = tokens[index + 1] ?? ''
     const after = tokens[index + 2] ?? ''
     if (token && next && isBarePrice(after) && !isBarePrice(token) && !isBarePrice(next)) {
-      pushVendor(
-        entries,
-        token,
-        expandShopLabel(next, next),
-        after,
-        'Buyback price (silver)',
-      )
+      const shop = expandShopLabel(next, next)
+      const prices =
+        context != null ? labeledRecoverablePrices(shop, after, context) : [{ label: 'Sell price', priceText: after }]
+      pushVendor(entries, token, shop, undefined, undefined, prices)
       index += 3
       continue
     }
@@ -204,29 +211,19 @@ function presentRecoverableSection(section: RestoredSection): SectionPresentatio
     pushLine(storedLines, token, entries)
     index += 1
   }
-  const buybackFromTokens = entries.some(
-    (entry) => entry.kind === 'vendor' && entry.priceText && entry.priceLabel?.includes('Buyback'),
-  )
+  const rowFromTokens = entries.some((entry) => entry.kind === 'vendor' && (entry.prices?.length ?? 0) > 0)
   for (const link of section.links ?? []) {
-    if (buybackFromTokens) continue
+    if (rowFromTokens) continue
     const parsed = parseMashedRecoverableLink(link)
     if (!parsed) continue
-    const duplicate = entries.some(
-      (entry) =>
-        entry.kind === 'vendor' &&
-        entry.priceText === parsed.priceText &&
-        entry.seller === parsed.seller &&
-        entry.shop === parsed.shop,
-    )
-    if (!duplicate) {
-      pushVendor(
-        entries,
-        parsed.seller,
-        parsed.shop,
-        parsed.priceText,
-        parsed.priceLabel ?? 'Buyback price (silver)',
-      )
-    }
+    const shop = parsed.shop
+    const prices =
+      context != null && parsed.priceText
+        ? labeledRecoverablePrices(shop, parsed.priceText, context)
+        : parsed.priceText
+          ? [{ label: 'Sell price', priceText: parsed.priceText }]
+          : []
+    pushVendor(entries, parsed.seller, shop, undefined, undefined, prices)
   }
   return presentation([], storedLines, [], entries)
 }
@@ -259,8 +256,11 @@ function presentCraftingSection(tokens: string[], title: string): SectionPresent
 function presentLocationList(tokens: string[]): SectionPresentation {
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
-  const parts = tokens.filter((token) => token.trim())
-  if (parts.length > 0) pushLine(storedLines, parts.join(' · '), entries)
+  const parts = tokens.filter((token) => {
+    const text = token.trim()
+    return text && !/^Show 0 more$/i.test(text)
+  })
+  for (const part of parts) pushLine(storedLines, part, entries)
   return presentation([], storedLines, [], entries)
 }
 
@@ -426,7 +426,7 @@ function joinStoredFragments(parts: string[]): string {
 }
 
 function presentSockets(tokens: string[]): SectionPresentation {
-  const chips: SectionChip[] = []
+  const storedLines: string[] = []
   const entries: SectionEntry[] = []
   let index = 0
   while (index < tokens.length) {
@@ -438,10 +438,10 @@ function presentSockets(tokens: string[]): SectionPresentation {
       cursor += 1
     }
     const stored = facts.length > 0 ? `${gear} — ${facts.join(' ')}` : gear
-    pushChip(chips, stored, '', stored, entries)
+    pushLine(storedLines, stored, entries)
     index = cursor
   }
-  return presentation(chips, [], [], entries)
+  return presentation([], storedLines, [], entries)
 }
 
 function presentRebuy(tokens: string[]): SectionPresentation {
@@ -616,7 +616,7 @@ function withExtras(section: RestoredSection, presented: SectionPresentation): S
   return presentation(presented.chips, storedLines, unsplittable, entries)
 }
 
-export function presentSection(section: RestoredSection): SectionPresentation {
+export function presentSection(section: RestoredSection, context?: SectionPresentContext): SectionPresentation {
   const title = section.title.trim()
   const tokens = sectionTokens(section)
   if (title === 'Stats' || title === 'Socket Stats') {
@@ -630,11 +630,14 @@ export function presentSection(section: RestoredSection): SectionPresentation {
       })
     }
     return withExtras(section, {
-      chips: stats.chips,
+      chips: [],
       storedLines: stats.storedLines,
       unsplittable: [],
       entries: [
-        ...stats.chips.map((chip) => ({ kind: 'chip' as const, chip })),
+        ...stats.chips.map((chip) => ({
+          kind: 'line' as const,
+          text: chip.value ? `${chip.label}: ${chip.value}` : chip.label,
+        })),
         ...stats.storedLines.map((text) => ({ kind: 'line' as const, text })),
       ],
     })
@@ -645,7 +648,9 @@ export function presentSection(section: RestoredSection): SectionPresentation {
   if (title === 'Sold By' || title === 'Vendors') {
     return withExtras(section, presentVendorSection(tokens, title))
   }
-  if (title === 'Recoverable Items') return withExtras(section, presentRecoverableSection(section))
+  if (title === 'Recoverable Items') {
+    return withExtras(section, presentRecoverableSection(section, context?.recoverable))
+  }
   if (CRAFTING_TITLES.has(title) || title === 'Crafting Recipe') {
     return withExtras(section, presentCraftingSection(tokens, title))
   }

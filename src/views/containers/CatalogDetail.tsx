@@ -11,6 +11,7 @@ import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
+import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import {
   isRefinementStatsSection,
   isStatsSection,
@@ -36,6 +37,7 @@ interface CatalogDetailProps {
   onRefinementLevelChange?: (level: number) => void
   materialIcon?: (name: string) => string | null
   assetBaseUrl: string
+  scrapedVendorQuotes?: ScrapedPriceQuote[]
 }
 
 export function CatalogDetail({
@@ -48,7 +50,15 @@ export function CatalogDetail({
   onRefinementLevelChange,
   materialIcon,
   assetBaseUrl,
+  scrapedVendorQuotes = [],
 }: CatalogDetailProps) {
+  const recoverableContext = useMemo(
+    () => ({
+      silverPriceBase: item.metrics.price?.base ?? null,
+      vendorQuotes: scrapedVendorQuotes,
+    }),
+    [item.metrics.price?.base, scrapedVendorQuotes],
+  )
   const refinement = useMemo(
     () => buildRefinementView(item, metricsByKey, (name) => materialIcon?.(name) ?? null),
     [item, materialIcon, metricsByKey],
@@ -164,11 +174,16 @@ export function CatalogDetail({
         const unit = definition?.unit ?? 'flat'
         const maxText = formatMetricValue(value.max, unit)
         const baseText = formatMetricValue(value.base, unit)
-        const metricLabel = definition?.label ?? key
+        const metricLabel = key === 'price' ? 'Silver Price' : (definition?.label ?? key)
         return [
           {
             text: metricLabel,
-            node: <PriceCopy text={metricLabel} assetBaseUrl={assetBaseUrl} />,
+            node:
+              key === 'price' ? (
+                metricLabel
+              ) : (
+                <PriceCopy text={metricLabel} assetBaseUrl={assetBaseUrl} />
+              ),
           },
           { text: baseText, node: <MetricPrice value={value.base} unit={unit} assetBaseUrl={assetBaseUrl} /> },
           cue
@@ -293,29 +308,19 @@ export function CatalogDetail({
 
   if (item.acquisition.length > 0) {
     const acquisitionItems = item.acquisition.flatMap((entry) => acquisitionLines(entry))
-    const acquisitionChips = acquisitionItems.flatMap((text) => {
-      const match = text.match(/^([^:]{1,40}):\s+(.+)$/)
-      if (!match || /[.!?]$/.test(text)) return []
-      return [{ label: match[1] ?? text, value: match[2] ?? '', stored: text }]
-    })
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.acquisition,
       node: (
         <>
           <h3>{CATALOG_COPY.acquisition}</h3>
-          {acquisitionChips.length === acquisitionItems.length ? (
-            <StatsBlock
-            assetBaseUrl={assetBaseUrl} chips={acquisitionChips} lines={[]} />
-          ) : (
-            <div className="tooltip-notes">
-              {acquisitionItems.map((text) => (
-                <p className="tooltip-note" key={text}>
-                  {text}
-                </p>
-              ))}
-            </div>
-          )}
+          <div className="tooltip-notes">
+            {acquisitionItems.map((text) => (
+              <p className="tooltip-note" key={text}>
+                {text}
+              </p>
+            ))}
+          </div>
         </>
       ),
     })
@@ -331,7 +336,10 @@ export function CatalogDetail({
       if (seenStats.has(key)) continue
       seenStats.add(key)
     }
-    const presented = presentSection(section)
+    const presented = presentSection(
+      section,
+      section.title.trim() === 'Recoverable Items' ? { recoverable: recoverableContext } : undefined,
+    )
     sections.push({
       kind: 'node',
       title: section.title,

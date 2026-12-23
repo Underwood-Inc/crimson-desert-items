@@ -1,22 +1,22 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 792,
+  "pages": 612,
   "before": {
-    "rows": 4065,
-    "vendor": 4037,
-    "sell": 28
+    "rows": 11915,
+    "vendor": 11314,
+    "sell": 601
   },
   "after": {
     "rows": 11915,
     "vendor": 11314,
     "sell": 601
   },
-  "addedVendor": 7277,
+  "addedVendor": 0,
   "addedVendorStock": 0,
-  "addedSell": 573,
+  "addedSell": 0,
   "vendorPages": 278,
   "skippedAmbiguous": 2,
-  "skippedUnmatched": 180,
+  "skippedUnmatched": 0,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -33,36 +33,5 @@
       ]
     }
   ],
-  "unmatchedSample": [
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429",
-    "429"
-  ]
+  "unmatchedSample": []
 }

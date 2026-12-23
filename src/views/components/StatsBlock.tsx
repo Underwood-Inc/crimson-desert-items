@@ -16,6 +16,7 @@ export type StatsBlockEntry =
       shop: string
       priceText?: string
       priceLabel?: string
+      prices?: Array<{ label: string; priceText: string }>
     }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
@@ -23,10 +24,30 @@ const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 function chipValueIsPrice(chip: StatsBlockChip): boolean {
   if (chip.valueKind === 'price') return true
   if (chip.valueKind === 'text') return false
-  return PRICE_CHIP_LABELS.has(chip.label)
+  return PRICE_CHIP_LABELS.has(chip.label) || /^sell\b/i.test(chip.label)
 }
 
-function PriceAmount({ amountText, assetBaseUrl }: { amountText: string; assetBaseUrl: string }) {
+function PriceAmount({
+  amountText,
+  priceLabel,
+  assetBaseUrl,
+}: {
+  amountText: string
+  priceLabel?: string
+  assetBaseUrl: string
+}) {
+  if (priceLabel && /silver/i.test(priceLabel) && /^\d+(?:\.\d+)?$/.test(amountText.trim())) {
+    const value = Number(amountText)
+    if (Number.isFinite(value)) {
+      return <Price assetBaseUrl={assetBaseUrl} silver={value} />
+    }
+  }
+  if (priceLabel && /copper/i.test(priceLabel) && /^\d+$/.test(amountText.trim())) {
+    const value = Number(amountText)
+    if (Number.isFinite(value)) {
+      return <Price assetBaseUrl={assetBaseUrl} copper={value} />
+    }
+  }
   const props = bareVendorPriceProps(amountText)
   if (props) return <Price assetBaseUrl={assetBaseUrl} {...props} />
   return <>{amountText}</>
@@ -41,7 +62,7 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
           <span className="refine-stat-label">{chip.label}</span>
           <span className="refine-stat-value">
             {showPrice ? (
-              <PriceAmount amountText={chip.value} assetBaseUrl={assetBaseUrl} />
+              <PriceAmount amountText={chip.value} priceLabel={chip.label} assetBaseUrl={assetBaseUrl} />
             ) : (
               chip.value
             )}
@@ -59,12 +80,14 @@ function VendorRow({
   shop,
   priceText,
   priceLabel,
+  prices,
   assetBaseUrl,
 }: {
   seller: string
   shop: string
   priceText?: string
   priceLabel?: string
+  prices?: Array<{ label: string; priceText: string }>
   assetBaseUrl: string
 }) {
   const place =
@@ -80,12 +103,12 @@ function VendorRow({
   return (
     <div className="section-vendor-row">
       <div className="section-vendor-place">{place}</div>
-      {priceText ? (
-        <div className="section-vendor-price">
-          <span className="section-price-kind">{priceLabel ?? 'Price'}</span>
-          <PriceAmount amountText={priceText} assetBaseUrl={assetBaseUrl} />
+      {(prices ?? (priceText ? [{ label: priceLabel ?? 'Price', priceText }] : [])).map((row) => (
+        <div className="section-vendor-price" key={`${row.label}-${row.priceText}`}>
+          <span className="section-price-kind">{row.label}</span>
+          <PriceAmount amountText={row.priceText} priceLabel={row.label} assetBaseUrl={assetBaseUrl} />
         </div>
-      ) : null}
+      ))}
     </div>
   )
 }
@@ -147,6 +170,7 @@ export function StatsBlock({
                   shop={row.shop}
                   priceText={row.priceText}
                   priceLabel={row.priceLabel}
+                  prices={row.prices}
                   assetBaseUrl={assetBaseUrl}
                 />
               ))}

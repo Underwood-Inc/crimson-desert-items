@@ -11,7 +11,9 @@ const REPORT = new URL('../data/scraped/thgl-merge-report.json', import.meta.url
 const dbPath = new URL('../public/data/crimson-desert-items.sqlite', import.meta.url).pathname
 
 const lines = readFileSync(JSONL, 'utf8').trim().split('\n').filter(Boolean)
-const pages = lines.map((line) => JSON.parse(line))
+const pages = lines
+  .map((line) => JSON.parse(line))
+  .filter((page) => page.name && page.name !== '429' && (page.vendors?.length > 0 || page.priceCopper != null))
 /** @type {{ vendorName: string, rows: { itemName: string, copper: number }[] }[]} */
 const vendorPages = existsVendorFile()
   ? readFileSync(VENDOR_JSONL, 'utf8')

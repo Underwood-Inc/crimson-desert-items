@@ -42,7 +42,7 @@ describe('refinement view', () => {
     expect(model.altLevels).toEqual(expect.arrayContaining([1, 2, 3, 4]))
     expect(model.artifactLevel).toBe(5)
     expect(model.curves.some((curve) => curve.label === 'Attack')).toBe(true)
-    expect(model.curves.some((curve) => curve.label === 'Price')).toBe(true)
+    expect(model.curves.some((curve) => curve.label === 'Silver Price')).toBe(true)
   })
 
   test('keeps the Greymane Cloth Cloak unique stored stats as labeled chips', () => {

@@ -79,7 +79,7 @@ export function parseMashedRecoverableLink(text: string): VendorListingRow | nul
       shop = tail === 'Equipment' ? 'Equipment Shop' : `${tail} Equipment Shop`
     }
     if (seller && shop) {
-      return { seller, shop, priceText, priceLabel: 'Buyback price (silver)' }
+      return { seller, shop, priceText }
     }
   }
   const suffixes = [" Tailor's Shop", ' Equipment Shop', ' Shop']
@@ -93,19 +93,9 @@ export function parseMashedRecoverableLink(text: string): VendorListingRow | nul
     if (mashed && suffix === ' Equipment Shop') {
       seller = mashed[1] ?? seller
       const shopName = `${mashed[2] ?? ''}${suffix}`.trim()
-      return {
-        seller,
-        shop: shopName,
-        priceText,
-        priceLabel: 'Buyback price (silver)',
-      }
+      return { seller, shop: shopName, priceText }
     }
-    return {
-      seller,
-      shop,
-      priceText,
-      priceLabel: 'Buyback price (silver)',
-    }
+    return { seller, shop, priceText }
   }
   return null
 }

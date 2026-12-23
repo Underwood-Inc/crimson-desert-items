@@ -1,4 +1,5 @@
 import type { Acquisition } from '../../atoms/itemRecord.ts'
+import { pairVendorTokens } from './vendorPresentation.ts'
 
 const COMMENTARY_PATTERN =
   /shops list it here only after you have found it yourself[^.]*\.?/gi
@@ -32,11 +33,20 @@ export function acquisitionLines(acquisition: Acquisition): string[] {
       return [`Crafted${station}${materials ? ` using ${materials}` : ''}${blueprint}.`]
     }
     case 'vendor': {
-      const vendors = (acquisition.vendors ?? []).filter(
+      const tokens = (acquisition.vendors ?? []).filter(
         (vendor) =>
           !/^\d+(\.\d+)?$/.test(vendor) && !/^once you have\b/i.test(vendor),
       )
-      return vendors.length > 0 ? [`Sold by ${vendors.join(', ')}.`] : ['Sold by a vendor.']
+      const { vendors } = pairVendorTokens(tokens)
+      if (vendors.length > 0) {
+        return vendors.map((row) => {
+          const shop = row.shop.trim()
+          return shop.length > 0
+            ? `Sold by ${row.seller} at ${shop}.`
+            : `Sold by ${row.seller}.`
+        })
+      }
+      return tokens.length > 0 ? [`Sold by ${tokens.join(', ')}.`] : ['Sold by a vendor.']
     }
     case 'drop': {
       const enemies = acquisition.enemies ?? []

@@ -2,7 +2,7 @@ import type { CatalogMeta, ListItem } from '../atoms/catalogList.ts'
 import type { ItemQuery } from '../atoms/catalogQuery.ts'
 import type { ItemRecord } from '../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../atoms/metricDefinition.ts'
-import type { CraftingCatalogInput } from '../atoms/craftingCatalog.ts'
+import type { CraftingCatalogInput, ScrapedPriceQuote } from '../atoms/craftingCatalog.ts'
 
 export interface MetricScale {
   max: number | null
@@ -39,4 +39,5 @@ export interface ItemCatalog {
   listMetrics(): MetricDefinition[]
   queryList(query: ItemQuery): ListItem[]
   getItemDetail(itemId: string): ItemRecord | null
+  getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[]
 }
