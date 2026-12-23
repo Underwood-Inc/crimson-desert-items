@@ -48,6 +48,7 @@ export interface MaterialCostLine {
   vendorQuotes: VendorPriceQuote[]
   copperVendorUnit: number | null
   copperVendorQuotes: ScrapedPriceQuote[]
+  listedQuotes: ScrapedPriceQuote[]
   sellPriceText: string | null
   sellUnit: number | null
   sellCopper: number | null
@@ -93,6 +94,7 @@ export interface CraftProfitRow {
   vendorUnit: number | null
   vendorQuotes: VendorPriceQuote[]
   copperVendorQuotes: ScrapedPriceQuote[]
+  listedQuotes: ScrapedPriceQuote[]
   cannotSell: boolean
   silverBase: number | null
   silverMax: number | null
@@ -134,10 +136,19 @@ export function vendorQuoteToCopper(quote: VendorPriceQuote): number | null {
   return bareStoredPriceToCopper(quote.text)
 }
 
+const NAMED_VENDOR_LABELS = new Set(['th.gl listed price', 'th.gl price'])
+
+function isNamedVendorQuote(quote: ScrapedPriceQuote): boolean {
+  if (quote.kind !== 'vendor') return false
+  const label = quote.label.trim().toLowerCase()
+  if (NAMED_VENDOR_LABELS.has(label)) return false
+  return label.length > 0 && label !== 'vendor'
+}
+
 function copperVendorAmountsForItem(item: CraftingItemPrice): number[] {
   const amounts: number[] = []
   for (const quote of item.scrapedQuotes ?? []) {
-    if (quote.kind !== 'vendor') continue
+    if (!isNamedVendorQuote(quote)) continue
     amounts.push(toCopper(quote.value, quote.currency))
   }
   for (const quote of item.vendorQuotes ?? []) {
@@ -436,7 +447,7 @@ function sharedCopperVendor(matches: CraftingItemPrice[]): {
   quotes: ScrapedPriceQuote[]
 } {
   const quotes = matches.flatMap((item) =>
-    (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'vendor'),
+    (item.scrapedQuotes ?? []).filter((quote) => isNamedVendorQuote(quote)),
   )
   if (matches.length === 0) return { unit: null, quotes }
   const perMatch = matches.map((item) => copperVendorAmountsForItem(item))
@@ -618,6 +629,9 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorQuotes: vendor.quotes,
       copperVendorUnit: copperVendor.unit,
       copperVendorQuotes: copperVendor.quotes,
+      listedQuotes: matches.flatMap((item) =>
+        (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
+      ),
       sellPriceText: sell.text,
       sellUnit: sell.value,
       sellCopper,
@@ -669,8 +683,8 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
         chosenName: cheapest?.name ?? null,
         complete: groupComplete,
         note: groupComplete
-          ? `Any ${ingredient.quantityText}: lowest known unit cost is ${cheapest?.name ?? ''}.`
-          : 'Price unknown until every stored alternative has a copper vendor price or a complete craft cost.',
+          ? `Any ${ingredient.quantityText} × ${ingredient.groupName}: lowest named-vendor unit cost is ${cheapest?.name ?? ''}.`
+          : `Any ${ingredient.quantityText} × ${ingredient.groupName} needs a named vendor price or complete craft cost for every type member.`,
       })
     }
 
@@ -723,6 +737,7 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorUnit,
       vendorQuotes,
       copperVendorQuotes,
+      listedQuotes: (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
       cannotSell: item.cannotSell,
       silverBase: item.silverBase,
       silverMax: item.silverMax,

@@ -1920,6 +1920,15 @@ body.is-dragging-tooltip {
   white-space: pre-wrap;
 }
 
+.abyss-socket-line {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
 .tooltip-notes > :last-child {
   margin-bottom: 0;
 }

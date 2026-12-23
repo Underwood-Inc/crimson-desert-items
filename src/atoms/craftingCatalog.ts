@@ -9,7 +9,7 @@ export interface ScrapedPriceQuote {
   text: string
   label: string
   currency: 'copper' | 'silver'
-  kind: 'vendor' | 'buy' | 'sell'
+  kind: 'vendor' | 'buy' | 'sell' | 'listed'
 }
 
 export interface CraftingItemPrice {

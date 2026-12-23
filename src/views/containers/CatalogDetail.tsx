@@ -227,7 +227,7 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.abyssGear}</h3>
-          <p className="tooltip-note">{socketLine}</p>
+          <p className="tooltip-note abyss-socket-line">{socketLine}</p>
         </>
       ),
     })

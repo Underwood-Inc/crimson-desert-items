@@ -63,6 +63,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       exitCompareLabel={CATALOG_COPY.exitCompare}
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
+      dismissPinnedWhen={session.craftingOpen}
       loadDetail={(itemId) => catalog.getItemDetail(itemId)}
       renderDetail={(item, view) => (
         <CatalogDetail

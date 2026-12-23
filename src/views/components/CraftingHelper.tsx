@@ -184,6 +184,14 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
     })
   }
 
+  if (line.listedQuotes.length > 0) {
+    rows.push({
+      key: 'listed',
+      label: 'Listed price (no vendor named)',
+      node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.listedQuotes} />,
+    })
+  }
+
   if (line.vendorQuotes.length > 0 && line.copperVendorUnit == null) {
     rows.push({
       key: 'stored-vendor',
@@ -261,12 +269,10 @@ function MaterialRow({
 
 function GroupBlock({
   group,
-  materialImageUrl,
   depth,
   assetBaseUrl,
 }: {
   group: AlternativeCostLine
-  materialImageUrl: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -274,20 +280,25 @@ function GroupBlock({
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
       <div className="craft-group-head">
         <span>
-          Any {group.quantityText} · {group.groupName}
+          Any {group.quantityText} × {group.groupName}
         </span>
-        <span>{group.lineCost == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />}</span>
+        <span>
+          {group.lineCost == null ? (
+            'Material line cost: unknown'
+          ) : (
+            <>
+              <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
+              <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
+            </>
+          )}
+        </span>
       </div>
-      <p className="craft-note">{group.note}</p>
-      {group.options.map((option) => (
-        <MaterialRow
-          key={`${group.groupName}-${option.name}`}
-          line={option}
-          materialImageUrl={materialImageUrl}
-          depth={depth + 1}
-          assetBaseUrl={assetBaseUrl}
-        />
-      ))}
+      <p className="craft-note">
+        {group.options.map((option) => option.name).join(' · ')}
+      </p>
+      {!group.complete ? (
+        <p className="craft-note">{group.note}</p>
+      ) : null}
     </div>
   )
 }
@@ -318,7 +329,6 @@ function RecipeCost({
         <GroupBlock
           key={`${group.groupName}-${group.quantityText}`}
           group={group}
-          materialImageUrl={materialImageUrl}
           depth={depth}
           assetBaseUrl={assetBaseUrl}
         />

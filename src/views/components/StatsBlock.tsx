@@ -30,6 +30,7 @@ function chipValueIsPrice(chip: StatsBlockChip): boolean {
 function PriceAmount({
   amountText,
   currency,
+  priceLabel,
   assetBaseUrl,
 }: {
   amountText: string
@@ -37,6 +38,14 @@ function PriceAmount({
   currency?: 'copper' | 'silver'
   assetBaseUrl: string
 }) {
+  if (
+    currency == null &&
+    priceLabel &&
+    /^(recoverable price|sell price)$/i.test(priceLabel.trim()) &&
+    /^\d+(?:\.\d+)?$/.test(amountText.trim())
+  ) {
+    currency = 'silver'
+  }
   if (currency === 'silver' && /^\d+(?:\.\d+)?$/.test(amountText.trim())) {
     const value = Number(amountText)
     if (Number.isFinite(value)) return <Price assetBaseUrl={assetBaseUrl} silver={value} />

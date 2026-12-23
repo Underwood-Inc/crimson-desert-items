@@ -447,7 +447,7 @@ export class SqliteItemCatalog implements ItemCatalog {
          ORDER BY id`,
         [itemId],
       )
-      .filter((row) => row.kind === 'vendor' || row.kind === 'buy' || row.kind === 'sell')
+      .filter((row) => row.kind === 'vendor' || row.kind === 'buy' || row.kind === 'sell' || row.kind === 'listed')
       .map((row) => ({
         value: Number(row.amount),
         text: row.amount_text,
@@ -478,7 +478,9 @@ export class SqliteItemCatalog implements ItemCatalog {
       )
       for (const row of scrapedRows) {
         if (row.currency !== 'copper' && row.currency !== 'silver') continue
-        if (row.kind !== 'vendor' && row.kind !== 'buy' && row.kind !== 'sell') continue
+        if (row.kind !== 'vendor' && row.kind !== 'buy' && row.kind !== 'sell' && row.kind !== 'listed') {
+          continue
+        }
         const list = scrapedQuotesByItem.get(row.item_id) ?? []
         list.push({
           value: Number(row.amount),
