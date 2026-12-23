@@ -97,14 +97,15 @@ export function CatalogDetail({
     const kept: string[] = []
     for (const text of candidates) {
       const norm = normalize(text)
-      if (
-        kept.some((existing) => {
-          const other = normalize(existing)
-          return other === norm || other.includes(norm) || norm.includes(other)
-        })
-      ) {
+      const existingIndex = kept.findIndex((existing) => {
+        const other = normalize(existing)
+        return other === norm || other.startsWith(norm) || norm.startsWith(other)
+      })
+      if (existingIndex >= 0) {
+        if (text.length > kept[existingIndex]!.length) kept[existingIndex] = text
         continue
       }
+      if (kept.some((existing) => normalize(existing) === norm)) continue
       kept.push(text)
     }
     return kept
@@ -348,13 +349,36 @@ export function CatalogDetail({
   const hasCraftingRecipeSection = mergedSections.some((entry) =>
     CRAFTING_SECTION_TITLES.has(entry.title.trim()),
   )
-  if (item.acquisition.length > 0) {
-    const acquisitionItems = item.acquisition
+  const hasDispatchSection = mergedSections.some((entry) =>
+    /Dispatch/i.test(entry.title.trim()),
+  )
+  const hasNpcTrustSection = mergedSections.some((entry) =>
+    /NPC Trust/i.test(entry.title.trim()),
+  )
+  const acquisitionEntries = item.acquisition.filter((entry) => {
+    switch (entry.type) {
+      case 'vendor':
+        return !sectionTitleSet.has('Sold By')
+      case 'drop':
+        return !sectionTitleSet.has('Dropped By')
+      case 'world_location':
+        return !sectionTitleSet.has('Lying in the World')
+      case 'world_object':
+        return !sectionTitleSet.has('From Objects in the World')
+      case 'quest':
+        return !sectionTitleSet.has('Quest Rewards')
+      case 'dispatch':
+        return !hasDispatchSection
+      case 'npc_trust':
+        return !hasNpcTrustSection
+      default:
+        return true
+    }
+  })
+  if (acquisitionEntries.length > 0) {
+    const acquisitionItems = acquisitionEntries
       .flatMap((entry) => acquisitionLines(entry))
       .filter((line) => {
-        if (sectionTitleSet.has('Sold By') && /^Sold by\b/i.test(line)) return false
-        if (sectionTitleSet.has('Quest Rewards') && /^Quest reward:/i.test(line)) return false
-        if (sectionTitleSet.has('Dispatch') && /^Dispatch:/i.test(line)) return false
         if (hasCraftingRecipeSection && /^Crafted\b/i.test(line)) return false
         if (
           (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By')) &&
@@ -364,31 +388,46 @@ export function CatalogDetail({
         }
         return true
       })
-    sections.push({
-      kind: 'node',
-      title: CATALOG_COPY.acquisition,
-      node: (
-        <>
-          <h3>{CATALOG_COPY.acquisition}</h3>
-          <div className="tooltip-notes">
-            {acquisitionItems.map((text) => (
-              <p className="tooltip-note" key={text}>
-                {text}
-              </p>
-            ))}
-          </div>
-        </>
-      ),
-    })
+    if (acquisitionItems.length > 0) {
+      sections.push({
+        kind: 'node',
+        title: CATALOG_COPY.acquisition,
+        node: (
+          <>
+            <h3>{CATALOG_COPY.acquisition}</h3>
+            <div className="tooltip-notes">
+              {acquisitionItems.map((text) => (
+                <p className="tooltip-note" key={text}>
+                  {text}
+                </p>
+              ))}
+            </div>
+          </>
+        ),
+      })
+    }
   }
 
+  const questRewardTokens = new Set(
+    (mergedSections.find((entry) => entry.title.trim() === 'Quest Rewards')?.lineTokens ?? []).map(
+      (token) => token.trim(),
+    ),
+  )
+
   const seenStats = new Set<string>()
-  for (const section of mergedSections) {
+  for (let section of mergedSections) {
     if (section.lines.length === 0 && section.lineTokens.length === 0) continue
     if (/^refinement\b/i.test(section.title.trim())) continue
     if (isRefinementStatsSection(section)) continue
     if (item.abyssGear && section.title.trim() === 'Sockets') continue
     const sectionTitle = section.title.trim()
+    if (sectionTitle === 'Location' && sectionTitleSet.has('Locations')) continue
+    if (sectionTitle === 'Locations' && questRewardTokens.size > 0) {
+      const lineTokens = section.lineTokens.filter((token) => !questRewardTokens.has(token.trim()))
+      const lines = section.lines.filter((line) => !questRewardTokens.has(line.trim()))
+      if (lineTokens.length === 0 && lines.length === 0) continue
+      section = { ...section, lineTokens, lines }
+    }
     if (
       sectionTitle === 'Vendors' &&
       (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By'))

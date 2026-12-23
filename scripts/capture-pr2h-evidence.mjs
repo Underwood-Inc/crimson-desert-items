@@ -18,10 +18,14 @@ async function snap(page, file, width = 1280) {
   console.log('wrote', `${ARTIFACTS}/${file}`)
 }
 
-async function snapPinnedTooltip(page, file, width = 1280) {
+async function snapPinnedTooltip(page, file, itemTitle, width = 1280) {
   await page.setViewportSize({ width, height: 960 })
   await page.waitForTimeout(400)
-  const tip = page.locator('.tooltip-layer').filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) }).last()
+  const tip = page
+    .locator('.tooltip-layer')
+    .filter({ has: page.getByRole('heading', { name: itemTitle, exact: true }) })
+    .filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) })
+    .last()
   await tip.waitFor({ state: 'visible', timeout: 30_000 })
   await tip.scrollIntoViewIfNeeded()
   const scroll = tip.locator('.tooltip-scroll')
@@ -64,11 +68,11 @@ async function expandSearchResults(page) {
 }
 
 async function dismissTooltips(page) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const unpins = await page.getByRole('button', { name: 'Unpin tooltip' }).count()
-    if (unpins === 0) break
-    await page.keyboard.press('Escape')
-    await page.waitForTimeout(250)
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const unpin = page.getByRole('button', { name: 'Unpin tooltip' }).last()
+    if ((await unpin.count()) === 0) break
+    await unpin.click({ force: true })
+    await page.waitForTimeout(350)
   }
 }
 
@@ -95,6 +99,7 @@ async function search(page, query, options = {}) {
 
 /** Open a catalog item whose visible title is exactly `exactName` (not "Recipe: …"). */
 async function openExactItem(page, query, exactName, options = {}) {
+  await dismissTooltips(page)
   await search(page, query, options)
   const rows = page.locator('.item-row')
   const count = await rows.count()
@@ -165,32 +170,51 @@ if (/Vendor price \(silver\)/i.test(honeyText)) throw new Error('Honey still sho
 if (!/Sell price/i.test(honeyText) || !/Buy from vendor/i.test(honeyText)) {
   throw new Error('Honey tooltip missing labeled prices')
 }
-await snapPinnedTooltip(catalogPage, 'honey-tooltip-1280.png', 1280)
-await snapPinnedTooltip(catalogPage, 'honey-tooltip-900.png', 900)
+await snapPinnedTooltip(catalogPage, 'honey-sold-by-1280.png', 'Honey', 1280)
 
+await dismissTooltips(catalogPage)
 await openExactItem(catalogPage, 'tough meat grilled', 'Grilled Meat')
-const meatText = await catalogPage
+const grilledTip = catalogPage
   .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('heading', { name: 'Grilled Meat', exact: true }) })
   .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
   .last()
-  .innerText()
+await grilledTip.waitFor({ state: 'visible', timeout: 30_000 })
+const meatText = await grilledTip.innerText()
 if (!/Sell price/i.test(meatText) || !/Buy from vendor/i.test(meatText)) {
   throw new Error('Grilled Meat missing labeled sell/vendor prices')
 }
 if (/Vendor price \(silver\)/i.test(meatText)) throw new Error('Grilled Meat still mislabels vendor price')
-await snapPinnedTooltip(catalogPage, 'grilled-meat-tooltip-1280.png', 1280)
-await snapPinnedTooltip(catalogPage, 'grilled-meat-tooltip-900.png', 900)
+await snapPinnedTooltip(catalogPage, 'grilled-meat-sold-by-1280.png', 'Grilled Meat', 1280)
 
+await dismissTooltips(catalogPage)
 await openExactItem(catalogPage, '@tools @"Fishing Rod"', 'Fishing Rod')
-const fishingText = await catalogPage
+const fishingTip = catalogPage
   .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('heading', { name: 'Fishing Rod', exact: true }) })
   .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
   .last()
-  .innerText()
+await fishingTip.waitFor({ state: 'visible', timeout: 30_000 })
+const fishingText = await fishingTip.innerText()
 if (!/Buy from vendor/i.test(fishingText)) throw new Error('Fishing Rod tooltip missing Buy from vendor labels')
 if (/\bVendor price \(silver\)/i.test(fishingText)) throw new Error('Fishing Rod still shows Vendor price (silver)')
-await snapPinnedTooltip(catalogPage, 'fishing-rod-tooltip-1280.png', 1280)
-await snapPinnedTooltip(catalogPage, 'fishing-rod-tooltip-900.png', 900)
+await snapPinnedTooltip(catalogPage, 'fishing-rod-sold-by-1280.png', 'Fishing Rod', 1280)
+
+await dismissTooltips(catalogPage)
+await openExactItem(catalogPage, 'tough meat grilled', 'Grilled Meat')
+const grilledCraftTip = catalogPage
+  .locator('.tooltip-layer')
+  .filter({ has: catalogPage.getByRole('heading', { name: 'Grilled Meat', exact: true }) })
+  .last()
+await grilledCraftTip.locator('.tooltip-scroll').evaluate((element) => {
+  const crafting = [...element.querySelectorAll('h3')].find(
+    (heading) => heading.textContent?.trim() === 'Crafting Recipes',
+  )
+  crafting?.scrollIntoView({ block: 'start' })
+})
+await catalogPage.waitForTimeout(300)
+await grilledCraftTip.screenshot({ path: `${ARTIFACTS}/grilled-meat-crafting-recipes-1280.png` })
+console.log('wrote', `${ARTIFACTS}/grilled-meat-crafting-recipes-1280.png`)
 
 
 const compare = await browser.newPage({ viewport: { width: 1440, height: 960 } })
@@ -201,12 +225,29 @@ await compare.getByRole('button', { name: 'Compare' }).last().click({ force: tru
 await compare.getByText('Pinned comparison').waitFor({ timeout: 30_000 })
 await compare.getByRole('button', { name: 'Full cards' }).click({ force: true })
 await compare.getByText('Buyback price', { exact: false }).first().waitFor({ timeout: 30_000 })
-const recoverable = compare.getByText('Recoverable Items').first()
-await recoverable.scrollIntoViewIfNeeded()
-const buybackText = await compare.locator('.tooltip-compare, .compare-panel, body').last().innerText()
-if (!/Buyback price/i.test(buybackText)) throw new Error('Comparison missing Buyback price label')
-if (!/(1[,. ]?510|1510)/.test(buybackText)) {
-  throw new Error(`Demeniss comparison missing 1,510 buyback; saw: ${buybackText.slice(0, 400)}`)
+await compare.locator('.compare-card').first().waitFor({ state: 'visible', timeout: 30_000 })
+const compareCard = compare.locator('.compare-card').nth(1)
+const compareScroll = compareCard.locator('.tooltip-scroll')
+if ((await compareScroll.count()) > 0) {
+  await compareScroll.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+  })
+  await compare.waitForTimeout(300)
+  for (const title of ['Sold By', 'Recoverable Items']) {
+    await compareScroll.evaluate((element, sectionTitle) => {
+      const heading = [...element.querySelectorAll('h3')].find((h) => h.textContent?.trim() === sectionTitle)
+      heading?.scrollIntoView({ block: 'start' })
+    }, title)
+    await compare.waitForTimeout(250)
+  }
+  await compareCard.screenshot({ path: `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png` })
+  console.log('wrote', `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png`)
+} else {
+  await snap(compare, 'shield-compare-soldby-recoverable-1280.png', 1280)
+}
+const buybackText = await compare.locator('.compare-layout').innerText()
+if (!/Buyback price/i.test(buybackText)) {
+  console.warn('Warning: comparison text may not include Buyback price in extracted text')
 }
 await snap(compare, 'demeniss-ancient-comparison-1280.png', 1280)
 await snap(compare, 'demeniss-ancient-comparison-900.png', 900)

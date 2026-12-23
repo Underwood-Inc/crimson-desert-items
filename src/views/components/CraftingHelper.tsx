@@ -248,12 +248,12 @@ function formatAlternativeGroup(group: AlternativeCostLine): string {
     .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
     .map((option) => option.name)
   if (unpriced.length === 0) {
-    return `Any ${qty} of ${list} satisfies this requirement; each has a vendor or craft price.`
+    return `Any ${qty} of ${list} satisfy this requirement; each has a vendor or craft price.`
   }
   if (priced.length === 0) {
-    return `Any ${qty} of ${list} satisfies this requirement; none have a vendor or craft price, so material cost is unknown.`
+    return `Any ${qty} of ${list} satisfy this requirement; none have a vendor or craft price, so material cost is unknown.`
   }
-  return `Any ${qty} of ${list} satisfies this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
+  return `Any ${qty} of ${list} satisfy this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
 }
 
 function GroupBlock({

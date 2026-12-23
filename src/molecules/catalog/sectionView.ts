@@ -39,6 +39,7 @@ export type SectionEntry =
       requirement?: string
       prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
+  | { kind: 'craftTable'; headers: string[]; rows: string[][] }
 
 export interface SectionPresentation {
   chips: SectionChip[]
@@ -174,11 +175,18 @@ function pushVendor(
   entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel, prices })
 }
 
-function presentVendorSection(tokens: string[], context?: SectionPresentContext): SectionPresentation {
+function presentVendorSection(
+  section: RestoredSection,
+  tokens: string[],
+  context?: SectionPresentContext,
+): SectionPresentation {
+  const extraLines =
+    section.lineTokens.length > 0 ? section.lines.map((line) => line.trim()).filter(Boolean) : []
   return presentSoldBySection(
     tokens,
     context?.scrapedQuotes ?? [],
     context?.knownSellCopper ?? null,
+    extraLines,
   )
 }
 
@@ -239,29 +247,72 @@ function looksLikeSellerShopPair(left: string, right: string): boolean {
   return /shop|equipment|vendor|merchant/i.test(right) && !/shop|equipment/i.test(left)
 }
 
+function trimDuplicateCraftingTokens(tokens: string[]): string[] {
+  let end = tokens.length
+  const recipeIdx = tokens.findIndex((token, index) => index > 8 && token === 'Recipe')
+  if (recipeIdx > 0) end = Math.min(end, recipeIdx)
+  const anyIdx = tokens.indexOf('Any')
+  if (anyIdx >= 0) {
+    let index = anyIdx + 4
+    while (index < tokens.length) {
+      const token = tokens[index] ?? ''
+      if (token === 'Materials' || token === 'Recipe' || token === 'Qty' || token === 'Crafting Station') {
+        end = Math.min(end, index)
+        break
+      }
+      index += 1
+    }
+  }
+  const firstMaterials = tokens.indexOf('Materials')
+  const secondMaterials =
+    firstMaterials >= 0 ? tokens.indexOf('Materials', firstMaterials + 1) : -1
+  if (secondMaterials > 0) end = Math.min(end, secondMaterials)
+  return tokens.slice(0, end)
+}
+
 function presentCraftingSection(tokens: string[], title: string): SectionPresentation {
+  const cleaned = trimDuplicateCraftingTokens(tokens)
   const view =
-    title === 'Crafting Recipe' && tokens.includes('Alternatives')
-      ? presentCraftingTableView(tokens)
-      : title === 'Crafting' && !tokens.includes('Crafted at')
-        ? presentCraftingGuideView(tokens)
-        : presentCraftingRecipeView(tokens)
+    cleaned.includes('Qty') && cleaned.includes('Alternatives') && !cleaned.includes('Any')
+      ? presentCraftingTableView(cleaned)
+      : cleaned.includes('Any') || cleaned.includes('Crafted at')
+        ? presentCraftingRecipeView(cleaned)
+        : title === 'Crafting' && !cleaned.includes('Crafted at')
+          ? presentCraftingGuideView(cleaned)
+          : presentCraftingRecipeView(cleaned)
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
-  for (const line of view.introLines) pushLine(storedLines, line, entries)
-  if (view.station) pushLine(storedLines, `Crafted at ${expandCraftStation(view.station)}`, entries)
+  const intro = view.introLines.filter(
+    (line, index, all) => line.trim() && all.indexOf(line) === index && line !== 'Materials',
+  )
+  for (const line of intro) pushLine(storedLines, line, entries)
+  const stationLabel = view.station ? expandCraftStation(view.station) : null
+  if (stationLabel) pushLine(storedLines, `Crafted at ${stationLabel}`, entries)
   if (view.materials.length > 0 || view.alternativeGroups.length > 0) {
-    pushLine(storedLines, 'Materials', entries)
-    for (const line of view.materials) pushLine(storedLines, line, entries)
+    const tableRows: Array<{ material: string; qty: string; alts: string }> = []
+    for (const line of view.materials) {
+      const parts = line.match(/^(\d+)\s*×\s*(.+)$/)
+      tableRows.push({
+        material: parts?.[2] ?? line,
+        qty: parts?.[1] ?? '—',
+        alts: '—',
+      })
+    }
     for (const group of view.alternativeGroups) {
-      pushLine(
-        storedLines,
-        `Any ${group.quantityText} of the following can satisfy this requirement (${group.groupName}):`,
-        entries,
-      )
-      for (const name of group.optionNames) {
-        pushLine(storedLines, `• ${name}`, entries)
-      }
+      tableRows.push({
+        material: group.groupName,
+        qty: group.quantityText,
+        alts: group.optionNames.join(', '),
+      })
+    }
+    if (tableRows.length > 0) {
+      entries.push({
+        kind: 'craftTable',
+        headers: ['Material', 'Qty', 'Alternatives'],
+        rows: tableRows.map((row) => [row.material, row.qty, row.alts]),
+      })
+    } else {
+      for (const line of view.materials) pushLine(storedLines, line, entries)
     }
   }
   return presentation([], storedLines, [], entries)
@@ -665,7 +716,7 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   if (/^Sockets \(\d+\)$/.test(title)) return withExtras(section, presentSockets(tokens))
   if (title === 'Rebuy from Merchant') return withExtras(section, presentRebuy(tokens))
   if (title === 'Sold By' || title === 'Vendors') {
-    return withExtras(section, presentVendorSection(tokens, context))
+    return withExtras(section, presentVendorSection(section, tokens, context))
   }
   if (title === 'Recoverable Items') {
     return withExtras(section, presentRecoverableSection(section, context?.recoverable))
@@ -691,6 +742,12 @@ export function presentTokenList(
   context?: SectionPresentContext,
 ): SectionPresentation {
   const cleaned = tokens.map((token) => token.trim()).filter(Boolean)
-  if (title === 'Sold By' || title === 'Vendors') return presentVendorSection(cleaned, context)
+  if (title === 'Sold By' || title === 'Vendors') {
+    return presentSoldBySection(
+      cleaned,
+      context?.scrapedQuotes ?? [],
+      context?.knownSellCopper ?? null,
+    )
+  }
   return presentTokens(cleaned, title)
 }

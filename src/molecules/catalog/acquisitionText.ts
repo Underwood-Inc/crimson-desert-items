@@ -54,7 +54,21 @@ export function acquisitionLines(acquisition: Acquisition): string[] {
     case 'drop': {
       const enemies = acquisition.enemies ?? []
       if (enemies.length === 0) return ['Dropped by enemies.']
-      return enemies.map((entry) => `${entry.enemy}: ${entry.rate}`)
+      const rows: Array<{ enemy: string; rate: string }> = []
+      for (const entry of enemies) {
+        const name = entry.enemy.trim()
+        const placeOnly = name.match(/^·\s*(\d+)\s*places?$/i)
+        if (placeOnly && rows.length > 0) {
+          const last = rows[rows.length - 1]!
+          last.rate = `${last.rate} · ${placeOnly[1]} places`.replace(/\s+/g, ' ').trim()
+          continue
+        }
+        if (!name || /^·\s*\d+\s*places?$/i.test(name)) continue
+        rows.push({ enemy: name, rate: entry.rate.trim() })
+      }
+      return rows.map((entry) =>
+        entry.rate ? `${entry.enemy} (${entry.rate})` : entry.enemy,
+      )
     }
     case 'quest': {
       const quests = acquisition.quests ?? []

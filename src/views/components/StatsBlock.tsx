@@ -20,6 +20,7 @@ export type StatsBlockEntry =
       requirement?: string
       prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
+  | { kind: 'craftTable'; headers: string[]; rows: string[][] }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
@@ -161,6 +162,7 @@ export function StatsBlock({
     | { kind: 'chips'; chips: StatsBlockChip[] }
     | { kind: 'lines'; lines: string[] }
     | { kind: 'vendors'; rows: Extract<StatsBlockEntry, { kind: 'vendor' }>[] }
+    | { kind: 'craftTable'; headers: string[]; rows: string[][] }
   > = []
 
   for (const entry of ordered) {
@@ -173,6 +175,14 @@ export function StatsBlock({
     if (entry.kind === 'vendor') {
       if (last?.kind === 'vendors') last.rows.push(entry)
       else groups.push({ kind: 'vendors', rows: [entry] })
+      continue
+    }
+    if (entry.kind === 'craftTable') {
+      groups.push({
+        kind: 'craftTable',
+        headers: entry.headers,
+        rows: entry.rows,
+      })
       continue
     }
     if (last?.kind === 'lines') last.lines.push(entry.text)
@@ -198,6 +208,28 @@ export function StatsBlock({
                 />
               ))}
             </div>
+          )
+        }
+        if (group.kind === 'craftTable') {
+          return (
+            <table className="craft-ingredient-table" key={`craft-table-${groupIndex}`}>
+              <thead>
+                <tr>
+                  {group.headers.map((header) => (
+                    <th key={header}>{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {group.rows.map((row, rowIndex) => (
+                  <tr key={`craft-row-${rowIndex}`}>
+                    {row.map((cell, cellIndex) => (
+                      <td key={`craft-cell-${rowIndex}-${cellIndex}`}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )
         }
         if (group.kind === 'chips') {

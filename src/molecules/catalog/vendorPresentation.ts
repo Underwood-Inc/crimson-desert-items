@@ -129,6 +129,37 @@ export interface VendorListingRow {
   priceLabel?: string
 }
 
+/** Seller name immediately followed by shop name and trailing copper/silver amount (no spaces). */
+export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
+  const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
+  if (!trimmed) return []
+  if (!/Shop\s+\d+(?:\.\d+)?(?:\s|$)/i.test(trimmed)) return []
+  const rows: VendorListingRow[] = []
+  const pattern = /([A-Z][a-z]+)\s+((?:(?!\s+\d).)+)\s+(\d+(?:\.\d+)?)/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(trimmed))) {
+    const seller = match[1]?.trim() ?? ''
+    const shop = match[2]?.trim() ?? ''
+    const priceText = match[3] ?? ''
+    if (!seller || !shop || !isBarePrice(priceText)) continue
+    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
+  }
+  return rows
+}
+
+export function parseMashedSoldByToken(text: string): VendorListingRow | null {
+  const trimmed = text.trim()
+  const match = trimmed.match(/^([A-Z][a-z]+)([A-Z].+?)(\d+(?:\.\d+)?)$/)
+  if (!match?.[1] || !match[2] || !match[3]) return null
+  if (!isBarePrice(match[3])) return null
+  return {
+    seller: match[1],
+    shop: match[2],
+    priceText: match[3],
+    priceLabel: 'Buy from vendor',
+  }
+}
+
 export function parseMashedRecoverableLink(text: string): VendorListingRow | null {
   const trimmed = text.trim()
   const priceMatch = trimmed.match(/(\d+(?:\.\d+)?)$/)
@@ -176,6 +207,22 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
     if (isProseToken(token) || token === ',' || /^[a-z]/.test(token)) {
       lines.push(token)
       index += 1
+      continue
+    }
+    const contextTag = (tokens[index + 1] ?? '').trim()
+    const priceAfterContext = tokens[index + 2] ?? ''
+    if (
+      /Merchant$/i.test(token.trim()) &&
+      SOLD_BY_CONTEXT_TAGS.has(contextTag) &&
+      isBarePrice(priceAfterContext)
+    ) {
+      vendors.push({
+        seller: token.trim(),
+        shop: contextTag,
+        priceText: priceAfterContext,
+        priceLabel: 'Buy from vendor',
+      })
+      index += 3
       continue
     }
     if (looksLikeSellerToken(token) && token === next && isBarePrice(tokens[index + 2] ?? '')) {

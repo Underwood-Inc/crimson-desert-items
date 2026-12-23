@@ -6,17 +6,25 @@ const MERGE_TITLES = new Set([
   'Dropped By',
   'Quest Rewards',
   'Dispatch',
+  'Dispatch Operations',
   'Locations',
   'Lying in the World',
   'From Objects in the World',
+  'From Items in Your Bag',
+  'Can Be Crafted Into',
 ])
+
+const MERGE_KEEP_FIRST_ONLY = new Set(['Stats', 'Socket Stats', 'Refinement', 'Location'])
 
 const CRAFTING_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 
 function mergeKey(title: string): string | null {
   const trimmed = title.trim()
   if (CRAFTING_TITLES.has(trimmed)) return 'Crafting Recipes'
+  if (/^Sockets?(\s*\(\d+\))?$/i.test(trimmed) || trimmed === 'Sockets') return 'Socket Stats'
+  if (/^NPC Trust\b/i.test(trimmed)) return trimmed.replace(/\s+\d+$/, '').trim()
   if (MERGE_TITLES.has(trimmed)) return trimmed
+  if (MERGE_KEEP_FIRST_ONLY.has(trimmed)) return trimmed
   return null
 }
 
@@ -42,8 +50,21 @@ export function mergeItemSections(sections: RestoredSection[]): RestoredSection[
       continue
     }
     const existing = merged[existingIndex]!
-    existing.lineTokens = [...existing.lineTokens, ...section.lineTokens]
-    existing.lines = [...existing.lines, ...section.lines]
+    if (
+      MERGE_KEEP_FIRST_ONLY.has(key) ||
+      key === 'Stats' ||
+      key === 'Socket Stats' ||
+      key === 'Crafting Recipes' ||
+      key.startsWith('NPC Trust')
+    ) {
+      continue
+    }
+    for (const token of section.lineTokens) {
+      if (!existing.lineTokens.includes(token)) existing.lineTokens.push(token)
+    }
+    for (const line of section.lines) {
+      if (!existing.lines.includes(line)) existing.lines.push(line)
+    }
   }
   return merged
 }

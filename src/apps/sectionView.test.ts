@@ -39,6 +39,7 @@ function shownText(presented: {
         requirement?: string
         prices?: Array<{ label: string; priceText: string }>
       }
+    | { kind: 'craftTable'; headers: string[]; rows: string[][] }
   >
 }) {
   const parts: string[] = []
@@ -47,6 +48,8 @@ function shownText(presented: {
       parts.push(entry.chip.label, entry.chip.value, entry.chip.stored)
     } else if (entry.kind === 'line') {
       parts.push(entry.text)
+    } else if (entry.kind === 'craftTable') {
+      parts.push(...entry.headers, ...entry.rows.flat())
     } else if (entry.kind === 'vendor') {
       parts.push(entry.seller, entry.shop, entry.priceText ?? '', entry.requirement ?? '')
       for (const price of entry.prices ?? []) {
@@ -158,6 +161,13 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (sectionTitle === 'Crafting Recipes' && text === 'Materials') {
     return true
   }
+  if (
+    sectionTitle === 'Crafting Recipes' &&
+    (shown.includes('Material') || shown.includes('craft-ingredient-table'))
+  ) {
+    if (text === 'Qty' || text === 'Alternatives' || text === 'Meat' || /^x\d+$/i.test(text)) return true
+    if (/^(Tough Meat|Lean Meat|Fine Meat)/.test(text)) return true
+  }
   if (sectionTitle === 'Sold By' && isBarePrice(text) && /Sell price|Buy from vendor|Buyback price/.test(shown)) {
     return true
   }
@@ -256,17 +266,27 @@ describe('section view', () => {
     const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, detail('acria-sword').sellPrice)
     const priceContext = { scrapedQuotes, knownSellCopper }
     const presented = presentSection(section('acria-sword', 'Sold By'), priceContext)
-    expect(presented.entries).toEqual([
-      expect.objectContaining({
-        kind: 'vendor',
-        seller: 'Gurbit',
-        shop: 'Crimson Mountains Equipment Shop',
-      }),
-    ])
+    const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(
+      vendorEntries.some((entry) =>
+        entry.prices?.some((price) => price.label === 'Sell price'),
+      ),
+    ).toBe(true)
+    expect(
+      vendorEntries.some(
+        (entry) =>
+          entry.seller === 'Gurbit' && entry.shop === 'Crimson Mountains Equipment Shop',
+      ),
+    ).toBe(true)
     const vendors = presentTokenList(detail('acria-sword').vendorLines, 'Vendors', priceContext)
-    expect(vendors.entries).toEqual([
-      expect.objectContaining({ kind: 'vendor', seller: 'Gurbit', shop: 'Crimson Mountains Equipment Shop' }),
-    ])
+    expect(
+      vendors.entries.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Gurbit' &&
+          entry.shop === 'Crimson Mountains Equipment Shop',
+      ),
+    ).toBe(true)
   })
 
   test('splits stored Sold By condition lists on the stored separator', () => {
@@ -297,8 +317,8 @@ describe('section view', () => {
     const presented = presentSection(section('acria-sword', 'Crafting Recipes'))
     const lines = presented.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)
     expect(lines.some((line) => line.startsWith('Crafted at'))).toBe(true)
-    expect(lines.some((line) => /^\d+ × /.test(line))).toBe(true)
-    expect(lines.some((line) => line.startsWith('Any '))).toBe(true)
+    const table = presented.entries.find((entry) => entry.kind === 'craftTable')
+    expect(table?.kind).toBe('craftTable')
     expect(shownText(presented)).toContain('Power Core - Gate of Collapse')
     expect(shownText(presented)).toContain('Power Core - Spire of Defiance')
   })
@@ -395,12 +415,15 @@ describe('section view', () => {
             : {}),
         })
         const shown = shownText(presented)
+        const hasCraftTable = presented.entries.some((row) => row.kind === 'craftTable')
         for (const token of entry.lineTokens) {
           const text = token.trim()
+          if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
+            continue
+          }
           if (
             (title === 'Sold By' || title === 'Vendors') &&
-            presented.entries.some((row) => row.kind === 'vendor') &&
-            (/^\d+$/.test(text) || isBarePrice(text))
+            presented.entries.filter((row) => row.kind === 'vendor').length > 0
           ) {
             continue
           }

@@ -21,12 +21,12 @@ describe('crafting recipe presentation', () => {
       links: [],
       tables: [],
     })
-    const text = presented.entries
-      .filter((entry) => entry.kind === 'line')
-      .map((entry) => entry.text)
-      .join('\n')
-    expect(text).toContain('Any 3 of the following can satisfy this requirement (Kuku Pot Sealed Item):')
-    expect(text).toContain('• Power Core - Gate of Collapse')
-    expect(text).not.toMatch(/Kuku Pot Sealed Item: Power Core/)
+    const table = presented.entries.find((entry) => entry.kind === 'craftTable')
+    expect(table).toBeDefined()
+    const flat = table && table.kind === 'craftTable' ? table.rows.flat().join(' ') : ''
+    expect(flat).toContain('Kuku Pot Sealed Item')
+    expect(flat).toContain('Power Core - Gate of Collapse')
+    expect(flat).toContain('Power Core - Ore of Resipiscence')
+    expect(flat).not.toMatch(/Kuku Pot Sealed Item: Power Core/)
   })
 })
