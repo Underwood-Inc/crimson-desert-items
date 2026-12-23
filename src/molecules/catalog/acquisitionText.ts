@@ -1,5 +1,5 @@
 import type { Acquisition } from '../../atoms/itemRecord.ts'
-import { pairVendorTokens } from './vendorPresentation.ts'
+import { expandCraftStation, pairVendorTokens } from './vendorPresentation.ts'
 
 const COMMENTARY_PATTERN =
   /shops list it here only after you have found it yourself[^.]*\.?/gi
@@ -26,7 +26,10 @@ export function acquisitionLines(acquisition: Acquisition): string[] {
       const materials = (acquisition.materials ?? [])
         .map((material) => `${material.quantity}x ${material.name}`)
         .join(', ')
-      const station = acquisition.station ? ` at ${acquisition.station}` : ''
+      const expandedStation = acquisition.station
+        ? expandCraftStation(acquisition.station)
+        : null
+      const station = expandedStation ? ` at ${expandedStation}` : ''
       const blueprint = acquisition.blueprint
         ? ` (requires ${acquisition.blueprint})`
         : ''

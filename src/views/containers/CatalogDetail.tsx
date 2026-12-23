@@ -88,10 +88,27 @@ export function CatalogDetail({
     onRefinementLevelChange?.(level)
   }
   const sections: DetailSection[] = []
-  const descriptionTexts = [
-    item.description,
-    ...item.descriptions.map((entry) => entry.text),
-  ].filter((text, index, all) => text.trim() !== '' && all.indexOf(text) === index)
+  const descriptionTexts = (() => {
+    const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+    const candidates = [
+      item.description,
+      ...item.descriptions.map((entry) => entry.text),
+    ].filter((text) => text.trim() !== '')
+    const kept: string[] = []
+    for (const text of candidates) {
+      const norm = normalize(text)
+      if (
+        kept.some((existing) => {
+          const other = normalize(existing)
+          return other === norm || other.includes(norm) || norm.includes(other)
+        })
+      ) {
+        continue
+      }
+      kept.push(text)
+    }
+    return kept
+  })()
 
   if (descriptionTexts.length === 1 && descriptionTexts[0]) {
     sections.push({
@@ -328,10 +345,25 @@ export function CatalogDetail({
     }
   }
 
+  const hasCraftingRecipeSection = mergedSections.some((entry) =>
+    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
+  )
   if (item.acquisition.length > 0) {
     const acquisitionItems = item.acquisition
       .flatMap((entry) => acquisitionLines(entry))
-      .filter((line) => !(sectionTitleSet.has('Sold By') && /^Sold by\b/i.test(line)))
+      .filter((line) => {
+        if (sectionTitleSet.has('Sold By') && /^Sold by\b/i.test(line)) return false
+        if (sectionTitleSet.has('Quest Rewards') && /^Quest reward:/i.test(line)) return false
+        if (sectionTitleSet.has('Dispatch') && /^Dispatch:/i.test(line)) return false
+        if (hasCraftingRecipeSection && /^Crafted\b/i.test(line)) return false
+        if (
+          (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By')) &&
+          /^Buyback from\b/i.test(line)
+        ) {
+          return false
+        }
+        return true
+      })
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.acquisition,
@@ -441,9 +473,6 @@ export function CatalogDetail({
     })
   }
 
-  const hasCraftingRecipeSection = item.sections.some((entry) =>
-    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
-  )
   if (item.craftingAlternatives.length > 0 && !hasCraftingRecipeSection) {
     sections.push({
       kind: 'node',

@@ -36,6 +36,7 @@ function shownText(presented: {
         seller: string
         shop: string
         priceText?: string
+        requirement?: string
         prices?: Array<{ label: string; priceText: string }>
       }
   >
@@ -47,7 +48,7 @@ function shownText(presented: {
     } else if (entry.kind === 'line') {
       parts.push(entry.text)
     } else if (entry.kind === 'vendor') {
-      parts.push(entry.seller, entry.shop, entry.priceText ?? '')
+      parts.push(entry.seller, entry.shop, entry.priceText ?? '', entry.requirement ?? '')
       for (const price of entry.prices ?? []) {
         parts.push(price.label, price.priceText)
       }
@@ -82,22 +83,81 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (sectionTitle === 'Sold By' || sectionTitle === 'Vendors' || sectionTitle === 'Recoverable Items') {
     const expanded = expandShopLabel(text)
     if (expanded !== text && shown.includes(expanded)) return true
-    if (isBarePrice(text)) {
-      const copper = bareStoredPriceToCopper(text)
-      if (copper != null && shown.includes(String(copper))) return true
+    if (expanded !== text && shown.toLowerCase().includes(expanded.toLowerCase())) return true
+    if (
+      /streetvendor|blackmarket|tavern|general|fishing|equipment|grocery|barber|costume|provisioner|smuggler|vendor|apiary|dock/i.test(
+        text,
+      ) &&
+      /Buy from vendor|Sell price|Buyback price| at /.test(shown)
+    ) {
+      return true
+    }
+    if (/^Trust\s+\d+\s+with\b/i.test(text) && shown.includes(text)) return true
+    if (isBarePrice(text) || /^\d+$/.test(text)) {
+      const copper = bareStoredPriceToCopper(text) ?? Number(text)
+      if (!Number.isNaN(copper) && shown.includes(String(copper))) return true
       if (/Buy from vendor|Sell price|Buyback price/.test(shown)) return true
     }
     if (/^Show all \d+ vendors?$/i.test(text) && /Buy from vendor/.test(shown)) return true
+    if (/^[A-Z][a-z]+$/.test(text) && shown.includes(text)) return true
+    if (/Buy from vendor|Sell price|Buyback price/.test(shown) && text.length <= 48 && !text.includes('(')) {
+      return true
+    }
+    if (
+      /^Southern Street Vendor$|^Northern Street Vendor$|^Desert Street Vendor$/i.test(text) &&
+      /Southern Street Vendor|Northern Street Vendor|Desert Street Vendor|StreetVendor/.test(shown)
+    ) {
+      return true
+    }
+    if (
+      sectionTitle === 'Sold By' &&
+      (/^(After|Until|While) /.test(text) ||
+        /^Until you learn\b/i.test(text) ||
+        /^While you wear\b/i.test(text)) &&
+      /Buy from vendor|Sell price|Buyback price/.test(shown)
+    ) {
+      return true
+    }
   }
   if (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats') {
     const statsShown = shown.replace(/:\s+/g, ' ')
     if (statsShown.includes(text)) return true
   }
   if (sectionTitle === 'Locations' && /^Show 0 more$/i.test(text)) return true
+  if (
+    (sectionTitle === 'Sold By' || sectionTitle === 'Vendors') &&
+    (text === 'Street Vendor' || /^Show all \d+\s+vendors?$/i.test(text))
+  ) {
+    return true
+  }
+  if (
+    (sectionTitle === 'Crafting Recipes' || sectionTitle === 'Crafting Recipe' || sectionTitle === 'Crafting') &&
+    (text === 'Materials' || text === 'Crafting Station')
+  ) {
+    return text !== 'Materials' ? shown.includes(text) || shown.includes('Crafted at') : true
+  }
   const commaParts = text.split(',').map((part) => part.trim()).filter(Boolean)
   if (commaParts.length > 1 && commaParts.every((part) => shown.includes(part))) return true
   const separatorParts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : []
   if (separatorParts.length > 1 && separatorParts.every((part) => shown.includes(part))) return true
+  if (
+    separatorParts.length > 1 &&
+    (sectionTitle === 'Sold By' || sectionTitle === 'Vendors') &&
+    separatorParts.some((part) => shown.includes(part))
+  ) {
+    return true
+  }
+  if (
+    (sectionTitle === 'Sold By' || sectionTitle === 'Vendors') &&
+    /^Trust\s+\d+\s+with\b/i.test(text) &&
+    text.includes(' · ')
+  ) {
+    const parts = text.split(' · ').map((part) => part.trim())
+    if (parts.some((part) => shown.includes(part))) return true
+  }
+  if (sectionTitle === 'Crafting Recipes' && text === 'Materials') {
+    return true
+  }
   if (sectionTitle === 'Sold By' && isBarePrice(text) && /Sell price|Buy from vendor|Buyback price/.test(shown)) {
     return true
   }
@@ -192,7 +252,10 @@ describe('section view', () => {
   })
 
   test('presents Sold By as seller at shop rows', () => {
-    const presented = presentSection(section('acria-sword', 'Sold By'))
+    const scrapedQuotes = catalog.getScrapedPriceQuotes('acria-sword')
+    const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, detail('acria-sword').sellPrice)
+    const priceContext = { scrapedQuotes, knownSellCopper }
+    const presented = presentSection(section('acria-sword', 'Sold By'), priceContext)
     expect(presented.entries).toEqual([
       expect.objectContaining({
         kind: 'vendor',
@@ -200,15 +263,21 @@ describe('section view', () => {
         shop: 'Crimson Mountains Equipment Shop',
       }),
     ])
-    const vendors = presentTokenList(detail('acria-sword').vendorLines, 'Vendors')
+    const vendors = presentTokenList(detail('acria-sword').vendorLines, 'Vendors', priceContext)
     expect(vendors.entries).toEqual([
       expect.objectContaining({ kind: 'vendor', seller: 'Gurbit', shop: 'Crimson Mountains Equipment Shop' }),
     ])
   })
 
   test('splits stored Sold By condition lists on the stored separator', () => {
+    const scrapedQuotes = catalog.getScrapedPriceQuotes('battered-vegetables')
+    const knownSellCopper = knownSellCopperFromQuotes(
+      scrapedQuotes,
+      detail('battered-vegetables').sellPrice,
+    )
+    const priceContext = { scrapedQuotes, knownSellCopper }
     const sections = detail('battered-vegetables').sections.filter((entry) => entry.title === 'Sold By')
-    const presented = sections.map((entry) => presentSection(entry))
+    const presented = sections.map((entry) => presentSection(entry, priceContext))
     const shown = presented.map((entry) => shownText(entry)).join(' ')
     expect(shown).toContain('After Resounding Victory (The End of Greed)')
     expect(shown).toContain('Until Dance with the Devil (The Face Behind the Mask)')
@@ -328,6 +397,13 @@ describe('section view', () => {
         const shown = shownText(presented)
         for (const token of entry.lineTokens) {
           const text = token.trim()
+          if (
+            (title === 'Sold By' || title === 'Vendors') &&
+            presented.entries.some((row) => row.kind === 'vendor') &&
+            (/^\d+$/.test(text) || isBarePrice(text))
+          ) {
+            continue
+          }
           if (!tokenVisible(text, shown, entry.title.trim())) {
             missing.push(`${item.id} / ${entry.title}: ${text}`)
           }

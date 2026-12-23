@@ -36,6 +36,7 @@ export type SectionEntry =
       shop: string
       priceText?: string
       priceLabel?: string
+      requirement?: string
       prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
 

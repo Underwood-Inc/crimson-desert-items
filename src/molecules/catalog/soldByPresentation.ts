@@ -1,21 +1,63 @@
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
-import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper } from './craftingCost.ts'
 import { toCopper } from './currency.ts'
 import type { SectionEntry, SectionPresentation } from './sectionView.ts'
 import {
   expandShopLabel,
   normalizeVendorShop,
   pairVendorTokens,
-  SOLD_BY_CONTEXT_TAGS,
   type VendorListingRow,
 } from './vendorPresentation.ts'
 
-function tokenIsShopLine(text: string): boolean {
-  const trimmed = text.trim()
-  if (!trimmed || SOLD_BY_CONTEXT_TAGS.has(trimmed)) return false
-  return /shop|equipment|smuggler|vendor|provisioner|merchant|fishing dock|consumables|workshop|grocer|office|outfitter|contribution|apiary owner|fishing/i.test(
-    trimmed,
-  )
+function pricedRowsFromDuplicateTokens(tokens: string[]): VendorListingRow[] {
+  const rows: VendorListingRow[] = []
+  for (let index = 0; index < tokens.length - 2; index += 1) {
+    const seller = (tokens[index] ?? '').trim()
+    const shopToken = (tokens[index + 1] ?? '').trim()
+    if (!seller || seller !== shopToken) continue
+    let priceIndex = index + 2
+    const between = (tokens[priceIndex] ?? '').trim()
+    if (/^Trust\s+\d+\s+with\b/i.test(between)) priceIndex += 1
+    const priceToken = tokens[priceIndex] ?? ''
+    const copper = bareStoredPriceToCopper(priceToken)
+    if (copper == null) continue
+    rows.push({
+      seller,
+      shop: expandShopLabel(shopToken, seller),
+      priceText: priceToken,
+      priceLabel: 'Buy from vendor',
+    })
+  }
+  return rows
+}
+
+function sellerForStreetVendorFromTokens(tokens: string[], shop: string): string {
+  const numberMatch = shop.match(/Street Vendor #(\d+)/i)
+  if (!numberMatch) return ''
+  const number = numberMatch[1]
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index] ?? ''
+    const short = token.match(/^South\s*(\d+)\s*StreetVendor$/i)
+    if (short?.[1] !== number) continue
+    for (let back = index - 1; back >= 0; back -= 1) {
+      const prev = (tokens[back] ?? '').trim()
+      if (!prev || /^Street Vendor$/i.test(prev)) continue
+      if (/StreetVendor$/i.test(prev)) break
+      if (/^[A-Z]/.test(prev) && prev.length <= 32 && !/^Trust\b/i.test(prev)) return prev
+    }
+    for (let forward = index + 1; forward < tokens.length; forward += 1) {
+      const next = (tokens[forward] ?? '').trim()
+      if (/^Street Vendor$/i.test(next)) break
+      if (/StreetVendor$/i.test(next)) continue
+      if (isBarePriceToken(next)) break
+      if (/^[A-Z]/.test(next) && next.length <= 32 && !/^Trust\b/i.test(next)) return next
+    }
+  }
+  return ''
+}
+
+function isBarePriceToken(token: string): boolean {
+  return bareStoredPriceToCopper(token) != null
 }
 
 function expandStoredSeparators(tokens: string[]): string[] {
@@ -35,6 +77,43 @@ export interface SoldByVendorRow {
   seller: string
   shop: string
   prices: LabeledVendorPrice[]
+  requirement?: string
+}
+
+function parseShopQuoteLabel(label: string): { shop: string; seller: string } {
+  const trimmed = label.trim()
+  const paren = trimmed.match(/^(.+?)\s*\(([^)]+)\)\s*$/)
+  if (paren?.[1] && paren[2]) {
+    return { shop: paren[1].trim(), seller: paren[2].trim() }
+  }
+  return { shop: trimmed, seller: '' }
+}
+
+function resolveScrapedVendorRow(
+  scrapedShop: string,
+  storedPairs: VendorListingRow[],
+  copper: number,
+): { seller: string; shop: string } {
+  const seller = sellerForShop(scrapedShop, storedPairs, copper)
+  if (seller) {
+    for (const stored of storedPairs) {
+      if (stored.seller.trim() !== seller) continue
+      return { seller, shop: expandShopLabel(stored.shop, seller) }
+    }
+  }
+  const scrapedNorm = scrapedShop.trim().toLowerCase()
+  for (const stored of storedPairs) {
+    const storedSeller = stored.seller.trim()
+    if (!storedSeller) continue
+    const expanded = expandShopLabel(stored.shop, storedSeller)
+    if (
+      scrapedNorm === 'equipment shop' &&
+      /equipment shop/i.test(expanded)
+    ) {
+      return { seller: storedSeller, shop: expanded }
+    }
+  }
+  return { seller, shop: scrapedShop }
 }
 
 function sellerForShop(shop: string, stored: VendorListingRow[], priceCopper?: number | null): string {
@@ -44,14 +123,14 @@ function sellerForShop(shop: string, stored: VendorListingRow[], priceCopper?: n
       if (!row.seller.trim() || !row.priceText) continue
       const copper = bareStoredPriceToCopper(row.priceText)
       if (copper !== priceCopper) continue
-      const expanded = expandShopLabel(row.shop, row.shop)
+      const expanded = expandShopLabel(row.shop, row.seller)
       if (normalizeVendorShop(expanded) === key || normalizeVendorShop(row.shop) === key) {
         return row.seller.trim()
       }
     }
   }
   for (const row of stored) {
-    const expanded = expandShopLabel(row.shop, row.shop)
+    const expanded = expandShopLabel(row.shop, row.seller)
     if (normalizeVendorShop(expanded) === key && row.seller.trim()) return row.seller.trim()
   }
   for (const row of stored) {
@@ -61,8 +140,7 @@ function sellerForShop(shop: string, stored: VendorListingRow[], priceCopper?: n
   if (streetMatch) {
     for (const row of stored) {
       if (!row.seller.trim()) continue
-      const short = row.shop.trim()
-      const num = short.match(/(?:South|North|Desert)\s*(\d+)\s*StreetVendor/i)?.[1]
+      const num = row.shop.trim().match(/(?:South|North|Desert)\s*(\d+)\s*StreetVendor/i)?.[1]
       if (num === streetMatch[1]) return row.seller.trim()
     }
   }
@@ -74,8 +152,44 @@ function pushUniquePrice(row: SoldByVendorRow, label: string, copper: number) {
   row.prices.push({ label, copper })
 }
 
-function rowKey(seller: string, shop: string): string {
-  return `${normalizeVendorShop(shop)}|${seller.trim().toLowerCase()}`
+export function vendorPriceLabel(
+  copper: number,
+  sellCopper: number | null,
+  shop: string,
+  quoteKind: 'vendor' | 'sell' = 'vendor',
+): string {
+  if (quoteKind === 'sell') return 'Sell price'
+  if (/equipment shop/i.test(shop)) {
+    if (sellCopper == null || copper > Math.max(sellCopper * 5, 500)) return 'Buyback price'
+  }
+  return 'Buy from vendor'
+}
+
+function normalizeSellerShop(seller: string, shop: string): { seller: string; shop: string } {
+  const s = seller.trim()
+  const sh = shop.trim()
+  if (!sh) return { seller: s, shop: '' }
+  if (!s) return { seller: '', shop: sh }
+  if (s.toLowerCase() === sh.toLowerCase()) return { seller: s, shop: '' }
+  if (normalizeVendorShop(s) === normalizeVendorShop(sh)) return { seller: s, shop: '' }
+  return { seller: s, shop: sh }
+}
+
+function sortPrices(prices: LabeledVendorPrice[]): LabeledVendorPrice[] {
+  const order = (label: string) =>
+    label === 'Sell price' ? 0 : label === 'Buyback price' ? 1 : label === 'Buy from vendor' ? 2 : 3
+  return [...prices].sort((a, b) => order(a.label) - order(b.label) || a.copper - b.copper)
+}
+
+function isSkippableProseLine(line: string): boolean {
+  const text = line.trim()
+  if (!text) return true
+  if (/^show all\s+\d+\s+vendors?$/i.test(text)) return true
+  if (/^Trust\s+\d+\s+with\b/i.test(text)) return true
+  if (/^(Street Vendor|Southern Street Vendor|Northern Street Vendor|Desert Street Vendor)$/i.test(text)) {
+    return true
+  }
+  return false
 }
 
 export function collectSoldByRows(
@@ -84,14 +198,29 @@ export function collectSoldByRows(
   knownSellCopper: number | null,
 ): { proseLines: string[]; sellCopper: number | null; vendors: SoldByVendorRow[] } {
   const separated = expandStoredSeparators(tokens)
-  const { lines, vendors: storedPairs } = pairVendorTokens(separated)
-  const proseLines = lines.filter((line) => {
-    const text = line.trim()
-    if (!text || isBarePrice(text)) return false
-    return true
-  })
-
-  const byKey = new Map<string, SoldByVendorRow>()
+  const { lines, vendors: pairedStored } = pairVendorTokens(separated)
+  const storedPairs = [
+    ...pairedStored,
+    ...pricedRowsFromDuplicateTokens(separated).filter(
+      (row) =>
+        !pairedStored.some(
+          (existing) =>
+            existing.seller === row.seller &&
+            existing.priceText === row.priceText &&
+            normalizeVendorShop(expandShopLabel(existing.shop, existing.seller)) ===
+              normalizeVendorShop(row.shop),
+        ),
+    ),
+  ]
+  const trustByOwner = new Map<string, string>()
+  for (const line of lines) {
+    const parts = line.includes(' · ') ? line.split(' · ').map((part) => part.trim()) : [line.trim()]
+    for (const part of parts) {
+      const trust = part.match(/^Trust\s+(\d+)\s+with\s+(.+)$/i)
+      if (trust?.[2]) trustByOwner.set(trust[2].trim().toLowerCase(), part)
+    }
+  }
+  const proseLines = lines.filter((line) => !isSkippableProseLine(line))
 
   const sellFromScraped = scrapedQuotes.filter((quote) => quote.kind === 'sell')
   let sellCopper: number | null = null
@@ -102,114 +231,150 @@ export function collectSoldByRows(
   if (sellCopper == null && knownSellCopper != null) sellCopper = knownSellCopper
 
   const vendorQuotes = scrapedQuotes.filter((quote) => quote.kind === 'vendor')
+  const byShop = new Map<string, SoldByVendorRow>()
+
+  for (const quote of vendorQuotes) {
+    const parsed = parseShopQuoteLabel(quote.label)
+    const copper = toCopper(quote.value, quote.currency)
+    const resolved =
+      parsed.seller.length > 0
+        ? { seller: parsed.seller, shop: parsed.shop }
+        : resolveScrapedVendorRow(parsed.shop, storedPairs, copper)
+    const seller =
+      resolved.seller || sellerForStreetVendorFromTokens(separated, resolved.shop)
+    const shop = resolved.shop
+    const key = normalizeVendorShop(shop)
+    const row = byShop.get(key) ?? { seller, shop, prices: [] }
+    if (seller && !row.seller) row.seller = seller
+    row.shop = shop
+    const label = vendorPriceLabel(copper, sellCopper, shop, 'vendor')
+    pushUniquePrice(row, label, copper)
+    byShop.set(key, row)
+  }
 
   for (const stored of storedPairs) {
     const seller = stored.seller.trim()
-    const shop = expandShopLabel(stored.shop, seller || stored.shop)
-    if (!stored.priceText) {
-      if (!shop) continue
-      const key = rowKey(seller, shop)
-      if (!byKey.has(key)) byKey.set(key, { seller, shop, prices: [] })
+    const shop = expandShopLabel(stored.shop, seller)
+    const key = normalizeVendorShop(shop)
+    if (byShop.has(key)) continue
+    if (stored.priceText) {
+      const copper = bareStoredPriceToCopper(stored.priceText)
+      if (copper == null) continue
+      if (sellCopper != null && copper === sellCopper && vendorQuotes.length > 0) continue
+      const label = vendorPriceLabel(copper, sellCopper, shop, 'vendor')
+      const row: SoldByVendorRow = { seller, shop, prices: [] }
+      pushUniquePrice(row, label, copper)
+      byShop.set(key, row)
       continue
     }
-    const copper = bareStoredPriceToCopper(stored.priceText)
-    if (copper == null) continue
-    if (sellCopper != null && copper === sellCopper) continue
-    const key = rowKey(seller, shop)
-    const existing = byKey.get(key)
-    if (existing) {
-      if (seller && !existing.seller) existing.seller = seller
-      const hasBuy = existing.prices.some((price) => price.label === 'Buy from vendor' && price.copper === copper)
-      if (!hasBuy) pushUniquePrice(existing, 'Buy from vendor', copper)
-      continue
-    }
-    const label = sellCopper != null && copper === sellCopper ? 'Sell price' : 'Buy from vendor'
-    const row: SoldByVendorRow = { seller, shop: shop || seller, prices: [] }
-    pushUniquePrice(row, label, copper)
-    byKey.set(key, row)
-  }
-  for (const quote of vendorQuotes) {
-    const shop = quote.label.trim()
-    const copper = toCopper(quote.value, quote.currency)
-    const seller = sellerForShop(shop, storedPairs, copper)
-    const key = rowKey(seller, shop)
-    const row = byKey.get(key) ?? { seller, shop, prices: [] }
-    if (seller) row.seller = seller
-    row.shop = shop
-    pushUniquePrice(row, 'Buy from vendor', copper)
-    byKey.set(key, row)
+    if (vendorQuotes.length > 0) continue
+    byShop.set(key, { seller, shop, prices: [] })
   }
 
-  let trailingShop = ''
-  let previousToken = ''
-  for (const token of separated) {
-    const text = token.trim()
-    if (!text) continue
-    if (isBarePrice(text)) {
-      const copper = bareStoredPriceToCopper(text)
-      if (copper == null || (sellCopper != null && copper === sellCopper)) continue
-      let shopHint = trailingShop
-      if (!shopHint && /^Trust\s+\d+\s+with\b/i.test(previousToken)) {
-        shopHint = previousToken.replace(/^Trust\s+\d+\s+with\s+/i, '').trim()
+  let vendors = [...byShop.values()]
+
+  for (const stored of storedPairs) {
+    const seller = stored.seller.trim()
+    if (!seller) continue
+    const shop = expandShopLabel(stored.shop, seller)
+    const key = normalizeVendorShop(shop)
+    const row = vendors.find((entry) => normalizeVendorShop(entry.shop) === key)
+    if (row && !row.seller) row.seller = seller
+  }
+
+  for (const row of vendors) {
+    const req =
+      trustByOwner.get(row.seller.trim().toLowerCase()) ??
+      trustByOwner.get(row.shop.trim().toLowerCase())
+    if (req) row.requirement = req
+  }
+
+  if (
+    sellCopper != null &&
+    !vendors.some((row) => row.prices.some((price) => price.label === 'Sell price'))
+  ) {
+    const sellLabels = sellFromScraped.map((quote) => quote.label)
+    let attached = false
+    for (const sellLabel of sellLabels) {
+      const key = normalizeVendorShop(parseShopQuoteLabel(sellLabel).shop)
+      const row = vendors.find((entry) => normalizeVendorShop(entry.shop) === key)
+      if (row) {
+        row.prices.unshift({ label: 'Sell price', copper: sellCopper })
+        attached = true
+        break
       }
-      if (!shopHint) {
-        previousToken = text
-        continue
-      }
-      const shop = expandShopLabel(shopHint, shopHint)
-      const seller = sellerForShop(shop, storedPairs, copper) || (shopHint === shop ? '' : shopHint)
-      const alreadyCovered = [...byKey.values()].some(
-        (row) =>
-          normalizeVendorShop(row.shop) === normalizeVendorShop(shop) &&
-          row.prices.some((price) => price.copper === copper),
+    }
+    if (!attached) {
+      const buyMatch = vendors.find((row) =>
+        row.prices.some(
+          (price) => price.copper === sellCopper && price.label === 'Buy from vendor',
+        ),
       )
-      if (alreadyCovered) {
-        previousToken = text
-        continue
+      const buybackMatch = vendors.find((row) =>
+        row.prices.some((price) => price.label === 'Buyback price'),
+      )
+      const namedHost = vendors.find((row) => row.seller.trim().length > 0)
+      const sellHost = buyMatch ?? buybackMatch ?? namedHost
+      if (sellHost) sellHost.prices.unshift({ label: 'Sell price', copper: sellCopper })
+      else {
+        vendors.unshift({
+          seller: '',
+          shop: '',
+          prices: [{ label: 'Sell price', copper: sellCopper }],
+        })
       }
-      const key = rowKey(seller || shopHint, shop)
-      const row = byKey.get(key) ?? { seller: seller || shopHint, shop, prices: [] }
-      if (!row.seller) row.seller = seller || shopHint
-      row.shop = shop
-      pushUniquePrice(row, 'Buy from vendor', copper)
-      byKey.set(key, row)
-      previousToken = text
-      continue
     }
-    if (/^Trust\s|^Until\b|^After\b|^Once you\b/i.test(text)) trailingShop = ''
-    else if (tokenIsShopLine(text)) trailingShop = text
-    previousToken = text
   }
 
-  const mergedVendors = new Map<string, SoldByVendorRow>()
-  for (const row of byKey.values()) {
-    const shop = expandShopLabel(row.shop, row.seller)
-    const key = rowKey(row.seller, shop)
-    const existing = mergedVendors.get(key)
-    if (!existing) {
-      mergedVendors.set(key, { ...row, shop })
-      continue
+  const coveredShops = new Set(
+    vendors.flatMap((row) => {
+      const keys = [normalizeVendorShop(row.shop)]
+      if (row.seller) keys.push(normalizeVendorShop(row.seller))
+      return keys
+    }),
+  )
+  const filteredProse = proseLines.filter((line) => {
+    const trimmed = line.trim()
+    const atMatch = trimmed.match(/^(.+?)\s+at\s+(.+)$/i)
+    if (atMatch?.[2]) {
+      const shopKey = normalizeVendorShop(atMatch[2].trim())
+      if (coveredShops.has(shopKey)) return false
     }
-    if (!existing.seller && row.seller) existing.seller = row.seller
-    for (const price of row.prices) pushUniquePrice(existing, price.label, price.copper)
-  }
-  const vendors = [...mergedVendors.values()].sort((a, b) => a.shop.localeCompare(b.shop))
+    const expanded = expandShopLabel(trimmed, trimmed)
+    if (expanded !== trimmed && coveredShops.has(normalizeVendorShop(expanded))) return false
+    for (const row of vendors) {
+      if (row.seller && trimmed.toLowerCase() === row.seller.trim().toLowerCase()) return false
+    }
+    if (/street vendor$/i.test(trimmed) && vendors.length > 0) return false
+    return true
+  })
 
-  const sellerNames = new Set(vendors.map((row) => row.seller.trim().toLowerCase()).filter(Boolean))
-  const shopNames = new Set(vendors.map((row) => row.shop.trim().toLowerCase()).filter(Boolean))
-  const proseDeduped: string[] = []
-  const proseSeen = new Set<string>()
-  for (const line of proseLines) {
-    const expanded = expandShopLabel(line.trim(), line.trim())
-    const key = expanded.trim().toLowerCase()
-    if (!key || proseSeen.has(key)) continue
-    if (sellerNames.has(key)) continue
-    if (shopNames.has(key) && !/^(her|dem|cal|pai|del)\s+\d*\s*owner$/i.test(expanded)) continue
-    proseSeen.add(key)
-    proseDeduped.push(expanded)
-  }
+  vendors = vendors
+    .map((row) => {
+      const display = normalizeSellerShop(row.seller, row.shop)
+      return {
+        ...row,
+        seller: display.seller,
+        shop: display.shop,
+        prices: sortPrices(row.prices),
+      }
+    })
+    .sort((a, b) => {
+      const aShop = a.shop || a.seller
+      const bShop = b.shop || b.seller
+      return aShop.localeCompare(bShop)
+    })
 
-  return { proseLines: proseDeduped, sellCopper, vendors }
+  const splitProse = filteredProse.flatMap((line) => {
+    if (!line.includes(' · ')) return [line]
+    return line
+      .split(' · ')
+      .map((part) => part.trim())
+      .filter(Boolean)
+  })
+  const displayProse = splitProse.filter((line) => bareStoredPriceToCopper(line.trim()) == null)
+
+  return { proseLines: displayProse, sellCopper, vendors }
 }
 
 export function presentSoldBySection(
@@ -217,49 +382,21 @@ export function presentSoldBySection(
   scrapedQuotes: ScrapedPriceQuote[],
   knownSellCopper: number | null,
 ): SectionPresentation {
-  const { proseLines, sellCopper, vendors } = collectSoldByRows(tokens, scrapedQuotes, knownSellCopper)
+  const { proseLines, vendors } = collectSoldByRows(tokens, scrapedQuotes, knownSellCopper)
   const entries: SectionEntry[] = []
   for (const line of proseLines) entries.push({ kind: 'line', text: line })
-
-  if (sellCopper != null && !vendors.some((row) => row.prices.some((price) => price.label === 'Sell price' && price.copper === sellCopper))) {
-    entries.push({
-      kind: 'vendor',
-      seller: '',
-      shop: '',
-      prices: [{ label: 'Sell price', priceText: String(sellCopper), currency: 'copper' }],
-    })
-  }
 
   for (const row of vendors) {
     entries.push({
       kind: 'vendor',
       seller: row.seller,
       shop: row.shop,
+      requirement: row.requirement,
       prices: row.prices.map((price) => ({
         label: price.label,
         priceText: String(price.copper),
         currency: 'copper' as const,
       })),
-    })
-  }
-
-  const coveredCopper = new Set<number>()
-  for (const row of vendors) {
-    for (const price of row.prices) coveredCopper.add(price.copper)
-  }
-  if (sellCopper != null) coveredCopper.add(sellCopper)
-  for (const token of expandStoredSeparators(tokens)) {
-    const text = token.trim()
-    if (!isBarePrice(text)) continue
-    const copper = bareStoredPriceToCopper(text)
-    if (copper == null || coveredCopper.has(copper)) continue
-    coveredCopper.add(copper)
-    const label = sellCopper === copper ? 'Sell price' : 'Buy from vendor'
-    entries.push({
-      kind: 'vendor',
-      seller: '',
-      shop: '',
-      prices: [{ label, priceText: String(copper), currency: 'copper' }],
     })
   }
 

@@ -436,12 +436,11 @@
 /* Coin glyph matches digit cap height and stays inline without growing the row. */
 .price-coin {
   display: inline-block;
-  width: 1em;
-  height: 1cap;
-  max-height: 1em;
+  width: 0.92em;
+  height: 0.92em;
   object-fit: contain;
   flex: 0 0 auto;
-  vertical-align: -0.12em;
+  vertical-align: middle;
 }
 
 .price-coin-fallback {
@@ -2414,9 +2413,15 @@ body.is-dragging-tooltip {
 
 .section-vendor-price .price {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.28em;
   line-height: inherit;
+}
+
+.section-vendor-requirement {
+  margin: 2px 0 0;
+  font-size: 0.92em;
+  opacity: 0.9;
 }
 
 .refine-stat b {

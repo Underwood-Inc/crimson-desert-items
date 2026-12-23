@@ -237,6 +237,25 @@ function MaterialRow({
   )
 }
 
+function formatAlternativeGroup(group: AlternativeCostLine): string {
+  const names = group.options.map((option) => option.name)
+  const list = names.join(', ')
+  const qty = group.quantityText
+  const unpriced = group.options
+    .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
+    .map((option) => option.name)
+  const priced = group.options
+    .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
+    .map((option) => option.name)
+  if (unpriced.length === 0) {
+    return `Any ${qty} of ${list} satisfies this requirement; each has a vendor or craft price.`
+  }
+  if (priced.length === 0) {
+    return `Any ${qty} of ${list} satisfies this requirement; none have a vendor or craft price, so material cost is unknown.`
+  }
+  return `Any ${qty} of ${list} satisfies this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
+}
+
 function GroupBlock({
   group,
   depth,
@@ -248,31 +267,12 @@ function GroupBlock({
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <div className="craft-group-head">
-        <span>
-          Any {group.quantityText} × {group.groupName}
-        </span>
-        <span className="craft-line-cost">
-          {group.lineCost == null ? (
-            <span className="craft-fact-label">Material line cost: unknown</span>
-          ) : (
-            <>
-              <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
-              <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
-            </>
-          )}
-        </span>
-      </div>
-      <p className="craft-note">
-        Any {group.quantityText} of the following can satisfy this requirement ({group.groupName}):
-      </p>
-      <ul className="craft-alt-list">
-        {group.options.map((option) => (
-          <li key={option.name}>{option.name}</li>
-        ))}
-      </ul>
-      {!group.complete ? (
-        <p className="craft-note">{group.note}</p>
+      <p className="craft-note">{formatAlternativeGroup(group)}</p>
+      {group.lineCost != null ? (
+        <p className="craft-line-cost">
+          <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
+          <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
+        </p>
       ) : null}
     </div>
   )

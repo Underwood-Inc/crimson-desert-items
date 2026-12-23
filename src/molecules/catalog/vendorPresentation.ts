@@ -25,6 +25,9 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Dem 4 Fishing': 'Silvermoon Fishing Dock Vendor',
   'Camp General': 'Camp Consumables',
   'Crim Fishing': 'Crimson Desert Fishing Dock Vendor',
+  'Camp Costume': 'Camp Tailor',
+  'Housing Costume': "Greymane Castle Tailor's Shop",
+  'Greymane Barber': "Greymane Castle Tailor's Shop",
 }
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {

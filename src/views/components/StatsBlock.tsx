@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { bareVendorPriceProps } from '../../molecules/catalog/craftingCost.ts'
 import { Price } from './Price.tsx'
 
@@ -16,6 +17,7 @@ export type StatsBlockEntry =
       shop: string
       priceText?: string
       priceLabel?: string
+      requirement?: string
       prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
     }
 
@@ -86,6 +88,7 @@ function VendorRow({
   shop,
   priceText,
   priceLabel,
+  requirement,
   prices,
   assetBaseUrl,
 }: {
@@ -93,22 +96,30 @@ function VendorRow({
   shop: string
   priceText?: string
   priceLabel?: string
+  requirement?: string
   prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
   assetBaseUrl: string
 }) {
-  const place =
-    shop.trim().length > 0 ? (
+  const sellerText = seller.trim()
+  const shopText = shop.trim()
+  let place: ReactNode = null
+  if (sellerText && shopText) {
+    place = (
       <>
-        <strong>{seller}</strong>
+        <strong>{sellerText}</strong>
         {' at '}
-        <span>{shop}</span>
+        <span>{shopText}</span>
       </>
-    ) : (
-      <strong>{seller}</strong>
     )
+  } else if (sellerText) {
+    place = <strong>{sellerText}</strong>
+  } else if (shopText) {
+    place = <span>{shopText}</span>
+  }
   return (
     <div className="section-vendor-row">
-      <div className="section-vendor-place">{place}</div>
+      {place ? <div className="section-vendor-place">{place}</div> : null}
+      {requirement ? <p className="section-vendor-requirement">{requirement}</p> : null}
       {(prices ?? (priceText ? [{ label: priceLabel ?? 'Price', priceText }] : [])).map((row) => (
         <div className="section-vendor-price" key={`${row.label}-${row.priceText}`}>
           <span className="section-price-kind">{row.label}</span>
@@ -181,6 +192,7 @@ export function StatsBlock({
                   shop={row.shop}
                   priceText={row.priceText}
                   priceLabel={row.priceLabel}
+                  requirement={row.requirement}
                   prices={row.prices}
                   assetBaseUrl={assetBaseUrl}
                 />
