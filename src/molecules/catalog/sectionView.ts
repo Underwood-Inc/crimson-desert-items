@@ -250,7 +250,16 @@ function presentCraftingSection(tokens: string[], title: string): SectionPresent
   if (view.materials.length > 0 || view.alternativeGroups.length > 0) {
     pushLine(storedLines, 'Materials', entries)
     for (const line of view.materials) pushLine(storedLines, line, entries)
-    for (const group of view.alternativeGroups) pushLine(storedLines, group, entries)
+    for (const group of view.alternativeGroups) {
+      pushLine(
+        storedLines,
+        `Any ${group.quantityText} of the following can satisfy this requirement (${group.groupName}):`,
+        entries,
+      )
+      for (const name of group.optionNames) {
+        pushLine(storedLines, `• ${name}`, entries)
+      }
+    }
   }
   return presentation([], storedLines, [], entries)
 }

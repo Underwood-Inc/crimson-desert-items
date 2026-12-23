@@ -159,17 +159,23 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
   return { lines, vendors }
 }
 
+export interface CraftingAlternativeGroup {
+  quantityText: string
+  groupName: string
+  optionNames: string[]
+}
+
 export interface CraftingRecipeView {
   introLines: string[]
   station: string | null
   materials: string[]
-  alternativeGroups: string[]
+  alternativeGroups: CraftingAlternativeGroup[]
 }
 
 export function presentCraftingRecipeView(tokens: string[]): CraftingRecipeView {
   const introLines: string[] = []
   const materials: string[] = []
-  const alternativeGroups: string[] = []
+  const alternativeGroups: CraftingAlternativeGroup[] = []
   let station: string | null = null
   let index = 0
   while (index < tokens.length && tokens[index] !== 'Crafted at' && tokens[index] !== 'Materials') {
@@ -187,11 +193,16 @@ export function presentCraftingRecipeView(tokens: string[]): CraftingRecipeView 
       const qty = tokens[index + 1] ?? ''
       const group = tokens[index + 2] ?? ''
       const options = tokens[index + 3] ?? ''
-      alternativeGroups.push(
-        options
-          ? `Any ${qty} × ${group}: ${options}`
-          : `Any ${qty} × ${group}`,
-      )
+      alternativeGroups.push({
+        quantityText: qty,
+        groupName: group,
+        optionNames: options
+          ? options
+              .split(',')
+              .map((name) => name.trim())
+              .filter(Boolean)
+          : [],
+      })
       index += 4
       continue
     }
@@ -221,7 +232,7 @@ export function presentCraftingRecipeView(tokens: string[]): CraftingRecipeView 
 export function presentCraftingTableView(tokens: string[]): CraftingRecipeView {
   const introLines: string[] = []
   const materials: string[] = []
-  const alternativeGroups: string[] = []
+  const alternativeGroups: CraftingAlternativeGroup[] = []
   let station: string | null = null
   let index = 0
   while (index < tokens.length && tokens[index] !== 'Materials') {
@@ -260,7 +271,7 @@ export function presentCraftingTableView(tokens: string[]): CraftingRecipeView {
 export function presentCraftingGuideView(tokens: string[]): CraftingRecipeView {
   const introLines: string[] = []
   const materials: string[] = []
-  const alternativeGroups: string[] = []
+  const alternativeGroups: CraftingAlternativeGroup[] = []
   let station: string | null = null
   let index = 0
   while (index < tokens.length && tokens[index] !== 'Materials') {

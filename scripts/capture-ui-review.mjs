@@ -70,7 +70,7 @@ await snap('vendor-section-sold-by.png')
 
 await ancientCard.getByRole('heading', { name: 'Crafting Recipes' }).scrollIntoViewIfNeeded()
 await ancientCard.getByText('20 × Abyss Cell', { exact: true }).waitFor()
-await ancientCard.getByText(/^Any 3 × /).waitFor()
+await ancientCard.getByText(/Any 3 of the following/).waitFor()
 await snap('crafting-recipe-ancient-shield.png')
 
 const recoverablePrice = ancientCard
@@ -91,24 +91,19 @@ const ancientCraftRow = page.locator('.craft-row').filter({ hasText: 'Ancient Sh
 await ancientCraftRow.scrollIntoViewIfNeeded()
 await ancientCraftRow.click()
 await page.getByText(/Abyss Cell/i).first().waitFor({ timeout: 60000 })
-await page.getByText(/Listed price \(no vendor named\)/i).first().waitFor({ timeout: 60000 })
-const listedAmounts = await page
-  .locator('.craft-price-kind-row')
-  .filter({ hasText: 'Listed price (no vendor named)' })
-  .locator('.price')
+await page
+  .getByText(/Listed and sell price \(same amount/i)
+  .first()
+  .waitFor({ timeout: 60000 })
+const abyssPrices = await page
+  .locator('.craft-material')
+  .filter({ hasText: 'Abyss Cell' })
+  .locator('.craft-price-kind-row .price')
   .count()
-if (listedAmounts > 1) {
-  const texts = await page
-    .locator('.craft-material')
-    .filter({ hasText: 'Abyss Cell' })
-    .locator('.craft-price-kind-row')
-    .filter({ hasText: 'Listed price' })
-    .locator('.price')
-    .allTextContents()
-  if (texts.length > 1) throw new Error(`Duplicate listed price amounts: ${texts.join(',')}`)
-}
+if (abyssPrices > 1) throw new Error('Abyss Cell shows duplicate price amounts')
 const thglLabel = await page.getByText('th.gl listed price').count()
 if (thglLabel > 0) throw new Error('Internal th.gl listed label visible in crafting helper')
+await page.getByText(/Listed and sell price \(same amount/i).first().waitFor({ timeout: 60000 }).catch(() => {})
 await page.getByText(/Material line cost: unknown/i).first().waitFor({ timeout: 60000 })
 await snap('crafting-helper-ancient-shield-detail.png')
 

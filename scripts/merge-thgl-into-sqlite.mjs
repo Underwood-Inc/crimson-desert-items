@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { collectRecipes } from '../src/molecules/catalog/craftingCost.ts'
-import { inferSellCopper } from './thgl-parse.mjs'
+import { inferSellCopper, parseVendorLinkText, streetVendorFromHref } from './thgl-parse.mjs'
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../src/plugs/sqlite/nodeSqlite.ts'
 
@@ -76,6 +76,12 @@ const unmatched = []
 db.exec("DELETE FROM scraped_prices WHERE vendor_name IN ('th.gl listed price', 'th.gl PRICE') AND kind = 'vendor'")
 db.exec(`
   DELETE FROM scraped_prices
+  WHERE kind = 'vendor'
+    AND (vendor_name LIKE '% Street Vendor #'
+      OR vendor_name LIKE '% Street Vendor # ·%')
+`)
+db.exec(`
+  DELETE FROM scraped_prices
   WHERE kind = 'listed'
     AND id NOT IN (
       SELECT MIN(id)
@@ -107,10 +113,16 @@ for (const page of pages) {
     page.category === 'consumables'
 
   for (const vendor of page.vendors) {
-    const key = `${itemId}|vendor|${vendor.copper}|copper|${vendor.vendorName}`
+    const reparsed = parseVendorLinkText(vendor.text ?? '', vendor.href ?? '')
+    if (!reparsed) continue
+    let vendorName = reparsed.vendorName
+    const street = streetVendorFromHref(vendor.href ?? '')
+    if (street) vendorName = street.vendorName
+    const copper = reparsed.copper
+    const key = `${itemId}|vendor|${copper}|copper|${vendorName}`
     if (existing.has(key)) continue
     existing.add(key)
-    insert.run(itemId, 'vendor', String(vendor.copper), vendor.copper, 'copper', vendor.vendorName)
+    insert.run(itemId, 'vendor', String(copper), copper, 'copper', vendorName)
     addedVendor++
   }
 

@@ -5,9 +5,53 @@ const COPPER_RE = /(\d[\d,]*)\s*Copper/i
 const SILVER_RE = /(\d+(?:\.\d+)?)\s*Silver/i
 
 /**
- * @param {string} text
+ * @param {string} href
+ * @returns {{ vendorName: string, stall: number } | null}
  */
-export function parseVendorLinkText(text) {
+export function streetVendorFromHref(href) {
+  const match = (href ?? '').match(/vendor_store_(south|north|desert)_(\d+)_streetvendor/i)
+  if (!match) return null
+  const region =
+    match[1] === 'south' ? 'Southern' : match[1] === 'north' ? 'Northern' : 'Desert'
+  const stall = Number(match[2])
+  if (!Number.isFinite(stall)) return null
+  return { vendorName: `${region} Street Vendor #${stall}`, stall }
+}
+
+/**
+ * Street vendor links mash stall number and copper when middle dot is missing.
+ * @param {string} text
+ * @param {string} href
+ */
+export function parseStreetVendorLinkText(text, href) {
+  const street = streetVendorFromHref(href)
+  if (!street) return null
+  const normalized = text.replace(/\s+/g, ' ').trim()
+  const hashAt = normalized.indexOf('#')
+  if (hashAt < 0) return null
+  const afterHash = normalized.slice(hashAt + 1)
+  const stallText = String(street.stall)
+  if (!afterHash.startsWith(stallText)) return null
+  const rest = afterHash.slice(stallText.length).trim()
+  const copperMatch = rest.match(/^(\d[\d,]*)\s*Copper\b/i)
+  if (!copperMatch) return null
+  const copper = Number(copperMatch[1].replaceAll(',', ''))
+  if (!Number.isFinite(copper)) return null
+  return {
+    copper,
+    currency: 'copper',
+    amountText: copperMatch[1],
+    vendorName: street.vendorName,
+  }
+}
+
+/**
+ * @param {string} text
+ * @param {string} [href]
+ */
+export function parseVendorLinkText(text, href = '') {
+  const fromStreet = href ? parseStreetVendorLinkText(text, href) : null
+  if (fromStreet) return fromStreet
   const normalized = text.replace(/\s+/g, ' ').trim()
   const silver = normalized.match(SILVER_RE)
   if (silver) {
@@ -59,7 +103,7 @@ export function parseThglItemPage(input) {
   const vendors = []
   const seen = new Set()
   for (const link of input.vendorLinkTexts) {
-    const parsed = parseVendorLinkText(link.text)
+    const parsed = parseVendorLinkText(link.text, link.href)
     if (!parsed) continue
     const vendorName = parsed.vendorName || link.text.split(/\d/)[0]?.trim() || 'Vendor'
     const key = `${vendorName}|${parsed.copper}`

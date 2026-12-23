@@ -9,6 +9,28 @@ describe('th.gl price parsing', () => {
       amountText: '22',
       vendorName: 'Southern Street Vendor #1',
     })
+    expect(
+      parseVendorLinkText(
+        'Southern Street Vendor #112 Copper',
+        '/db/vendors/vendor_store_south_1_streetvendor',
+      ),
+    ).toEqual({
+      copper: 12,
+      currency: 'copper',
+      amountText: '12',
+      vendorName: 'Southern Street Vendor #1',
+    })
+    expect(
+      parseVendorLinkText(
+        'Southern Street Vendor #12 Copper',
+        '/db/vendors/vendor_store_south_1_streetvendor',
+      ),
+    ).toEqual({
+      copper: 2,
+      currency: 'copper',
+      amountText: '2',
+      vendorName: 'Southern Street Vendor #1',
+    })
     expect(parseVendorLinkText('Patrigio\'s Secret Shop 1.20 Silver')).toEqual({
       copper: 120,
       currency: 'silver',

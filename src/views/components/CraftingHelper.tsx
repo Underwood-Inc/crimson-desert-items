@@ -148,18 +148,42 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
     })
   }
 
-  if (line.sellCopper != null) {
+  const listedOnly = dedupeListedQuotes(line.listedQuotes)
+  const listedCopper = listedOnly.length === 1 ? listedOnly[0]?.value : null
+  const sellMatchesListed =
+    line.sellCopper != null &&
+    listedCopper != null &&
+    line.sellCopper === listedCopper &&
+    line.copperVendorUnit == null
+
+  if (sellMatchesListed) {
     rows.push({
-      key: 'sell',
-      label: 'Sell price (material)',
+      key: 'listed-sell-same',
+      label: 'Listed and sell price (same amount; not a vendor purchase)',
       node: <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />,
     })
-  } else if (line.sellUnit != null) {
-    rows.push({
-      key: 'sell-stored',
-      label: 'Sell value (stored)',
-      node: <>{formatUnstatedPrice(line.sellPriceText ?? String(line.sellUnit))}</>,
-    })
+  } else {
+    if (line.sellCopper != null) {
+      rows.push({
+        key: 'sell',
+        label: 'Sell price (when selling this material)',
+        node: <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />,
+      })
+    } else if (line.sellUnit != null) {
+      rows.push({
+        key: 'sell-stored',
+        label: 'Sell price (stored)',
+        node: <>{formatUnstatedPrice(line.sellPriceText ?? String(line.sellUnit))}</>,
+      })
+    }
+
+    if (listedOnly.length > 0) {
+      rows.push({
+        key: 'listed',
+        label: 'Listed price (no vendor named)',
+        node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={listedOnly} />,
+      })
+    }
   }
 
   if (line.silverBase != null) {
@@ -186,14 +210,6 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
       key: 'craft',
       label: 'Craft cost',
       node: <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />,
-    })
-  }
-
-  if (line.listedQuotes.length > 0) {
-    rows.push({
-      key: 'listed',
-      label: 'Listed price (no vendor named)',
-      node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={dedupeListedQuotes(line.listedQuotes)} />,
     })
   }
 
@@ -520,7 +536,7 @@ export function CraftingHelper({
               </div>
               <div className="craft-score">
                 <div>
-                  <span>Sell price for this craft</span>
+                  <span>Sell price</span>
                   <strong>
                     {selected.cannotSell
                       ? 'Cannot sell'
