@@ -7,6 +7,7 @@ import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import type { MetricValue } from '../../atoms/metricValue.ts'
 import { COLUMN_SORT_KEYS } from '../../atoms/catalogQuery.ts'
 import { parseVendorPriceQuotes } from '../../molecules/catalog/craftingCost.ts'
+import { scrapedPriceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import type {
   CraftingCatalogInput,
   ScrapedPriceQuote,
@@ -451,7 +452,7 @@ export class SqliteItemCatalog implements ItemCatalog {
       .map((row) => ({
         value: Number(row.amount),
         text: row.amount_text,
-        label: row.vendor_name ?? row.kind,
+        label: scrapedPriceLabel(row.kind, row.vendor_name),
         currency: row.currency as 'copper' | 'silver',
         kind: row.kind as ScrapedPriceQuote['kind'],
       }))
@@ -485,7 +486,7 @@ export class SqliteItemCatalog implements ItemCatalog {
         list.push({
           value: Number(row.amount),
           text: row.amount_text,
-          label: row.vendor_name ?? row.kind,
+          label: scrapedPriceLabel(row.kind, row.vendor_name),
           currency: row.currency,
           kind: row.kind,
         })

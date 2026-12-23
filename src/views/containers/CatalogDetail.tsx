@@ -344,6 +344,7 @@ export function CatalogDetail({
     if (section.lines.length === 0 && section.lineTokens.length === 0) continue
     if (/^refinement\b/i.test(section.title.trim())) continue
     if (isRefinementStatsSection(section)) continue
+    if (item.abyssGear && section.title.trim() === 'Sockets') continue
     if (isStatsSection(section)) {
       const key = statsSectionKey(section)
       if (seenStats.has(key)) continue

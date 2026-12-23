@@ -382,7 +382,7 @@
 
 .craft-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.05fr);
   min-height: 0;
   min-width: 0;
   flex: 1;
@@ -682,17 +682,32 @@
   border-bottom: 1px solid var(--border);
 }
 
-.craft-material-main,
-.craft-group-head {
-  display: grid;
-  grid-template-columns: 40px 28px minmax(0, 1fr) auto;
-  gap: 8px;
+.craft-material-main {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
   font-size: 0.78rem;
 }
 
+.craft-material-main .craft-line-cost {
+  flex: 1 1 100%;
+  margin-left: 76px;
+  text-align: left;
+  white-space: normal;
+}
+
 .craft-group-head {
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  font-size: 0.78rem;
+}
+
+.craft-group-head .craft-line-cost {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .craft-facts {
@@ -714,10 +729,8 @@
   color: var(--text-muted);
 }
 
-.craft-line-cost {
+.craft-material-main > .craft-line-cost {
   color: var(--text-secondary);
-  text-align: right;
-  white-space: nowrap;
 }
 
 .craft-nested {

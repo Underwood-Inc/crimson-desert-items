@@ -8,13 +8,20 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 428,
-    "incomplete": 1220,
-    "missingMaterialPrice": 566,
+    "complete": 269,
+    "incomplete": 1379,
+    "missingMaterialPrice": 993,
     "missingSellPrice": 1067,
     "cannotSell": 43
   },
   "incompleteSample": [
+    {
+      "itemId": "atag-power-module",
+      "name": "A.T.A.G. Power Module",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2000
+    },
     {
       "itemId": "abalone-porridge",
       "name": "Abalone Porridge",
@@ -58,6 +65,13 @@
       "sellCopper": 533
     },
     {
+      "itemId": "acria-sword",
+      "name": "Acria Sword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1170
+    },
+    {
       "itemId": "aegis-i",
       "name": "Aegis I",
       "status": "Incomplete: material price unknown",
@@ -65,11 +79,95 @@
       "sellCopper": 513
     },
     {
+      "itemId": "aeserion-bow",
+      "name": "Aeserion Bow",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2160
+    },
+    {
+      "itemId": "aeserion-dagger",
+      "name": "Aeserion Dagger",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 910
+    },
+    {
+      "itemId": "aeserion-greataxe",
+      "name": "Aeserion Greataxe",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2760
+    },
+    {
+      "itemId": "aeserion-greathammer",
+      "name": "Aeserion Greathammer",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 4320
+    },
+    {
+      "itemId": "aeserion-halberd",
+      "name": "Aeserion Halberd",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3180
+    },
+    {
+      "itemId": "aeserion-longsword",
+      "name": "Aeserion Longsword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3270
+    },
+    {
+      "itemId": "aeserion-mace",
+      "name": "Aeserion Mace",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1520
+    },
+    {
+      "itemId": "aeserion-spear",
+      "name": "Aeserion Spear",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3160
+    },
+    {
+      "itemId": "aeserion-sword",
+      "name": "Aeserion Sword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1170
+    },
+    {
+      "itemId": "aeserion-warhammer",
+      "name": "Aeserion Warhammer",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3330
+    },
+    {
       "itemId": "ancient-bamboo-stalk",
       "name": "Ancient Bamboo Stalk",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 128
+    },
+    {
+      "itemId": "ancient-earring",
+      "name": "Ancient Earring",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1750
+    },
+    {
+      "itemId": "ancient-reckoning",
+      "name": "Ancient Reckoning",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1580
     },
     {
       "itemId": "ancient-relic",
@@ -86,111 +184,13 @@
       "sellCopper": 1973
     },
     {
-      "itemId": "ancient-tree-branch",
-      "name": "Ancient Tree Branch",
+      "itemId": "ancient-ring",
+      "name": "Ancient Ring",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 128
-    },
-    {
-      "itemId": "ancient-wrath",
-      "name": "Ancient Wrath",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2033
-    },
-    {
-      "itemId": "antler-tea",
-      "name": "Antler Tea",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 155
-    },
-    {
-      "itemId": "apollonias-elixir",
-      "name": "Apollonia's Elixir",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 300
-    },
-    {
-      "itemId": "apollonias-greater-elixir",
-      "name": "Apollonia's Greater Elixir",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 600
-    },
-    {
-      "itemId": "apollonias-lesser-elixir",
-      "name": "Apollonia's Lesser Elixir",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 100
-    },
-    {
-      "itemId": "shields-apprentice-cooks-frying-pan",
-      "name": "Apprentice Cook's Frying Pan",
-      "status": "Incomplete: Sell price and material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "weapons-apprentice-cooks-frying-pan",
-      "name": "Apprentice Cook's Frying Pan",
-      "status": "Incomplete: Sell price and material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "apprentice-cooks-jar-lid",
-      "name": "Apprentice Cook's Jar Lid",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 80
-    },
-    {
-      "itemId": "apprentice-cooks-kitchen-knife",
-      "name": "Apprentice Cook's Kitchen Knife",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 80
-    },
-    {
-      "itemId": "apprentice-cooks-ladle",
-      "name": "Apprentice Cook's Ladle",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 80
-    },
-    {
-      "itemId": "aptitude-i",
-      "name": "Aptitude I",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 460
-    },
-    {
-      "itemId": "abyss_gear-arrow-rain",
-      "name": "Arrow Rain",
-      "status": "Incomplete: Sell price and material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "ammunition-arrow-rain",
-      "name": "Arrow Rain",
-      "status": "Incomplete: Sell price and material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "ascended-incarnate",
-      "name": "Ascended Incarnate",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2603
+      "sellCopper": 1750
     }
   ],
-  "materialMissingCount": 566,
-  "sellMissingCount": 640
+  "materialMissingCount": 993,
+  "sellMissingCount": 379
 }

@@ -108,7 +108,7 @@ for (const page of pages) {
     const key = `${itemId}|listed|${page.priceCopper}|copper|th.gl listed price`
     if (!existing.has(key)) {
       existing.add(key)
-      insert.run(itemId, 'listed', String(page.priceCopper), page.priceCopper, 'copper', 'th.gl listed price')
+      insert.run(itemId, 'listed', String(page.priceCopper), page.priceCopper, 'copper', null)
       addedVendor++
     }
   }

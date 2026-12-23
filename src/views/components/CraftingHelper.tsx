@@ -6,6 +6,7 @@ import type {
 } from '../../molecules/catalog/craftingCost.ts'
 import type { ScrapedPriceQuote, VendorPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { formatUnstatedPrice } from '../../molecules/catalog/currency.ts'
+import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import { InfoTip } from './InfoTip.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
@@ -63,12 +64,15 @@ function CopperVendorPairs({ quotes, assetBaseUrl }: { quotes: ScrapedPriceQuote
   }
   return (
     <ul className="craft-vendor-pairs">
-      {quotes.map((quote, index) => (
-        <li key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
-          <span>{quote.label}</span>
-          <Price assetBaseUrl={assetBaseUrl} copper={quote.currency === 'silver' ? quote.value * 100 : quote.value} />
-        </li>
-      ))}
+      {quotes.map((quote, index) => {
+        const place = scrapedQuotePlaceLabel(quote)
+        return (
+          <li key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
+            {place ? <span>{place}</span> : null}
+            <Price assetBaseUrl={assetBaseUrl} copper={quote.currency === 'silver' ? quote.value * 100 : quote.value} />
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -252,6 +256,14 @@ function MaterialRow({
         </span>
       </div>
       <MaterialPriceKindLines line={line} assetBaseUrl={assetBaseUrl} />
+      {line.lineCost == null &&
+      line.copperVendorUnit == null &&
+      line.listedQuotes.length > 0 &&
+      line.vendorQuotes.length === 0 ? (
+        <p className="craft-note">
+          Craft cost stays unknown: only a listed price is known, not a named vendor purchase.
+        </p>
+      ) : null}
       {line.nested && line.craftable ? (
         <details className="craft-nested">
           <summary>Crafting recipe for {line.name}</summary>
@@ -282,9 +294,9 @@ function GroupBlock({
         <span>
           Any {group.quantityText} × {group.groupName}
         </span>
-        <span>
+        <span className="craft-line-cost">
           {group.lineCost == null ? (
-            'Material line cost: unknown'
+            <span className="craft-fact-label">Material line cost: unknown</span>
           ) : (
             <>
               <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
