@@ -29,10 +29,23 @@ export function descriptionsMatch(catalogDescription, pageDescription) {
  *   itemsById: Map<string, { description: string | null }>,
  * }} ctx
  */
+export function itemIdFromThglHref(href, itemsById) {
+  if (!href) return null
+  const tail = href.match(/\/item_([^/?#]+)$/)?.[1]
+  if (!tail) return null
+  const kebab = tail.replace(/_/g, '-').toLowerCase()
+  if (itemsById.has(kebab)) return kebab
+  return null
+}
+
 export function resolveItemIdForVendorStock(row, ctx) {
   const href = row.itemHref ?? null
   if (href && ctx.hrefToItemIdFromPages.has(href)) {
     return { itemId: ctx.hrefToItemIdFromPages.get(href) ?? null, reason: 'scraped_page' }
+  }
+  if (href) {
+    const fromSlug = itemIdFromThglHref(href, ctx.itemsById)
+    if (fromSlug) return { itemId: fromSlug, reason: 'href_slug' }
   }
   const indexEntry = href ? ctx.indexByHref.get(href) : null
   const name = (indexEntry?.name ?? row.itemName ?? '').trim()

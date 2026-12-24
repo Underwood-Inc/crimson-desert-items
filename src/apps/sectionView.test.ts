@@ -415,7 +415,63 @@ describe('section view', () => {
     expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Glenbright Farm Owner')).toBe(
       true,
     )
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Bradenfern Farm Owner')).toBe(true)
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Pollengarth Apiary Owner')).toBe(
+      true,
+    )
     expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Butcher')).toBe(false)
+  })
+
+  test('Grey Wolf Leather Armor Sold By uses readable tailor shops with requirements separate from names', () => {
+    const presented = soldByPresented('grey-wolf-leather-armor')
+    const text = shownText(presented)
+    expect(text).not.toMatch(/6\.96 Dalt/i)
+    expect(text).not.toMatch(/Pai Costume/i)
+    expect(text).not.toMatch(/Greymane Barber/i)
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Lola' && /Pailune Tailor/i.test(e.shop))).toBe(
+      true,
+    )
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Dalt' && /Hernand Barber/i.test(e.shop))).toBe(
+      true,
+    )
+    expect(
+      vendors.some(
+        (e) =>
+          e.kind === 'vendor' &&
+          /Greymane Castle Tailor/i.test(e.shop) &&
+          e.prices?.some((p) => p.label === 'Buy from vendor'),
+      ),
+    ).toBe(true)
+    const lola = vendors.find((e) => e.kind === 'vendor' && e.seller === 'Lola')
+    expect(lola?.requirement).toMatch(/Trust 2 with Lola/i)
+    const dalt = vendors.find((e) => e.kind === 'vendor' && e.seller === 'Dalt')
+    expect(dalt?.requirement).toMatch(/Expanding the Camp/i)
+  })
+
+  test('Engraved Copper Earring Sold By has no detached Camp Craftsman prose above sell price', () => {
+    const presented = soldByPresented('engraved-copper-earring')
+    const lines = presented.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)
+    expect(lines).not.toContain('Camp Craftsman')
+    expect(lines).not.toContain('Camp Accessory')
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Connor' && /Camp Craftsman/i.test(e.shop))).toBe(
+      true,
+    )
+  })
+
+  test('Arrow Sold By includes Saltroad Camp Smuggler at scraped copper', () => {
+    const presented = soldByPresented('arrow')
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.some((e) => e.kind === 'vendor' && /Saltroad Camp Smuggler/i.test(e.shop))).toBe(true)
+    expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Smuggler')).toBe(false)
+  })
+
+  test('Bread Sold By resolves bare Cook and Smuggler roles to readable shops', () => {
+    const presented = soldByPresented('bread')
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.every((e) => e.kind === 'vendor' && e.shop !== 'Cook' && e.shop !== 'Smuggler')).toBe(true)
+    expect(vendors.some((e) => e.kind === 'vendor' && /Saltroad Camp Smuggler/i.test(e.shop))).toBe(true)
   })
 
   test('Copper Ore Sold By does not pair Odeck General with street vendors', () => {

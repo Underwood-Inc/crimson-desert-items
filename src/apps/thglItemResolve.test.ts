@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest'
-import { descriptionsMatch, resolveItemForThglPage } from '../../scripts/thgl-item-resolve.mjs'
+import {
+  descriptionsMatch,
+  itemIdFromThglHref,
+  resolveItemForThglPage,
+} from '../../scripts/thgl-item-resolve.mjs'
 
 describe('th.gl page to catalog item', () => {
   test('matches honey trade goods description to catalog honey item', () => {
@@ -49,6 +53,13 @@ describe('th.gl page to catalog item', () => {
     )
     expect(resolved.itemId).toBeNull()
     expect(resolved.reason).toBe('description_mismatch')
+  })
+
+  test('maps vendor-stock item href slug to catalog item id', () => {
+    const itemsById = new Map([['inventory-expansion-1', { description: null }]])
+    expect(itemIdFromThglHref('/db/miscellaneous/item_inventory_expansion_1', itemsById)).toBe(
+      'inventory-expansion-1',
+    )
   })
 
   test('description lead prefix match for brimstone material', () => {

@@ -71,6 +71,22 @@ export function buildVendorShopAliasIndex(db: SqlClient): ReadonlyMap<string, st
     for (const shortShop of campEquip) {
       if (outfitters[0]) rememberAlias(aliases, shortShop, outfitters[0])
     }
+    const readableShops = shopList.filter((shop) =>
+      /'s Shop|Barber Shop|Lapidarist|Craftsman|Grocer's Shop|Butchery|Nonghyeop|Witch's Workshop/i.test(shop),
+    )
+    const shortShops = shopList.filter((shop) =>
+      /(?:Costume|Accessory|Barber|Jeweler|Cook|Grocery|Witch)$/i.test(shop) &&
+      !/'s Shop|Barber Shop|Lapidarist|Craftsman/i.test(shop),
+    )
+    for (const shortShop of shortShops) {
+      const match =
+        readableShops.find((long) => {
+          const shortNorm = normalizeVendorShop(shortShop)
+          const longNorm = normalizeVendorShop(long)
+          return longNorm.includes(shortNorm.replace(/ (costume|accessory|barber|jeweler)$/i, '')) || longNorm.length > shortNorm.length + 4
+        }) ?? readableShops[0]
+      if (match) rememberAlias(aliases, shortShop, match)
+    }
   }
   return aliases
 }

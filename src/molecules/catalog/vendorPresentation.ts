@@ -1,4 +1,4 @@
-import { isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
 
 /** Short Sold By shop tokens → fuller labels seen in Recoverable Items (presentation only). */
 const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
@@ -30,6 +30,21 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Greymane Equipment Shop': 'Greymane Castle Equipment Shop',
   'Housing Costume': "Greymane Castle Tailor's Shop",
   'Greymane Barber': "Greymane Castle Tailor's Shop",
+  'Pai Costume': "Pailune Tailor's Shop",
+  'Her Costume': 'Hernand Barber Shop',
+  'Del Costume': 'Delesyia Equipment Shop',
+  'Dem Costume': 'Demeniss Equipment Shop',
+  'Cal Costume': 'Calphade Equipment Shop',
+  'Var Costume': 'Varnia Equipment Shop',
+  'Tar Costume': 'Tariv Equipment Shop',
+  'DemZoo Costume': 'Demeniss Zoo Costume Shop',
+  'Circus Costume': 'Circus Costume Shop',
+  'Camp Accessory': 'Camp Craftsman',
+  'Greymane Jeweler': 'Greymane Castle Lapidarist',
+  'Housing Accessory': 'Greymane Castle Lapidarist',
+  'Her Witch': "Witch's Workshop",
+  'Camp Craftsman': 'Camp Craftsman',
+  'Greymane Cook': 'Greymane Castle Cook',
 }
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
@@ -37,7 +52,7 @@ const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
 }
 
 const SHOP_TOKEN =
-  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern)$/i
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern|Costume|Accessory|Barber|Jeweler|Lapidarist|Craftsman|Cook)$/i
 
 const OWNER_SHORTHAND_RE =
   /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|BeeFarm|Housing|Greymane)\s+(?:\d+\s+)?Owner$/i
@@ -70,8 +85,18 @@ export function expandCraftStation(station: string | null): string | null {
   return CRAFT_STATION_EXPANSIONS[trimmed] ?? trimmed
 }
 
+/** Strip requirement fragments and glued price tokens from a shop label. */
+export function sanitizeShopDisplayName(shop: string): string {
+  let text = shop.trim()
+  if (!text) return text
+  text = text.replace(/\s+\d+(?:\.\d+)?\s*$/i, '')
+  text = text.replace(/\s+(?:After|Once you have|Until|While|Trust\s+\d+\s+with)\b[\s\S]*$/i, '')
+  text = text.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim()
+  return text
+}
+
 export function expandShopLabel(shortLabel: string, fullHint?: string): string {
-  const trimmed = shortLabel.trim()
+  const trimmed = sanitizeShopDisplayName(shortLabel)
   if (!trimmed) return trimmed
   if (fullHint && fullHint.length > trimmed.length && /shop|equipment|vendor/i.test(fullHint)) {
     return fullHint
@@ -194,17 +219,27 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
   if (!trimmed) return []
   const rows: VendorListingRow[] = []
   const pattern =
-    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables))\s+(?:After Enlightenment|Trust\s+\d+\s+with\s+[\w\s'’]+?)?\s*(\d+(?:\.\d+)?)/g
+    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables|Tailor|Barber|Lapidarist|Craftsman))\s*((?:(?:After|Until|Once you have)\s+[\w\s'’(),.-]+?|Trust\s+\d+\s+with\s+[\w\s'’]+?)\s*)?(\d+(?:\.\d+)?)/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(trimmed))) {
     const seller = match[1]?.trim() ?? ''
     const shop = match[2]?.trim() ?? ''
-    const priceText = match[3] ?? ''
+    const requirement = match[3]?.trim() || undefined
+    const priceText = match[4] ?? ''
     if (!seller || !shop || !isBarePrice(priceText)) continue
     if (/^(Street|Northern|Southern|Desert|Vendor|Shop)$/i.test(seller)) continue
     if (isBrokenStreetVendorParseRow({ seller, shop, priceText })) continue
     if (/^Vendor\s+/i.test(shop)) continue
-    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
+    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor', requirement })
+  }
+  const doubleShopPattern = /((?:[A-Z][\w\s'’]+?Shop)\s+(?:[A-Z][\w\s'’]+?Shop))\s+(\d+(?:\.\d+)?)/g
+  while ((match = doubleShopPattern.exec(trimmed))) {
+    const shops = match[1]?.trim() ?? ''
+    const priceText = match[2] ?? ''
+    if (!shops || !isBarePrice(priceText)) continue
+    const parts = shops.split(/\s+(?=[A-Z])/).map((part) => part.trim()).filter(Boolean)
+    const shop = parts.sort((a, b) => b.length - a.length)[0] ?? shops
+    rows.push({ seller: '', shop, priceText, priceLabel: 'Buy from vendor' })
   }
   return rows
 }
@@ -257,9 +292,45 @@ export function isBrokenStreetVendorParseRow(row: VendorListingRow): boolean {
   return false
 }
 
+export function isMashedSoldBySpacedLine(line: string): boolean {
+  return /Trust\s+\d+\s+with|After\s+Expanding|Once you have/i.test(line)
+}
+
+export function isGluedPriceVendorRow(row: VendorListingRow): boolean {
+  const shop = row.shop.trim()
+  if (!shop) return false
+  if (/^\d+(?:\.\d+)?\s/.test(shop)) return true
+  if (/\bTrust\s+\d+\s+with\b/i.test(shop)) return true
+  if (/\bAfter\s+Expanding\b/i.test(shop)) return true
+  if (/\d+(?:\.\d+)?\s+[A-Z][a-z]+\s/.test(shop) && /(?:Shop|Barber|Tailor)/i.test(shop)) return true
+  if (/\bSmuggler\s+\d+/i.test(shop) || /\d+\s+[A-Z][a-z]+\s+Smuggler/i.test(shop)) return true
+  return false
+}
+
+/** Reject seller+shop splits that are fragments of another row's full shop name (e.g. Hernand + Barber Shop vs Dalt + Hernand Barber Shop). */
+export function isFragmentaryVendorShopRow(
+  row: VendorListingRow,
+  others: VendorListingRow[],
+): boolean {
+  const seller = row.seller.trim()
+  const shop = row.shop.trim()
+  if (!seller || !shop) return false
+  if (!/^(?:Barber Shop|Tailor's Shop|Equipment Shop|Provisioner's Shop)$/i.test(shop)) return false
+  const shopNorm = normalizeVendorShop(shop)
+  const copper = bareStoredPriceToCopper(row.priceText ?? '')
+  return others.some((other) => {
+    if (other === row) return false
+    const otherCopper = bareStoredPriceToCopper(other.priceText ?? '')
+    if (copper != null && otherCopper != null && copper !== otherCopper) return false
+    const otherShop = normalizeVendorShop(other.shop)
+    return otherShop.includes(shopNorm) && otherShop.length > shopNorm.length + 4
+  })
+}
+
 export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
   const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
   if (!trimmed) return []
+  if (isMashedSoldBySpacedLine(trimmed)) return []
   if (/Street Vendor\s+(?:Southern|Northern|Desert)\s+Street Vendor/i.test(trimmed)) return []
   if (!/Shop\s+\d+(?:\.\d+)?(?:\s|$)/i.test(trimmed)) return []
   const rows: VendorListingRow[] = []
