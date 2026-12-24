@@ -39,6 +39,7 @@ function priceContextFor(itemId: string) {
     knownSellCopper,
     sellerReadableShops: catalog.getSellerReadableShops(),
     vendorShopAliases: catalog.getVendorShopAliases(),
+    vendorFullLines: item.vendorLines,
   }
 }
 
@@ -248,17 +249,14 @@ describe('section view', () => {
     expect(presented.storedLines).toContain(
       'Shops list it here only after you have found it yourself, so you can buy it back if you lose it.',
     )
+    expect(
+      presented.entries.some(
+        (entry) => entry.kind === 'line' && entry.text === 'Sell price 11.7',
+      ),
+    ).toBe(true)
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
     expect(vendorEntries).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({
-          kind: 'vendor',
-          seller: '',
-          shop: '',
-          prices: expect.arrayContaining([
-            expect.objectContaining({ label: 'Sell price', priceText: '11.7' }),
-          ]),
-        }),
         expect.objectContaining({
           kind: 'vendor',
           seller: 'Gurbit',
@@ -317,10 +315,7 @@ describe('section view', () => {
     ).toHaveLength(2)
     expect(
       presented.entries.some(
-        (entry) =>
-          entry.kind === 'vendor' &&
-          entry.seller === '' &&
-          entry.prices?.some((price) => price.label === 'Sell price' && price.priceText === '14'),
+        (entry) => entry.kind === 'line' && entry.text === 'Sell price 14',
       ),
     ).toBe(true)
   })
@@ -471,13 +466,15 @@ describe('section view', () => {
     const presented = soldByPresented('bread')
     expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
     const vendors = presented.entries.filter((e) => e.kind === 'vendor')
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Delesyia Tavern')).toBe(
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Tavern (Anne)')).toBe(
       true,
     )
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Pailune Tavern')).toBe(
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Tavern (Ava)')).toBe(
       true,
     )
-    expect(vendors.some((e) => e.kind === 'vendor' && /Tavern \(Anne\)/i.test(e.shop ?? ''))).toBe(false)
+    expect(vendors.some((e) => e.kind === 'vendor' && /Delesyia Tavern|Pailune Tavern/i.test(e.shop ?? ''))).toBe(
+      false,
+    )
     expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Del Tavern')).toBe(false)
     expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Pai Tavern')).toBe(false)
   })
@@ -524,8 +521,11 @@ describe('section view', () => {
     )
     expect(southern?.requirement).toMatch(/Resounding Victory/i)
     expect(southern?.requirement).toMatch(/Dance with the Devil/i)
-    const cook = vendors.find((e) => e.kind === 'vendor' && /Greymane Camp Cook/i.test(e.shop ?? ''))
-    if (cook) expect(cook.shop).not.toBe('Cook')
+    const gwendolyn = vendors.find((e) => e.kind === 'vendor' && e.seller === 'Gwendolyn')
+    const agnes = vendors.find((e) => e.kind === 'vendor' && e.seller === 'Agnes')
+    expect(gwendolyn?.requirement).toMatch(/Resounding Victory/i)
+    expect(gwendolyn?.requirement).toMatch(/Dance with the Devil/i)
+    expect(agnes?.requirement).toMatch(/Resounding Victory/i)
   })
 
   test('Bread Sold By resolves bare Cook and Smuggler roles to readable shops', () => {
@@ -657,10 +657,7 @@ describe('section view', () => {
     const kinds = presented.entries.map((entry) => entry.kind)
     const proseIndex = kinds.indexOf('line')
     const sellIndex = presented.entries.findIndex(
-      (entry) =>
-        entry.kind === 'vendor' &&
-        entry.seller === '' &&
-        entry.prices?.some((price) => price.label === 'Sell price'),
+      (entry) => entry.kind === 'line' && /^Sell price\b/.test(entry.text),
     )
     const shopIndex = presented.entries.findIndex(
       (entry) => entry.kind === 'vendor' && entry.seller === 'Leore',
@@ -675,8 +672,8 @@ describe('section view', () => {
     const presented = presentSection(section('acria-sword', 'Sold By'), priceContext)
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
     expect(
-      vendorEntries.some((entry) =>
-        entry.prices?.some((price) => price.label === 'Sell price'),
+      presented.entries.some(
+        (entry) => entry.kind === 'line' && /^Sell price\b/.test(entry.text),
       ),
     ).toBe(true)
     expect(

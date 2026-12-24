@@ -985,20 +985,37 @@ export class SqliteItemCatalog implements ItemCatalog {
   }
 
   private readLineTable(table: 'item_vendors_full' | 'item_quest_rewards_full', itemId: string) {
-    return this.db
-      .all<{ lines_json: string | null; tables_json: string | null; links_json: string | null }>(
-        `SELECT lines_json, tables_json, links_json FROM ${table} WHERE item_id = ?`,
-        [itemId],
-      )
-      .flatMap((row) => {
-        const tokens = parseStoredTokens(row.lines_json)
-        if (tokens.length > 0) return tokens
-        return uniqueLines([
-          ...parseStoredLines(row.lines_json),
-          ...parseStoredLines(row.tables_json),
-          ...parseStoredLines(row.links_json),
-        ])
-      })
+    const rows = this.db.all<{
+      lines_json: string | null
+      tables_json: string | null
+      links_json: string | null
+    }>(`SELECT lines_json, tables_json, links_json FROM ${table} WHERE item_id = ?`, [itemId])
+  const vendorLineScore = (candidate: string[]) => {
+    let score = candidate.length
+    if (candidate.some((token) => /^After\b/i.test(token.trim()))) score += 200
+    if (candidate.some((token) => /^Until\b/i.test(token.trim()))) score += 100
+    if (candidate.some((token) => /^Trust\s+\d+\s+with\b/i.test(token.trim()))) score += 80
+    return score
+  }
+  let richest: string[] = []
+  let bestScore = -1
+  for (const row of rows) {
+    const tokens = parseStoredTokens(row.lines_json)
+    const candidate =
+      tokens.length > 0
+        ? tokens
+        : uniqueLines([
+            ...parseStoredLines(row.lines_json),
+            ...parseStoredLines(row.tables_json),
+            ...parseStoredLines(row.links_json),
+          ])
+    const score = vendorLineScore(candidate)
+    if (score > bestScore) {
+      bestScore = score
+      richest = candidate
+    }
+  }
+  return richest
   }
 
   private readCraftingAlternatives(itemId: string) {

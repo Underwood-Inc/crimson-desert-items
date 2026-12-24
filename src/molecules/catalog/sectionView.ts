@@ -20,6 +20,8 @@ export interface SectionPresentContext {
   knownSellCopper?: number | null
   sellerReadableShops?: ReadonlyMap<string, string>
   vendorShopAliases?: ReadonlyMap<string, string>
+  /** Rich vendor rows from item_vendors_full (requirements + prices). */
+  vendorFullLines?: string[]
 }
 
 export interface SectionChip {
@@ -209,6 +211,7 @@ function presentVendorSection(
     extraLines,
     context?.sellerReadableShops,
     context?.vendorShopAliases,
+    context?.vendorFullLines,
   )
 }
 
@@ -231,12 +234,7 @@ function presentRecoverableSection(
     index += 1
   }
   if (sellToken) {
-    entries.push({
-      kind: 'vendor',
-      seller: '',
-      shop: '',
-      prices: [{ label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' }],
-    })
+    entries.push({ kind: 'line', text: `Sell price ${sellToken.trim()}` })
   }
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
@@ -786,6 +784,7 @@ export function presentTokenList(
       [],
       context?.sellerReadableShops,
       context?.vendorShopAliases,
+      context?.vendorFullLines,
     )
   }
   return presentTokens(cleaned, title)

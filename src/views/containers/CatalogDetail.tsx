@@ -68,8 +68,9 @@ export function CatalogDetail({
       knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
       sellerReadableShops,
       vendorShopAliases,
+      vendorFullLines: item.vendorLines,
     }),
-    [item.sellPrice, scrapedVendorQuotes, sellerReadableShops, vendorShopAliases],
+    [item.sellPrice, item.vendorLines, scrapedVendorQuotes, sellerReadableShops, vendorShopAliases],
   )
   const recoverableContext = useMemo(
     () => ({

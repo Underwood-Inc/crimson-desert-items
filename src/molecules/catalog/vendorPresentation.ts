@@ -44,9 +44,8 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Tash Tavern': "Stargazers' Tavern",
   'Kha Tavern': 'Scholastone Brewer',
   'Dem Tavern': 'Demeniss Tavern',
-  'Del Tavern': 'Delesyia Tavern',
-  'Pai Tavern': 'Pailune Tavern',
-  'Camp Grocery': 'Greymane Camp Cook',
+  'Del Tavern': 'Tavern (Anne)',
+  'Pai Tavern': 'Tavern (Ava)',
   'Var Tavern': 'Varnia Tavern',
   'Bei Tavern': 'Beighen Tavern',
   'Housing Grocery': 'Greymane Castle Cook',
@@ -60,17 +59,6 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
   'Cook WildFryingpan': 'Campfire Frying Pan',
-}
-
-/** catalog_1 tavern tokens paired with a named seller → regional tavern shop */
-const REGION_TAVERN_BY_SELLER: Record<string, string> = {
-  Anne: 'Delesyia Tavern',
-  Ava: 'Pailune Tavern',
-}
-
-const SCRAPED_TAVERN_LABEL_TO_SHOP: Record<string, string> = {
-  'tavern (anne)': 'Delesyia Tavern',
-  'tavern (ava)': 'Pailune Tavern',
 }
 
 const SHOP_TOKEN =
@@ -133,12 +121,9 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   if (/^(Her|Dem)\s+Owner$/i.test(trimmed) && fullHint && /Owner$/i.test(fullHint)) {
     return fullHint
   }
-  const seller = fullHint?.trim() ?? ''
-  if (seller && REGION_TAVERN_BY_SELLER[seller] && (trimmed === 'Tavern' || /Tavern$/i.test(trimmed))) {
-    return REGION_TAVERN_BY_SELLER[seller]
+  if (/^Tavern$/i.test(trimmed) && fullHint?.trim()) {
+    return `Tavern (${fullHint.trim()})`
   }
-  const scrapedTavern = SCRAPED_TAVERN_LABEL_TO_SHOP[trimmed.toLowerCase()]
-  if (scrapedTavern) return scrapedTavern
   return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed
 }
 

@@ -30,7 +30,7 @@ describe('th.gl page to catalog item', () => {
     expect(resolved.itemId).toBe('honey-10033')
   })
 
-  test('maps material honey page by unique name when descriptions differ', () => {
+  test('rejects material honey page when descriptions differ from catalog honey', () => {
     const byName = new Map([['honey', ['honey-10033']]])
     const itemsById = new Map([
       [
@@ -52,8 +52,8 @@ describe('th.gl page to catalog item', () => {
       byName,
       itemsById,
     )
-    expect(resolved.itemId).toBe('honey-10033')
-    expect(resolved.reason).toBe('unique_name')
+    expect(resolved.itemId).toBeNull()
+    expect(resolved.reason).toBe('description_mismatch')
   })
 
   test('maps vendor-stock item href slug to catalog item id', () => {
