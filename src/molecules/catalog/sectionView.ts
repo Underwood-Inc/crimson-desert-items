@@ -12,6 +12,8 @@ import { labeledRecoverablePrices, type RecoverableItemContext } from './recover
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { presentSoldBySection } from './soldByPresentation.ts'
 import { sellPriceSectionEntryFromStoredToken } from './sellPricePresentation.ts'
+import { polishSectionPresentation } from './sectionPresentationPolish.ts'
+import { humanizeCraftStationLabel } from './presentationCopy.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
@@ -831,7 +833,10 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
     }
 
     if (PAIR_LABELS.has(token) && next && !isProse(next) && !PAIR_LABELS.has(next)) {
-      const value = token === 'Crafted at' ? expandCraftStation(next) ?? next : next
+      const value =
+        token === 'Crafted at'
+          ? humanizeCraftStationLabel(expandCraftStation(next) ?? next)
+          : next
       pushLine(storedLines, `${token}: ${value}`, entries)
       index += 2
       continue
@@ -914,20 +919,24 @@ function withExtras(section: RestoredSection, presented: SectionPresentation): S
   return presentation(presented.chips, storedLines, unsplittable, entries)
 }
 
+function finishSection(section: RestoredSection, presented: SectionPresentation): SectionPresentation {
+  return polishSectionPresentation(withExtras(section, presented))
+}
+
 export function presentSection(section: RestoredSection, context?: SectionPresentContext): SectionPresentation {
   const title = section.title.trim()
   const tokens = sectionTokens(section)
   if (title === 'Stats' || title === 'Socket Stats') {
     const stats = presentStatsSection(section)
     if (stats.unsplittable) {
-      return withExtras(section, {
+      return finishSection(section, {
         chips: [],
         storedLines: stats.sourceLines,
         unsplittable: stats.sourceLines,
         entries: stats.sourceLines.map((text) => ({ kind: 'line', text })),
       })
     }
-    return withExtras(section, {
+    return finishSection(section, {
       chips: [],
       storedLines: stats.storedLines,
       unsplittable: [],
@@ -940,29 +949,29 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
       ],
     })
   }
-  if (title === 'Item Stats') return withExtras(section, presentItemStats(expandNamedAlternatives(tokens, title)))
-  if (/^Sockets \(\d+\)$/.test(title)) return withExtras(section, presentSockets(tokens))
-  if (title === 'How to Obtain') return withExtras(section, presentHowToObtainSection(section))
-  if (title === 'Rebuy from Merchant') return withExtras(section, presentRebuy(tokens))
+  if (title === 'Item Stats') return finishSection(section, presentItemStats(expandNamedAlternatives(tokens, title)))
+  if (/^Sockets \(\d+\)$/.test(title)) return finishSection(section, presentSockets(tokens))
+  if (title === 'How to Obtain') return finishSection(section, presentHowToObtainSection(section))
+  if (title === 'Rebuy from Merchant') return finishSection(section, presentRebuy(tokens))
   if (title === 'Sold By' || title === 'Vendors') {
-    return withExtras(section, presentVendorSection(section, tokens, context))
+    return finishSection(section, presentVendorSection(section, tokens, context))
   }
   if (title === 'Recoverable Items') {
-    return withExtras(section, presentRecoverableSection(section, context?.recoverable))
+    return finishSection(section, presentRecoverableSection(section, context?.recoverable))
   }
   if (CRAFTING_TITLES.has(title) || title === 'Crafting Recipe') {
-    return withExtras(section, presentCraftingSection(tokens, title))
+    return finishSection(section, presentCraftingSection(tokens, title))
   }
   if (title === 'Locations' || title === 'Map Points') {
-    return withExtras(section, presentLocationList(tokens))
+    return finishSection(section, presentLocationList(tokens))
   }
   if (title === 'Location') {
-    return withExtras(section, presentLocationList(tokens))
+    return finishSection(section, presentLocationList(tokens))
   }
   if ((title === '' || title === section.collection) && tokens.includes('Health') && tokens.includes('Stamina')) {
-    return withExtras(section, presentMountStats(tokens))
+    return finishSection(section, presentMountStats(tokens))
   }
-  return withExtras(section, presentTokens(tokens, title))
+  return finishSection(section, presentTokens(tokens, title))
 }
 
 export function presentTokenList(
@@ -972,15 +981,17 @@ export function presentTokenList(
 ): SectionPresentation {
   const cleaned = tokens.map((token) => token.trim()).filter(Boolean)
   if (title === 'Sold By' || title === 'Vendors') {
-    return presentSoldBySection(
-      cleaned,
-      context?.scrapedQuotes ?? [],
-      context?.knownSellCopper ?? null,
-      [],
-      context?.sellerReadableShops,
-      context?.vendorShopAliases,
-      context?.vendorFullLines,
+    return polishSectionPresentation(
+      presentSoldBySection(
+        cleaned,
+        context?.scrapedQuotes ?? [],
+        context?.knownSellCopper ?? null,
+        [],
+        context?.sellerReadableShops,
+        context?.vendorShopAliases,
+        context?.vendorFullLines,
+      ),
     )
   }
-  return presentTokens(cleaned, title)
+  return polishSectionPresentation(presentTokens(cleaned, title))
 }

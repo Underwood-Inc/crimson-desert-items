@@ -1,4 +1,5 @@
 import { categoryLabel, itemTypeLabel, slotGroupKey, slotGroupLabel } from './categoryLabels.ts'
+import { formatIntegerForDisplay } from './presentationCopy.ts'
 import type { DrillPath, GroupLevel, GroupSummary, ListItem, ListRow, RarityBreakdown } from '../../atoms/catalogList.ts'
 import type { ItemQuery } from '../../atoms/catalogQuery.ts'
 import { RARITY_ORDER } from '../../atoms/catalogQuery.ts'
@@ -173,27 +174,27 @@ export function buildResultSummary(input: ResultSummaryInput): string[] {
 
   if (input.matchedFilters !== input.catalogCount) {
     lines.push(
-      `${input.matchedFilters.toLocaleString('en-US')} ${input.matchedFilters === 1 ? 'item matches' : 'items match'} the current search and filters before the metric restriction.`,
+      `${formatIntegerForDisplay(input.matchedFilters)} ${input.matchedFilters === 1 ? 'item matches' : 'items match'} the current search and filters before the metric restriction.`,
     )
   }
 
   if (input.metricLabel) {
     const missing = input.matchedFilters - input.withMetric
     lines.push(
-      `${input.withMetric.toLocaleString('en-US')} of those items have ${input.metricLabel}. ${missing.toLocaleString('en-US')} do not.`,
+      `${formatIntegerForDisplay(input.withMetric)} of those items have ${input.metricLabel}. ${formatIntegerForDisplay(missing)} do not.`,
     )
   }
 
   if (input.bestInSlot && input.metricLabel) {
     const excluded = input.matchedFilters - input.listed
     lines.push(
-      `Best in slot lists only items that have ${input.metricLabel}, ranked by ${input.valueSourceLabel}. ${excluded.toLocaleString('en-US')} ${excluded === 1 ? 'item was' : 'items were'} excluded because they do not have that metric.`,
+      `Best in slot lists only items that have ${input.metricLabel}, ranked by ${input.valueSourceLabel}. ${formatIntegerForDisplay(excluded)} ${excluded === 1 ? 'item was' : 'items were'} excluded because they do not have that metric.`,
     )
   }
 
   if (input.bestInSlot && input.groupBySlot) {
     lines.push(
-      `Group by slot places the ${input.listed.toLocaleString('en-US')} listed ${input.listed === 1 ? 'item' : 'items'} into ${input.slotGroupCount.toLocaleString('en-US')} slot ${input.slotGroupCount === 1 ? 'group' : 'groups'}. Grouping does not remove items.`,
+      `Group by slot places the ${formatIntegerForDisplay(input.listed)} listed ${input.listed === 1 ? 'item' : 'items'} into ${formatIntegerForDisplay(input.slotGroupCount)} slot ${input.slotGroupCount === 1 ? 'group' : 'groups'}. Grouping does not remove items.`,
     )
   }
 

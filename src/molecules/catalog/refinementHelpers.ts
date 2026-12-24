@@ -1,4 +1,5 @@
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
+import { formatUserFacingCopy, humanizeStoredStatLabel } from './presentationCopy.ts'
 import type {
   LevelDraft,
   RefinementAlternativeView,
@@ -472,7 +473,12 @@ export function extraCovered(text: string, view: RefinementLevelView, labels: st
 }
 
 export function presentLevel(view: RefinementLevelView, labels: string[], iconForName: (name: string) => string | null): RefinementLevelView {
-  const stats = view.stats.map((stat) => ({ ...stat, stored: [...stat.stored] }))
+  const stats = view.stats.map((stat) => ({
+    ...stat,
+    label: humanizeStoredStatLabel(stat.label),
+    value: formatUserFacingCopy(stat.value),
+    stored: stat.stored.map((entry) => formatUserFacingCopy(entry)),
+  }))
   const materials = view.materials.map((chip) => ({ ...chip }))
   const alternatives = view.alternatives.map((alternative) => ({
     ...alternative,

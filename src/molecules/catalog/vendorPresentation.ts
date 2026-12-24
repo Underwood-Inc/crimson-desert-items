@@ -64,6 +64,11 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
   'Cook WildFryingpan': 'Campfire Frying Pan',
+  WitchCraft: "Witch's Workshop",
+  'Cook WildPot': 'Cook Wild Pot',
+  'Cook KukuPot': 'Cook Kuku Pot',
+  WildPot: 'Wild Pot',
+  KukuPot: 'Kuku Pot',
 }
 
 const SHOP_TOKEN =
@@ -428,16 +433,39 @@ export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
   return rows
 }
 
+export function peelRequirementFromShopLabel(shop: string): { shop: string; requirement?: string } {
+  const text = shop.trim()
+  if (!text) return { shop: '' }
+  const patterns = [
+    /^(.*?)(Once you have[\s\S]+)$/i,
+    /^(.*?)(Once you know[\s\S]+)$/i,
+    /^(.*?)(Until you[\s\S]+)$/i,
+    /^(.*?)(After[\s\S]+)$/i,
+    /^(.*?)(While[\s\S]+)$/i,
+    /^(.*?)(Trust\s+\d+\s+with[\s\S]+)$/i,
+    /^(.*?)(Knowledge required)$/i,
+  ]
+  for (const pattern of patterns) {
+    const match = text.match(pattern)
+    if (match?.[1]?.trim() && match[2]?.trim() && match[1].trim().length >= 3) {
+      return { shop: match[1].trim(), requirement: match[2].trim() }
+    }
+  }
+  return { shop: text }
+}
+
 export function parseMashedSoldByToken(text: string): VendorListingRow | null {
   const trimmed = text.trim()
   const match = trimmed.match(/^([A-Z][a-z]+)([A-Z].+?)(\d+(?:\.\d+)?)$/)
   if (!match?.[1] || !match[2] || !match[3]) return null
   if (!isBarePrice(match[3])) return null
+  const peeled = peelRequirementFromShopLabel(match[2])
   return {
     seller: match[1],
-    shop: match[2],
+    shop: peeled.shop,
     priceText: match[3],
     priceLabel: 'Buy from vendor',
+    requirement: peeled.requirement,
   }
 }
 

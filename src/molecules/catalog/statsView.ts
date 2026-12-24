@@ -1,4 +1,5 @@
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
+import { formatUserFacingCopy, humanizeStoredStatLabel } from './presentationCopy.ts'
 
 export interface StatsChip {
   label: string
@@ -65,24 +66,32 @@ function isShortLabel(token: string): boolean {
   return /[A-Za-z]/.test(text)
 }
 
+function formatStatValue(value: string): string {
+  return formatUserFacingCopy(value)
+}
+
+function formatStatLabel(label: string): string {
+  return humanizeStoredStatLabel(label)
+}
+
 function splitCombined(token: string): StatsChip | null {
   const text = token.trim()
   if (!text || isProse(text)) return null
   const level = text.match(/^(.+?)\s+(Lv\.?\s*[+-]?\d+)$/i)
   if (level?.[1] && level[2] && isShortName(level[1])) {
-    return { label: level[1], value: level[2], stored: text }
+    return { label: formatStatLabel(level[1]), value: formatStatValue(level[2]), stored: text }
   }
   const signed = text.match(/^(.+?)\s+([+-]\d[\d,]*(?:\.\d+)?%?)$/)
   if (signed?.[1] && signed[2] && isShortName(signed[1])) {
-    return { label: signed[1], value: signed[2], stored: text }
+    return { label: formatStatLabel(signed[1]), value: formatStatValue(signed[2]), stored: text }
   }
   const percent = text.match(/^(.+?)\s+(\d+(?:\.\d+)?%)$/)
   if (percent?.[1] && percent[2] && isShortName(percent[1])) {
-    return { label: percent[1], value: percent[2], stored: text }
+    return { label: formatStatLabel(percent[1]), value: formatStatValue(percent[2]), stored: text }
   }
   const amount = text.match(/^([A-Z][\w'’+\-]*(?: [A-Z0-9][\w'’+\-]*){0,3})\s+(\d+)$/)
   if (amount?.[1] && amount[2]) {
-    return { label: amount[1], value: amount[2], stored: text }
+    return { label: formatStatLabel(amount[1]), value: formatStatValue(amount[2]), stored: text }
   }
   return null
 }
@@ -139,17 +148,29 @@ export function presentStatsSection(section: RestoredSection): StatsPresentation
     const last = tokens[index + 3] ?? ''
 
     if (isValue(token) && isShortLabel(next)) {
-      chips.push({ label: next, value: token, stored: `${token} ${next}` })
+      chips.push({
+        label: formatStatLabel(next),
+        value: formatStatValue(token),
+        stored: `${token} ${next}`,
+      })
       index += 2
       continue
     }
     if (isShortLabel(token) && isValue(next) && isArrow(after) && isValue(last)) {
-      chips.push({ label: token, value: `${next} ${after} ${last}`, stored: `${token} ${next} ${after} ${last}` })
+      chips.push({
+        label: formatStatLabel(token),
+        value: formatStatValue(`${next} ${after} ${last}`),
+        stored: `${token} ${next} ${after} ${last}`,
+      })
       index += 4
       continue
     }
     if (isShortLabel(token) && isValue(next)) {
-      chips.push({ label: token, value: next, stored: `${token} ${next}` })
+      chips.push({
+        label: formatStatLabel(token),
+        value: formatStatValue(next),
+        stored: `${token} ${next}`,
+      })
       index += 2
       continue
     }
@@ -160,11 +181,11 @@ export function presentStatsSection(section: RestoredSection): StatsPresentation
       continue
     }
     if (isShortLabel(token)) {
-      chips.push({ label: token, value: '', stored: token })
+      chips.push({ label: formatStatLabel(token), value: '', stored: token })
       index += 1
       continue
     }
-    storedLines.push(token)
+    storedLines.push(formatUserFacingCopy(token))
     index += 1
   }
 

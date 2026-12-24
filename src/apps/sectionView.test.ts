@@ -11,6 +11,12 @@ import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
 import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
 import { isOwnerShorthandToken, isRegionShortGeneralToken } from '../molecules/catalog/vendorPresentation.ts'
+import {
+  formatUserFacingCopy,
+  humanizeStoredStatLabel,
+  humanizeVendorDisplayToken,
+} from '../molecules/catalog/presentationCopy.ts'
+import type { SectionPresentation } from '../molecules/catalog/sectionView.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
@@ -43,6 +49,34 @@ function priceContextFor(itemId: string) {
     vendorShopAliases: catalog.getVendorShopAliases(),
     vendorFullLines: item.vendorLines,
   }
+}
+
+function tokenVisibleInPresentation(text: string, shown: string, presented: SectionPresentation): boolean {
+  if (!text) return true
+  if (shown.includes(text)) return true
+  const polished = formatUserFacingCopy(text)
+  if (polished !== text && shown.includes(polished)) return true
+  const label = humanizeStoredStatLabel(text)
+  if (label !== text && shown.includes(label)) return true
+  const vendor = humanizeVendorDisplayToken(text)
+  if (vendor !== text && shown.includes(vendor)) return true
+  if (/TradeManager\b/i.test(text)) {
+    const normalized = text.replace(/TradeManager/gi, 'Trade Manager').replace(/\s+\d+$/, '').trim()
+    if (normalized && shown.includes(normalized)) return true
+  }
+  if (/Supply Contract required$/i.test(text)) {
+    const shop = text.replace(/\s+Supply Contract required$/i, '').trim()
+    if (shop && shown.includes(shop) && shown.includes('Supply Contract required')) return true
+  }
+  if (
+    presented.entries.some(
+      (entry) => entry.kind === 'chip' && entry.chip.label === 'Requirement' && entry.chip.value.includes(text),
+    )
+  ) {
+    return true
+  }
+  if (presented.entries.some((entry) => entry.kind === 'line' && entry.text.includes(polished))) return true
+  return false
 }
 
 function shownText(presented: {
@@ -1072,6 +1106,9 @@ describe('section view', () => {
             ) {
               continue
             }
+          }
+          if (tokenVisibleInPresentation(text, shown, presented)) {
+            continue
           }
           if (
             !tokenVisible(text, shown, entry.title.trim(), presented, {

@@ -13,10 +13,16 @@ export interface PriceDisplay {
   amountText: string
 }
 
+import { stripThousandsCommasFromPriceAmount } from './presentationCopy.ts'
+
 function formatPriceAmount(amount: number): string {
-  if (Number.isInteger(amount)) return String(amount)
-  const fixed = amount.toFixed(4)
-  return fixed.replace(/\.?0+$/, '') || '0'
+  let text: string
+  if (Number.isInteger(amount)) text = String(amount)
+  else {
+    const fixed = amount.toFixed(4)
+    text = fixed.replace(/\.?0+$/, '') || '0'
+  }
+  return stripThousandsCommasFromPriceAmount(text)
 }
 
 /** Michael's rule: copper coin only when |copper| ≤ 1; otherwise silver at 100:1. No commas in UI. */

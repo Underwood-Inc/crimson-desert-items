@@ -30,12 +30,11 @@ describe('catalog detail metrics and names', () => {
     expect(item?.metrics.price?.max).toBe(49103)
   })
 
-  test('Axe of the Apocalypse Attack metric formats without thousands comma', () => {
+  test('Axe of the Apocalypse Attack metric keeps thousands comma in UI', () => {
     const item = catalog.getItemDetail('axe-of-the-apocalypse')
     const attack = item?.metrics.attack
     expect(attack?.base).toBe(99999)
-    expect(formatMetricValue(attack!.base, 'flat')).toBe('99999')
-    expect(formatMetricValue(attack!.base, 'flat')).not.toContain(',')
+    expect(formatMetricValue(attack!.base, 'flat')).toBe('99,999')
   })
 
   test('item names containing Silver or Copper are not currency copy', () => {

@@ -14,6 +14,7 @@ import {
   formatEffectLine,
   resolvedSectionTitle,
 } from '../../molecules/catalog/internalCodeLabel.ts'
+import { formatUserFacingCopy } from '../../molecules/catalog/presentationCopy.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
@@ -532,7 +533,7 @@ export function CatalogDetail({
     sections.push({
       kind: 'text',
       title: walkthroughTitle,
-      text: walkthrough.text,
+      text: formatUserFacingCopy(walkthrough.text),
     })
     renderedSectionTitles.add(walkthroughTitle)
   }
