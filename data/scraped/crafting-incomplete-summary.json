@@ -8,10 +8,10 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 1455,
-    "incomplete": 193,
+    "complete": 1457,
+    "incomplete": 191,
     "missingMaterialPrice": 165,
-    "missingSellPrice": 6,
+    "missingSellPrice": 2,
     "cannotSell": 43
   },
   "incompleteSample": [
@@ -53,9 +53,9 @@
     {
       "itemId": "shields-apprentice-cooks-frying-pan",
       "name": "Apprentice Cook's Frying Pan",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
+      "sellCopper": 30
     },
     {
       "itemId": "weapons-apprentice-cooks-frying-pan",
@@ -84,13 +84,6 @@
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 30
-    },
-    {
-      "itemId": "abyss_gear-arrow-rain",
-      "name": "Arrow Rain",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 5267,
-      "sellCopper": null
     },
     {
       "itemId": "bamboo-sapling-stalk",
@@ -189,8 +182,15 @@
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 122
+    },
+    {
+      "itemId": "expert-cooks-kitchen-knife",
+      "name": "Expert Cook's Kitchen Knife",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 122
     }
   ],
   "materialMissingCount": 165,
-  "sellMissingCount": 3
+  "sellMissingCount": 1
 }

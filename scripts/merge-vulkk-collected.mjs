@@ -223,7 +223,13 @@ function processSellRow(sourceTag, row) {
   const copper = row.sellText != null ? vulkkPriceTextToCopper(row.sellText) : row.sellCopper
   if (copper == null || copper <= 0) return
 
-  const resolved = resolveUniqueItem(row.name)
+  let resolved = resolveUniqueItem(row.name)
+  if (resolved.status === 'ambiguous' && row.itemId) {
+    const byId = db.prepare('SELECT id, name, cannot_sell FROM items WHERE id = ?').get(row.itemId)
+    if (byId && byId.name.trim().toLowerCase() === String(row.name ?? '').trim().toLowerCase() && resolved.ids.includes(byId.id)) {
+      resolved = { status: 'unique', item: byId }
+    }
+  }
   if (resolved.status === 'ambiguous') {
     skippedAmbiguousNames.push({
       source: sourceTag,

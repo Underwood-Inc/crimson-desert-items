@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-24T17:13:10.054Z",
-  "incompleteCount": 193,
+  "generatedAt": "2026-12-24T17:28:31.438Z",
+  "incompleteCount": 191,
   "scrapedPrices": {
-    "total": 9661,
+    "total": 9665,
     "vendor": 5881,
-    "sell": 3200
+    "sell": 3204
   },
   "items": [
     {
@@ -233,12 +233,11 @@
     {
       "itemId": "shields-apprentice-cooks-frying-pan",
       "name": "Apprentice Cook's Frying Pan",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null,
+      "sellCopper": 30,
       "causes": [
-        "material_cost: missing price on input(s): Novice Cook's Frying Pan Lid, Frying Pan Lid",
-        "sell: no th.gl sell quote merged; item_stats sell alone is not auto-used for craft board"
+        "material_cost: missing price on input(s): Novice Cook's Frying Pan Lid, Frying Pan Lid"
       ],
       "sourcesChecked": [
         {
@@ -248,8 +247,8 @@
         },
         {
           "source": "scraped_prices.sell",
-          "found": false,
-          "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
+          "found": true,
+          "detail": "1 sell quote(s) from th.gl PRICE line"
         },
         {
           "source": "scraped_prices.listed",
@@ -710,39 +709,6 @@
           ]
         }
       ]
-    },
-    {
-      "itemId": "abyss_gear-arrow-rain",
-      "name": "Arrow Rain",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 5267,
-      "sellCopper": null,
-      "causes": [
-        "sell: no th.gl sell quote merged; item_stats sell alone is not auto-used for craft board"
-      ],
-      "sourcesChecked": [
-        {
-          "source": "scraped_prices.vendor",
-          "found": false,
-          "detail": "no th.gl item-page or vendor-stock vendor rows merged for this item"
-        },
-        {
-          "source": "scraped_prices.sell",
-          "found": false,
-          "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
-        },
-        {
-          "source": "scraped_prices.listed",
-          "found": false,
-          "detail": "no th.gl listed price for material-style rows"
-        },
-        {
-          "source": "item_sections.Sold By",
-          "found": false,
-          "detail": "no Sold By section in catalog SQLite"
-        }
-      ],
-      "missingInputs": []
     },
     {
       "itemId": "bamboo-sapling-stalk",
@@ -2890,12 +2856,11 @@
     {
       "itemId": "miscellaneous-five-candle-candelabra",
       "name": "Five-Candle Candelabra",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null,
+      "sellCopper": 33,
       "causes": [
-        "material_cost: missing price on input(s): Apprentice Cook's Jar Lid, Jar Lid",
-        "sell: no th.gl sell quote merged; item_stats sell alone is not auto-used for craft board"
+        "material_cost: missing price on input(s): Apprentice Cook's Jar Lid, Jar Lid"
       ],
       "sourcesChecked": [
         {
@@ -2905,8 +2870,8 @@
         },
         {
           "source": "scraped_prices.sell",
-          "found": false,
-          "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
+          "found": true,
+          "detail": "1 sell quote(s) from th.gl PRICE line"
         },
         {
           "source": "scraped_prices.listed",
@@ -2983,39 +2948,6 @@
           ]
         }
       ]
-    },
-    {
-      "itemId": "armor-fluttering-radiance-plate-boots",
-      "name": "Fluttering Radiance Plate Boots",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 1828,
-      "sellCopper": null,
-      "causes": [
-        "sell: no th.gl sell quote merged; item_stats sell alone is not auto-used for craft board"
-      ],
-      "sourcesChecked": [
-        {
-          "source": "scraped_prices.vendor",
-          "found": false,
-          "detail": "no th.gl item-page or vendor-stock vendor rows merged for this item"
-        },
-        {
-          "source": "scraped_prices.sell",
-          "found": false,
-          "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
-        },
-        {
-          "source": "scraped_prices.listed",
-          "found": false,
-          "detail": "no th.gl listed price for material-style rows"
-        },
-        {
-          "source": "item_sections.Sold By",
-          "found": false,
-          "detail": "no Sold By section in catalog SQLite"
-        }
-      ],
-      "missingInputs": []
     },
     {
       "itemId": "giant-bamboo-stalk",
@@ -11008,8 +10940,8 @@
             },
             {
               "source": "scraped_prices.sell",
-              "found": false,
-              "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
+              "found": true,
+              "detail": "1 sell quote(s) from th.gl PRICE line"
             },
             {
               "source": "scraped_prices.listed",
@@ -11105,8 +11037,8 @@
             },
             {
               "source": "scraped_prices.sell",
-              "found": false,
-              "detail": "no merged th.gl sell row (item may not expose PRICE on th.gl or description match failed)"
+              "found": true,
+              "detail": "1 sell quote(s) from th.gl PRICE line"
             },
             {
               "source": "scraped_prices.listed",

@@ -2,11 +2,11 @@
   "counts": {
     "addedByKind": {
       "vendor": 698,
-      "sell": 855
+      "sell": 859
     },
     "skippedDisagreements": 362,
     "skippedSellDisagreements": 0,
-    "skippedAmbiguousNames": 26,
+    "skippedAmbiguousNames": 22,
     "skippedNonCopperCurrencies": 189,
     "skippedCannotSell": 0,
     "skippedUnmatchedNames": 374,
@@ -4187,46 +4187,6 @@
       ]
     },
     {
-      "source": "craftable-sell",
-      "itemName": "Apprentice Cook's Frying Pan",
-      "copper": 30,
-      "itemUrl": "https://vulkk.com/database/crimson-desert/items/apprentice-cooks-frying-pan/",
-      "matchedIds": [
-        "shields-apprentice-cooks-frying-pan",
-        "weapons-apprentice-cooks-frying-pan"
-      ]
-    },
-    {
-      "source": "craftable-sell",
-      "itemName": "Arrow Rain",
-      "copper": 598,
-      "itemUrl": "https://vulkk.com/database/crimson-desert/items/arrow-rain/",
-      "matchedIds": [
-        "abyss_gear-arrow-rain",
-        "ammunition-arrow-rain"
-      ]
-    },
-    {
-      "source": "craftable-sell",
-      "itemName": "Five-Candle Candelabra",
-      "copper": 33,
-      "itemUrl": "https://vulkk.com/database/crimson-desert/items/five-candle-candelabra/",
-      "matchedIds": [
-        "materials-five-candle-candelabra",
-        "miscellaneous-five-candle-candelabra"
-      ]
-    },
-    {
-      "source": "craftable-sell",
-      "itemName": "Fluttering Radiance Plate Boots",
-      "copper": 334,
-      "itemUrl": "https://vulkk.com/database/crimson-desert/items/fluttering-radiance-plate-boots/",
-      "matchedIds": [
-        "armor-fluttering-radiance-plate-boots",
-        "miscellaneous-fluttering-radiance-plate-boots"
-      ]
-    },
-    {
       "source": "material-sell",
       "itemName": "Apprentice Cook's Frying Pan",
       "copper": 30,
@@ -8239,7 +8199,7 @@
     }
   ],
   "addedVendorCount": 698,
-  "addedSellCount": 855,
+  "addedSellCount": 859,
   "addedVendorSample": [
     {
       "itemId": "gold-bar",
@@ -8405,6 +8365,22 @@
   "addedSellSample": [
     {
       "source": "craftable-sell",
+      "itemId": "shields-apprentice-cooks-frying-pan",
+      "itemName": "Apprentice Cook's Frying Pan",
+      "copper": 30,
+      "sellText": "30",
+      "vendorName": "https://vulkk.com/database/crimson-desert/items/apprentice-cooks-frying-pan/"
+    },
+    {
+      "source": "craftable-sell",
+      "itemId": "abyss_gear-arrow-rain",
+      "itemName": "Arrow Rain",
+      "copper": 598,
+      "sellText": "5.98",
+      "vendorName": "https://vulkk.com/database/crimson-desert/items/arrow-rain/"
+    },
+    {
+      "source": "craftable-sell",
       "itemId": "bloodbane-iii",
       "itemName": "Bloodbane III",
       "copper": 813,
@@ -8546,22 +8522,6 @@
       "copper": 9500,
       "sellText": "95.00",
       "vendorName": "https://vulkk.com/database/crimson-desert/items/brookfield-fountain/"
-    },
-    {
-      "source": "craftable-sell",
-      "itemId": "candle-arrangement",
-      "itemName": "Candle Arrangement",
-      "copper": 1,
-      "sellText": "1",
-      "vendorName": "https://vulkk.com/database/crimson-desert/items/candle-arrangement/"
-    },
-    {
-      "source": "craftable-sell",
-      "itemId": "captains-bed-of-dignity",
-      "itemName": "Captain's Bed of Dignity",
-      "copper": 19000,
-      "sellText": "190.00",
-      "vendorName": "https://vulkk.com/database/crimson-desert/items/captains-bed-of-dignity/"
     }
   ]
 }
