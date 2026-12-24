@@ -1,4 +1,6 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import type {
   AlternativeCostLine,
   CraftProfitRow,
@@ -303,25 +305,6 @@ function MaterialRow({
   )
 }
 
-function formatAlternativeGroup(group: AlternativeCostLine): string {
-  const names = group.options.map((option) => option.name)
-  const list = names.join(', ')
-  const qty = group.quantityText
-  const unpriced = group.options
-    .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
-    .map((option) => option.name)
-  const priced = group.options
-    .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
-    .map((option) => option.name)
-  if (unpriced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; each has a vendor or craft price.`
-  }
-  if (priced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; none have a vendor or craft price, so material cost is unknown.`
-  }
-  return `Any ${qty} of ${list} satisfy this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
-}
-
 function GroupBlock({
   group,
   depth,
@@ -333,9 +316,38 @@ function GroupBlock({
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <p className="craft-note">{formatAlternativeGroup(group)}</p>
+      <p className="craft-group-lead">
+        Any <strong>{group.quantityText}</strong> of:
+      </p>
+      <ul className="craft-alt-list">
+        {group.options.map((option) => {
+          const priced = option.copperVendorUnit != null || option.unitCost != null
+          return (
+            <li key={option.name}>
+              <span className="craft-alt-name">{option.name}</span>
+              {priced ? (
+                <span className="craft-alt-price">
+                  {option.copperVendorUnit != null ? (
+                    <>
+                      <span className="craft-fact-label">Vendor</span>{' '}
+                      <Price assetBaseUrl={assetBaseUrl} copper={option.copperVendorUnit} />
+                    </>
+                  ) : option.unitCost != null ? (
+                    <>
+                      <span className="craft-fact-label">Craft</span>{' '}
+                      <Price assetBaseUrl={assetBaseUrl} copper={option.unitCost} />
+                    </>
+                  ) : null}
+                </span>
+              ) : (
+                <span className="craft-alt-missing">No vendor or craft price</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
       {group.lineCost != null ? (
-        <p className="craft-line-cost">
+        <p className="craft-line-cost craft-group-total">
           <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
           <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
         </p>
@@ -403,12 +415,52 @@ export function CraftingHelper({
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
+  const stackedLayout = useMediaQuery('(max-width: 1100px)')
+  const [mobilePane, setMobilePane] = useState<'list' | 'detail'>('list')
+
+  useEffect(() => {
+    if (!stackedLayout) setMobilePane('list')
+  }, [stackedLayout])
+
+  const handleSelect = (itemId: string) => {
+    onSelect(itemId)
+    if (stackedLayout) setMobilePane('detail')
+  }
+
+  const layoutClass = stackedLayout
+    ? mobilePane === 'list'
+      ? 'craft-layout is-pane-list'
+      : 'craft-layout is-pane-detail'
+    : 'craft-layout'
 
   return (
     <section className="craft-helper">
       <div className="craft-helper-head">
         <div className="craft-helper-top">
-          <h2>Crafting helper</h2>
+          <h2 className="craft-helper-title">Crafting helper</h2>
+          {stackedLayout ? (
+            <div className="craft-pane-tabs" role="tablist" aria-label="Crafting helper view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'list'}
+                className={mobilePane === 'list' ? 'is-active' : undefined}
+                onClick={() => setMobilePane('list')}
+              >
+                {CATALOG_COPY.craftingPaneRecipes}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'detail'}
+                className={mobilePane === 'detail' ? 'is-active' : undefined}
+                onClick={() => setMobilePane('detail')}
+                disabled={!selected}
+              >
+                {CATALOG_COPY.craftingPaneDetails}
+              </button>
+            </div>
+          ) : null}
           <div className="craft-controls">
             <button type="button" className={filter === 'all' ? 'is-active' : undefined} onClick={() => onFilter('all')}>
               All craftable
@@ -426,9 +478,6 @@ export function CraftingHelper({
               onClick={() => onFilter('incomplete')}
             >
               Incomplete
-            </button>
-            <button type="button" onClick={onSortProfit}>
-              Profit {sortDirection === 'desc' ? 'high to low' : 'low to high'}
             </button>
           </div>
         </div>
@@ -494,7 +543,7 @@ export function CraftingHelper({
           </dl>
         </details>
       </div>
-      <div className="craft-layout">
+      <div className={layoutClass}>
         <div className="craft-list" role="list">
           <div className="craft-list-head">
             <span>Item</span>
@@ -514,7 +563,7 @@ export function CraftingHelper({
               role="listitem"
               key={row.itemId}
               className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
-              onClick={() => onSelect(row.itemId)}
+              onClick={() => handleSelect(row.itemId)}
             >
               <span className="craft-row-item">
                 <CraftIcon src={itemImageUrl(row.icon)} lazy />

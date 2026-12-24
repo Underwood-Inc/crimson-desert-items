@@ -30,6 +30,12 @@ export const CATALOG_COPY = {
   pinLimit: 'Three items are already pinned. Unpin one before pinning another.',
   moreFilters: 'More filters',
   searchAndFilters: 'Search & filters',
+  craftingSearchPanel: 'Search recipes',
+  craftingSearchPlaceholder: 'Search craftable recipes…',
+  craftingSearchMatches: (count: number, query: string) =>
+    `${formatIntegerForDisplay(count)} recipe${count === 1 ? '' : 's'} match “${query}”`,
+  craftingPaneRecipes: 'Recipe list',
+  craftingPaneDetails: 'Recipe details',
   closeSidePanel: 'Close',
   searchLabel: 'Search',
   searchPlaceholder: 'Search items...',
