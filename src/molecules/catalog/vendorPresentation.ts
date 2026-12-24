@@ -627,6 +627,11 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 2
       continue
     }
+    if (isOwnerShorthandToken(token.trim())) {
+      vendors.push({ seller: token.trim(), shop: '' })
+      index += 1
+      continue
+    }
     if (looksLikeSellerToken(token)) {
       vendors.push({ seller: token, shop: '' })
       index += 1

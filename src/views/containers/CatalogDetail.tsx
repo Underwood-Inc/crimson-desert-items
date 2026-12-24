@@ -519,13 +519,21 @@ export function CatalogDetail({
     })
   }
 
+  const renderedSectionTitles = new Set(
+    sections.map((entry) => entry.title?.trim()).filter((title): title is string => Boolean(title)),
+  )
   for (const walkthrough of item.walkthroughs) {
     if (!walkthrough.text.trim()) continue
+    const walkthroughTitle = (walkthrough.sectionType || CATALOG_COPY.walkthrough).trim()
+    if (sectionTitleSet.has(walkthroughTitle) || renderedSectionTitles.has(walkthroughTitle)) {
+      continue
+    }
     sections.push({
       kind: 'text',
-      title: walkthrough.sectionType || CATALOG_COPY.walkthrough,
+      title: walkthroughTitle,
       text: walkthrough.text,
     })
+    renderedSectionTitles.add(walkthroughTitle)
   }
 
   if (item.mapPoints.length > 0) {

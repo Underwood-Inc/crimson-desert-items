@@ -72,7 +72,7 @@ function shownText(presented: {
     } else if (entry.kind === 'vendor') {
       parts.push(entry.seller, entry.shop, entry.requirement ?? '')
       for (const price of entry.prices ?? []) {
-        parts.push(price.label, String(price.copper))
+        parts.push(price.label, priceDisplayFromCopper(price.copper).amountText, String(price.copper))
       }
     }
   }
@@ -87,7 +87,17 @@ function normalizeVisibleDash(text: string): string {
   return text.replace(/\u2013|\u2014/g, '-').replace(/\s+/g, ' ').trim()
 }
 
-function tokenVisible(text: string, shown: string, sectionTitle: string): boolean {
+function tokenVisible(
+  text: string,
+  shown: string,
+  sectionTitle: string,
+  presented?: {
+    entries: Array<
+      | { kind: 'vendor'; seller: string; shop: string; prices?: Array<{ label: string; copper: number }> }
+      | { kind: string }
+    >
+  },
+): boolean {
   if (!text || text === ',') return true
   if (shown.includes(text)) return true
   if (normalizeVisibleDash(shown).includes(normalizeVisibleDash(text))) return true
@@ -108,6 +118,31 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
     return true
   }
   if (sectionTitle === 'Sold By' || sectionTitle === 'Vendors' || sectionTitle === 'Recoverable Items') {
+    const vendorEntries = presented?.entries.filter(
+      (entry): entry is Extract<(typeof presented.entries)[number], { kind: 'vendor' }> =>
+        entry.kind === 'vendor',
+    )
+    if (vendorEntries && vendorEntries.length > 0) {
+      if (
+        vendorEntries.some(
+          (row) =>
+            row.seller.trim() === text ||
+            row.shop.trim() === text ||
+            row.seller.includes(text) ||
+            row.shop.includes(text),
+        )
+      ) {
+        return true
+      }
+      if (
+        vendorEntries.some((row) => {
+          const expandedShop = expandShopLabel(text, row.seller)
+          return expandedShop !== text && row.shop.includes(expandedShop)
+        })
+      ) {
+        return true
+      }
+    }
     const expanded = expandShopLabel(text)
     if (expanded !== text && shown.includes(expanded)) return true
     if (expanded !== text && shown.toLowerCase().includes(expanded.toLowerCase())) return true
@@ -151,7 +186,7 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
     if (isBarePrice(text) || /^\d+$/.test(text)) {
       const copper = bareStoredPriceToCopper(text) ?? Number(text)
       if (!Number.isNaN(copper) && shown.includes(String(copper))) return true
-      if (!Number.isNaN(copper) && sectionTitle === 'How to Obtain') {
+      if (!Number.isNaN(copper)) {
         const display = priceDisplayFromCopper(copper)
         if (shown.includes(display.amountText)) return true
       }
@@ -947,19 +982,7 @@ describe('section view', () => {
           if (title === 'Sold By' || title === 'Vendors') {
             if (
               /BlackMarket$/i.test(text) ||
-              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Housing|Greymane|Vellua)\s+General$/i.test(text) ||
-              (/Owner$/i.test(text) &&
-                presented.entries.some(
-                  (row) =>
-                    row.kind === 'vendor' &&
-                    (row.seller.includes(text) || row.shop.includes(text) || /Buy from vendor/.test(shown)),
-                )) ||
-              (/^(?:Timberton Ranch|Kwe \d+) Owner$/i.test(text) &&
-                presented.entries.some((row) => row.kind === 'vendor')) ||
-              (isRegionShortGeneralToken(text) &&
-                presented.entries.some((row) => row.kind === 'vendor')) ||
               (/(?:Smuggler|BlackMarket)$/i.test(text) && !/\bat\b/i.test(text)) ||
-              isOwnerShorthandToken(text) ||
               (isBarePrice(text) &&
                 presented.entries.some((row) => row.kind === 'vendor' && row.prices?.length)) ||
               /^Show all \d+ vendors$/i.test(text)
@@ -967,7 +990,7 @@ describe('section view', () => {
               continue
             }
           }
-          if (!tokenVisible(text, shown, entry.title.trim())) {
+          if (!tokenVisible(text, shown, entry.title.trim(), presented)) {
             missing.push(`${item.id} / ${entry.title}: ${text}`)
           }
         }
@@ -985,7 +1008,12 @@ describe('section view', () => {
         for (const token of item.vendorLines) {
           const text = typeof token === 'number' ? String(token) : token.trim()
           const parts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : [text]
-          if (text && !parts.every((part) => tokenVisible(part, vendorShown, 'Vendors'))) {
+          if (
+            text &&
+            !parts.every((part) =>
+              tokenVisible(part, vendorShown, 'Vendors', presentTokenList(item.vendorLines, 'Vendors', priceContext)),
+            )
+          ) {
             missing.push(`${item.id} / Vendors: ${token}`)
           }
         }

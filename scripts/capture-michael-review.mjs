@@ -17,28 +17,26 @@ const ITEMS = [
   {
     query: 'crossroads-necklace',
     title: 'Crossroads Necklace',
-    file: 'crossroads-details-metrics-obtain.png',
+    file: 'crossroads-tooltip-bottom.png',
     scrollTooltip: (scroll) => {
-      for (const title of ['Details', 'Metrics', 'How to Obtain']) {
-        const heading = [...scroll.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
-        if (heading) {
-          heading.scrollIntoView({ block: 'start' })
-          return
-        }
-      }
+      scroll.scrollTop = scroll.scrollHeight
     },
   },
   {
     query: 'awakened-spirit',
     title: 'Awakened Spirit',
-    file: 'awakened-spirit-how-to-obtain.png',
-    scrollSection: 'How to Obtain',
+    file: 'awakened-spirit-tooltip-bottom.png',
+    scrollTooltip: (scroll) => {
+      scroll.scrollTop = scroll.scrollHeight
+    },
   },
   {
     query: 'architects-leather-gloves',
     title: "Architect's Leather Gloves",
-    file: 'architects-leather-gloves-how-to-obtain.png',
-    scrollSection: 'How to Obtain',
+    file: 'architects-leather-gloves-tooltip-bottom.png',
+    scrollTooltip: (scroll) => {
+      scroll.scrollTop = scroll.scrollHeight
+    },
   },
   {
     query: 'acria-sword',

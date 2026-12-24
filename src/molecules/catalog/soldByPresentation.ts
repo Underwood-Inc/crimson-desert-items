@@ -1210,6 +1210,22 @@ export function collectSoldByRows(
           )
         }
       }
+      if (!stored.priceText && (seller || shop)) {
+        const listingKey = normalizeVendorShop(canonicalShop)
+        const existingListing = [...byShop.values()].find(
+          (row) =>
+            row.seller.trim().toLowerCase() === seller.toLowerCase() &&
+            normalizeVendorShop(row.shop) === listingKey,
+        )
+        if (!existingListing) {
+          byShop.set(`${listingKey}|${seller.toLowerCase()}|listing`, {
+            seller,
+            shop: canonicalShop,
+            prices: [],
+            requirement: stored.requirement,
+          })
+        }
+      }
       continue
     }
     if (!seller && !stored.priceText) continue
@@ -1387,7 +1403,11 @@ export function collectSoldByRows(
     }
   }
 
-  vendors = vendors.filter((row) => !isShortGeneralShop(row.shop))
+  vendors = vendors.filter((row) => {
+    if (!isShortGeneralShop(row.shop)) return true
+    if (row.seller.trim() && row.shop.trim()) return true
+    return false
+  })
   const learnGate =
     catalogLinePool.find((line) => /^Only at .+Until you (?:learn|know)\b/i.test(line.trim()))?.trim() ??
     fullPaired
@@ -1511,7 +1531,8 @@ export function collectSoldByRows(
     .filter((row) => {
       if (row.prices.length > 0) return true
       if (row.requirement?.trim()) return true
-      if (vendorQuotes.length > 0) return false
+      if (row.seller.trim().length > 0 && row.shop.trim().length > 0) return true
+      if (vendorQuotes.length > 0) return row.seller.trim().length > 0 && /Owner$/i.test(row.seller)
       return row.seller.trim().length > 0 || row.shop.trim().length > 0
     })
   for (const stored of pairedStored) {
@@ -1718,8 +1739,9 @@ export function collectSoldByRows(
   }
   const displayProse = splitProse.filter((line) => {
     const trimmed = line.trim()
-    if (/^Every seller stocks it:$/i.test(trimmed) && showAllCount < 20 && separated.length < 40) {
-      return false
+    if (/^Every seller stocks it:$/i.test(trimmed)) {
+      if (separated.some((token) => String(token).trim() === 'Every seller stocks it:')) return true
+      if (showAllCount < 20 && separated.length < 40) return false
     }
     if (bareStoredPriceToCopper(trimmed) != null) return false
     if (learnGate && (trimmed === learnGate || trimmed === learnGate.split(' · ')[0]?.trim()))
