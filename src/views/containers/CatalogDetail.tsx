@@ -51,6 +51,7 @@ interface CatalogDetailProps {
   refinementLevel?: number
   onRefinementLevelChange?: (level: number) => void
   materialIcon?: (name: string) => string | null
+  materialItemId?: (name: string) => string | null
   assetBaseUrl: string
   scrapedVendorQuotes?: ScrapedPriceQuote[]
   sellerReadableShops?: ReadonlyMap<string, string>
@@ -66,6 +67,7 @@ export function CatalogDetail({
   refinementLevel,
   onRefinementLevelChange,
   materialIcon,
+  materialItemId,
   assetBaseUrl,
   scrapedVendorQuotes = [],
   sellerReadableShops,
@@ -405,6 +407,7 @@ export function CatalogDetail({
             reachedFromLabel={CATALOG_COPY.reachedFrom}
             altMarkerLabel={CATALOG_COPY.duplicateGearPath}
             artifactMarkerLabel={CATALOG_COPY.abyssArtifactFirst}
+            materialItemId={materialItemId}
             onLevelChange={setLevel}
           />
         ),

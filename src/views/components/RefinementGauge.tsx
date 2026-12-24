@@ -1,5 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
+import type { RefinementChip } from '../../molecules/catalog/refinementTypes.ts'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
+import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { IconImage } from './IconImage.tsx'
 import { Price } from './Price.tsx'
 
@@ -25,7 +27,40 @@ export interface RefinementGaugeProps {
   altMarkerLabel: string
   artifactMarkerLabel: string
   onLevelChange?: (level: number) => void
+  materialItemId?: (name: string) => string | null
   assetBaseUrl: string
+}
+
+function RefinementMaterialChip({
+  chip,
+  materialItemId,
+}: {
+  chip: RefinementChip
+  materialItemId?: (name: string) => string | null
+}) {
+  const body = (
+    <>
+      {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
+      <b>{chip.quantity}</b> {chip.name}
+    </>
+  )
+  if (!materialItemId) {
+    return (
+      <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
+        {body}
+      </span>
+    )
+  }
+  return (
+    <MaterialTooltipTrigger
+      key={`${chip.quantity}-${chip.name}`}
+      name={chip.name}
+      materialItemId={materialItemId}
+      className="refine-chip"
+    >
+      {body}
+    </MaterialTooltipTrigger>
+  )
 }
 
 function curveLayout(values: Array<number | null>, width: number, height: number) {
@@ -68,6 +103,7 @@ export function RefinementGauge({
   reachedFromLabel,
   altMarkerLabel,
   artifactMarkerLabel,
+  materialItemId,
   onLevelChange,
   assetBaseUrl,
 }: RefinementGaugeProps) {
@@ -250,10 +286,7 @@ export function RefinementGauge({
             <div className="refine-label">{materialsLabel}</div>
             <div className="refine-chips">
               {(readout.materialSets[0]?.chips ?? readout.materials).map((chip) => (
-                <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                  {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
-                  <b>{chip.quantity}</b> {chip.name}
-                </span>
+                <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
               ))}
             </div>
             {readout.materialSets.length > 1
@@ -261,10 +294,7 @@ export function RefinementGauge({
                   <div key={entry.stored.join('|') || entry.chips.map((chip) => chip.name).join('|')}>
                     <div className="refine-chips">
                       {entry.chips.map((chip) => (
-                        <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                          {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
-                          <b>{chip.quantity}</b> {chip.name}
-                        </span>
+                        <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
                       ))}
                     </div>
                     {entry.stored.map((text) => (
@@ -290,10 +320,7 @@ export function RefinementGauge({
             <div className="refine-chips is-alt">
               {alternative.label ? <span className="refine-alt-label">{alternative.label}</span> : null}
               {alternative.chips.map((chip) => (
-                <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                  {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
-                  <b>{chip.quantity}</b> {chip.name}
-                </span>
+                <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
               ))}
               {alternative.stored.map((text) => (
                 <span className="refine-stat is-stored" key={text}>

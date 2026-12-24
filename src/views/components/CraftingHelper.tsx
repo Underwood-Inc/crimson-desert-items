@@ -17,6 +17,7 @@ import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePres
 import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
+import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
 export interface CraftingHelperProps {
@@ -31,6 +32,7 @@ export interface CraftingHelperProps {
   onSelect: (itemId: string) => void
   itemImageUrl: (icon: string | null) => string | null
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }
 
@@ -252,11 +254,13 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
 function MaterialRow({
   line,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   line: MaterialCostLine
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -267,7 +271,9 @@ function MaterialRow({
       <div className="craft-material-main">
         <CraftIcon src={materialImageUrl(line.name)} />
         <span className="craft-qty">{line.quantityText}</span>
-        <span className="craft-name">{line.name}</span>
+        <MaterialTooltipTrigger name={line.name} materialItemId={materialItemId} className="craft-name">
+          {line.name}
+        </MaterialTooltipTrigger>
         <span className="craft-line-cost">
           {line.lineCost == null ? (
             <span className="craft-fact-label">{costBasisLabel}</span>
@@ -295,6 +301,7 @@ function MaterialRow({
           <RecipeCost
             detail={line.nested}
             materialImageUrl={materialImageUrl}
+            materialItemId={materialItemId}
             depth={depth + 1}
             assetBaseUrl={assetBaseUrl}
           />
@@ -304,9 +311,13 @@ function MaterialRow({
   )
 }
 
-function formatAlternativeGroup(group: AlternativeCostLine): string {
-  const names = group.options.map((option) => option.name)
-  const list = names.join(', ')
+function AlternativeGroupNote({
+  group,
+  materialItemId,
+}: {
+  group: AlternativeCostLine
+  materialItemId: (name: string) => string | null
+}) {
   const qty = group.quantityText
   const unpriced = group.options
     .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
@@ -314,27 +325,73 @@ function formatAlternativeGroup(group: AlternativeCostLine): string {
   const priced = group.options
     .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
     .map((option) => option.name)
+
+  const nameLinks = group.options.map((option, index) => (
+    <span key={option.name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={option.name} materialItemId={materialItemId} className="craft-name">
+        {option.name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+
   if (unpriced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; each has a vendor or craft price.`
+    return (
+      <>
+        Any {qty} of {nameLinks} satisfy this requirement; each has a vendor or craft price.
+      </>
+    )
   }
   if (priced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; none have a vendor or craft price, so material cost is unknown.`
+    return (
+      <>
+        Any {qty} of {nameLinks} satisfy this requirement; none have a vendor or craft price, so material cost is
+        unknown.
+      </>
+    )
   }
-  return `Any ${qty} of ${list} satisfy this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
+
+  const pricedLinks = priced.map((name, index) => (
+    <span key={name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
+        {name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+  const unpricedLinks = unpriced.map((name, index) => (
+    <span key={name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
+        {name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+
+  return (
+    <>
+      Any {qty} of {nameLinks} satisfy this requirement. Priced: {pricedLinks}. No vendor or craft price:{' '}
+      {unpricedLinks}.
+    </>
+  )
 }
 
 function GroupBlock({
   group,
   depth,
+  materialItemId,
   assetBaseUrl,
 }: {
   group: AlternativeCostLine
   depth: number
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <p className="craft-note">{formatAlternativeGroup(group)}</p>
+      <p className="craft-note">
+        <AlternativeGroupNote group={group} materialItemId={materialItemId} />
+      </p>
       {group.lineCost != null ? (
         <p className="craft-line-cost">
           <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
@@ -348,11 +405,13 @@ function GroupBlock({
 function RecipeCost({
   detail,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   detail: NonNullable<CraftProfitRow['detail']>
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -363,6 +422,7 @@ function RecipeCost({
           key={`${line.name}-${line.quantityText}`}
           line={line}
           materialImageUrl={materialImageUrl}
+          materialItemId={materialItemId}
           depth={depth}
           assetBaseUrl={assetBaseUrl}
         />
@@ -372,6 +432,7 @@ function RecipeCost({
           key={`${group.groupName}-${group.quantityText}`}
           group={group}
           depth={depth}
+          materialItemId={materialItemId}
           assetBaseUrl={assetBaseUrl}
         />
       ))}
@@ -401,6 +462,7 @@ export function CraftingHelper({
   onSelect,
   itemImageUrl,
   materialImageUrl,
+  materialItemId,
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
@@ -661,6 +723,7 @@ export function CraftingHelper({
                     <RecipeCost
                       detail={selected.recipeDetails[index]!}
                       materialImageUrl={materialImageUrl}
+                      materialItemId={materialItemId}
                       depth={0}
                       assetBaseUrl={assetBaseUrl}
                     />

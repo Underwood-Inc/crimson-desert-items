@@ -130,6 +130,74 @@ export function placeBesideAnchor(
   })
 }
 
+function overlapArea(
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  obstacle: RectLike,
+): number {
+  const overlapWidth = Math.min(left + width, obstacle.right) - Math.max(left, obstacle.left)
+  const overlapHeight = Math.min(top + height, obstacle.bottom) - Math.max(top, obstacle.top)
+  return Math.max(0, overlapWidth) * Math.max(0, overlapHeight)
+}
+
+function totalOverlapArea(
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  obstacles: RectLike[],
+): number {
+  return obstacles.reduce((sum, obstacle) => sum + overlapArea(left, top, width, height, obstacle), 0)
+}
+
+/** Prefer placements that stay on screen and avoid overlapping pinned or parent tooltips. */
+export function placeBesideAnchorAvoiding(
+  anchor: RectLike,
+  width: number,
+  height: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  obstacles: RectLike[],
+  pad = 8,
+): { left: number; top: number } {
+  const offset = 12
+  const candidates = [
+    { left: anchor.right + offset, top: anchor.top },
+    { left: anchor.left - width - offset, top: anchor.top },
+    { left: anchor.left + anchor.width / 2 - width / 2, top: anchor.bottom + offset },
+    { left: anchor.left + anchor.width / 2 - width / 2, top: anchor.top - height - offset },
+    { left: pad, top: pad },
+    { left: viewportWidth - width - pad, top: pad },
+    { left: pad, top: viewportHeight - height - pad },
+    { left: viewportWidth - width - pad, top: viewportHeight - height - pad },
+  ]
+
+  let best = clampPlacement(candidates[0]!.left, candidates[0]!.top, width, height, viewportWidth, viewportHeight, pad)
+  let bestScore = Number.POSITIVE_INFINITY
+
+  for (const candidate of candidates) {
+    const placed = clampPlacement(
+      candidate.left,
+      candidate.top,
+      width,
+      height,
+      viewportWidth,
+      viewportHeight,
+      pad,
+    )
+    const score = totalOverlapArea(placed.left, placed.top, width, height, obstacles)
+    if (score < bestScore) {
+      bestScore = score
+      best = placed
+    }
+    if (score === 0) return placed
+  }
+
+  return best
+}
+
 /** Prefer showing the tip above the anchor so it does not cover inline prices beside a coin. */
 export function placeAboveAnchor(
   anchor: RectLike,

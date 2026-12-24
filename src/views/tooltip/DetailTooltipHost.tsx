@@ -12,7 +12,13 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { FloatingPanel } from '../components/FloatingPanel.tsx'
-import { placeBesideAnchor, placeFollowCursor } from '../../molecules/tooltip/placeTooltip.ts'
+import {
+  placeBesideAnchor,
+  placeBesideAnchorAvoiding,
+  placeFollowCursor,
+  type RectLike,
+} from '../../molecules/tooltip/placeTooltip.ts'
+import { isNestedRichTooltipId } from '../../atoms/tooltipTarget.ts'
 
 interface HoverTarget<T> {
   id: string
@@ -42,8 +48,12 @@ interface DetailTooltipContextValue {
 
 const DetailTooltipContext = createContext<DetailTooltipContextValue | null>(null)
 
+export function useOptionalDetailTooltip(): DetailTooltipContextValue | null {
+  return useContext(DetailTooltipContext)
+}
+
 export function useDetailTooltip(): DetailTooltipContextValue {
-  const value = useContext(DetailTooltipContext)
+  const value = useOptionalDetailTooltip()
   if (!value) {
     throw new Error('useDetailTooltip must be used within DetailTooltipHost')
   }
@@ -64,6 +74,8 @@ interface DetailTooltipHostProps<T> {
   pinLimitText?: string
   /** When true, clears pinned tooltips and compare mode (e.g. crafting helper open). */
   dismissPinnedWhen?: boolean
+  /** When false, hide compare on pinned panels and exclude from compare mode. */
+  canCompareDetail?: (detail: T) => boolean
   children: ReactNode
 }
 
@@ -133,6 +145,7 @@ export function DetailTooltipHost<T>({
   maxPins,
   pinLimitText,
   dismissPinnedWhen = false,
+  canCompareDetail = () => true,
   children,
 }: DetailTooltipHostProps<T>) {
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)
@@ -341,7 +354,8 @@ export function DetailTooltipHost<T>({
         }
         deferredHover.current = null
         hoveringTrigger.current = true
-        followCursor.current = !altHeld.current
+        const nestedRich = isNestedRichTooltipId(id)
+        followCursor.current = !altHeld.current && !nestedRich
         if (hoverIdRef.current && hoverIdRef.current !== id) {
           clearHide()
           clearSwitch()
@@ -351,7 +365,7 @@ export function DetailTooltipHost<T>({
           }, 120)
           return
         }
-        openHover(id, element, !altHeld.current)
+        openHover(id, element, !altHeld.current && !isNestedRichTooltipId(id))
       },
       hideFromPointer: () => {
         hoveringTrigger.current = false
@@ -592,25 +606,41 @@ export function DetailTooltipHost<T>({
     const available = Math.max(spaceBelow, spaceAbove, 240)
     hoverRef.current.style.maxHeight = `${Math.min(available, window.innerHeight - 16)}px`
     const tip = hoverRef.current.getBoundingClientRect()
-    const placed = followCursor.current && !altHeld.current
-      ? placeFollowCursor({
-          cursorX: pointer.current.x,
-          cursorY: pointer.current.y,
-          width: tip.width,
-          height: tip.height,
-          viewportWidth: window.innerWidth,
-          viewportHeight: window.innerHeight,
-          avoid: hover.anchor,
-        })
-      : placeBesideAnchor(
-          hover.anchor,
-          tip.width,
-          tip.height,
-          window.innerWidth,
-          window.innerHeight,
-        )
+    const obstacles: RectLike[] = []
+    for (const panel of document.querySelectorAll('.tooltip-layer.is-pinned')) {
+      obstacles.push(panel.getBoundingClientRect())
+    }
+    const nestedRich = isNestedRichTooltipId(hover.id)
+    const avoidPinned = nestedRich || obstacles.length > 0
+    const placed =
+      followCursor.current && !altHeld.current && !nestedRich
+        ? placeFollowCursor({
+            cursorX: pointer.current.x,
+            cursorY: pointer.current.y,
+            width: tip.width,
+            height: tip.height,
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            avoid: hover.anchor,
+          })
+        : avoidPinned
+          ? placeBesideAnchorAvoiding(
+              hover.anchor,
+              tip.width,
+              tip.height,
+              window.innerWidth,
+              window.innerHeight,
+              obstacles,
+            )
+          : placeBesideAnchor(
+              hover.anchor,
+              tip.width,
+              tip.height,
+              window.innerWidth,
+              window.innerHeight,
+            )
     setHoverCoords({ top: placed.top, left: placed.left, ready: true })
-  }, [hover])
+  }, [hover, pinned.length])
 
   const startDrag = (key: string, event: ReactPointerEvent<HTMLDivElement>) => {
     const panel = event.currentTarget.parentElement
@@ -648,7 +678,9 @@ export function DetailTooltipHost<T>({
         </div>
       ) : null}
       {pinned.map((entry, index) => {
-        const canCompare = Boolean(renderCompare) && pinned.length > 0
+        const compareCandidates = pinned.filter((row) => row.detail != null && canCompareDetail(row.detail))
+        const canCompare = Boolean(renderCompare) && compareCandidates.length > 0
+        const showCompareOnPanel = canCompare && entry.detail != null && canCompareDetail(entry.detail)
         return createPortal(
           <FloatingPanel
             key={entry.key}
@@ -660,7 +692,7 @@ export function DetailTooltipHost<T>({
             pinLabel={pinLabel}
             unpinLabel={unpinLabel}
             dragLabel={dragLabel}
-            showCompare={canCompare}
+            showCompare={showCompareOnPanel}
             compareActive={compareOpen}
             compareLabel={compareLabel}
             exitCompareLabel={exitCompareLabel}
@@ -683,7 +715,7 @@ export function DetailTooltipHost<T>({
             renderCompare(
               pinned
                 .map((entry) => entry.detail)
-                .filter((detail): detail is T => detail != null),
+                .filter((detail): detail is T => detail != null && canCompareDetail(detail)),
               () => setCompareOpen(false),
             ),
             document.body,
@@ -702,7 +734,7 @@ export function DetailTooltipHost<T>({
               dragLabel={dragLabel}
               compareLabel={compareLabel}
               exitCompareLabel={exitCompareLabel}
-              zIndex={100002}
+              zIndex={100050 + pinned.length}
               onPointerEnter={() => {
                 hoveringTooltip.current = true
                 hoveringTrigger.current = false
