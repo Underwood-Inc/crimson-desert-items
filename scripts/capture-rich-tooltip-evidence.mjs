@@ -48,6 +48,17 @@ async function snapTooltipOnly(filename, hover) {
   await page.waitForTimeout(300)
 }
 
+async function snapViewport(filename, hover) {
+  await hover()
+  await page.waitForTimeout(700)
+  const tip = await topTooltip()
+  await tip.waitFor({ state: 'visible', timeout: 30000 })
+  await page.waitForTimeout(400)
+  const path = `${outDir}/${filename}`
+  await page.screenshot({ path, fullPage: false })
+  console.log('wrote', path)
+}
+
 async function openCrafting(itemSearch) {
   await openCatalog()
   await clearSearch()
@@ -103,8 +114,15 @@ await page.waitForTimeout(500)
 const pinned = page.locator('.tooltip-layer.is-pinned').first()
 const chip = pinned.locator('.refine-chip').filter({ hasText: 'Rough Bamboo Stalk' }).first()
 await chip.waitFor({ timeout: 60000 })
-await snapTooltipOnly('rich-tooltip-material-nested-over-pinned.png', async () => {
+await snapViewport('rich-tooltip-material-nested-over-pinned.png', async () => {
   await chip.hover({ force: true })
+})
+
+await openCrafting('filling knife')
+const lentils = page.locator('.craft-note .craft-name').filter({ hasText: 'Lentils' }).first()
+await lentils.waitFor({ timeout: 60000 })
+await snapViewport('rich-tooltip-crafting-alternative-group-hover.png', async () => {
+  await lentils.hover({ force: true })
 })
 
 await browser.close()

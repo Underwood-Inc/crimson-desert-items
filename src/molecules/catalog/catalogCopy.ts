@@ -115,9 +115,6 @@ export const CATALOG_COPY = {
   silverCoin: 'Silver coin',
   currencyConversion: 'Currency conversion',
   currencyConversionRule: '100 copper = 1 silver',
-  storedCurrencyData: 'Stored silver currency data',
-  silverCurrencySearchDisclosure:
-    'No stored silver currency item was found. Searched SQLite items for id silver and exact name Silver; items named Silver Coin; miscellaneous items whose descriptions mention “silver coin” (only pouch items and similar containers, not a silver coin denomination record); acquisitions and restored sections for a silver currency row; and data/scraped/thgl-prices.jsonl for a Silver Coin or silver currency item entry (found Silver Ore and silver pouches only). Silver pouches and silver ore were not used because their stored text describes containers or ore, not the silver coin currency itself.',
   metrics: 'Metrics',
   base: 'Base',
   max: 'Max',
