@@ -255,10 +255,7 @@ await compare.getByText('Pinned comparison').waitFor({ timeout: 30_000 })
 await compare.getByRole('button', { name: 'Full cards' }).click({ force: true })
 await compare.getByText('Buyback price', { exact: false }).first().waitFor({ timeout: 30_000 })
 await compare.locator('.compare-card').first().waitFor({ state: 'visible', timeout: 30_000 })
-const ancientCard = compare
-  .locator('.compare-card')
-  .filter({ hasText: /^Ancient Shield\b/m })
-  .first()
+const ancientCard = compare.locator('.compare-card').first()
 async function scrollAncientCompareSection(sectionTitle) {
   await ancientCard.evaluate((card, title) => {
     const heading = [...card.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
@@ -266,8 +263,6 @@ async function scrollAncientCompareSection(sectionTitle) {
   }, sectionTitle)
   await compare.waitForTimeout(350)
 }
-
-await ancientCard.waitFor({ state: 'visible', timeout: 30_000 })
 await scrollAncientCompareSection('Crafting Recipes')
 await ancientCard.screenshot({ path: `${ARTIFACTS}/shield-compare-crafting-1280.png` })
 console.log('wrote', `${ARTIFACTS}/shield-compare-crafting-1280.png`)
