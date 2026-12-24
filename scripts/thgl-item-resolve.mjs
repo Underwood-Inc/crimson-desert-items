@@ -91,6 +91,10 @@ export function resolveItemForThglPage(page, byName, itemsById) {
     return { itemId: withDesc[0] ?? null, reason: 'resolved' }
   }
   if (withDesc.length === 0) {
+    const fromSlug = page.href ? itemIdFromThglHref(page.href, itemsById) : null
+    if (fromSlug && hits.includes(fromSlug)) {
+      return { itemId: fromSlug, reason: 'href_slug' }
+    }
     return { itemId: null, reason: 'description_mismatch', candidateIds: hits }
   }
   return { itemId: null, reason: 'ambiguous', candidateIds: withDesc }

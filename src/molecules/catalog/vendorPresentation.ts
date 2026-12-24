@@ -36,9 +36,19 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Dem Costume': 'Demeniss Equipment Shop',
   'Cal Costume': 'Calphade Equipment Shop',
   'Var Costume': 'Varnia Equipment Shop',
-  'Tar Costume': 'Tariv Equipment Shop',
-  'DemZoo Costume': 'Demeniss Zoo Costume Shop',
-  'Circus Costume': 'Circus Costume Shop',
+  'Tar Costume': "Tariv Tailor's Shop",
+  'DemZoo Costume': "Demeniss Wildlife Park Tailor's Shop",
+  'Circus Costume': "House Thorel Tailor's Shop",
+  'Her Tavern': "Stargazers' Tavern",
+  'Cal Tavern': "Stargazers' Tavern",
+  'Tash Tavern': "Stargazers' Tavern",
+  'Kha Tavern': 'Scholastone Brewer',
+  'Dem Tavern': 'Demeniss Tavern',
+  'Del Tavern': 'Tavern (Anne)',
+  'Pai Tavern': 'Tavern (Ava)',
+  'Var Tavern': 'Varnia Tavern',
+  'Bei Tavern': 'Beighen Tavern',
+  'Housing Grocery': 'Greymane Castle Cook',
   'Camp Accessory': 'Camp Craftsman',
   'Greymane Jeweler': 'Greymane Castle Lapidarist',
   'Housing Accessory': 'Greymane Castle Lapidarist',
@@ -90,7 +100,8 @@ export function sanitizeShopDisplayName(shop: string): string {
   let text = shop.trim()
   if (!text) return text
   text = text.replace(/\s+\d+(?:\.\d+)?\s*$/i, '')
-  text = text.replace(/\s+(?:After|Once you have|Until|While|Trust\s+\d+\s+with)\b[\s\S]*$/i, '')
+  text = text.replace(/\s+(?:After|Once you (?:have|know)|Until|While|Trust\s+\d+\s+with)\b[\s\S]*$/i, '')
+  text = text.replace(/\s+Once you know\s+.+$/i, '')
   text = text.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim()
   return text
 }
@@ -219,7 +230,7 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
   if (!trimmed) return []
   const rows: VendorListingRow[] = []
   const pattern =
-    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables|Tailor|Barber|Lapidarist|Craftsman))\s*((?:(?:After|Until|Once you have)\s+[\w\s'’(),.-]+?|Trust\s+\d+\s+with\s+[\w\s'’]+?)\s*)?(\d+(?:\.\d+)?)/g
+    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables|Tailor|Barber|Lapidarist|Craftsman|Tavern))\s*((?:(?:After|Until|Once you (?:have|know))\s+[\w\s'’(),.-]+?|Trust\s+\d+\s+with\s+[\w\s'’]+?)\s*)?(\d+(?:\.\d+)?)/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(trimmed))) {
     const seller = match[1]?.trim() ?? ''
@@ -293,7 +304,7 @@ export function isBrokenStreetVendorParseRow(row: VendorListingRow): boolean {
 }
 
 export function isMashedSoldBySpacedLine(line: string): boolean {
-  return /Trust\s+\d+\s+with|After\s+Expanding|Once you have/i.test(line)
+  return /Trust\s+\d+\s+with|After\s+Expanding|Once you have|Once you know/i.test(line)
 }
 
 export function isGluedPriceVendorRow(row: VendorListingRow): boolean {

@@ -138,7 +138,12 @@ function parseShopQuoteLabel(label: string): { shop: string; seller: string } {
   const trimmed = label.trim()
   const paren = trimmed.match(/^(.+?)\s*\(([^)]+)\)\s*$/)
   if (paren?.[1] && paren[2]) {
-    return { shop: paren[1].trim(), seller: paren[2].trim() }
+    const shopPart = paren[1].trim()
+    const sellerPart = paren[2].trim()
+  if (/^(?:Tavern|Cook|Smuggler)$/i.test(shopPart)) {
+      return { shop: trimmed, seller: sellerPart }
+    }
+    return { shop: shopPart, seller: sellerPart }
   }
   if (isNamedFarmOrApiaryOwner(trimmed)) {
     return { shop: '', seller: trimmed }
@@ -225,7 +230,10 @@ export function vendorPriceLabel(
   quoteKind: 'vendor' | 'sell' = 'vendor',
 ): string {
   if (quoteKind === 'sell') return 'Sell price'
-  if (/equipment shop/i.test(shop)) {
+  if (
+    /equipment shop/i.test(shop) &&
+    !/tailor's shop|barber shop|lapidarist|craftsman/i.test(shop)
+  ) {
     if (sellCopper == null || copper > Math.max(sellCopper * 5, 500)) return 'Buyback price'
   }
   return 'Buy from vendor'
@@ -374,14 +382,28 @@ function canonicalProvisionerShop(
     const readable = readableBySeller.get(sellerText)
     if (readable && /Smuggler$/i.test(readable)) shopText = readable
   }
-  const readable = sellerText ? readableBySeller.get(sellerText) : undefined
-  if (readable) {
-    if (isShortGeneralShop(shopText) || normalizeVendorShop(shopText) === normalizeVendorShop(readable)) {
-      shopText = readable
-    } else if (/Leather$/i.test(shopText) && /Tanner$/i.test(readable)) {
-      shopText = readable
-    } else if (/Costume$|Accessory$|Barber$|Jeweler$/i.test(shopText)) {
-      shopText = readable
+  const fromShortToken = expandShopLabel(shopText, sellerText)
+  if (
+    /Tailor's Shop|Barber Shop|Lapidarist|Craftsman|Wildlife Park|Tavern|Brewer|Cook$/i.test(fromShortToken)
+  ) {
+    shopText = fromShortToken
+  } else {
+    const readableRaw = sellerText ? readableBySeller.get(sellerText) : undefined
+    const readable =
+      readableRaw && !/\d+(?:\.\d+)?/.test(readableRaw) && (readableRaw.match(/Tavern/gi) ?? []).length <= 1
+        ? readableRaw
+        : undefined
+    if (readable) {
+      if (isShortGeneralShop(shopText) || normalizeVendorShop(shopText) === normalizeVendorShop(readable)) {
+        shopText = readable
+      } else if (/Leather$/i.test(shopText) && /Tanner$/i.test(readable)) {
+        shopText = readable
+      } else if (
+        /Costume$|Accessory$|Barber$|Jeweler$/i.test(shopText) &&
+        /Tailor's Shop|Barber Shop|Lapidarist|Craftsman/i.test(readable)
+      ) {
+        shopText = readable
+      }
     }
   }
   let expanded = expandShopLabel(shopText, sellerText)
@@ -433,7 +455,12 @@ function vendorRowMatchesScrapedQuote(
     vendorShopAliases,
     storedPairs,
   )
-  if (parsed.seller && row.seller.trim() === parsed.seller) return true
+  if (parsed.seller && row.seller.trim() === parsed.seller) {
+    return (
+      normalizeVendorShop(rowShop) === normalizeVendorShop(parsed.shop) ||
+      scrapedShopMatchesLabel(rowShop, quoteLabel, vendorShopAliases)
+    )
+  }
   if (parsed.seller && normalizeVendorShop(rowShop) === normalizeVendorShop(parsed.shop)) {
     return row.seller.trim() === parsed.seller || !row.seller.trim()
   }
@@ -496,6 +523,8 @@ function isSkippableProseLine(line: string): boolean {
   if (SOLD_BY_CONTEXT_TAGS.has(text)) return true
   if (/^show all\s+\d+\s+vendors?$/i.test(text)) return true
   if (/^Trust\s+\d+\s+with\b/i.test(text)) return true
+  if (/^Once you (?:have|know)\b/i.test(text)) return true
+  if (/^Housing Grocery$/i.test(text) || /^Camp Grocery$/i.test(text)) return true
   if (/^(Street Vendor|Southern Street Vendor|Northern Street Vendor|Desert Street Vendor)$/i.test(text)) {
     return true
   }
@@ -580,6 +609,7 @@ export function collectSoldByRows(
     if (!existing || shop.length > existing.length) readableBySeller.set(seller, shop)
   }
   const globalAfterRequirement = lines.find((line) => /^After\b/i.test(line.trim()))?.trim()
+  const globalOnceYouKnow = lines.find((line) => /^Once you know\b/i.test(line.trim()))?.trim()
   const requirementBySeller = new Map<string, string>()
   for (const stored of pairedStored) {
     if (stored.priceText || !stored.seller.trim()) continue
@@ -595,6 +625,7 @@ export function collectSoldByRows(
   }
   const attachedRequirements = new Set<string>()
   if (globalAfterRequirement) attachedRequirements.add(globalAfterRequirement)
+  if (globalOnceYouKnow) attachedRequirements.add(globalOnceYouKnow)
   for (const req of requirementBySeller.values()) attachedRequirements.add(req)
   const isDetachedShopProse = (line: string) => {
     const text = line.trim()
@@ -720,6 +751,12 @@ export function collectSoldByRows(
         continue
       }
       if (!existing.seller && row.seller) existing.seller = row.seller
+      if (row.requirement?.trim()) {
+        if (!existing.requirement) existing.requirement = row.requirement.trim()
+        else if (row.requirement.length > existing.requirement.length) {
+          existing.requirement = row.requirement.trim()
+        }
+      }
       for (const price of row.prices) pushUniquePrice(existing, price.label, price.copper)
     }
     vendors = [...merged.values()]
@@ -810,7 +847,9 @@ export function collectSoldByRows(
       trustByOwner.get(row.seller.trim().toLowerCase()) ??
       trustByOwner.get(row.shop.trim().toLowerCase())
     if (req) row.requirement = req
-    else if (
+    else if (globalOnceYouKnow && /^Dalt$/i.test(row.seller.trim()) && /Barber Shop/i.test(row.shop)) {
+      row.requirement = globalOnceYouKnow
+    } else if (
       globalAfterRequirement &&
       globalAfterRequirement.includes('Greymanes Reunited') &&
       (/Provisioner'?s Shop$/i.test(row.shop) ||

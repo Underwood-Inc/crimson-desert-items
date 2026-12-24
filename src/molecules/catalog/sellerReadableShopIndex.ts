@@ -10,7 +10,7 @@ import {
 } from './vendorPresentation.ts'
 
 const READABLE_SHOP_SUFFIX =
-  /(?:Provisioner'?s Shop|Equipment Shop|Consumables|Smuggler|Fishing Dock Vendor|Dock Vendor)$/
+  /(?:Provisioner'?s Shop|Equipment Shop|Tailor's Shop|Barber Shop|Lapidarist|Craftsman|Consumables|Smuggler|Fishing Dock Vendor|Dock Vendor|Tavern|Brewer)$/
 
 const MASHED_SELLER_SHOP_RE =
   /^([A-Z][a-z]+)((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables))(?:After Enlightenment|Trust\s+\d+\s+with\s+.+?)?(\d+(?:\.\d+)?)$/
@@ -19,9 +19,19 @@ function isShortGeneralShop(shop: string): boolean {
   return /\bGeneral$/i.test(shop.trim())
 }
 
+function isPollutedReadableShop(shop: string): boolean {
+  const text = shop.trim()
+  if (!text) return true
+  if (/\d+(?:\.\d+)?/.test(text)) return true
+  if ((text.match(/Tavern/gi) ?? []).length > 1) return true
+  if (text.length > 72) return true
+  return false
+}
+
 function isReadableCatalogShop(shop: string): boolean {
   const text = shop.trim()
   if (!text || isShortGeneralShop(text)) return false
+  if (isPollutedReadableShop(text)) return false
   return READABLE_SHOP_SUFFIX.test(text)
 }
 
@@ -30,6 +40,7 @@ function shopPreferenceRank(shop: string): number {
   if (/Leather$/i.test(shop)) return 1
   if (/Equipment$/i.test(shop) && !/Equipment Shop$/i.test(shop)) return 2
   if (/Smuggler$/i.test(shop)) return 5
+  if (/Tailor's Shop|Barber Shop|Lapidarist|Craftsman/i.test(shop)) return 6
   if (/Equipment Shop$/i.test(shop) || /Tanner$/i.test(shop) || /Outfitter$/i.test(shop)) return 4
   return 3
 }
@@ -92,9 +103,13 @@ export function buildSellerReadableShopIndex(db: SqlClient): ReadonlyMap<string,
       for (const vendor of pairVendorTokens(stringEntries).vendors) {
         rememberSellerShop(map, vendor.seller, vendor.shop)
       }
-      const joined = stringEntries.join(' ')
-      for (const pair of sellerShopPairsFromSoldByLine(joined)) {
-        rememberSellerShop(map, pair.seller, pair.shop)
+      if (stringEntries.length <= 12) {
+        const joined = stringEntries.join(' ')
+        if (joined.length <= 160) {
+          for (const pair of sellerShopPairsFromSoldByLine(joined)) {
+            rememberSellerShop(map, pair.seller, pair.shop)
+          }
+        }
       }
     }
     for (const entry of stringEntries) {

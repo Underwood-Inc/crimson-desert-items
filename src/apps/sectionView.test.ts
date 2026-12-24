@@ -467,6 +467,50 @@ describe('section view', () => {
     expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Smuggler')).toBe(false)
   })
 
+  test('Bread Sold By expands tavern shorts and drops Housing Grocery prose', () => {
+    const presented = soldByPresented('bread')
+    expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
+    const vendors = presented.entries.filter((e) => e.kind === 'vendor')
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Tavern (Anne)')).toBe(
+      true,
+    )
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Tavern (Ava)')).toBe(true)
+    expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Del Tavern')).toBe(false)
+    expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Pai Tavern')).toBe(false)
+  })
+
+  test('Tariv Cloth Cloak Sold By uses Tariv Tailor shop and separates Once you know requirement', () => {
+    const presented = soldByPresented('tariv-cloth-cloak')
+    expect(
+      presented.entries.some((e) => e.kind === 'line' && /Once you know Elise/i.test(e.text)),
+    ).toBe(false)
+    const vendors = presented.entries.filter((e) => e.kind === 'vendor')
+    const elise = vendors.filter((e) => e.kind === 'vendor' && e.seller === 'Elise')
+    expect(elise).toHaveLength(1)
+    expect(elise[0]?.shop).toMatch(/Tariv Tailor's Shop/i)
+    expect(elise[0]?.prices?.some((p) => p.label === 'Buy from vendor')).toBe(true)
+    const dalt = vendors.find((e) => e.kind === 'vendor' && e.seller === 'Dalt')
+    expect(dalt?.shop).toBe('Hernand Barber Shop')
+    expect(dalt?.requirement).toMatch(/Once you know Elise/i)
+  })
+
+  test('Jester Leather Coat Sold By uses wildlife park tailor once for Marielle', () => {
+    const presented = soldByPresented('jester-leather-coat')
+    const marielle = presented.entries.filter(
+      (e) => e.kind === 'vendor' && e.seller === 'Marielle' && /Wildlife Park Tailor/i.test(e.shop ?? ''),
+    )
+    expect(marielle).toHaveLength(1)
+    expect(marielle[0]?.requirement).toMatch(/Trust 2 with Marielle/i)
+  })
+
+  test('Rabbit Leather Mask Sold By uses House Thorel tailor once for Greta', () => {
+    const presented = soldByPresented('rabbit-leather-mask')
+    const greta = presented.entries.filter(
+      (e) => e.kind === 'vendor' && e.seller === 'Greta' && /House Thorel Tailor/i.test(e.shop ?? ''),
+    )
+    expect(greta).toHaveLength(1)
+  })
+
   test('Bread Sold By resolves bare Cook and Smuggler roles to readable shops', () => {
     const presented = soldByPresented('bread')
     const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')

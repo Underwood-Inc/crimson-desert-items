@@ -7,18 +7,18 @@
     "sell": 729
   },
   "after": {
-    "rows": 4572,
-    "vendor": 3666,
-    "sell": 729
+    "rows": 4580,
+    "vendor": 3668,
+    "sell": 733
   },
   "removedBeforeRebuild": 4572,
-  "addedVendor": 1493,
-  "addedVendorStock": 2350,
-  "addedSell": 729,
+  "addedVendor": 1520,
+  "addedVendorStock": 2327,
+  "addedSell": 733,
   "vendorPages": 278,
   "skippedAmbiguous": 3,
   "skippedUnmatched": 0,
-  "skippedDescriptionMismatch": 54,
+  "skippedDescriptionMismatch": 50,
   "skippedStockMismatch": 0,
   "skippedStockAmbiguous": 2,
   "skippedStockUnmatched": 113,
@@ -106,10 +106,6 @@
       "href": "/db/equipment/item_bigship_sail_open_0001_index07"
     },
     {
-      "name": "Feather",
-      "href": "/db/materials/item_feather"
-    },
-    {
       "name": "Filling Meat Soup",
       "href": "/db/consumables/item_pan_fried_meat_grain_pancake_medium"
     },
@@ -168,6 +164,10 @@
     {
       "name": "Honey",
       "href": "/db/materials/item_honey"
+    },
+    {
+      "name": "Lean Meat",
+      "href": "/db/materials/item_meat_i"
     }
   ]
 }
