@@ -16,6 +16,7 @@ import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePres
 import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
+import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
 export interface CraftingHelperProps {
@@ -30,6 +31,7 @@ export interface CraftingHelperProps {
   onSelect: (itemId: string) => void
   itemImageUrl: (icon: string | null) => string | null
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }
 
@@ -251,11 +253,13 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
 function MaterialRow({
   line,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   line: MaterialCostLine
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -266,7 +270,9 @@ function MaterialRow({
       <div className="craft-material-main">
         <CraftIcon src={materialImageUrl(line.name)} />
         <span className="craft-qty">{line.quantityText}</span>
-        <span className="craft-name">{line.name}</span>
+        <MaterialTooltipTrigger name={line.name} materialItemId={materialItemId} className="craft-name">
+          {line.name}
+        </MaterialTooltipTrigger>
         <span className="craft-line-cost">
           {line.lineCost == null ? (
             <span className="craft-fact-label">{costBasisLabel}</span>
@@ -294,6 +300,7 @@ function MaterialRow({
           <RecipeCost
             detail={line.nested}
             materialImageUrl={materialImageUrl}
+            materialItemId={materialItemId}
             depth={depth + 1}
             assetBaseUrl={assetBaseUrl}
           />
@@ -347,11 +354,13 @@ function GroupBlock({
 function RecipeCost({
   detail,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   detail: NonNullable<CraftProfitRow['detail']>
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -362,6 +371,7 @@ function RecipeCost({
           key={`${line.name}-${line.quantityText}`}
           line={line}
           materialImageUrl={materialImageUrl}
+          materialItemId={materialItemId}
           depth={depth}
           assetBaseUrl={assetBaseUrl}
         />
@@ -400,6 +410,7 @@ export function CraftingHelper({
   onSelect,
   itemImageUrl,
   materialImageUrl,
+  materialItemId,
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
@@ -624,6 +635,7 @@ export function CraftingHelper({
                     <RecipeCost
                       detail={selected.recipeDetails[index]!}
                       materialImageUrl={materialImageUrl}
+                      materialItemId={materialItemId}
                       depth={0}
                       assetBaseUrl={assetBaseUrl}
                     />

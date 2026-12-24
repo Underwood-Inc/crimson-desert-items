@@ -42,8 +42,12 @@ interface DetailTooltipContextValue {
 
 const DetailTooltipContext = createContext<DetailTooltipContextValue | null>(null)
 
+export function useOptionalDetailTooltip(): DetailTooltipContextValue | null {
+  return useContext(DetailTooltipContext)
+}
+
 export function useDetailTooltip(): DetailTooltipContextValue {
-  const value = useContext(DetailTooltipContext)
+  const value = useOptionalDetailTooltip()
   if (!value) {
     throw new Error('useDetailTooltip must be used within DetailTooltipHost')
   }
@@ -64,6 +68,8 @@ interface DetailTooltipHostProps<T> {
   pinLimitText?: string
   /** When true, clears pinned tooltips and compare mode (e.g. crafting helper open). */
   dismissPinnedWhen?: boolean
+  /** When false, hide compare on pinned panels and exclude from compare mode. */
+  canCompareDetail?: (detail: T) => boolean
   children: ReactNode
 }
 
@@ -133,6 +139,7 @@ export function DetailTooltipHost<T>({
   maxPins,
   pinLimitText,
   dismissPinnedWhen = false,
+  canCompareDetail = () => true,
   children,
 }: DetailTooltipHostProps<T>) {
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)
@@ -648,7 +655,9 @@ export function DetailTooltipHost<T>({
         </div>
       ) : null}
       {pinned.map((entry, index) => {
-        const canCompare = Boolean(renderCompare) && pinned.length > 0
+        const compareCandidates = pinned.filter((row) => row.detail != null && canCompareDetail(row.detail))
+        const canCompare = Boolean(renderCompare) && compareCandidates.length > 0
+        const showCompareOnPanel = canCompare && entry.detail != null && canCompareDetail(entry.detail)
         return createPortal(
           <FloatingPanel
             key={entry.key}
@@ -660,7 +669,7 @@ export function DetailTooltipHost<T>({
             pinLabel={pinLabel}
             unpinLabel={unpinLabel}
             dragLabel={dragLabel}
-            showCompare={canCompare}
+            showCompare={showCompareOnPanel}
             compareActive={compareOpen}
             compareLabel={compareLabel}
             exitCompareLabel={exitCompareLabel}
@@ -683,7 +692,7 @@ export function DetailTooltipHost<T>({
             renderCompare(
               pinned
                 .map((entry) => entry.detail)
-                .filter((detail): detail is T => detail != null),
+                .filter((detail): detail is T => detail != null && canCompareDetail(detail)),
               () => setCompareOpen(false),
             ),
             document.body,

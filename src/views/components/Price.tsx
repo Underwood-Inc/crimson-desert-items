@@ -6,16 +6,12 @@ import { metricPriceBaseToCopper } from '../../molecules/catalog/priceCopper.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import { IconImage } from './IconImage.tsx'
-import { InfoTip } from './InfoTip.tsx'
-
-const CONVERSION_TIP = '100\u00a0copper\u00a0=\u00a01\u00a0silver.'
+import { currencyTooltipId } from '../../atoms/tooltipTarget.ts'
+import { RichTooltipTrigger } from './RichTooltipTrigger.tsx'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 
 function currencyCoinLabel(unit: StatedCurrency): string {
-  return unit === 'silver' ? 'Silver coin' : 'Copper coin'
-}
-
-function currencyCoinTip(unit: StatedCurrency): string {
-  return `${currencyCoinLabel(unit)}\u00a0·\u00a0${CONVERSION_TIP}`
+  return unit === 'silver' ? CATALOG_COPY.silverCoin : CATALOG_COPY.copperCoin
 }
 
 /**
@@ -30,15 +26,12 @@ export function PriceCoin({
   assetBaseUrl: string
 }) {
   const label = currencyCoinLabel(unit)
-  const tip = currencyCoinTip(unit)
   const src = publicAssetUrl(currencyIconPath(unit), assetBaseUrl)
 
   return (
-    <InfoTip
-      tip={tip}
+    <RichTooltipTrigger
+      tooltipId={currencyTooltipId(unit)}
       className="price-coin-tip"
-      tipClassName="info-tip-coin"
-      placement="above"
       isolatePointer
     >
       <IconImage
@@ -51,7 +44,7 @@ export function PriceCoin({
           </bdi>
         }
       />
-    </InfoTip>
+    </RichTooltipTrigger>
   )
 }
 

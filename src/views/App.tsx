@@ -22,6 +22,9 @@ import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 import type { RecentSearchStore } from '../sockets/RecentSearchStore.ts'
 import { DetailTooltipHost } from './tooltip/DetailTooltipHost.tsx'
+import { RichTooltipDetail } from './containers/RichTooltipDetail.tsx'
+import { loadTooltipDetail } from '../recipes/loadTooltipDetail.ts'
+import type { TooltipDetail } from '../atoms/tooltipTarget.ts'
 import '../styles/app.css'
 
 interface AppProps {
@@ -54,7 +57,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
   )
 
   return (
-    <DetailTooltipHost
+    <DetailTooltipHost<TooltipDetail>
       loadingText={CATALOG_COPY.loadingDetail}
       pinLabel={CATALOG_COPY.pinTooltip}
       unpinLabel={CATALOG_COPY.unpinTooltip}
@@ -64,29 +67,53 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
       dismissPinnedWhen={session.craftingOpen}
-      loadDetail={(itemId) => catalog.getItemDetail(itemId)}
-      renderDetail={(item, view) => (
-        <CatalogDetail
-          item={item}
-          metricsByKey={session.metricsByKey}
-          categoryImageUrl={iconUrl(categoryImages[item.category] ?? null, assetBaseUrl)}
-          refinementScrub={Boolean(view?.scrubbable)}
-          materialIcon={(name) => catalog.iconForName(name)}
-          assetBaseUrl={assetBaseUrl}
-          scrapedVendorQuotes={catalog.getScrapedPriceQuotes(item.id)}
-          sellerReadableShops={catalog.getSellerReadableShops()}
-          vendorShopAliases={catalog.getVendorShopAliases()}
-        />
-      )}
-      renderCompare={(items, close) => (
+      canCompareDetail={(detail) => detail.presentation === 'catalog' && detail.item != null}
+      loadDetail={(tooltipId) => loadTooltipDetail(catalog, tooltipId)}
+      renderDetail={(detail, view) => {
+        const richContext = {
+          assetBaseUrl,
+          scrapedVendorQuotes: detail.item ? catalog.getScrapedPriceQuotes(detail.item.id) : [],
+          sellerReadableShops: catalog.getSellerReadableShops(),
+          vendorShopAliases: catalog.getVendorShopAliases(),
+        }
+        if (detail.presentation !== 'catalog' || !detail.item) {
+          return (
+            <RichTooltipDetail
+              presentation={detail.presentation}
+              item={detail.item}
+              currencyUnit={detail.currencyUnit}
+              categoryImageUrl={
+                detail.item ? iconUrl(categoryImages[detail.item.category] ?? null, assetBaseUrl) : null
+              }
+              {...richContext}
+            />
+          )
+        }
+        return (
+          <CatalogDetail
+            item={detail.item}
+            metricsByKey={session.metricsByKey}
+            categoryImageUrl={iconUrl(categoryImages[detail.item.category] ?? null, assetBaseUrl)}
+            refinementScrub={Boolean(view?.scrubbable)}
+            materialIcon={(name) => catalog.iconForName(name)}
+            materialItemId={(name) => catalog.itemIdForMaterialName(name)}
+            assetBaseUrl={assetBaseUrl}
+            scrapedVendorQuotes={catalog.getScrapedPriceQuotes(detail.item.id)}
+            sellerReadableShops={catalog.getSellerReadableShops()}
+            vendorShopAliases={catalog.getVendorShopAliases()}
+          />
+        )
+      }}
+      renderCompare={(details, close) => (
         <CatalogCompare
           open
-          items={items}
-          activeId={items[0]?.id ?? ''}
+          items={details.map((entry) => entry.item!).filter(Boolean)}
+          activeId={details[0]?.item?.id ?? ''}
           metricsByKey={session.metricsByKey}
           categoryImages={categoryImages}
           metricScales={metricScales}
           materialIcon={(name) => catalog.iconForName(name)}
+          materialItemId={(name) => catalog.itemIdForMaterialName(name)}
           assetBaseUrl={assetBaseUrl}
           scrapedVendorQuotesForItem={(itemId) => catalog.getScrapedPriceQuotes(itemId)}
           sellerReadableShops={catalog.getSellerReadableShops()}

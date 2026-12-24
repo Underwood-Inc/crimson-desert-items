@@ -239,6 +239,17 @@ export class SqliteItemCatalog implements ItemCatalog {
     return row?.icon ?? null
   }
 
+  itemIdForMaterialName(name: string): string | null {
+    const row = this.db.get<{ id: string }>(
+      `SELECT id FROM items
+       WHERE name = ?
+       ORDER BY CASE WHEN category = 'materials' THEN 0 ELSE 1 END, id
+       LIMIT 1`,
+      [name],
+    )
+    return row?.id ?? null
+  }
+
   listCategories(): string[] {
     return this.db
       .all<{ key: string }>('SELECT key FROM categories ORDER BY key')
