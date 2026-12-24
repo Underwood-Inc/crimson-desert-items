@@ -1,0 +1,1 @@
+Error fetching URL https://vulkk.com/database/crimson-desert/items/skill-abyssgear-arrowrain-lv1/: Error fetching URL, status code: 404 Not Found

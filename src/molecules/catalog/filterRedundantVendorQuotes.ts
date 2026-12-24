@@ -1,5 +1,5 @@
 import type { ScrapedPriceQuote, VendorPriceQuote } from '../../atoms/craftingCatalog.ts'
-import { vendorQuoteToCopper } from './craftingCost.ts'
+import { vendorQuoteToCopper } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'
 
 function compactVendorLabel(label: string): string {

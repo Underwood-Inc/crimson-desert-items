@@ -562,9 +562,12 @@ export function DetailTooltipHost<T>({
       commitPendingSwitch()
     }
     const onPointerUp = () => {
+      const wasDraggingTooltip = dragState.current != null
       dragState.current = null
       document.body.classList.remove('is-dragging-tooltip')
-      window.getSelection()?.removeAllRanges()
+      if (wasDraggingTooltip) {
+        window.getSelection()?.removeAllRanges()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)

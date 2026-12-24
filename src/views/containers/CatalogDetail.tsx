@@ -18,6 +18,8 @@ import { formatUserFacingCopy } from '../../molecules/catalog/presentationCopy.t
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
+import { sellPriceSectionEntry } from '../../molecules/catalog/sellPricePresentation.ts'
+import { shouldPresentStandaloneSellPrice } from '../../molecules/catalog/standaloneSellDetail.ts'
 import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
 import {
   filterLocationTokens,
@@ -229,6 +231,34 @@ export function CatalogDetail({
         <>
           <h3>{CATALOG_COPY.restoredDetails}</h3>
           <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />
+        </>
+      ),
+    })
+  }
+
+  const recoverableSection = mergedSections.find((entry) => entry.title.trim() === 'Recoverable Items')
+  if (
+    shouldPresentStandaloneSellPrice(
+      item.flags.cannotSell,
+      item.sellPrice,
+      sectionTitleSet,
+      priceContext.knownSellCopper,
+      recoverableSection,
+    )
+  ) {
+    const sellCopper = priceContext.knownSellCopper!
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.sellPrice,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.sellPrice}</h3>
+          <StatsBlock
+            assetBaseUrl={assetBaseUrl}
+            chips={[]}
+            lines={[]}
+            entries={[sellPriceSectionEntry(sellCopper)]}
+          />
         </>
       ),
     })

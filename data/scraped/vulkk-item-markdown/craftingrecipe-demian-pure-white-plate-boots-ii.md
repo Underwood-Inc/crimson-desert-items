@@ -1,0 +1,1 @@
+Error fetching URL https://vulkk.com/database/crimson-desert/items/craftingrecipe-demian-pure-white-plate-boots-ii/: Error fetching URL, status code: 404 Not Found

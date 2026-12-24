@@ -55,6 +55,8 @@ export interface FilterPanelProps {
   overflowLabel: string
   overflowSelects: FilterSelect[]
   toggles: FilterToggle[]
+  /** Drawer body uses full-width fields; desktop keeps compact toolbar. */
+  layout?: 'toolbar' | 'drawer'
 }
 
 function CompactSelect({ field }: { field: FilterSelect }) {
@@ -101,17 +103,23 @@ export function FilterPanel({
   overflowLabel,
   overflowSelects,
   toggles,
+  layout = 'toolbar',
 }: FilterPanelProps) {
   const [overflowOpen, setOverflowOpen] = useState(false)
+  const toolbarClass =
+    layout === 'drawer' ? 'toolbar toolbar-compact toolbar-drawer' : 'toolbar toolbar-compact'
 
   return (
-    <section className="toolbar toolbar-compact">
+    <section className={toolbarClass}>
       <div className="toolbar-main">
         <div className="compact-field search-field">
           <label htmlFor="catalog-search">{searchLabel}</label>
-          <p className="search-syntax">
-            {searchSyntax} {searchHint}
-          </p>
+          <details className="search-syntax-disclosure">
+            <summary>Search syntax</summary>
+            <p className="search-syntax">
+              {searchSyntax} {searchHint}
+            </p>
+          </details>
           <SearchField
             value={searchValue}
             onChange={onSearchChange}

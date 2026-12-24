@@ -1,0 +1,1 @@
+Error fetching URL https://vulkk.com/database/crimson-desert/items/miscellaneous-five-candle-candelabra/: Error fetching URL, status code: 404 Not Found

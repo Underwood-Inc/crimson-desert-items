@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import type {
   AlternativeCostLine,
   CraftProfitRow,
@@ -13,10 +13,13 @@ import {
 import { storedVendorQuotesBesideScraped } from '../../molecules/catalog/filterRedundantVendorQuotes.ts'
 import { labeledSellQuotes } from '../../molecules/catalog/sellQuotePresentation.ts'
 import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
+import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
+import { SortColumnHeader } from './SortColumnHeader.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
 export interface CraftingHelperProps {
+  summaryShort: string
   summaryText: string
   filter: 'all' | 'complete' | 'incomplete'
   sortDirection: 'asc' | 'desc'
@@ -31,17 +34,15 @@ export interface CraftingHelperProps {
 }
 
 function CraftIcon({ src, lazy = false }: { src: string | null; lazy?: boolean }) {
-  const [failed, setFailed] = useState(false)
-  if (!src || failed) {
+  if (!src) {
     return <span className="icon-fallback craft-icon" aria-hidden="true" />
   }
   return (
-    <img
+    <IconImage
       className="craft-icon"
       src={src}
-      alt=""
       loading={lazy ? 'lazy' : 'eager'}
-      onError={() => setFailed(true)}
+      fallback={<span className="icon-fallback craft-icon" aria-hidden="true" />}
     />
   )
 }
@@ -57,6 +58,31 @@ function StoredVendorPairs({ quotes }: { quotes: VendorPriceQuote[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function VendorPriceAccordion({
+  label,
+  vendorCount,
+  children,
+}: {
+  label: string
+  vendorCount: number
+  children: ReactNode
+}) {
+  return (
+    <details className="craft-vendor-prices">
+      <summary>
+        <span className="craft-vendor-prices-label">{label}</span>
+        {vendorCount > 0 ? (
+          <span className="craft-vendor-prices-count" aria-hidden="true">
+            {' '}
+            ({vendorCount})
+          </span>
+        ) : null}
+      </summary>
+      <div className="craft-vendor-prices-panel">{children}</div>
+    </details>
   )
 }
 
@@ -86,6 +112,34 @@ function CopperVendorPairs({ quotes, assetBaseUrl }: { quotes: ScrapedPriceQuote
   )
 }
 
+function CraftPriceKindRow({
+  row,
+}: {
+  row: {
+    key: string
+    label: string
+    node: ReactNode
+    accordion?: boolean
+    vendorCount?: number
+  }
+}) {
+  if (row.accordion) {
+    return (
+      <div className="craft-price-kind-row craft-price-kind-row-vendor">
+        <VendorPriceAccordion label={row.label} vendorCount={row.vendorCount ?? 0}>
+          {row.node}
+        </VendorPriceAccordion>
+      </div>
+    )
+  }
+  return (
+    <div className="craft-price-kind-row">
+      <dt>{row.label}</dt>
+      <dd>{row.node}</dd>
+    </div>
+  )
+}
+
 function ItemPriceReferenceLines({
   selected,
   assetBaseUrl,
@@ -93,12 +147,20 @@ function ItemPriceReferenceLines({
   selected: CraftProfitRow
   assetBaseUrl: string
 }) {
-  const rows: Array<{ key: string; label: string; node: ReactNode }> = []
+  const rows: Array<{
+    key: string
+    label: string
+    node: ReactNode
+    accordion?: boolean
+    vendorCount?: number
+  }> = []
 
   if (selected.copperVendorQuotes.length > 0) {
     rows.push({
       key: 'vendor-copper',
-      label: 'Buy from vendor',
+      label: 'Vendor prices',
+      accordion: true,
+      vendorCount: selected.copperVendorQuotes.length,
       node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={selected.copperVendorQuotes} />,
     })
   }
@@ -110,7 +172,9 @@ function ItemPriceReferenceLines({
   if (storedVendorQuotes.length > 0) {
     rows.push({
       key: 'vendor-stored',
-      label: 'Stored vendor price (unstated)',
+      label: 'Stored vendor prices',
+      accordion: true,
+      vendorCount: storedVendorQuotes.length,
       node: <StoredVendorPairs quotes={storedVendorQuotes} />,
     })
   }
@@ -134,17 +198,20 @@ function ItemPriceReferenceLines({
   return (
     <dl className="craft-price-kinds craft-price-kinds-item">
       {rows.map((row) => (
-        <div className="craft-price-kind-row" key={row.key}>
-          <dt>{row.label}</dt>
-          <dd>{row.node}</dd>
-        </div>
+        <CraftPriceKindRow row={row} key={row.key} />
       ))}
     </dl>
   )
 }
 
 function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine; assetBaseUrl: string }) {
-  const rows: Array<{ key: string; label: string; node: ReactNode }> = []
+  const rows: Array<{
+    key: string
+    label: string
+    node: ReactNode
+    accordion?: boolean
+    vendorCount?: number
+  }> = []
   if (line.craftable && line.craftUnit != null) {
     rows.push({
       key: 'craft',
@@ -163,7 +230,9 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   } else if (copperValues.length > 1) {
     rows.push({
       key: 'vendor-buys',
-      label: 'Buy from vendor (material)',
+      label: 'Vendor prices',
+      accordion: true,
+      vendorCount: line.copperVendorQuotes.length,
       node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.copperVendorQuotes} />,
     })
   }
@@ -173,10 +242,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   return (
     <dl className="craft-price-kinds">
       {rows.map((row) => (
-        <div className="craft-price-kind-row" key={row.key}>
-          <dt>{row.label}</dt>
-          <dd>{row.node}</dd>
-        </div>
+        <CraftPriceKindRow row={row} key={row.key} />
       ))}
     </dl>
   )
@@ -323,6 +389,7 @@ function sellDisplay(row: CraftProfitRow, assetBaseUrl: string): ReactNode {
 }
 
 export function CraftingHelper({
+  summaryShort,
   summaryText,
   filter,
   sortDirection,
@@ -340,34 +407,37 @@ export function CraftingHelper({
   return (
     <section className="craft-helper">
       <div className="craft-helper-head">
-        <div className="craft-helper-title">
+        <div className="craft-helper-top">
           <h2>Crafting helper</h2>
+          <div className="craft-controls">
+            <button type="button" className={filter === 'all' ? 'is-active' : undefined} onClick={() => onFilter('all')}>
+              All craftable
+            </button>
+            <button
+              type="button"
+              className={filter === 'complete' ? 'is-active' : undefined}
+              onClick={() => onFilter('complete')}
+            >
+              Complete profit
+            </button>
+            <button
+              type="button"
+              className={filter === 'incomplete' ? 'is-active' : undefined}
+              onClick={() => onFilter('incomplete')}
+            >
+              Incomplete
+            </button>
+            <button type="button" onClick={onSortProfit}>
+              Profit {sortDirection === 'desc' ? 'high to low' : 'low to high'}
+            </button>
+          </div>
+        </div>
+        <details className="craft-stats">
+          <summary>{summaryShort}</summary>
           <p className="craft-summary">
             <PriceCopy text={summaryText} assetBaseUrl={assetBaseUrl} />
           </p>
-        </div>
-        <div className="craft-controls">
-          <button type="button" className={filter === 'all' ? 'is-active' : undefined} onClick={() => onFilter('all')}>
-            All craftable
-          </button>
-          <button
-            type="button"
-            className={filter === 'complete' ? 'is-active' : undefined}
-            onClick={() => onFilter('complete')}
-          >
-            Complete profit
-          </button>
-          <button
-            type="button"
-            className={filter === 'incomplete' ? 'is-active' : undefined}
-            onClick={() => onFilter('incomplete')}
-          >
-            Incomplete
-          </button>
-          <button type="button" onClick={onSortProfit}>
-            Profit {sortDirection === 'desc' ? 'high to low' : 'low to high'}
-          </button>
-        </div>
+        </details>
         <details className="craft-price-rules">
           <summary>Price rules</summary>
           <dl>
@@ -430,9 +500,13 @@ export function CraftingHelper({
             <span>Item</span>
             <span>Sell price</span>
             <span>Material cost</span>
-            <button type="button" onClick={onSortProfit}>
-              Profit
-            </button>
+            <SortColumnHeader
+              label="Profit"
+              sortKey="profit"
+              activeKey="profit"
+              direction={sortDirection}
+              onSort={() => onSortProfit()}
+            />
           </div>
           {rows.map((row) => (
             <button

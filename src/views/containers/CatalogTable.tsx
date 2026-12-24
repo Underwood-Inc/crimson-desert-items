@@ -210,7 +210,6 @@ export function CatalogTable({
       }}
       footerText={footerText}
       hintText={hintText}
-      assetBaseUrl={assetBaseUrl}
     />
   )
 }

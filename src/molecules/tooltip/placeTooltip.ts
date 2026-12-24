@@ -129,3 +129,29 @@ export function placeBesideAnchor(
     pad,
   })
 }
+
+/** Prefer showing the tip above the anchor so it does not cover inline prices beside a coin. */
+export function placeAboveAnchor(
+  anchor: RectLike,
+  width: number,
+  height: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  gap = 6,
+  pad = 8,
+): { left: number; top: number } {
+  const centerX = anchor.left + anchor.width / 2
+  const above = clampPlacement(
+    centerX - width / 2,
+    anchor.top - height - gap,
+    width,
+    height,
+    viewportWidth,
+    viewportHeight,
+    pad,
+  )
+  if (above.top >= pad && above.top + height <= anchor.top) {
+    return above
+  }
+  return placeBesideAnchor(anchor, width, height, viewportWidth, viewportHeight, pad)
+}

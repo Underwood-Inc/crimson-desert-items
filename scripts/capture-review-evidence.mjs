@@ -7,13 +7,8 @@ const outDir = '/opt/cursor/artifacts'
 const baseUrl = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4173/'
 
 const itemIds = [
-  'beacon-of-knowledge',
-  'arrow',
-  'grey-wolf-leather-armor',
-  'ynitium-leather-armor',
-  'packaged-arms',
-  'a-regulars-letter',
-  'azurite',
+  'sighting-of-the-golden-jewel-beetle',
+  'varnian-dagger',
 ]
 
 const catalog = new SqliteItemCatalog(
@@ -122,6 +117,164 @@ async function openItemByName(name, item) {
   await page.waitForTimeout(500)
 }
 
+async function captureCraftingVendorAccordions() {
+  await page.getByRole('button', { name: 'Back to catalog' }).click({ timeout: 5000 }).catch(() => {})
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(1200)
+  const detail = page.locator('.craft-detail')
+  await detail.waitFor({ timeout: 60000 })
+  const listRow = page.locator('.craft-list button').nth(1)
+  await listRow.click()
+  await page.waitForTimeout(800)
+  let accordions = page.locator('.craft-vendor-prices')
+  if ((await accordions.count()) === 0) {
+    for (let i = 2; i < 25; i += 1) {
+      await page.locator('.craft-list button').nth(i).click()
+      await page.waitForTimeout(400)
+      accordions = page.locator('.craft-vendor-prices')
+      if ((await accordions.count()) > 0) break
+    }
+  }
+  if ((await accordions.count()) === 0) {
+    throw new Error('No craft-vendor-prices accordions found in crafting helper')
+  }
+  const collapsedPath = `${outDir}/crafting-vendor-prices-collapsed.png`
+  await detail.screenshot({ path: collapsedPath })
+  const collapsedSize = (await stat(collapsedPath)).size
+  if (collapsedSize < 10_000) {
+    throw new Error(`Crafting collapsed screenshot too small (${collapsedSize})`)
+  }
+  console.log('screenshot crafting collapsed', collapsedSize, 'bytes', 'accordions', await accordions.count())
+  const first = accordions.first()
+  await first.scrollIntoViewIfNeeded()
+  await first.evaluate((el) => {
+    el.open = true
+  })
+  await page.waitForTimeout(500)
+  const expandedPath = `${outDir}/crafting-vendor-prices-expanded.png`
+  await detail.screenshot({ path: expandedPath })
+  const expandedSize = (await stat(expandedPath)).size
+  if (expandedSize < 8_000) {
+    throw new Error(`Crafting expanded screenshot too small (${expandedSize})`)
+  }
+  const open = await first.evaluate((el) => el.open)
+  if (!open) throw new Error('Vendor prices accordion did not open')
+  console.log('screenshot crafting expanded', expandedSize, 'bytes')
+}
+
+async function captureTextSelectionHighlight() {
+  await page.setViewportSize({ width: 1400, height: 900 })
+  await page.getByRole('button', { name: 'Back to catalog' }).click({ timeout: 5000 }).catch(() => {})
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(1000)
+  await page.locator('.craft-list button').nth(1).click()
+  await page.waitForTimeout(500)
+  const target = page.locator('.craft-detail h3').first()
+  await target.waitFor({ timeout: 60000 })
+  await target.scrollIntoViewIfNeeded()
+  const selectionText = await target.evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const sel = window.getSelection()
+    sel?.removeAllRanges()
+    sel?.addRange(range)
+    return sel?.toString() ?? ''
+  })
+  await page.waitForTimeout(400)
+  if (selectionText.trim().length < 2) {
+    throw new Error(`Text selection empty (${JSON.stringify(selectionText)})`)
+  }
+  const path = `${outDir}/text-selection-highlight.png`
+  await page.screenshot({ path, fullPage: false })
+  const size = (await stat(path)).size
+  if (size < 20_000) throw new Error(`Selection screenshot too small (${size})`)
+  console.log('screenshot text selection', selectionText.trim(), size, 'bytes')
+}
+
+async function captureCraftingLayoutWide() {
+  await ready()
+  await page.setViewportSize({ width: 1400, height: 900 })
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(1000)
+  const path = `${outDir}/crafting-layout-wide.png`
+  await page.screenshot({ path, fullPage: false })
+  console.log('screenshot crafting wide', (await stat(path)).size)
+}
+
+async function captureCraftingLayoutNarrow() {
+  await page.setViewportSize({ width: 1000, height: 600 })
+  await page.waitForTimeout(600)
+  const path = `${outDir}/crafting-layout-narrow.png`
+  await page.screenshot({ path, fullPage: false })
+  console.log('screenshot crafting narrow', (await stat(path)).size)
+  await page.locator('.craft-list').evaluate((el) => {
+    el.scrollTop = el.scrollHeight / 3
+  })
+  await page.locator('.craft-detail').evaluate((el) => {
+    el.scrollTop = 120
+  })
+  await page.waitForTimeout(400)
+  const scrolled = `${outDir}/crafting-layout-narrow-scrolled.png`
+  await page.screenshot({ path: scrolled, fullPage: false })
+  console.log('screenshot crafting narrow scrolled', (await stat(scrolled)).size)
+}
+
+async function capturePriceRulesSpacing() {
+  await ready()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(800)
+  const rules = page.locator('.craft-price-rules')
+  await rules.evaluate((el) => {
+    el.open = true
+  })
+  await page.waitForTimeout(400)
+  const path = `${outDir}/price-rules-inline-coins.png`
+  await rules.screenshot({ path })
+  console.log('screenshot price rules', (await stat(path)).size)
+}
+
+async function captureCoinTooltip() {
+  await ready()
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(800)
+  const rules = page.locator('.craft-price-rules')
+  await rules.evaluate((el) => {
+    el.open = true
+  })
+  const coin = page.locator('.craft-price-rules .price-coin-tip').first()
+  await coin.waitFor({ timeout: 30000 })
+  await coin.hover()
+  await page.waitForTimeout(500)
+  const tip = page.locator('.info-tip-layer', { hasText: /coin/i })
+  await tip.first().waitFor({ timeout: 10000 })
+  const path = `${outDir}/coin-tooltip-hover.png`
+  await page.screenshot({ path, fullPage: false })
+  console.log('screenshot coin tooltip', (await stat(path)).size)
+}
+
+async function captureIconLoadingPlaceholder() {
+  const slow = await browser.newContext({
+    serviceWorkers: 'block',
+    viewport: { width: 1280, height: 800 },
+  })
+  const slowPage = await slow.newPage()
+  const client = await slowPage.context().newCDPSession(slowPage)
+  await client.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 400,
+    downloadThroughput: (80 * 1024) / 8,
+    uploadThroughput: (40 * 1024) / 8,
+  })
+  await slowPage.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 180000 })
+  await slowPage.waitForTimeout(300)
+  const path = `${outDir}/icon-loading-placeholders.png`
+  await slowPage.screenshot({ path, fullPage: false })
+  const hasPlaceholder = await slowPage.locator('.icon-image.is-loading').count()
+  console.log('screenshot icon loading', (await stat(path)).size, 'loading', hasPlaceholder)
+  await slow.close()
+}
+
 for (const id of itemIds) {
   const item = catalog.getItemDetail(id)
   if (!item) throw new Error(`missing item ${id}`)
@@ -144,7 +297,46 @@ for (const id of itemIds) {
     throw new Error(`Screenshot too small for ${id} (${size} bytes)`)
   }
   console.log('screenshot', id, name, size, 'bytes')
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(400)
 }
+
+async function captureMobileCatalog() {
+  await ready()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload({ waitUntil: 'networkidle', timeout: 180000 })
+  await page.waitForTimeout(1200)
+  const closed = `${outDir}/mobile-catalog-390-closed.png`
+  await page.screenshot({ path: closed, fullPage: false })
+  console.log('screenshot mobile catalog closed', (await stat(closed)).size)
+  await page.getByRole('button', { name: 'Search & filters' }).click()
+  await page.waitForTimeout(600)
+  const open = `${outDir}/mobile-catalog-390-filter-sheet.png`
+  await page.screenshot({ path: open, fullPage: false })
+  const sheet = page.locator('.side-sheet-panel')
+  if ((await sheet.count()) === 0) throw new Error('Filter side sheet not open')
+  console.log('screenshot mobile filter sheet', (await stat(open)).size)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(400)
+}
+
+async function captureMobileCrafting() {
+  await page.getByRole('button', { name: 'Crafting helper' }).click()
+  await page.waitForTimeout(1000)
+  const path = `${outDir}/mobile-crafting-390.png`
+  await page.screenshot({ path, fullPage: false })
+  console.log('screenshot mobile crafting', (await stat(path)).size)
+}
+
+await captureCraftingLayoutWide()
+await captureCraftingLayoutNarrow()
+await captureCraftingVendorAccordions()
+await capturePriceRulesSpacing()
+await captureCoinTooltip()
+await captureTextSelectionHighlight()
+await captureIconLoadingPlaceholder()
+await captureMobileCatalog()
+await captureMobileCrafting()
 
 await context.close()
 await browser.close()

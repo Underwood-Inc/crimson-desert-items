@@ -29,6 +29,8 @@ export const CATALOG_COPY = {
   radarScale: 'Each axis runs from 0 to that metric’s highest stored value in the database:',
   pinLimit: 'Three items are already pinned. Unpin one before pinning another.',
   moreFilters: 'More filters',
+  searchAndFilters: 'Search & filters',
+  closeSidePanel: 'Close',
   searchLabel: 'Search',
   searchPlaceholder: 'Search items...',
   searchSyntax: '"exact phrase"   iron ore   axe | sword   bek*   @weapons',

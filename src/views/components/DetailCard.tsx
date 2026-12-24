@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { IconImage } from './IconImage.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface DetailTableCell {
@@ -65,7 +66,11 @@ export function DetailCard({
     <article className={className}>
       <header className="tooltip-header">
         {imageUrl ? (
-          <img className="tooltip-icon" src={imageUrl} alt="" />
+          <IconImage
+            className="tooltip-icon"
+            src={imageUrl}
+            fallback={<span className="icon-fallback tooltip-icon">{imageFallback}</span>}
+          />
         ) : (
           <span className="icon-fallback tooltip-icon">{imageFallback}</span>
         )}

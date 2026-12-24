@@ -1,0 +1,1 @@
+Error fetching URL https://vulkk.com/database/crimson-desert/items/meat-fruit-porridge-medium/: Error fetching URL, status code: 404 Not Found

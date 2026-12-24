@@ -1,4 +1,4 @@
-import { bareStoredPriceToCopper } from './craftingCost.ts'
+import { bareStoredPriceToCopper } from './storedPriceTokens.ts'
 import {
   formatSkillCooldownStored,
   formatUserFacingCopy,
@@ -7,7 +7,7 @@ import {
   humanizeVendorSellerToken,
   peelMerchantStoreRequirement,
 } from './presentationCopy.ts'
-import type { SectionChip, SectionEntry, SectionPresentation } from './sectionView.ts'
+import type { SectionChip, SectionEntry, SectionPresentation } from './sectionPresentationTypes.ts'
 import { normalizeVendorShop, parseMashedRecoverableLink, parseMashedSoldByToken } from './vendorPresentation.ts'
 
 function polishChip(chip: SectionChip): SectionChip {

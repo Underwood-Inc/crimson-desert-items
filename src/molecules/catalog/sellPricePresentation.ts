@@ -1,5 +1,5 @@
-import { bareStoredPriceToCopper } from './craftingCost.ts'
-import type { SectionEntry } from './sectionView.ts'
+import { bareStoredPriceToCopper } from './storedPriceTokens.ts'
+import type { SectionEntry } from './sectionPresentationTypes.ts'
 
 export function sellPriceRowFromCopper(copper: number): { label: string; copper: number } {
   return { label: 'Sell price', copper }

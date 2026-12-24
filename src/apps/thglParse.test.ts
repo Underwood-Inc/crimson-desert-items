@@ -66,6 +66,18 @@ describe('th.gl price parsing', () => {
     expect(inferSellCopper(item, { craftableOutput: true, cannotSell: false })).toBe(56)
   })
 
+  test('skips PRICE when it matches sole vendor buy (potato-style)', () => {
+    const item = parseThglItemPage({
+      name: 'Potato',
+      href: '/db/materials/item_potato',
+      category: 'materials',
+      bodyText: 'PRICE\n12',
+      vendorLinkTexts: [{ href: '/db/vendors/x', text: 'Grocer12 Copper' }],
+    })
+    expect(item.priceCopper).toBe(12)
+    expect(inferSellCopper(item, { craftableOutput: false, cannotSell: false })).toBeNull()
+  })
+
   test('skips bank-only buy price for high-value trade goods', () => {
     const item = parseThglItemPage({
       name: 'Gold Bar',

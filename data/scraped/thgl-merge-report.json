@@ -1,29 +1,29 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 848,
+  "pages": 2612,
   "before": {
-    "rows": 4607,
-    "vendor": 3691,
-    "sell": 735
+    "rows": 5893,
+    "vendor": 3839,
+    "sell": 1489
   },
   "after": {
-    "rows": 4640,
-    "vendor": 3721,
-    "sell": 738
+    "rows": 6469,
+    "vendor": 3860,
+    "sell": 2029
   },
-  "removedBeforeRebuild": 4607,
-  "addedVendor": 1539,
-  "addedVendorStock": 2363,
-  "addedSell": 738,
+  "removedBeforeRebuild": 5893,
+  "addedVendor": 2749,
+  "addedVendorStock": 1691,
+  "addedSell": 2029,
   "vendorPages": 278,
-  "skippedAmbiguous": 1,
-  "skippedUnmatched": 0,
-  "skippedDescriptionMismatch": 47,
+  "skippedAmbiguous": 16,
+  "skippedUnmatched": 216,
+  "skippedDescriptionMismatch": 2,
   "skippedStockMismatch": 0,
   "skippedStockAmbiguous": 10,
   "skippedStockUnmatched": 52,
-  "hrefMappings": 3292,
-  "itemsWithVendorPrice": 1516,
+  "hrefMappings": 3335,
+  "itemsWithVendorPrice": 1576,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -31,129 +31,153 @@
         "abyss_gear-arrow-rain",
         "ammunition-arrow-rain"
       ]
+    },
+    {
+      "name": "Black-Naped Oriole",
+      "ids": [
+        "black-naped-oriole",
+        "pet-black-naped-oriole"
+      ]
+    },
+    {
+      "name": "Blue Jay",
+      "ids": [
+        "blue-jay",
+        "pet-blue-jay"
+      ]
+    },
+    {
+      "name": "Chipmunk",
+      "ids": [
+        "chipmunk",
+        "pet-chipmunk"
+      ]
+    },
+    {
+      "name": "Desert Wheatear",
+      "ids": [
+        "desert-wheatear",
+        "pet-desert-wheatear"
+      ]
+    },
+    {
+      "name": "Flying Squirrel",
+      "ids": [
+        "flying-squirrel",
+        "pet-flying-squirrel"
+      ]
+    },
+    {
+      "name": "Kentish Plover",
+      "ids": [
+        "kentish-plover",
+        "pet-kentish-plover"
+      ]
+    },
+    {
+      "name": "Long-Tailed Tit",
+      "ids": [
+        "long-tailed-tit",
+        "pet-long-tailed-tit"
+      ]
+    },
+    {
+      "name": "Meadow Bunting",
+      "ids": [
+        "meadow-bunting",
+        "pet-meadow-bunting"
+      ]
+    },
+    {
+      "name": "Meerkat",
+      "ids": [
+        "meerkat",
+        "pet-meerkat"
+      ]
+    },
+    {
+      "name": "Snowfield Chipmunk",
+      "ids": [
+        "snowfield-chipmunk",
+        "pet-snowfield-chipmunk"
+      ]
+    },
+    {
+      "name": "Sparrow",
+      "ids": [
+        "sparrow",
+        "pet-sparrow"
+      ]
+    },
+    {
+      "name": "Three-Toed Woodpecker",
+      "ids": [
+        "three-toed-woodpecker",
+        "pet-three-toed-woodpecker"
+      ]
+    },
+    {
+      "name": "Red Squirrel",
+      "ids": [
+        "red-squirrel",
+        "pet-red-squirrel"
+      ]
+    },
+    {
+      "name": "White-Winged Redstart",
+      "ids": [
+        "white-winged-redstart",
+        "pet-white-winged-redstart"
+      ]
+    },
+    {
+      "name": "Yellow-Billed Oxpecker",
+      "ids": [
+        "yellow-billed-oxpecker",
+        "pet-yellow-billed-oxpecker"
+      ]
     }
   ],
-  "unmatchedSample": [],
+  "unmatchedSample": [
+    "[QA] Profiling (Demeniss-Delesyia 2.5)",
+    "[QA] Profiling (Demeniss-Delesyia 20)",
+    "[QA] Profiling (Demeniss-Varnia 2.5)",
+    "[QA] Profiling (Demeniss-Varnia 20)",
+    "[QA] Profiling (Hernand)",
+    "[QA] Profiling (Hernand-Demeniss 2.5)",
+    "[QA] Profiling (Hernand-Demeniss 20)",
+    "[QA] Profiling (Hernand-Demeniss 60)",
+    "[QA] Profiling (Hernand-Pailune 2.5)",
+    "[QA] Profiling (Hernand-Pailune 20)",
+    "[QA] Repeated movement within Hernand (Speed 15)",
+    "A blueprint for the Siren's Cry's Small Sail.",
+    "A Sailor's Journal #1",
+    "A Sailor's Journal #2",
+    "A Sailor's Journal #3",
+    "Abandoned House #1",
+    "Abandoned House #2",
+    "Alustin's Letter #1",
+    "Alustin's Letter #2",
+    "Angler's Pack (Tier 1)",
+    "Angler's Pack (Tier 2)",
+    "Apothecary's Pack #1",
+    "Apothecary's Pack #2",
+    "Apprentice Cook's Frying Pan #1",
+    "Apprentice Cook's Frying Pan #2",
+    "Broken Visione #1",
+    "Broken Visione #2",
+    "Broken Visione #3",
+    "Broken Visione #4",
+    "Broken Visione #5"
+  ],
   "descriptionMismatchSample": [
-    {
-      "name": "Apollonia's Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier2_0002"
-    },
-    {
-      "name": "Apollonia's Greater Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier3_0002"
-    },
-    {
-      "name": "Apollonia's Lesser Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier1_0002"
-    },
-    {
-      "name": "Astrid's Lesser Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier1_0005"
-    },
-    {
-      "name": "Black Pirates' Medium Sail",
-      "href": "/db/equipment/item_ship_sail_open_0001_index15"
-    },
-    {
-      "name": "Black Pirates' Small Sail",
-      "href": "/db/equipment/item_smallship_sail_open_0001_index15"
-    },
-    {
-      "name": "Black Stripe Pirates' Small Sail",
-      "href": "/db/equipment/item_smallship_sail_open_0001_index14"
-    },
-    {
-      "name": "Bluewake Sail",
-      "href": "/db/equipment/item_turtleship_sail_open_0001_index01"
-    },
-    {
-      "name": "Crimson Pirates' Small Sail",
-      "href": "/db/equipment/item_smallship_sail_open_0001_index13"
-    },
-    {
-      "name": "Dark Crimson Pirates' Medium Sail",
-      "href": "/db/equipment/item_ship_sail_open_0001_index10"
-    },
-    {
-      "name": "Elowen's Letter",
-      "href": "/db/documents/item_quest_paper_wisdom_witch_lovestory"
-    },
-    {
-      "name": "Fancy Meal",
-      "href": "/db/consumables/item_surasang_05_opuntia"
-    },
-    {
-      "name": "Faunus Pirates' Large Sail",
-      "href": "/db/equipment/item_bigship_sail_open_0001_index07"
-    },
-    {
-      "name": "Filling Meat Soup",
-      "href": "/db/consumables/item_pan_fried_meat_grain_pancake_medium"
-    },
-    {
-      "name": "Filling Sea Pineapple Rice Bowl",
-      "href": "/db/consumables/item_seapineapple_bibimbap_medium"
-    },
-    {
-      "name": "Fine Logging Axe",
-      "href": "/db/equipment/item_equip_felling_axe_i"
-    },
-    {
-      "name": "Fish Fillet",
-      "href": "/db/materials/item_food_fish_meat"
-    },
-    {
-      "name": "Fluva's Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier2_0008"
-    },
-    {
-      "name": "Fluva's Greater Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier3_0008"
-    },
-    {
-      "name": "Fluva's Lesser Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier1_0008"
-    },
-    {
-      "name": "Four Taegeuk Sail",
-      "href": "/db/equipment/item_turtleship_sail_open_0001_index02"
-    },
-    {
-      "name": "Freya's Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier2_0001"
-    },
-    {
-      "name": "Freya's Lesser Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier1_0001"
-    },
-    {
-      "name": "Giant Golden Compass Sail",
-      "href": "/db/equipment/item_hugeship_sail_open_0001_index02"
-    },
-    {
-      "name": "Haiden's Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier2_0004"
-    },
-    {
-      "name": "Haiden's Greater Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier3_0004"
-    },
-    {
-      "name": "Haiden's Lesser Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier1_0004"
-    },
     {
       "name": "Honey",
       "href": "/db/materials/item_honey"
     },
     {
-      "name": "Light of the Battlefield Cloth Cloak",
-      "href": "/db/equipment/item_demian_fabric_cloak_i"
-    },
-    {
-      "name": "Lucaris's Elixir",
-      "href": "/db/consumables/item_potion_statbuff_tier2_0009"
+      "name": "Brimstone",
+      "href": "/db/miscellaneous/item_trade_sulfur_02"
     }
   ],
   "stockUnmatchedSample": [

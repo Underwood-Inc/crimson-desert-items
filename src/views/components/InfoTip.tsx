@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { placeBesideAnchor } from '../../molecules/tooltip/placeTooltip.ts'
+import { placeAboveAnchor, placeBesideAnchor } from '../../molecules/tooltip/placeTooltip.ts'
 
 /**
  * Compact tip using the same glass/border language as item tooltips,
@@ -10,10 +10,17 @@ export function InfoTip({
   tip,
   className,
   children,
+  isolatePointer = false,
+  placement = 'beside',
+  tipClassName,
 }: {
   tip: string
   className?: string
   children: ReactNode
+  /** Stops pointer events reaching hover targets under the anchor (e.g. item rows). */
+  isolatePointer?: boolean
+  placement?: 'beside' | 'above'
+  tipClassName?: string
 }) {
   const tipId = useId()
   const anchorRef = useRef<HTMLDivElement>(null)
@@ -27,13 +34,23 @@ export function InfoTip({
       const anchor = anchorRef.current
       const panel = tipRef.current
       if (!anchor || !panel) return
-      const next = placeBesideAnchor(
-        anchor.getBoundingClientRect(),
-        panel.offsetWidth,
-        panel.offsetHeight,
-        window.innerWidth,
-        window.innerHeight,
-      )
+      const rect = anchor.getBoundingClientRect()
+      const next =
+        placement === 'above'
+          ? placeAboveAnchor(
+              rect,
+              panel.offsetWidth,
+              panel.offsetHeight,
+              window.innerWidth,
+              window.innerHeight,
+            )
+          : placeBesideAnchor(
+              rect,
+              panel.offsetWidth,
+              panel.offsetHeight,
+              window.innerWidth,
+              window.innerHeight,
+            )
       setPos(next)
     }
     place()
@@ -43,7 +60,7 @@ export function InfoTip({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [open, tip])
+  }, [open, tip, placement])
 
   return (
     <>
@@ -52,8 +69,14 @@ export function InfoTip({
         className={className}
         tabIndex={0}
         aria-describedby={open ? tipId : undefined}
-        onPointerEnter={() => setOpen(true)}
-        onPointerLeave={() => setOpen(false)}
+        onPointerEnter={(event) => {
+          if (isolatePointer) event.stopPropagation()
+          setOpen(true)
+        }}
+        onPointerLeave={(event) => {
+          if (isolatePointer) event.stopPropagation()
+          setOpen(false)
+        }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >
@@ -65,7 +88,7 @@ export function InfoTip({
               ref={tipRef}
               id={tipId}
               role="tooltip"
-              className="info-tip-layer"
+              className={['info-tip-layer', tipClassName].filter(Boolean).join(' ')}
               style={{ top: pos.top, left: pos.left }}
             >
               {tip}

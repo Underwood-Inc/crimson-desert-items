@@ -95,7 +95,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
         />
       )}
     >
-      <div className="app-shell">
+      <div className={session.craftingOpen ? 'app-shell is-crafting' : 'app-shell'}>
         <AppHeader
           title={CATALOG_COPY.title}
           subtitle={CATALOG_COPY.subtitle}

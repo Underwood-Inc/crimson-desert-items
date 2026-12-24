@@ -1,6 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useRef, type ReactNode } from 'react'
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
+import { SortColumnHeader } from './SortColumnHeader.tsx'
 export interface SortableColumn {
   key: string
   label: string
@@ -26,39 +27,6 @@ export interface SortableTableProps {
   hintText: string
   layoutClassName?: string
   itemRowHeight?: number
-  assetBaseUrl?: string
-}
-
-function SortButton({
-  label,
-  sortKey,
-  activeKey,
-  direction,
-  onSort,
-  className,
-}: {
-  label: string
-  sortKey: string
-  activeKey: string
-  direction: 'asc' | 'desc'
-  onSort: (key: string) => void
-  className?: string
-  assetBaseUrl?: string
-}) {
-  const active = activeKey === sortKey
-  return (
-    <button
-      type="button"
-      className={active ? `sort-header is-active ${className ?? ''}` : `sort-header ${className ?? ''}`}
-      aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}
-      onClick={() => onSort(sortKey)}
-    >
-      <span>{label}</span>
-      <span className="sort-indicator" aria-hidden="true">
-        {active ? (direction === 'asc' ? '▲' : '▼') : ''}
-      </span>
-    </button>
-  )
 }
 
 export function SortableTable({
@@ -72,7 +40,6 @@ export function SortableTable({
   hintText,
   layoutClassName,
   itemRowHeight = 52,
-  assetBaseUrl,
 }: SortableTableProps) {
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
@@ -88,7 +55,7 @@ export function SortableTable({
       <div className="list-header" role="row">
         <span />
         {columns.map((column) => (
-          <SortButton
+          <SortColumnHeader
             key={column.key}
             label={column.label}
             sortKey={column.key}
@@ -96,7 +63,6 @@ export function SortableTable({
             direction={sortDirection}
             onSort={onSort}
             className={column.optional ? 'col-optional' : undefined}
-            assetBaseUrl={assetBaseUrl}
           />
         ))}
       </div>
@@ -134,7 +100,10 @@ export function SortableTable({
           </div>
         )}
       </div>
-      <div className="list-footer">{footerText}</div>
+      <div className="list-footer">
+        <span>{footerText}</span>
+        <span className="list-footer-hint">{hintText}</span>
+      </div>
     </div>
   )
 }

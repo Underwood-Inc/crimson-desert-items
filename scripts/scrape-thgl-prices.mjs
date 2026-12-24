@@ -14,13 +14,14 @@ const limit = Number(process.env.THGL_LIMIT ?? '0')
 mkdirSync(dirname(OUT_PATH), { recursive: true })
 
 const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
+const scrapeAllIndex = process.env.THGL_ALL_INDEX === '1'
 const targets = new Set(JSON.parse(readFileSync(TARGET_NAMES_PATH, 'utf8')).map((n) => n.toLowerCase()))
 
-/** Queue every index row whose name is in targets (duplicate names can have different hrefs). */
+/** Queue index rows: all hrefs when THGL_ALL_INDEX=1, else crafting-related names only. */
 const seenHref = new Set()
 const queue = []
 for (const entry of index) {
-  if (!targets.has(entry.name.toLowerCase())) continue
+  if (!scrapeAllIndex && !targets.has(entry.name.toLowerCase())) continue
   if (seenHref.has(entry.href)) continue
   seenHref.add(entry.href)
   queue.push(entry)
@@ -37,6 +38,19 @@ const done = existsSync(OUT_PATH)
   : new Set()
 
 const pending = queue.filter((e) => !done.has(e.href))
+const categoryPriority = new Map([
+  ['materials', 0],
+  ['consumables', 1],
+  ['recipes', 2],
+  ['equipment', 3],
+  ['miscellaneous', 4],
+])
+pending.sort((left, right) => {
+  const pl = categoryPriority.get(left.category) ?? 9
+  const pr = categoryPriority.get(right.category) ?? 9
+  if (pl !== pr) return pl - pr
+  return left.name.localeCompare(right.name)
+})
 const work = limit > 0 ? pending.slice(0, limit) : pending
 
 console.error(`Scraping ${work.length} pages (${done.size} already in jsonl)`)
