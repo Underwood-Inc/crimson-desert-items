@@ -83,6 +83,7 @@ export function CatalogCrafting({
       onSelect={setSelectedId}
       itemImageUrl={(icon) => iconUrl(icon, assetBaseUrl)}
       materialImageUrl={(name) => iconUrl(catalog.iconForName(name), assetBaseUrl)}
+      materialItemId={(name) => catalog.itemIdForMaterialName(name)}
       assetBaseUrl={assetBaseUrl}
     />
     </>

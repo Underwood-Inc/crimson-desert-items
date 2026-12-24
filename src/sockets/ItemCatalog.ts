@@ -24,6 +24,7 @@ export interface PetMountAcquisitionStats {
 export interface ItemCatalog {
   getMeta(): CatalogMeta
   iconForName(name: string): string | null
+  itemIdForMaterialName(name: string): string | null
   listCategories(): string[]
   listCategoryIcons(): Record<string, string | null>
   listSlotIcons(): Record<string, string | null>

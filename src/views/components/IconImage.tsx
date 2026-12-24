@@ -12,7 +12,7 @@ export interface IconImageProps {
  * Inline icon with a muted placeholder until the image loads. Keeps layout stable and
  * respects prefers-reduced-motion for the shimmer.
  */
-export function IconImage({ src, className, alt = '', loading, fallback }: IconImageProps) {
+export function IconImage({ src, className, alt = '', loading = 'lazy', fallback }: IconImageProps) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 

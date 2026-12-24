@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import type {
@@ -18,6 +19,7 @@ import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePres
 import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
+import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
 export interface CraftingHelperProps {
@@ -32,10 +34,11 @@ export interface CraftingHelperProps {
   onSelect: (itemId: string) => void
   itemImageUrl: (icon: string | null) => string | null
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }
 
-function CraftIcon({ src, lazy = false }: { src: string | null; lazy?: boolean }) {
+function CraftIcon({ src, lazy = true }: { src: string | null; lazy?: boolean }) {
   if (!src) {
     return <span className="icon-fallback craft-icon" aria-hidden="true" />
   }
@@ -253,11 +256,13 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
 function MaterialRow({
   line,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   line: MaterialCostLine
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -268,7 +273,9 @@ function MaterialRow({
       <div className="craft-material-main">
         <CraftIcon src={materialImageUrl(line.name)} />
         <span className="craft-qty">{line.quantityText}</span>
-        <span className="craft-name">{line.name}</span>
+        <MaterialTooltipTrigger name={line.name} materialItemId={materialItemId} className="craft-name">
+          {line.name}
+        </MaterialTooltipTrigger>
         <span className="craft-line-cost">
           {line.lineCost == null ? (
             <span className="craft-fact-label">{costBasisLabel}</span>
@@ -296,6 +303,7 @@ function MaterialRow({
           <RecipeCost
             detail={line.nested}
             materialImageUrl={materialImageUrl}
+            materialItemId={materialItemId}
             depth={depth + 1}
             assetBaseUrl={assetBaseUrl}
           />
@@ -308,10 +316,12 @@ function MaterialRow({
 function GroupBlock({
   group,
   depth,
+  materialItemId,
   assetBaseUrl,
 }: {
   group: AlternativeCostLine
   depth: number
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }) {
   return (
@@ -324,7 +334,13 @@ function GroupBlock({
           const priced = option.copperVendorUnit != null || option.unitCost != null
           return (
             <li key={option.name}>
-              <span className="craft-alt-name">{option.name}</span>
+              <MaterialTooltipTrigger
+                name={option.name}
+                materialItemId={materialItemId}
+                className="craft-alt-name"
+              >
+                {option.name}
+              </MaterialTooltipTrigger>
               {priced ? (
                 <span className="craft-alt-price">
                   {option.copperVendorUnit != null ? (
@@ -359,11 +375,13 @@ function GroupBlock({
 function RecipeCost({
   detail,
   materialImageUrl,
+  materialItemId,
   depth,
   assetBaseUrl,
 }: {
   detail: NonNullable<CraftProfitRow['detail']>
   materialImageUrl: (name: string) => string | null
+  materialItemId: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
@@ -374,6 +392,7 @@ function RecipeCost({
           key={`${line.name}-${line.quantityText}`}
           line={line}
           materialImageUrl={materialImageUrl}
+          materialItemId={materialItemId}
           depth={depth}
           assetBaseUrl={assetBaseUrl}
         />
@@ -383,6 +402,7 @@ function RecipeCost({
           key={`${group.groupName}-${group.quantityText}`}
           group={group}
           depth={depth}
+          materialItemId={materialItemId}
           assetBaseUrl={assetBaseUrl}
         />
       ))}
@@ -400,6 +420,8 @@ function sellDisplay(row: CraftProfitRow, assetBaseUrl: string): ReactNode {
   return 'Unknown'
 }
 
+const CRAFT_LIST_ROW_ESTIMATE_PX = 44
+
 export function CraftingHelper({
   summaryShort,
   summaryText,
@@ -412,15 +434,28 @@ export function CraftingHelper({
   onSelect,
   itemImageUrl,
   materialImageUrl,
+  materialItemId,
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
   const stackedLayout = useMediaQuery('(max-width: 1100px)')
   const [mobilePane, setMobilePane] = useState<'list' | 'detail'>('list')
+  const listScrollRef = useRef<HTMLDivElement>(null)
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => listScrollRef.current,
+    estimateSize: () => CRAFT_LIST_ROW_ESTIMATE_PX,
+    overscan: 12,
+    measureElement: (element) => element.getBoundingClientRect().height,
+  })
 
   useEffect(() => {
     if (!stackedLayout) setMobilePane('list')
   }, [stackedLayout])
+
+  useLayoutEffect(() => {
+    rowVirtualizer.measure()
+  }, [rows, sortDirection, filter, stackedLayout, mobilePane, rowVirtualizer])
 
   const handleSelect = (itemId: string) => {
     onSelect(itemId)
@@ -544,7 +579,7 @@ export function CraftingHelper({
         </details>
       </div>
       <div className={layoutClass}>
-        <div className="craft-list" role="list">
+        <div className="craft-list">
           <div className="craft-list-head">
             <span>Item</span>
             <span>Sell price</span>
@@ -557,37 +592,68 @@ export function CraftingHelper({
               onSort={() => onSortProfit()}
             />
           </div>
-          {rows.map((row) => (
-            <button
-              type="button"
-              role="listitem"
-              key={row.itemId}
-              className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
-              onClick={() => handleSelect(row.itemId)}
-            >
-              <span className="craft-row-item">
-                <CraftIcon src={itemImageUrl(row.icon)} lazy />
-                <span>{row.name}</span>
-              </span>
-              <span className="craft-price-cell">{sellDisplay(row, assetBaseUrl)}</span>
-              <span className="craft-price-cell">
-                {row.craftCostCopper == null ? 'Unknown' : <Price assetBaseUrl={assetBaseUrl} copper={row.craftCostCopper} />}
-              </span>
-              <span
-                className={
-                  row.complete && row.profitCopper != null ? 'craft-profit craft-price-cell' : 'craft-incomplete craft-price-cell'
-                }
-              >
-                {row.complete && row.profitCopper != null ? <Price assetBaseUrl={assetBaseUrl} copper={row.profitCopper} /> : 'Incomplete'}
-              </span>
-            </button>
-          ))}
+          <div ref={listScrollRef} className="craft-list-scroll" role="list">
+            {rows.length === 0 ? (
+              <p className="craft-list-empty">No craftable items match this filter.</p>
+            ) : (
+              <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}>
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const row = rows[virtualRow.index]
+                  if (!row) return null
+                  return (
+                    <button
+                      type="button"
+                      role="listitem"
+                      key={row.itemId}
+                      data-index={virtualRow.index}
+                      ref={rowVirtualizer.measureElement}
+                      className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                      onClick={() => handleSelect(row.itemId)}
+                    >
+                      <span className="craft-row-item">
+                        <CraftIcon src={itemImageUrl(row.icon)} />
+                        <span>{row.name}</span>
+                      </span>
+                      <span className="craft-price-cell">{sellDisplay(row, assetBaseUrl)}</span>
+                      <span className="craft-price-cell">
+                        {row.craftCostCopper == null ? (
+                          'Unknown'
+                        ) : (
+                          <Price assetBaseUrl={assetBaseUrl} copper={row.craftCostCopper} />
+                        )}
+                      </span>
+                      <span
+                        className={
+                          row.complete && row.profitCopper != null
+                            ? 'craft-profit craft-price-cell'
+                            : 'craft-incomplete craft-price-cell'
+                        }
+                      >
+                        {row.complete && row.profitCopper != null ? (
+                          <Price assetBaseUrl={assetBaseUrl} copper={row.profitCopper} />
+                        ) : (
+                          'Incomplete'
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         </div>
         <div className="craft-detail">
           {selected ? (
             <>
               <div className="craft-detail-head">
-                <CraftIcon src={itemImageUrl(selected.icon)} />
+                <CraftIcon src={itemImageUrl(selected.icon)} lazy={false} />
                 <div>
                   <h3>{selected.name}</h3>
                   {selected.recipes.map((recipe, index) => (
@@ -673,6 +739,7 @@ export function CraftingHelper({
                     <RecipeCost
                       detail={selected.recipeDetails[index]!}
                       materialImageUrl={materialImageUrl}
+                      materialItemId={materialItemId}
                       depth={0}
                       assetBaseUrl={assetBaseUrl}
                     />

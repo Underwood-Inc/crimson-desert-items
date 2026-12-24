@@ -815,13 +815,27 @@
   overflow: hidden;
 }
 
-.craft-list,
+.craft-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+}
+
+.craft-list-scroll,
 .craft-detail {
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
   min-width: 0;
+  flex: 1;
   -webkit-overflow-scrolling: touch;
+}
+
+.craft-list-empty {
+  margin: 12px;
+  color: var(--muted);
 }
 
 .app-shell.is-crafting .craft-list,
@@ -879,13 +893,46 @@
 }
 
 /* Coin glyph matches digit cap height and stays inline without growing the row. */
-.price-coin-tip {
+.price-coin-tip.rich-tooltip-trigger,
+.rich-tooltip-trigger.price-coin-tip {
   display: inline-flex;
   vertical-align: middle;
   align-items: center;
   flex: 0 0 auto;
   outline: none;
   border-radius: 2px;
+  cursor: help;
+  user-select: text;
+}
+
+.refine-chip.rich-tooltip-trigger {
+  cursor: help;
+  user-select: text;
+}
+
+.craft-name.rich-tooltip-trigger {
+  cursor: help;
+  user-select: text;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent);
+  text-underline-offset: 0.15em;
+}
+
+.is-currency-tooltip {
+  border-color: color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.currency-conversion-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.currency-conversion-line .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
 }
 
 .price-coin-tip:focus-visible {
