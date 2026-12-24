@@ -60,6 +60,13 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Her Witch': "Witch's Workshop",
   'Camp Craftsman': 'Camp Craftsman',
   'Greymane Cook': 'Greymane Castle Cook',
+  'Her Butcher': 'Hernand Butchery',
+  'Vel Butcher': 'Vellua Butchery',
+  'Dem Butcher': 'Demeniss Butchery',
+  'Pai Butcher': 'Pailune Butchery',
+  'Del Butcher': 'Delesyia Butchery',
+  'Skog Butcher': 'Skoghorn Tribe Butchery',
+  'Isvatu Butcher': 'Izvatu Fortress Butchery',
 }
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
@@ -94,6 +101,16 @@ export function isRegionShortGeneralToken(token: string): boolean {
 
 export function isGenericVendorRoleSeller(token: string): boolean {
   return /^(?:Butcher|Wanderer|Aegrin)$/i.test(token.trim())
+}
+
+/** NPC shop labels stored as the seller column (Greymane Equipment Shop, Camp Grocery, …). */
+export function isCatalogShopRoleSeller(token: string): boolean {
+  const text = token.trim()
+  if (!text) return false
+  if (/^(?:Greymane|Camp)\s+/i.test(text) && /Shop|Grocery|Cook|Outfitter|Provisioner|Jeweler|Furniture/i.test(text)) {
+    return true
+  }
+  return false
 }
 
 export function normalizeVendorShop(shop: string): string {
@@ -430,9 +447,13 @@ export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
   let match: RegExpExecArray | null
   while ((match = pattern.exec(trimmed))) {
     const seller = match[1]?.trim() ?? ''
-    const shop = match[2]?.trim() ?? ''
+    let shop = match[2]?.trim() ?? ''
     const priceText = match[3] ?? ''
     if (!seller || !shop || !isBarePrice(priceText)) continue
+    if (/^Shop$/i.test(shop.trim())) continue
+    if (/^(?:Greymane|Camp)$/i.test(seller) && /Shop/i.test(shop)) continue
+    const castleTailor = shop.match(/(Greymane Castle Tailor's Shop)$/i)
+    if (castleTailor?.[1]) shop = castleTailor[1]
     const row = { seller, shop, priceText, priceLabel: 'Buy from vendor' as const }
     if (isBrokenStreetVendorParseRow(row)) continue
     if (isGenericVendorRoleSeller(seller)) {
@@ -621,6 +642,17 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
     }
     const nextContextTag = next.trim()
     if (
+      isCatalogShopRoleSeller(token) &&
+      (SOLD_BY_CONTEXT_TAGS.has(nextContextTag) || (looksLikeShopToken(next) && !isBarePrice(next)))
+    ) {
+      vendors.push({
+        seller: token.trim(),
+        shop: expandShopLabel(nextContextTag, token.trim()),
+      })
+      index += 2
+      continue
+    }
+    if (
       /^[A-Z]/.test(token.trim()) &&
       SOLD_BY_CONTEXT_TAGS.has(nextContextTag) &&
       /(?:Jeweler|Craftsman|Cook|Tavern|Accessory)$/i.test(token.trim())
@@ -630,6 +662,21 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
         shop: expandShopLabel(nextContextTag, token.trim()),
       })
       index += 2
+      continue
+    }
+    if (/^Sky Galleon Vargon Merchant$/i.test(token.trim())) {
+      const prev = (tokens[index - 1] ?? '').trim()
+      const prev2 = (tokens[index - 2] ?? '').trim()
+      let seller = ''
+      if (prev && prev === prev2 && looksLikeSellerToken(prev)) seller = prev
+      else if (looksLikeSellerToken(prev) && !looksLikeShopToken(prev)) seller = prev
+      vendors.push({ seller, shop: 'Sky Galleon Vargon Merchant' })
+      index += 1
+      if ((tokens[index] ?? '').trim() === 'Airship') index += 1
+      continue
+    }
+    if (looksLikeSellerToken(token) && token === next && !isBarePrice(tokens[index + 2] ?? '')) {
+      index += 1
       continue
     }
     if (looksLikeSellerToken(token) && token === next && isBarePrice(tokens[index + 2] ?? '')) {

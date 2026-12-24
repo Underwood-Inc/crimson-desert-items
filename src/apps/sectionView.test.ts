@@ -12,6 +12,7 @@ import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craft
 import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
 import { isOwnerShorthandToken, isRegionShortGeneralToken } from '../molecules/catalog/vendorPresentation.ts'
 import {
+  formatSkillCooldownStored,
   formatUserFacingCopy,
   humanizeStoredStatLabel,
   humanizeVendorDisplayToken,
@@ -76,6 +77,11 @@ function tokenVisibleInPresentation(text: string, shown: string, presented: Sect
     return true
   }
   if (presented.entries.some((entry) => entry.kind === 'line' && entry.text.includes(polished))) return true
+  if (/^\d[\d,]*,\d[\d,]*,\d[\d,]*s$/i.test(text)) {
+    const converted = formatSkillCooldownStored(text)
+    if (shown.includes(converted)) return true
+    if (shown.includes(`Cooldown: ${converted}`)) return true
+  }
   return false
 }
 

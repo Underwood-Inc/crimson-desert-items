@@ -24,6 +24,7 @@ import {
   isNamedFarmOrApiaryOwner,
   isOwnerShorthandToken,
   isRegionShortGeneralToken,
+  isCatalogShopRoleSeller,
   looksLikeSellerToken,
   SOLD_BY_CONTEXT_TAGS,
   type VendorListingRow,
@@ -304,6 +305,42 @@ function sellerForShop(
   return ''
 }
 
+function catalogShopRoleSellerForShop(
+  displayShop: string,
+  storedPairs: VendorListingRow[],
+  vendorShopAliases: ReadonlyMap<string, string>,
+): string {
+  const key = normalizeVendorShop(displayShop)
+  for (const row of storedPairs) {
+    const seller = row.seller.trim()
+    if (!isCatalogShopRoleSeller(seller)) continue
+    const expanded = normalizeVendorShop(
+      expandShopWithAliases(expandShopLabel(row.shop, seller), vendorShopAliases),
+    )
+    if (expanded === key || vendorShopNamesMatch(expanded, key)) return seller
+  }
+  return ''
+}
+
+function dropRedundantPricelessSellerRows(vendors: SoldByVendorRow[]): SoldByVendorRow[] {
+  const sellersWithBuyPrice = new Set(
+    vendors
+      .filter((row) =>
+        row.prices.some((price) => price.label !== 'Sell price' && price.copper > 0),
+      )
+      .map((row) => row.seller.trim().toLowerCase())
+      .filter(Boolean),
+  )
+  return vendors.filter((row) => {
+    const hasBuyPrice = row.prices.some((price) => price.label !== 'Sell price' && price.copper > 0)
+    if (hasBuyPrice) return true
+    const seller = row.seller.trim().toLowerCase()
+    if (!seller) return true
+    if (!sellersWithBuyPrice.has(seller)) return true
+    return false
+  })
+}
+
 function pushUniquePrice(row: SoldByVendorRow, label: string, copper: number) {
   if (row.prices.some((price) => price.label === label && price.copper === copper)) return
   const scaleDup = row.prices.find(
@@ -377,6 +414,10 @@ function normalizeSellerShop(seller: string, shop: string): { seller: string; sh
   if (!sh) return { seller: s, shop: '' }
   if (!s) return { seller: '', shop: sh }
   if (s.toLowerCase() === sh.toLowerCase()) return { seller: s, shop: '' }
+  if (normalizeVendorShop(s) === normalizeVendorShop(sh)) {
+    if (isCatalogShopRoleSeller(s)) return { seller: s, shop: sh }
+    return { seller: s, shop: '' }
+  }
   return { seller: s, shop: sh }
 }
 
@@ -1306,9 +1347,14 @@ export function collectSoldByRows(
     if (row && !row.seller) row.seller = seller
   }
 
-  for (const row of vendors) {
-    if (row.seller.trim()) continue
+  const attachSellerForShop = (row: SoldByVendorRow) => {
+    if (row.seller.trim()) return
     const copper = row.prices[0]?.copper ?? null
+    const fromCatalog = catalogShopRoleSellerForShop(row.shop, storedPairs, vendorShopAliases)
+    if (fromCatalog) {
+      row.seller = fromCatalog
+      return
+    }
     const seller = sellerForShop(row.shop, storedPairs, copper, vendorShopAliases)
     if (seller) row.seller = seller
     else {
@@ -1316,6 +1362,8 @@ export function collectSoldByRows(
       if (fromIndex) row.seller = fromIndex
     }
   }
+
+  for (const row of vendors) attachSellerForShop(row)
 
   const provisionerQuote = vendorQuotes.find((quote) => /Provisioner'?s Shop/i.test(quote.label))
   const provisionerCopper =
@@ -1393,18 +1441,13 @@ export function collectSoldByRows(
       )
       if (row && !row.seller.trim()) row.seller = seller
     }
-    for (const row of vendors) {
-      if (row.seller.trim()) continue
-      const copper = row.prices[0]?.copper ?? null
-      const seller = sellerForShop(row.shop, storedPairs, copper, vendorShopAliases)
-      if (seller) row.seller = seller
-      else {
-        const fromIndex = sellerForReadableShop(row.shop, sellerReadableShops)
-        if (fromIndex) row.seller = fromIndex
-      }
-    }
+    for (const row of vendors) attachSellerForShop(row)
   }
   attachSellersFromStoredCatalog()
+  for (const row of vendors) {
+    const fromCatalog = catalogShopRoleSellerForShop(row.shop, storedPairs, vendorShopAliases)
+    if (fromCatalog && row.seller.trim() !== fromCatalog) row.seller = fromCatalog
+  }
   for (const row of vendors) {
     if (row.seller.trim() === 'Street Vendor' && /Street Vendor #/i.test(row.shop)) {
       const who = sellerForStreetVendorFromTokens(separated, row.shop)
@@ -1849,6 +1892,9 @@ export function collectSoldByRows(
       if (who) row.seller = who
     }
   }
+
+  vendors = vendors.filter((row) => !/^Shop$/i.test(row.shop.trim()))
+  vendors = dropRedundantPricelessSellerRows(vendors)
 
   const dedupedVendors = (() => {
     const map = new Map<string, SoldByVendorRow>()

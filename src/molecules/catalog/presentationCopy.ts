@@ -212,11 +212,13 @@ export function humanizeCraftStationLabel(station: string): string {
   return text
 }
 
-/** Seller column: keep shop-role NPC labels (Jeweler, Craftsman) instead of expanding to the castle shop name. */
+/** Seller column: keep shop-role NPC labels instead of expanding to the castle shop name. */
 export function humanizeVendorSellerToken(raw: string): string {
   const text = raw.trim()
   if (!text) return text
-  if (/^(?:Greymane|Camp)\s+(?:Jeweler|Craftsman|Cook)$/i.test(text)) return text
+  if (/^(?:Greymane|Camp)\s+/i.test(text) && /Shop|Grocery|Cook|Outfitter|Provisioner|Jeweler|Furniture/i.test(text)) {
+    return text.replace(/BlackMarket$/i, ' Black Market').replace(/TradeManager$/i, ' Trade Manager')
+  }
   return humanizeVendorDisplayToken(text)
 }
 
