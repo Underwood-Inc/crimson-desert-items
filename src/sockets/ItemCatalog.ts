@@ -41,4 +41,5 @@ export interface ItemCatalog {
   getItemDetail(itemId: string): ItemRecord | null
   getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[]
   getSellerReadableShops(): ReadonlyMap<string, string>
+  getVendorShopAliases(): ReadonlyMap<string, string>
 }

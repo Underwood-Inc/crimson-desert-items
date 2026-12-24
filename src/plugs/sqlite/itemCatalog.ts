@@ -19,6 +19,7 @@ import { buildSearchClause } from './searchSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
 import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
+import { buildVendorShopAliasIndex } from '../../molecules/catalog/vendorShopAliasIndex.ts'
 
 interface CatalogMeta {
   schemaVersion: string
@@ -179,6 +180,7 @@ export class SqliteItemCatalog implements ItemCatalog {
   private metricKeys: Set<string> | null = null
   private metricsByItem: Map<string, Record<string, MetricValue>> | null = null
   private sellerReadableShops: ReadonlyMap<string, string> | null = null
+  private vendorShopAliases: ReadonlyMap<string, string> | null = null
 
   constructor(db: SqlClient) {
     this.db = db
@@ -470,6 +472,13 @@ export class SqliteItemCatalog implements ItemCatalog {
       this.sellerReadableShops = buildSellerReadableShopIndex(this.db)
     }
     return this.sellerReadableShops
+  }
+
+  getVendorShopAliases(): ReadonlyMap<string, string> {
+    if (this.vendorShopAliases == null) {
+      this.vendorShopAliases = buildVendorShopAliasIndex(this.db)
+    }
+    return this.vendorShopAliases
   }
 
   listCraftingCatalog(): CraftingCatalogInput {

@@ -19,6 +19,7 @@ export interface SectionPresentContext {
   scrapedQuotes?: ScrapedPriceQuote[]
   knownSellCopper?: number | null
   sellerReadableShops?: ReadonlyMap<string, string>
+  vendorShopAliases?: ReadonlyMap<string, string>
 }
 
 export interface SectionChip {
@@ -190,6 +191,7 @@ function presentVendorSection(
     context?.knownSellCopper ?? null,
     extraLines,
     context?.sellerReadableShops,
+    context?.vendorShopAliases,
   )
 }
 
@@ -766,6 +768,7 @@ export function presentTokenList(
       context?.knownSellCopper ?? null,
       [],
       context?.sellerReadableShops,
+      context?.vendorShopAliases,
     )
   }
   return presentTokens(cleaned, title)

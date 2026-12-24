@@ -27,12 +27,18 @@ function section(id: string, title: string) {
 }
 
 function priceContextFor(itemId: string) {
+  const item = detail(itemId)
   const scrapedQuotes = catalog.getScrapedPriceQuotes(itemId)
-  const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, detail(itemId).sellPrice)
+  const knownSellCopper = knownSellCopperFromQuotes(
+    scrapedQuotes,
+    item.sellPrice,
+    item.metrics.price?.base ?? null,
+  )
   return {
     scrapedQuotes,
     knownSellCopper,
     sellerReadableShops: catalog.getSellerReadableShops(),
+    vendorShopAliases: catalog.getVendorShopAliases(),
   }
 }
 
@@ -330,6 +336,76 @@ describe('section view', () => {
     )
     const filtered = loc!.lineTokens.filter((token) => !acquisitionTokens.has(token.trim()))
     expect(locationSectionHasContent(filtered)).toBe(false)
+  })
+
+  test('Fine Fishing Rod Sold By uses scraped vendor prices not catalog sell tokens', () => {
+    const item = detail('fine-fishing-rod')
+    const merged = mergeItemSections(item.sections).find((entry) => entry.title === 'Sold By')
+    const presented = presentSection(merged!, priceContextFor('fine-fishing-rod'))
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(
+      vendors.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Tranan' &&
+          entry.shop === 'Camp Outfitter' &&
+          entry.requirement?.includes('After Expanding the Camp'),
+      ),
+    ).toBe(true)
+    expect(
+      vendors.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Varin' &&
+          entry.shop === 'Vellua Tanner' &&
+          entry.prices?.some((price) => price.label === 'Buy from vendor' && price.priceText === '4500'),
+      ),
+    ).toBe(true)
+    expect(
+      vendors.filter(
+        (entry) =>
+          entry.prices?.some(
+            (price) => price.label === 'Buy from vendor' && price.priceText === '30',
+          ),
+      ),
+    ).toHaveLength(0)
+  })
+
+  test('Azurite Sold By drops sell-priced smuggler tokens and black-market duplicates', () => {
+    const presented = presentSection(
+      detail('azurite').sections.find((entry) => entry.title === 'Sold By')!,
+      priceContextFor('azurite'),
+    )
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor' && entry.seller)
+    expect(vendors.filter((entry) => entry.seller === 'Slywek')).toHaveLength(1)
+    expect(vendors.find((entry) => entry.seller === 'Slywek')?.shop).toBe('Bloodsteel Smuggler')
+    expect(vendors.find((entry) => entry.seller === 'Randolph')?.shop).toBe('Pailune Smuggler')
+    expect(vendors.some((entry) => /BlackMarket/i.test(entry.shop))).toBe(false)
+    expect(
+      vendors.some((entry) =>
+        entry.prices?.some((price) => price.label === 'Buy from vendor' && price.priceText === '250'),
+      ),
+    ).toBe(false)
+  })
+
+  test('Abyssal Rays Sold By maps Brek to Demeniss Smuggler at scraped vendor copper', () => {
+    const presented = presentSection(
+      detail('abyssal-rays').sections.find((entry) => entry.title === 'Sold By')!,
+      priceContextFor('abyssal-rays'),
+    )
+    expect(
+      presented.entries.some((entry) => entry.kind === 'line' && /Smuggler$/i.test(entry.text)),
+    ).toBe(false)
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(
+      vendors.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Brek' &&
+          entry.shop === 'Demeniss Smuggler' &&
+          entry.prices?.some((price) => price.priceText === '4026'),
+      ),
+    ).toBe(true)
   })
 
   test('Fishing Rod Sold By resolves short General tokens via catalog seller index', () => {

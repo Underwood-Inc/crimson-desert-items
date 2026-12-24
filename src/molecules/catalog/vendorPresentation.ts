@@ -26,6 +26,8 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Camp General': 'Camp Consumables',
   'Crim Fishing': 'Crimson Desert Fishing Dock Vendor',
   'Camp Costume': 'Camp Tailor',
+  'Camp Equipment': 'Camp Outfitter',
+  'Greymane Equipment Shop': 'Greymane Castle Equipment Shop',
   'Housing Costume': "Greymane Castle Tailor's Shop",
   'Greymane Barber': "Greymane Castle Tailor's Shop",
 }
@@ -85,6 +87,7 @@ function expandStreetVendorShort(token: string): string {
 export const SOLD_BY_CONTEXT_TAGS = new Set([
   'Housing Furniture',
   'Housing General',
+  'Housing Equipment',
   'FlowerPot Artwork',
   'Housing Consumables',
   'Housing Cooking',

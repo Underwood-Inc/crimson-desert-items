@@ -134,6 +134,26 @@ export function bareStoredPriceToCopper(text: string | null | undefined): number
   return props.copper ?? null
 }
 
+/** Sold By catalog_2 tokens: decimals are silver; bare integers may be silver on gear (e.g. 30 → 3000 copper sell). */
+export function soldByCatalogTokenToCopper(
+  text: string | null | undefined,
+  sellCopper: number | null,
+): number | null {
+  if (text == null) return null
+  const trimmed = text.trim()
+  if (!isBarePrice(trimmed)) return null
+  if (trimmed.includes('.')) return bareStoredPriceToCopper(trimmed)
+  const intVal = Number(trimmed)
+  if (!Number.isFinite(intVal)) return null
+  const asCopper = intVal
+  const asSilverCopper = toCopper(intVal, 'silver')
+  if (sellCopper != null) {
+    if (asSilverCopper === sellCopper) return asSilverCopper
+    if (asCopper === sellCopper) return asCopper
+  }
+  return asCopper
+}
+
 export function vendorQuoteToCopper(quote: VendorPriceQuote): number | null {
   return bareStoredPriceToCopper(quote.text)
 }

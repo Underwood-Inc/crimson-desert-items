@@ -89,6 +89,10 @@ const hrefToItemId = new Map()
 const thglIndex = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
 /** @type {Map<string, { name: string, href: string }>} */
 const indexByHref = new Map(thglIndex.map((entry) => [entry.href, entry]))
+for (const entry of thglIndex) {
+  const hits = byName.get(entry.name.trim().toLowerCase()) ?? []
+  if (hits.length === 1) hrefToItemId.set(entry.href, hits[0])
+}
 /** @type {Map<string, string>} */
 const descriptionByHref = new Map(
   pages.filter((p) => p.href && p.descriptionLead).map((p) => [p.href, p.descriptionLead]),

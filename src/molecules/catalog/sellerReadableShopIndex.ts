@@ -25,13 +25,31 @@ function isReadableCatalogShop(shop: string): boolean {
   return READABLE_SHOP_SUFFIX.test(text)
 }
 
+function shopPreferenceRank(shop: string): number {
+  if (/BlackMarket$/i.test(shop)) return 0
+  if (/Leather$/i.test(shop)) return 1
+  if (/Equipment$/i.test(shop) && !/Equipment Shop$/i.test(shop)) return 2
+  if (/Smuggler$/i.test(shop)) return 5
+  if (/Equipment Shop$/i.test(shop) || /Tanner$/i.test(shop) || /Outfitter$/i.test(shop)) return 4
+  return 3
+}
+
 function rememberSellerShop(map: Map<string, string>, seller: string, shop: string) {
   const sellerText = seller.trim()
   const shopText = shop.trim()
-  if (!sellerText || !shopText || !isReadableCatalogShop(shopText)) return
+  if (!sellerText || !shopText) return
   if (sellerText === shopText && /Apiary Owner$/i.test(sellerText)) return
+  if (/BlackMarket$/i.test(shopText)) return
+  if (!isReadableCatalogShop(shopText) && !/Tanner$/i.test(shopText) && !/Outfitter$/i.test(shopText)) return
   const existing = map.get(sellerText)
-  if (!existing || shopText.length > existing.length) map.set(sellerText, shopText)
+  if (!existing) {
+    map.set(sellerText, shopText)
+    return
+  }
+  const preferNew =
+    shopPreferenceRank(shopText) > shopPreferenceRank(existing) ||
+    (shopPreferenceRank(shopText) === shopPreferenceRank(existing) && shopText.length > existing.length)
+  if (preferNew) map.set(sellerText, shopText)
 }
 
 export function sellerShopPairsFromSoldByLine(line: string): Array<{ seller: string; shop: string }> {

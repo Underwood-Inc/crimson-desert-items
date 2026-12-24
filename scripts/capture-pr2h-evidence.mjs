@@ -125,6 +125,18 @@ async function openExactItem(page, query, exactName, options = {}) {
     }
   }
   if (!clicked) {
+    const fallback = page
+      .locator('.item-row')
+      .filter({ hasText: new RegExp(`^${escapeRegExp(exactName)}$`, 'm') })
+      .first()
+    if ((await fallback.count()) > 0) {
+      await fallback.scrollIntoViewIfNeeded()
+      await fallback.hover({ force: true })
+      await page.waitForTimeout(900)
+      clicked = true
+    }
+  }
+  if (!clicked) {
     throw new Error(`No catalog item row titled ${exactName} after searching ${query}`)
   }
   const activeRow = page.locator('.item-row.is-active').last()
@@ -228,6 +240,27 @@ if (!/Ronnard[\s\S]*Pailune Provisioner'?s Shop/i.test(fishingText)) {
   throw new Error('Fishing Rod Sold By missing Ronnard at Pailune Provisioner\'s Shop')
 }
 await snapPinnedTooltip(catalogPage, 'fishing-rod-sold-by-1280.png', 'Fishing Rod', 1280)
+
+for (const { query, title, file } of [
+  { query: '@tools fishing rod', title: 'Fine Fishing Rod', file: 'fine-fishing-rod-sold-by-1280.png' },
+  { query: '@materials azurite', title: 'Azurite', file: 'azurite-sold-by-1280.png' },
+  { query: 'abyssal-rays', title: 'Abyssal Rays', file: 'abyssal-rays-sold-by-1280.png' },
+]) {
+  await dismissTooltips(catalogPage)
+  await openExactItem(catalogPage, query, title)
+  const tip = catalogPage
+    .locator('.tooltip-layer')
+    .filter({ has: catalogPage.getByRole('heading', { name: title, exact: true }) })
+    .filter({ has: catalogPage.getByRole('button', { name: 'Unpin tooltip' }) })
+    .last()
+  await tip.waitFor({ state: 'visible', timeout: 30_000 })
+  const text = await tip.innerText()
+  if (!/Buy from vendor/i.test(text) && title !== 'Azurite') {
+    throw new Error(`${title} Sold By missing Buy from vendor labels`)
+  }
+  if (/BlackMarket/i.test(text)) throw new Error(`${title} Sold By still shows BlackMarket labels`)
+  await snapPinnedTooltip(catalogPage, file, title, 1280)
+}
 
 await dismissTooltips(catalogPage)
 await openExactItem(catalogPage, 'tough meat grilled', 'Grilled Meat')

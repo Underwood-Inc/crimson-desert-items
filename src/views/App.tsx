@@ -75,6 +75,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           assetBaseUrl={assetBaseUrl}
           scrapedVendorQuotes={catalog.getScrapedPriceQuotes(item.id)}
           sellerReadableShops={catalog.getSellerReadableShops()}
+          vendorShopAliases={catalog.getVendorShopAliases()}
         />
       )}
       renderCompare={(items, close) => (
@@ -89,6 +90,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           assetBaseUrl={assetBaseUrl}
           scrapedVendorQuotesForItem={(itemId) => catalog.getScrapedPriceQuotes(itemId)}
           sellerReadableShops={catalog.getSellerReadableShops()}
+          vendorShopAliases={catalog.getVendorShopAliases()}
           onClose={close}
         />
       )}

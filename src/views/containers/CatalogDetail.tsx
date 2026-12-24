@@ -45,6 +45,7 @@ interface CatalogDetailProps {
   assetBaseUrl: string
   scrapedVendorQuotes?: ScrapedPriceQuote[]
   sellerReadableShops?: ReadonlyMap<string, string>
+  vendorShopAliases?: ReadonlyMap<string, string>
 }
 
 export function CatalogDetail({
@@ -59,14 +60,16 @@ export function CatalogDetail({
   assetBaseUrl,
   scrapedVendorQuotes = [],
   sellerReadableShops,
+  vendorShopAliases,
 }: CatalogDetailProps) {
   const priceContext = useMemo(
     () => ({
       scrapedQuotes: scrapedVendorQuotes,
       knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
       sellerReadableShops,
+      vendorShopAliases,
     }),
-    [item.sellPrice, scrapedVendorQuotes, sellerReadableShops],
+    [item.sellPrice, scrapedVendorQuotes, sellerReadableShops, vendorShopAliases],
   )
   const recoverableContext = useMemo(
     () => ({
