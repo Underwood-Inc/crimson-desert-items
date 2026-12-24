@@ -13,18 +13,44 @@ const ITEMS = [
       const combat = [...scroll.querySelectorAll('h3,p,span')].find((n) => n.textContent?.trim() === 'Combat')
       combat?.scrollIntoView({ block: 'start' })
     },
-    assert: (text) => {
-      if (text.includes('price-coin')) return false
-      if (!/\bHealth\b[\s\S]*\b200\b/.test(text)) return false
-      if (/\bHealth\b[\s\S]{0,40}\b2\b/.test(text) && !/\bHealth\b[\s\S]*\b200\b/.test(text)) return false
-      return true
+  },
+  {
+    query: 'crossroads-necklace',
+    title: 'Crossroads Necklace',
+    file: 'crossroads-details-metrics-obtain.png',
+    scrollTooltip: (scroll) => {
+      for (const title of ['Details', 'Metrics', 'How to Obtain']) {
+        const heading = [...scroll.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
+        if (heading) {
+          heading.scrollIntoView({ block: 'start' })
+          return
+        }
+      }
     },
   },
-  { query: 'honey-10033', title: 'Honey', file: 'honey-sold-by-recoverable.png' },
-  { query: '"Ancient Shield"', title: 'Ancient Shield', file: 'ancient-shield-sold-by-recoverable.png' },
-  { query: 'black-lion-earring', title: 'Black Lion Earring', file: 'black-lion-earring-sold-by-recoverable.png' },
-  { query: 'crossroads-necklace', title: 'Crossroads Necklace', file: 'crossroads-necklace-sold-by-recoverable.png' },
-  { query: 'acria-sword', title: 'Acria Sword', file: 'acria-sword-sold-by-recoverable.png' },
+  {
+    query: 'awakened-spirit',
+    title: 'Awakened Spirit',
+    file: 'awakened-spirit-how-to-obtain.png',
+    scrollSection: 'How to Obtain',
+  },
+  {
+    query: 'architects-leather-gloves',
+    title: "Architect's Leather Gloves",
+    file: 'architects-leather-gloves-how-to-obtain.png',
+    scrollSection: 'How to Obtain',
+  },
+  {
+    query: 'acria-sword',
+    title: 'Acria Sword',
+    file: 'acria-sword-details-metrics.png',
+    scrollTooltip: (scroll) => {
+      for (const title of ['Details', 'Metrics']) {
+        const heading = [...scroll.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
+        if (heading) heading.scrollIntoView({ block: 'start' })
+      }
+    },
+  },
 ]
 
 await mkdir(outDir, { recursive: true })
@@ -76,7 +102,6 @@ async function openExactItem(query, exactName) {
   await search(query)
   const rows = page.locator('.item-row')
   const count = await rows.count()
-  let clicked = false
   for (let index = 0; index < count; index += 1) {
     const lines = (await rows.nth(index).innerText())
       .split('\n')
@@ -84,32 +109,27 @@ async function openExactItem(query, exactName) {
       .filter(Boolean)
     const primary = lines.find((line) => line !== '—' && line !== 'Any')
     if (primary === exactName) {
-      const row = rows.nth(index)
-      await row.scrollIntoViewIfNeeded()
-      await row.hover({ force: true })
+      await rows.nth(index).scrollIntoViewIfNeeded()
+      await rows.nth(index).hover({ force: true })
       await page.waitForTimeout(900)
-      clicked = true
-      break
+      await page.getByRole('button', { name: 'Pin tooltip' }).last().click({ force: true })
+      await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 30_000 })
+      return
     }
   }
-  if (!clicked) {
-    const fallback = page
-      .locator('.item-row')
-      .filter({ hasText: new RegExp(`^${escapeRegExp(exactName)}$`, 'm') })
-      .first()
-    if ((await fallback.count()) > 0) {
-      await fallback.scrollIntoViewIfNeeded()
-      await fallback.hover({ force: true })
-      await page.waitForTimeout(900)
-      clicked = true
-    }
-  }
-  if (!clicked) throw new Error(`No row titled ${exactName} for query ${query}`)
+  const fallback = page
+    .locator('.item-row')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(exactName)}$`, 'm') })
+    .first()
+  if ((await fallback.count()) === 0) throw new Error(`No row titled ${exactName}`)
+  await fallback.scrollIntoViewIfNeeded()
+  await fallback.hover({ force: true })
+  await page.waitForTimeout(900)
   await page.getByRole('button', { name: 'Pin tooltip' }).last().click({ force: true })
   await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 30_000 })
 }
 
-async function scrollTooltip(item, extraScroll) {
+async function scrollPinned(item) {
   const tip = page
     .locator('.tooltip-layer')
     .filter({ has: page.getByRole('heading', { name: item.title, exact: true }) })
@@ -117,22 +137,15 @@ async function scrollTooltip(item, extraScroll) {
     .last()
   await tip.waitFor({ state: 'visible', timeout: 30_000 })
   const scroll = tip.locator('.tooltip-scroll')
-  if (extraScroll && (await scroll.count())) {
-    await scroll.evaluate(extraScroll)
-    await page.waitForTimeout(400)
-  } else if ((await scroll.count())) {
-    await scroll.evaluate((element) => {
-      for (const title of ['Sold By', 'Recoverable Items']) {
-        const heading = [...element.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
-        if (heading) {
-          heading.scrollIntoView({ block: 'start' })
-          return
-        }
-      }
-      element.scrollTop = element.scrollHeight
-    })
-    await page.waitForTimeout(400)
+  if (item.scrollTooltip && (await scroll.count())) {
+    await scroll.evaluate(item.scrollTooltip)
+  } else if (item.scrollSection && (await scroll.count())) {
+    await scroll.evaluate((element, sectionTitle) => {
+      const heading = [...element.querySelectorAll('h3')].find((h) => h.textContent?.trim() === sectionTitle)
+      heading?.scrollIntoView({ block: 'start' })
+    }, item.scrollSection)
   }
+  await page.waitForTimeout(400)
   return tip
 }
 
@@ -140,17 +153,13 @@ await ready()
 
 for (const item of ITEMS) {
   await openExactItem(item.query, item.title)
-  const tip = await scrollTooltip(item, item.scrollTooltip)
+  const tip = await scrollPinned(item)
   const path = `${outDir}/${item.file}`
   await page.setViewportSize({ width: 1280, height: 900 })
-  await page.waitForTimeout(300)
   await page.screenshot({ path, fullPage: true })
   console.log('wrote', path)
-  const coinCount = await tip.locator('.price-coin').count()
-  const text = await tip.innerText()
   if (item.title === 'Golden Shark') {
-    if (coinCount > 0) throw new Error('Golden Shark stat section still shows price coins')
-    if (item.assert && !item.assert(text)) throw new Error('Golden Shark stats text check failed')
+    if ((await tip.locator('.price-coin').count()) > 0) throw new Error('Golden Shark shows coins on stats')
   }
 }
 

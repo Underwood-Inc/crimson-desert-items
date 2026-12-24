@@ -128,6 +128,31 @@ function refinementPriceValuesForItem(itemId) {
   return new Set(rows.map((row) => Math.round(row.price)))
 }
 
+function isHowToObtainVendorPriceToken(tokens, index) {
+  const vendorStart = tokens.findIndex((t, i) => {
+    if (String(t).trim() !== 'Store') return false
+    const slice = tokens.slice(i, i + 4).map((x) => String(x).trim())
+    return slice.join('|') === 'Store|Location|Stock|Price'
+  })
+  if (vendorStart < 0) return false
+  const prev = String(tokens[index - 1] ?? '').trim()
+  const next = String(tokens[index + 1] ?? '').trim()
+  if (index < vendorStart + 4) return false
+  if (!/^\d+$/.test(String(tokens[index] ?? '').trim())) return false
+  if (!/^\d+$/.test(prev)) return false
+  return index === tokens.length - 1 || next === 'Store' || /^[A-Z]/.test(next)
+}
+
+function howToObtainBareToCopper(token, buyCopper) {
+  if (!isBarePriceString(token)) return null
+  const intVal = parseCommaInteger(token)
+  if (intVal == null) return null
+  const asSilverCopper = Math.round(intVal) * COPPER_PER_SILVER
+  if (buyCopper != null && asSilverCopper === buyCopper) return asSilverCopper
+  if (intVal >= 100) return Math.round(intVal)
+  return asSilverCopper
+}
+
 function convertLineToken(token, ctx) {
   if (typeof token === 'number' && Number.isFinite(token)) {
     if (ctx.title === 'Recoverable Items') {
@@ -161,6 +186,14 @@ function convertLineToken(token, ctx) {
     const copper = catalogSilverTextToCopper(token)
     if (copper == null) return { error: 'obtain_decimal' }
     return { value: copper, kind: 'obtain_decimal_silver' }
+  }
+
+  if (ctx.title === 'How to Obtain' && isBarePriceString(token)) {
+    if (isNonPriceNumeric(token, ctx.tokens, ctx.index, ctx.title)) return null
+    if (isHowToObtainVendorPriceToken(ctx.tokens, ctx.index)) {
+      const copper = howToObtainBareToCopper(token, ctx.buyCopper)
+      if (copper != null) return { value: copper, kind: 'obtain_vendor_silver_int' }
+    }
   }
 
   if (ctx.title === 'Refinement') {
@@ -197,11 +230,11 @@ function convertLineToken(token, ctx) {
   return null
 }
 
-function migrateTokens(itemId, title, tokens, sellCopper, refinementPrices) {
+function migrateTokens(itemId, title, tokens, sellCopper, buyCopper, refinementPrices) {
   if (!Array.isArray(tokens)) return tokens
   const counts = { converted: 0 }
   const out = tokens.map((entry, index) => {
-    const ctx = { tokens, index, title, sellCopper, itemId, refinementPrices }
+    const ctx = { tokens, index, title, sellCopper, buyCopper, itemId, refinementPrices }
     const converted = convertLineToken(entry, ctx)
     if (converted?.value != null) {
       counts.converted++
@@ -238,7 +271,17 @@ function migrateTables(itemId, title, tables, refinementPrices) {
           const cells = [...row.cells]
           if (priceIdx >= 0 && priceIdx < cells.length) {
             const cell = cells[priceIdx]
-            if (typeof cell === 'number') return row
+            if (typeof cell === 'number') {
+              if (title === 'How to Obtain') {
+                const n = Math.round(cell)
+                const copper = n >= 100 ? n : Math.round(n * COPPER_PER_SILVER)
+                if (copper !== n) {
+                  cells[priceIdx] = copper
+                  converted++
+                }
+              }
+              return { ...row, cells }
+            }
             const text = String(cell ?? '').trim()
             if (text === '' || text === '—' || text === '-') return row
             if (!isBarePriceString(text)) return row
@@ -258,10 +301,18 @@ function migrateTables(itemId, title, tables, refinementPrices) {
             if (copper == null) {
               const stripped = parseCommaInteger(text)
               if (stripped != null && !String(text).includes('.')) {
-                copper = Math.round(stripped)
+                if (title === 'How to Obtain' && stripped < 100) {
+                  copper = Math.round(stripped * COPPER_PER_SILVER)
+                } else {
+                  copper = Math.round(stripped)
+                }
               } else {
                 copper = catalogSilverTextToCopper(text)
               }
+            }
+            if (copper == null && typeof cell === 'number' && title === 'How to Obtain' && priceIdx >= 0) {
+              const n = Math.round(cell)
+              copper = n >= 100 ? n : Math.round(n * COPPER_PER_SILVER)
             }
             if (copper != null) {
               cells[priceIdx] = copper
@@ -438,8 +489,9 @@ for (const tableName of sectionTables) {
     : `SELECT rowid AS sqlite_rowid, record_id, item_id, collection, lines_json, tables_json${positionCol} FROM ${tableName}`
   const rows = db.prepare(selectSql).all()
   for (const row of rows) {
-    const sellRow = db.prepare('SELECT sell_price FROM items WHERE id = ?').get(row.item_id)
-    const sellCopper = sellRow?.sell_price ?? null
+    const priceRow = db.prepare('SELECT buy_price, sell_price FROM items WHERE id = ?').get(row.item_id)
+    const sellCopper = priceRow?.sell_price ?? null
+    const buyCopper = priceRow?.buy_price ?? null
     let tokens = []
     let tables = []
     try {
@@ -456,7 +508,7 @@ for (const tableName of sectionTables) {
     const title = sectionContext(tableName, row)
     const refPrices =
       title === 'Refinement' ? refinementPriceValuesForItem(row.item_id) : null
-    const lineResult = migrateTokens(row.item_id, title, tokens, sellCopper, refPrices)
+    const lineResult = migrateTokens(row.item_id, title, tokens, sellCopper, buyCopper, refPrices)
     linesConverted += lineResult.counts.converted
     const refMap = title === 'Refinement' ? refinementPriceMap(row.item_id) : null
     const tableResult = migrateTables(row.item_id, title, tables, refMap)

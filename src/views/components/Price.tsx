@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react'
 import { currencyIconPath, priceDisplayFromCopper, type StatedCurrency } from '../../molecules/catalog/currency.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import { metricPriceBaseToCopper } from '../../molecules/catalog/priceCopper.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
 
@@ -93,7 +94,10 @@ export function MetricPrice({
   unit: MetricUnit
   assetBaseUrl: string
 }) {
-  if (unit === 'silver') return <Price copper={Math.round(value * 100)} assetBaseUrl={assetBaseUrl} />
+  if (unit === 'silver') {
+    const copper = metricPriceBaseToCopper(value)
+    if (copper != null) return <Price copper={copper} assetBaseUrl={assetBaseUrl} />
+  }
   if (unit === 'boolean') return <>{formatMetricValue(value, unit)}</>
   return <bdi className="figure">{formatMetricValue(value, unit)}</bdi>
 }

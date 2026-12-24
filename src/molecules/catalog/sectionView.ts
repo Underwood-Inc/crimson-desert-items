@@ -76,7 +76,9 @@ const QUANTITY_THEN_NAME = new Set(['Crafting Recipes'])
 const CRAFTING_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 const SOCKET_STAT_LABELS = new Set(['Attack', 'Attack Speed', 'Critical Rate', 'Defense', 'Movement Speed'])
 const REBUY_LABELS = ['Store', 'Location', 'Stock', 'Price']
+const OBTAIN_QUEST_LABELS = ['Quest', 'Type', 'Qty']
 const VENDOR_PRICE_SECTIONS = new Set(['Sold By', 'Vendors', 'Recoverable Items'])
+const SUPPRESS_TABLE_EXTRAS_TITLES = new Set(['How to Obtain', 'Rebuy from Merchant', 'Additional Info'])
 
 function compact(value: string): string {
   return value.replace(/\s+/g, '').toLowerCase()
@@ -154,6 +156,137 @@ function coveredByTokens(text: string, tokens: string[]): boolean {
   if (!needle) return true
   if (tokens.some((token) => compact(token) === needle)) return true
   return compact(tokens.join('')).includes(needle)
+}
+
+function headerIndex(tokens: string[], labels: string[]): number {
+  for (let index = 0; index <= tokens.length - labels.length; index += 1) {
+    if (labels.every((label, offset) => String(tokens[index + offset] ?? '').trim() === label)) {
+      return index
+    }
+  }
+  return -1
+}
+
+function normalizedTableHeaders(headers: Array<string | number>): string[] {
+  return headers.map((header) => String(header).trim())
+}
+
+function obtainTablePriceToCopper(price: string | number): number | null {
+  if (typeof price === 'number' && Number.isFinite(price)) {
+    const rounded = Math.round(price)
+    if (rounded >= 100) return rounded
+    return Math.round(rounded * 100)
+  }
+  return bareStoredPriceToCopper(price)
+}
+
+function tableCell(headers: string[], cells: Array<string | number>, column: string): string | number | null {
+  const index = headers.indexOf(column)
+  if (index < 0 || index >= cells.length) return null
+  const cell = cells[index]
+  if (cell == null) return null
+  return typeof cell === 'number' ? cell : String(cell).trim()
+}
+
+function appendObtainTableRows(
+  table: RestoredSection['tables'][number],
+  chips: SectionChip[],
+  entries: SectionEntry[],
+) {
+  const headers = normalizedTableHeaders(table.headers)
+  const hasPrice = headers.includes('Price')
+  const hasQty = headers.includes('Qty')
+  for (const row of table.rows) {
+    const cells = row.cells.map((cell) => (typeof cell === 'number' ? cell : String(cell ?? '').trim()))
+    if (hasPrice && headers.includes('Stock')) {
+      const store = tableCell(headers, cells, 'Store')
+      const location = tableCell(headers, cells, 'Location')
+      const stock = tableCell(headers, cells, 'Stock')
+      const price = tableCell(headers, cells, 'Price')
+      if (store) pushChip(chips, 'Store', String(store), `Store ${store}`, entries)
+      if (location) pushChip(chips, 'Location', String(location), `Location ${location}`, entries)
+      if (stock != null && stock !== '') {
+        pushChip(chips, 'Stock', String(stock), `Stock ${stock}`, entries, 'text')
+      }
+      if (price != null && price !== '') {
+        const copper = obtainTablePriceToCopper(price)
+        if (copper != null) {
+          const display = priceDisplayFromCopper(copper)
+          pushChip(chips, 'Price', display.amountText, `Price ${display.amountText}`, entries, 'price', copper)
+        } else {
+          pushChip(chips, 'Price', String(price), `Price ${price}`, entries, 'text')
+        }
+      }
+      continue
+    }
+    if (hasQty) {
+      const quest = tableCell(headers, cells, 'Quest')
+      const type = tableCell(headers, cells, 'Type')
+      const qty = tableCell(headers, cells, 'Qty')
+      if (quest) pushChip(chips, 'Quest', String(quest), `Quest ${quest}`, entries, 'text')
+      if (type) pushChip(chips, 'Type', String(type), `Type ${type}`, entries, 'text')
+      if (qty != null && qty !== '') {
+        pushChip(chips, 'Qty', String(qty), `Qty ${qty}`, entries, 'text')
+      }
+    }
+  }
+}
+
+function obtainSectionAnchor(tokens: string[], tables: RestoredSection['tables']): number {
+  const anchors: number[] = []
+  for (const table of tables) {
+    const headers = normalizedTableHeaders(table.headers)
+    if (headers.includes('Price')) {
+      const vendorStart = headerIndex(tokens, REBUY_LABELS)
+      if (vendorStart >= 0) anchors.push(vendorStart)
+    }
+    if (headers.includes('Quest') && headers.includes('Qty')) {
+      const questStart = headerIndex(tokens, OBTAIN_QUEST_LABELS)
+      if (questStart >= 0) anchors.push(questStart)
+    }
+  }
+  return anchors.length > 0 ? Math.min(...anchors) : tokens.length
+}
+
+function presentHowToObtainSection(section: RestoredSection): SectionPresentation {
+  const tokens = sectionTokens(section)
+  const vendorStart = headerIndex(tokens, REBUY_LABELS)
+  const anchor =
+    section.tables.length > 0 ? obtainSectionAnchor(tokens, section.tables) : vendorStart >= 0 ? vendorStart : tokens.length
+  const intro =
+    anchor > 0 ? presentTokens(tokens.slice(0, anchor), 'How to Obtain') : presentation([], [], [], [])
+  const chips = [...intro.chips]
+  const storedLines = [...intro.storedLines]
+  const unsplittable = [...intro.unsplittable]
+  const entries = [...intro.entries]
+
+  if (section.tables.length > 0) {
+    for (const table of section.tables) appendObtainTableRows(table, chips, entries)
+    if (vendorStart > 0 && tokens[vendorStart - 1]?.trim() === 'Buy from Merchant') {
+      pushLine(storedLines, 'Buy from Merchant', entries)
+    }
+  } else if (vendorStart >= 0) {
+    const tail = presentRebuy(tokens.slice(vendorStart))
+    chips.push(...tail.chips)
+    storedLines.push(...tail.storedLines)
+    entries.push(...tail.entries)
+  } else if (anchor < tokens.length) {
+    const tail = presentTokens(tokens.slice(anchor), 'How to Obtain')
+    chips.push(...tail.chips)
+    storedLines.push(...tail.storedLines)
+    unsplittable.push(...tail.unsplittable)
+    entries.push(...tail.entries)
+  }
+
+  return presentation(chips, storedLines, unsplittable, entries)
+}
+
+function extrasForSection(section: RestoredSection): string[] {
+  const title = section.title.trim()
+  if (SUPPRESS_TABLE_EXTRAS_TITLES.has(title) && section.tables.length > 0) {
+    return section.links.map((link) => link.trim()).filter(Boolean)
+  }
+  return extraTexts(section)
 }
 
 function extraTexts(section: RestoredSection): string[] {
@@ -616,7 +749,7 @@ function presentRebuy(tokens: string[]): SectionPresentation {
     pushLine(storedLines, joinStoredFragments(notes), entries)
   }
   pushChip(chips, 'Location', location, `Location ${location}`, entries)
-  pushChip(chips, 'Stock', stock, `Stock ${stock}`, entries)
+  pushChip(chips, 'Stock', stock, `Stock ${stock}`, entries, 'text')
   const priceCopper = bareStoredPriceToCopper(price)
   if (priceCopper != null) {
     const display = priceDisplayFromCopper(priceCopper)
@@ -681,16 +814,6 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
     }
 
     flush()
-
-    if (title === 'How to Obtain' && isStoredPriceToken(token)) {
-      const copper = bareStoredPriceToCopper(token)
-      if (copper != null) {
-        const display = priceDisplayFromCopper(copper)
-        pushChip(chips, 'Price', display.amountText, String(copper), entries, 'price', copper)
-        index += 1
-        continue
-      }
-    }
 
     if (VENDOR_PRICE_SECTIONS.has(title) && isStoredPriceToken(token)) {
       if (attachBareVendorPrice(chips, entries, token)) {
@@ -776,7 +899,7 @@ function withExtras(section: RestoredSection, presented: SectionPresentation): S
   const recoverableHasPricedVendor = presented.entries.some(
     (entry) => entry.kind === 'vendor' && (entry.prices?.length ?? 0) > 0,
   )
-  for (const extra of extraTexts(section)) {
+  for (const extra of extrasForSection(section)) {
     if (coveredByTokens(extra, tokens)) continue
     if (
       section.title.trim() === 'Recoverable Items' &&
@@ -819,6 +942,7 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   }
   if (title === 'Item Stats') return withExtras(section, presentItemStats(expandNamedAlternatives(tokens, title)))
   if (/^Sockets \(\d+\)$/.test(title)) return withExtras(section, presentSockets(tokens))
+  if (title === 'How to Obtain') return withExtras(section, presentHowToObtainSection(section))
   if (title === 'Rebuy from Merchant') return withExtras(section, presentRebuy(tokens))
   if (title === 'Sold By' || title === 'Vendors') {
     return withExtras(section, presentVendorSection(section, tokens, context))

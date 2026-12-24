@@ -1,4 +1,4 @@
-import { formatSilverPrice } from './currency.ts'
+import { formatDisplayedCurrency } from './currency.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import type { MetricValue } from '../../atoms/metricValue.ts'
@@ -17,7 +17,7 @@ export function formatMetricValue(value: number, unit: MetricUnit): string {
     return `${trimNumber(value)}/s`
   }
   if (unit === 'silver') {
-    return formatSilverPrice(value)
+    return formatDisplayedCurrency(value)
   }
   return trimNumber(value)
 }

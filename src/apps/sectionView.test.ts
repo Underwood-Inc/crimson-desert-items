@@ -151,10 +151,7 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
     if (isBarePrice(text) || /^\d+$/.test(text)) {
       const copper = bareStoredPriceToCopper(text) ?? Number(text)
       if (!Number.isNaN(copper) && shown.includes(String(copper))) return true
-      if (
-        !Number.isNaN(copper) &&
-        (sectionTitle === 'Item Stats' || sectionTitle === 'Rebuy from Merchant')
-      ) {
+      if (!Number.isNaN(copper) && sectionTitle === 'How to Obtain') {
         const display = priceDisplayFromCopper(copper)
         if (shown.includes(display.amountText)) return true
       }
@@ -184,6 +181,14 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats') {
     const statsShown = shown.replace(/:\s+/g, ' ')
     if (statsShown.includes(text)) return true
+  }
+  if (sectionTitle === 'Item Stats' || sectionTitle === 'Rebuy from Merchant') {
+    const copper =
+      /^\d+$/.test(text) ? Number(text) : bareStoredPriceToCopper(text)
+    if (copper != null && Number.isFinite(copper)) {
+      const display = priceDisplayFromCopper(copper)
+      if (shown.includes(display.amountText)) return true
+    }
   }
   if (sectionTitle === 'Locations' && /^Show 0 more$/i.test(text)) return true
   if (
@@ -923,20 +928,36 @@ describe('section view', () => {
           if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
           }
-          if (
-            title === 'Sold By' ||
-            title === 'Vendors' ||
-            title === 'Recoverable Items' ||
-            title === 'Item Stats' ||
-            title === 'Rebuy from Merchant'
-          ) {
-            if (typeof token === 'number') continue
+          if (title === 'How to Obtain') {
+            if (['Quest', 'Type', 'Qty', 'Store', 'Location', 'Stock', 'Price'].includes(text)) {
+              continue
+            }
+            if (
+              presented.chips.some(
+                (chip) =>
+                  (chip.label === 'Price' &&
+                    typeof token === 'number' &&
+                    chip.valueCopper === token) ||
+                  ((chip.label === 'Qty' || chip.label === 'Stock') && chip.value === text),
+              )
+            ) {
+              continue
+            }
           }
           if (title === 'Sold By' || title === 'Vendors') {
             if (
               /BlackMarket$/i.test(text) ||
-              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane|Vellua|Timberton|Kwe)\s+General$/i.test(text) ||
-              /^(?:Timberton Ranch|Kwe \d+) Owner$/i.test(text) ||
+              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Housing|Greymane|Vellua)\s+General$/i.test(text) ||
+              (/Owner$/i.test(text) &&
+                presented.entries.some(
+                  (row) =>
+                    row.kind === 'vendor' &&
+                    (row.seller.includes(text) || row.shop.includes(text) || /Buy from vendor/.test(shown)),
+                )) ||
+              (/^(?:Timberton Ranch|Kwe \d+) Owner$/i.test(text) &&
+                presented.entries.some((row) => row.kind === 'vendor')) ||
+              (isRegionShortGeneralToken(text) &&
+                presented.entries.some((row) => row.kind === 'vendor')) ||
               (/(?:Smuggler|BlackMarket)$/i.test(text) && !/\bat\b/i.test(text)) ||
               isOwnerShorthandToken(text) ||
               (isBarePrice(text) &&

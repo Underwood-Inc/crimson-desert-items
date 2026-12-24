@@ -29,7 +29,16 @@ const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 function chipValueIsPrice(chip: StatsBlockChip): boolean {
   if (chip.valueKind === 'text') return false
   if (chip.valueCopper != null && Number.isFinite(chip.valueCopper)) return true
-  if (chip.valueKind === 'price' && (PRICE_CHIP_LABELS.has(chip.label) || /^sell\b/i.test(chip.label))) {
+  if (chip.valueKind === 'price') {
+    if (
+      PRICE_CHIP_LABELS.has(chip.label) ||
+      /^sell\b/i.test(chip.label) ||
+      /^buy\b/i.test(chip.label) ||
+      chip.label === 'Price' ||
+      /price$/i.test(chip.label)
+    ) {
+      return true
+    }
     return bareStoredPriceToCopper(chip.value) != null
   }
   return false
@@ -56,10 +65,12 @@ function PriceAmount({
 }
 
 function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: string }) {
-  const showPrice = chip.value && chipValueIsPrice(chip)
+  const hasValue =
+    Boolean(chip.value?.trim()) || (chip.valueCopper != null && Number.isFinite(chip.valueCopper))
+  const showPrice = hasValue && chipValueIsPrice(chip)
   return (
     <span className="refine-stat refine-stat-chip">
-      {chip.value ? (
+      {hasValue ? (
         <>
           <span className="refine-stat-label">{chip.label}</span>
           <span className="refine-stat-value">
