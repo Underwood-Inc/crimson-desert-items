@@ -1,16 +1,39 @@
 import { useMemo, useState } from 'react'
 import { CraftingHelper } from '../components/CraftingHelper.tsx'
+import { CraftingSearch } from '../components/CraftingSearch.tsx'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildCraftingBoard } from '../../recipes/buildCraftingBoard.ts'
+import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
+import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
 
 interface CatalogCraftingProps {
   catalog: ItemCatalog
   search: string
   assetBaseUrl: string
+  categories: string[]
+  allSubcategories: string[]
+  metrics: MetricDefinition[]
+  rarities: string[]
+  tiers: string[]
+  characters: string[]
+  recentSearchStore: RecentSearchStore
+  onSearchChange: (search: string) => void
 }
 
-export function CatalogCrafting({ catalog, search, assetBaseUrl }: CatalogCraftingProps) {
+export function CatalogCrafting({
+  catalog,
+  search,
+  assetBaseUrl,
+  categories,
+  allSubcategories,
+  metrics,
+  rarities,
+  tiers,
+  characters,
+  recentSearchStore,
+  onSearchChange,
+}: CatalogCraftingProps) {
   const [filter, setFilter] = useState<'all' | 'complete' | 'incomplete'>('all')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -28,7 +51,20 @@ export function CatalogCrafting({ catalog, search, assetBaseUrl }: CatalogCrafti
   ].join(' · ')
 
   return (
-    <CraftingHelper
+    <>
+      <CraftingSearch
+        search={search}
+        matchCount={board.rows.length}
+        categories={categories}
+        subcategories={allSubcategories}
+        metrics={metrics}
+        rarities={rarities}
+        tiers={tiers}
+        characters={characters}
+        recentSearchStore={recentSearchStore}
+        onSearchChange={onSearchChange}
+      />
+      <CraftingHelper
       summaryShort={summaryShort}
       summaryText={[
         `${summary.craftable} craftable recipes.`,
@@ -50,5 +86,6 @@ export function CatalogCrafting({ catalog, search, assetBaseUrl }: CatalogCrafti
       materialItemId={(name) => catalog.itemIdForMaterialName(name)}
       assetBaseUrl={assetBaseUrl}
     />
+    </>
   )
 }

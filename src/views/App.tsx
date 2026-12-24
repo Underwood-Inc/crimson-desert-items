@@ -147,22 +147,36 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             </>
           }
         />
-        <CatalogFilters
-          query={query}
-          categories={categories}
-          subcategories={listing.subcategories}
-          allSubcategories={allSubcategories}
-          rarities={rarities}
-          tiers={tiers}
-          characters={characters}
-          categoryImages={categoryImages}
-          metrics={metrics}
-          recentSearchStore={recentSearches}
-          assetBaseUrl={assetBaseUrl}
-          onChange={session.updateQuery}
-        />
+        {!session.craftingOpen ? (
+          <CatalogFilters
+            query={query}
+            categories={categories}
+            subcategories={listing.subcategories}
+            allSubcategories={allSubcategories}
+            rarities={rarities}
+            tiers={tiers}
+            characters={characters}
+            categoryImages={categoryImages}
+            metrics={metrics}
+            recentSearchStore={recentSearches}
+            assetBaseUrl={assetBaseUrl}
+            onChange={session.updateQuery}
+          />
+        ) : null}
         {session.craftingOpen ? (
-          <CatalogCrafting catalog={catalog} search={query.search} assetBaseUrl={assetBaseUrl} />
+          <CatalogCrafting
+            catalog={catalog}
+            search={query.search}
+            assetBaseUrl={assetBaseUrl}
+            categories={categories}
+            allSubcategories={allSubcategories}
+            metrics={metrics}
+            rarities={rarities}
+            tiers={tiers}
+            characters={characters}
+            recentSearchStore={recentSearches}
+            onSearchChange={(search) => session.updateQuery({ search })}
+          />
         ) : (
           <>
         <SummaryPanel lines={listing.summaryLines} />

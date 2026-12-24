@@ -1,5 +1,7 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import type {
   AlternativeCostLine,
   CraftProfitRow,
@@ -311,71 +313,6 @@ function MaterialRow({
   )
 }
 
-function AlternativeGroupNote({
-  group,
-  materialItemId,
-}: {
-  group: AlternativeCostLine
-  materialItemId: (name: string) => string | null
-}) {
-  const qty = group.quantityText
-  const unpriced = group.options
-    .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
-    .map((option) => option.name)
-  const priced = group.options
-    .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
-    .map((option) => option.name)
-
-  const nameLinks = group.options.map((option, index) => (
-    <span key={option.name}>
-      {index > 0 ? ', ' : ''}
-      <MaterialTooltipTrigger name={option.name} materialItemId={materialItemId} className="craft-name">
-        {option.name}
-      </MaterialTooltipTrigger>
-    </span>
-  ))
-
-  if (unpriced.length === 0) {
-    return (
-      <>
-        Any {qty} of {nameLinks} satisfy this requirement; each has a vendor or craft price.
-      </>
-    )
-  }
-  if (priced.length === 0) {
-    return (
-      <>
-        Any {qty} of {nameLinks} satisfy this requirement; none have a vendor or craft price, so material cost is
-        unknown.
-      </>
-    )
-  }
-
-  const pricedLinks = priced.map((name, index) => (
-    <span key={name}>
-      {index > 0 ? ', ' : ''}
-      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
-        {name}
-      </MaterialTooltipTrigger>
-    </span>
-  ))
-  const unpricedLinks = unpriced.map((name, index) => (
-    <span key={name}>
-      {index > 0 ? ', ' : ''}
-      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
-        {name}
-      </MaterialTooltipTrigger>
-    </span>
-  ))
-
-  return (
-    <>
-      Any {qty} of {nameLinks} satisfy this requirement. Priced: {pricedLinks}. No vendor or craft price:{' '}
-      {unpricedLinks}.
-    </>
-  )
-}
-
 function GroupBlock({
   group,
   depth,
@@ -389,11 +326,44 @@ function GroupBlock({
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <p className="craft-note">
-        <AlternativeGroupNote group={group} materialItemId={materialItemId} />
+      <p className="craft-group-lead">
+        Any <strong>{group.quantityText}</strong> of:
       </p>
+      <ul className="craft-alt-list">
+        {group.options.map((option) => {
+          const priced = option.copperVendorUnit != null || option.unitCost != null
+          return (
+            <li key={option.name}>
+              <MaterialTooltipTrigger
+                name={option.name}
+                materialItemId={materialItemId}
+                className="craft-alt-name"
+              >
+                {option.name}
+              </MaterialTooltipTrigger>
+              {priced ? (
+                <span className="craft-alt-price">
+                  {option.copperVendorUnit != null ? (
+                    <>
+                      <span className="craft-fact-label">Vendor</span>{' '}
+                      <Price assetBaseUrl={assetBaseUrl} copper={option.copperVendorUnit} />
+                    </>
+                  ) : option.unitCost != null ? (
+                    <>
+                      <span className="craft-fact-label">Craft</span>{' '}
+                      <Price assetBaseUrl={assetBaseUrl} copper={option.unitCost} />
+                    </>
+                  ) : null}
+                </span>
+              ) : (
+                <span className="craft-alt-missing">No vendor or craft price</span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
       {group.lineCost != null ? (
-        <p className="craft-line-cost">
+        <p className="craft-line-cost craft-group-total">
           <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
           <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
         </p>
@@ -450,6 +420,8 @@ function sellDisplay(row: CraftProfitRow, assetBaseUrl: string): ReactNode {
   return 'Unknown'
 }
 
+const CRAFT_LIST_ROW_ESTIMATE_PX = 44
+
 export function CraftingHelper({
   summaryShort,
   summaryText,
@@ -466,19 +438,64 @@ export function CraftingHelper({
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
+  const stackedLayout = useMediaQuery('(max-width: 1100px)')
+  const [mobilePane, setMobilePane] = useState<'list' | 'detail'>('list')
   const listScrollRef = useRef<HTMLDivElement>(null)
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => listScrollRef.current,
-    estimateSize: () => 40,
+    estimateSize: () => CRAFT_LIST_ROW_ESTIMATE_PX,
     overscan: 12,
+    measureElement: (element) => element.getBoundingClientRect().height,
   })
+
+  useEffect(() => {
+    if (!stackedLayout) setMobilePane('list')
+  }, [stackedLayout])
+
+  useLayoutEffect(() => {
+    rowVirtualizer.measure()
+  }, [rows, sortDirection, filter, stackedLayout, mobilePane, rowVirtualizer])
+
+  const handleSelect = (itemId: string) => {
+    onSelect(itemId)
+    if (stackedLayout) setMobilePane('detail')
+  }
+
+  const layoutClass = stackedLayout
+    ? mobilePane === 'list'
+      ? 'craft-layout is-pane-list'
+      : 'craft-layout is-pane-detail'
+    : 'craft-layout'
 
   return (
     <section className="craft-helper">
       <div className="craft-helper-head">
         <div className="craft-helper-top">
-          <h2>Crafting helper</h2>
+          <h2 className="craft-helper-title">Crafting helper</h2>
+          {stackedLayout ? (
+            <div className="craft-pane-tabs" role="tablist" aria-label="Crafting helper view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'list'}
+                className={mobilePane === 'list' ? 'is-active' : undefined}
+                onClick={() => setMobilePane('list')}
+              >
+                {CATALOG_COPY.craftingPaneRecipes}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mobilePane === 'detail'}
+                className={mobilePane === 'detail' ? 'is-active' : undefined}
+                onClick={() => setMobilePane('detail')}
+                disabled={!selected}
+              >
+                {CATALOG_COPY.craftingPaneDetails}
+              </button>
+            </div>
+          ) : null}
           <div className="craft-controls">
             <button type="button" className={filter === 'all' ? 'is-active' : undefined} onClick={() => onFilter('all')}>
               All craftable
@@ -496,9 +513,6 @@ export function CraftingHelper({
               onClick={() => onFilter('incomplete')}
             >
               Incomplete
-            </button>
-            <button type="button" onClick={onSortProfit}>
-              Profit {sortDirection === 'desc' ? 'high to low' : 'low to high'}
             </button>
           </div>
         </div>
@@ -564,7 +578,7 @@ export function CraftingHelper({
           </dl>
         </details>
       </div>
-      <div className="craft-layout">
+      <div className={layoutClass}>
         <div className="craft-list">
           <div className="craft-list-head">
             <span>Item</span>
@@ -591,6 +605,8 @@ export function CraftingHelper({
                       type="button"
                       role="listitem"
                       key={row.itemId}
+                      data-index={virtualRow.index}
+                      ref={rowVirtualizer.measureElement}
                       className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
                       style={{
                         position: 'absolute',
@@ -599,7 +615,7 @@ export function CraftingHelper({
                         width: '100%',
                         transform: `translateY(${virtualRow.start}px)`,
                       }}
-                      onClick={() => onSelect(row.itemId)}
+                      onClick={() => handleSelect(row.itemId)}
                     >
                       <span className="craft-row-item">
                         <CraftIcon src={itemImageUrl(row.icon)} />
@@ -637,7 +653,7 @@ export function CraftingHelper({
           {selected ? (
             <>
               <div className="craft-detail-head">
-                <CraftIcon src={itemImageUrl(selected.icon)} />
+                <CraftIcon src={itemImageUrl(selected.icon)} lazy={false} />
                 <div>
                   <h3>{selected.name}</h3>
                   {selected.recipes.map((recipe, index) => (
