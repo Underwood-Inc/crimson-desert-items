@@ -1,29 +1,29 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 873,
+  "pages": 1504,
   "before": {
-    "rows": 4607,
-    "vendor": 3691,
-    "sell": 735
+    "rows": 4954,
+    "vendor": 3749,
+    "sell": 918
   },
   "after": {
-    "rows": 4681,
-    "vendor": 3733,
-    "sell": 758
+    "rows": 5203,
+    "vendor": 3803,
+    "sell": 1084
   },
-  "removedBeforeRebuild": 4607,
-  "addedVendor": 1577,
-  "addedVendorStock": 2346,
-  "addedSell": 758,
+  "removedBeforeRebuild": 4954,
+  "addedVendor": 2092,
+  "addedVendorStock": 2027,
+  "addedSell": 1084,
   "vendorPages": 278,
-  "skippedAmbiguous": 1,
-  "skippedUnmatched": 0,
-  "skippedDescriptionMismatch": 47,
+  "skippedAmbiguous": 3,
+  "skippedUnmatched": 39,
+  "skippedDescriptionMismatch": 188,
   "skippedStockMismatch": 0,
   "skippedStockAmbiguous": 10,
   "skippedStockUnmatched": 52,
-  "hrefMappings": 3292,
-  "itemsWithVendorPrice": 1518,
+  "hrefMappings": 3192,
+  "itemsWithVendorPrice": 1543,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -31,9 +31,54 @@
         "abyss_gear-arrow-rain",
         "ammunition-arrow-rain"
       ]
+    },
+    {
+      "name": "Black-Naped Oriole",
+      "ids": [
+        "black-naped-oriole",
+        "pet-black-naped-oriole"
+      ]
+    },
+    {
+      "name": "Blue Jay",
+      "ids": [
+        "blue-jay",
+        "pet-blue-jay"
+      ]
     }
   ],
-  "unmatchedSample": [],
+  "unmatchedSample": [
+    "[QA] Profiling (Demeniss-Delesyia 2.5)",
+    "[QA] Profiling (Demeniss-Delesyia 20)",
+    "[QA] Profiling (Demeniss-Varnia 2.5)",
+    "[QA] Profiling (Demeniss-Varnia 20)",
+    "[QA] Profiling (Hernand)",
+    "[QA] Profiling (Hernand-Demeniss 2.5)",
+    "[QA] Profiling (Hernand-Demeniss 20)",
+    "[QA] Profiling (Hernand-Demeniss 60)",
+    "[QA] Profiling (Hernand-Pailune 2.5)",
+    "[QA] Profiling (Hernand-Pailune 20)",
+    "[QA] Repeated movement within Hernand (Speed 15)",
+    "A blueprint for the Siren's Cry's Small Sail.",
+    "A Sailor's Journal #1",
+    "A Sailor's Journal #2",
+    "A Sailor's Journal #3",
+    "Abandoned House #1",
+    "Abandoned House #2",
+    "Alustin's Letter #1",
+    "Alustin's Letter #2",
+    "Angler's Pack (Tier 1)",
+    "Angler's Pack (Tier 2)",
+    "Apothecary's Pack #1",
+    "Apothecary's Pack #2",
+    "Apprentice Cook's Frying Pan #1",
+    "Apprentice Cook's Frying Pan #2",
+    "Broken Visione #1",
+    "Broken Visione #2",
+    "Broken Visione #3",
+    "Broken Visione #4",
+    "Broken Visione #5"
+  ],
   "descriptionMismatchSample": [
     {
       "name": "Apollonia's Elixir",

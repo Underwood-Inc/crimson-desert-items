@@ -945,6 +945,11 @@
   text-transform: lowercase;
 }
 
+.info-tip-layer.info-tip-coin {
+  max-width: none;
+  white-space: nowrap;
+}
+
 .info-tip-layer {
   position: fixed;
   z-index: 100003;
@@ -1204,9 +1209,14 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.6fr);
   }
 
-  .craft-list-head span:nth-child(n + 2),
-  .craft-row span:nth-child(n + 2),
-  .craft-list-head button {
+  .craft-list-head span,
+  .craft-list-head .sort-header {
+    white-space: nowrap;
+    font-size: 0.62rem;
+    letter-spacing: -0.01em;
+  }
+
+  .craft-row span:nth-child(n + 2) {
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: 0.65rem;

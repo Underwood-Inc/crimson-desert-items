@@ -8,14 +8,14 @@ import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
 
-const CONVERSION_TIP = '100 copper = 1 silver.'
+const CONVERSION_TIP = '100\u00a0copper\u00a0=\u00a01\u00a0silver.'
 
 function currencyCoinLabel(unit: StatedCurrency): string {
   return unit === 'silver' ? 'Silver coin' : 'Copper coin'
 }
 
 function currencyCoinTip(unit: StatedCurrency): string {
-  return `${currencyCoinLabel(unit)} ${CONVERSION_TIP}`
+  return `${currencyCoinLabel(unit)}\u00a0·\u00a0${CONVERSION_TIP}`
 }
 
 /**
@@ -34,7 +34,13 @@ export function PriceCoin({
   const src = publicAssetUrl(currencyIconPath(unit), assetBaseUrl)
 
   return (
-    <InfoTip tip={tip} className="price-coin-tip" isolatePointer>
+    <InfoTip
+      tip={tip}
+      className="price-coin-tip"
+      tipClassName="info-tip-coin"
+      placement="above"
+      isolatePointer
+    >
       <IconImage
         className="price-coin"
         src={src}

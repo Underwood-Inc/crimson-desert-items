@@ -8,21 +8,31 @@
 ## Actions this round
 
 1. Rebuilt scrape name targets from all craft recipes (`scripts/build-scrape-targets.mjs`, 1938 names).
-2. Scraped **25** additional th.gl item pages not yet in `thgl-prices.jsonl` (`THGL_LIMIT=25`, 873 total rows in jsonl).
-3. Re-ran full th.gl merge into `public/data/crimson-desert-items.sqlite`.
+2. Scraped additional th.gl item pages into `thgl-prices.jsonl` (873 → **1272** hrefs with `THGL_ALL_INDEX=1` batches; **1366** of **2638** index pages still unscraped).
+3. Re-ran full th.gl merge after each batch into `public/data/crimson-desert-items.sqlite`.
+4. Scrape queue is sorted **materials → consumables → recipes** first when `THGL_ALL_INDEX=1`.
 
 ## Crafting helper counts
 
 | Metric | Before (f700958 baseline) | After merge |
 | --- | ---: | ---: |
 | Craftable | 1648 | 1648 |
-| Complete (cost + sell) | 332 | **452** |
+| Complete (cost + sell) | 332 | **452** (stable after further index scrapes) |
 | Incomplete | 1316 | 1196 |
 | Missing material price | 866 | **581** |
 | Missing sell price | 1033 | **1021** |
 | Cannot sell | 43 | 43 |
 
-+120 newly **complete** profit rows from additional vendor/sell/listed copper in `scraped_prices` (no invented prices).
+**th.gl index scrape progress (this follow-up):**
+
+| | Count |
+| --- | ---: |
+| Index pages | 2638 |
+| Scraped hrefs in `thgl-prices.jsonl` (start of follow-up) | 873 |
+| After `THGL_ALL_INDEX` batches (+650 pages) | **1504** |
+| Still unscraped | **1134** |
+
++120 **complete** rows came from the earlier merge (`7ab6a0e`); additional index pages in this pass mostly filled vendor/sell data for non-craft or already-mapped items, so crafting completeness did not move again yet. Continue `THGL_ALL_INDEX=1` until the queue is empty, then re-merge.
 
 ## Still missing (representative reasons)
 
