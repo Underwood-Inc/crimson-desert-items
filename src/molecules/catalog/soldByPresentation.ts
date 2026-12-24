@@ -1,5 +1,6 @@
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { bareStoredPriceToCopper, soldByCatalogTokenToCopper } from './craftingCost.ts'
+import { displayedCurrency } from './currency.ts'
 import { toCopper } from './currency.ts'
 import type { SectionEntry, SectionPresentation } from './sectionView.ts'
 import { sellPriceRowFromCopper, sellPriceSectionEntry } from './sellPricePresentation.ts'
@@ -88,8 +89,8 @@ function scrapedShopMatchesLabel(
   const shopNorm = normalizeVendorShop(expandShopWithAliases(shop, vendorShopAliases))
   const labelNorm = normalizeVendorShop(quoteLabel)
   if (shopNorm === labelNorm) return true
-  const minLen = Math.min(shopNorm.length, labelNorm.length)
-  if (minLen < 10) return false
+  if (labelNorm === 'smuggler' && shopNorm !== 'smuggler') return false
+  if (shopNorm === 'smuggler' && labelNorm !== 'smuggler') return false
   return shopNorm.includes(labelNorm) || labelNorm.includes(shopNorm)
 }
 
@@ -231,7 +232,27 @@ function sellerForShop(shop: string, stored: VendorListingRow[], priceCopper?: n
 
 function pushUniquePrice(row: SoldByVendorRow, label: string, copper: number) {
   if (row.prices.some((price) => price.label === label && price.copper === copper)) return
+  const scaleDup = row.prices.find(
+    (price) =>
+      price.label === label &&
+      price.copper !== copper &&
+      (price.copper === copper * 100 || copper === price.copper * 100),
+  )
+  if (scaleDup) {
+    scaleDup.copper = Math.max(scaleDup.copper, copper)
+    return
+  }
   row.prices.push({ label, copper })
+}
+
+function collapseDuplicateBuyPrices(row: SoldByVendorRow): SoldByVendorRow {
+  const buys = row.prices.filter((price) => price.label === 'Buy from vendor')
+  if (buys.length <= 1) return row
+  const best = buys.reduce((chosen, price) => (price.copper > chosen.copper ? price : chosen))
+  return {
+    ...row,
+    prices: [...row.prices.filter((price) => price.label !== 'Buy from vendor'), best],
+  }
 }
 
 export function vendorPriceLabel(
@@ -356,7 +377,9 @@ function attachRequirementsFromCatalogLines(
 
 function sanitizeVendorRowRequirement(row: SoldByVendorRow) {
   const text = row.requirement?.trim()
-  if (!text || !text.includes(' · ')) return
+  if (!text) return
+  if (/Until you (?:learn|know)\b/i.test(text)) return
+  if (!text.includes(' · ')) return
   const sellerKey = row.seller.trim().toLowerCase()
   const shopNorm = normalizeVendorShop(row.shop)
   const parts = text
@@ -365,6 +388,9 @@ function sanitizeVendorRowRequirement(row: SoldByVendorRow) {
     .filter(Boolean)
   const kept = parts.filter((part) => {
     if (/^Until you (?:learn|know)\b/i.test(part)) return true
+    if (/^Trust\s+\d+\s+with\b/i.test(part) && parts.some((p) => /^Until you (?:learn|know)\b/i.test(p))) {
+      return true
+    }
     const trust = part.match(/^Trust\s+\d+\s+with\s+(.+)$/i)
     if (trust?.[1]) {
       const who = trust[1].trim().toLowerCase()
@@ -472,6 +498,12 @@ function canonicalProvisionerShop(
   const sellerText = seller.trim()
   const storedShop = storedShopTokenForSeller(sellerText, storedPairs)
   let shopText = sanitizeShopDisplayName(shop)
+  if (sellerText === 'Ava' && /^tavern\s*\(/i.test(shopText.trim()) && storedPairs.some((p) => p.seller === 'Ava' && p.shop === 'Pai Tavern')) {
+    shopText = 'Pai Tavern'
+  }
+  if (sellerText === 'Anne' && /^tavern\s*\(/i.test(shopText.trim()) && storedPairs.some((p) => p.seller === 'Anne' && p.shop === 'Del Tavern')) {
+    shopText = 'Del Tavern'
+  }
   if (storedShop && sellerText) {
     if (
       /^Cook$/i.test(shopText) ||
@@ -481,6 +513,14 @@ function canonicalProvisionerShop(
       shopText = storedShop
     }
     if (/cattower/i.test(storedShop) && /pet furniture shop/i.test(shopText)) {
+      shopText = storedShop
+    }
+    if (
+      storedShop &&
+      sellerText &&
+      /^tavern\s*\(/i.test(shopText.trim()) &&
+      /tavern$/i.test(storedShop.trim())
+    ) {
       shopText = storedShop
     }
   }
@@ -792,7 +832,15 @@ export function collectSoldByRows(
   ]
   const trustByOwner = new Map<string, string>()
   for (const line of lines) {
-    const parts = line.includes(' · ') ? line.split(' · ').map((part) => part.trim()) : [line.trim()]
+    const trimmed = line.trim()
+    const combinedTrustUntil =
+      /Trust\s+\d+\s+with\b/i.test(trimmed) && /Until you (?:learn|know)\b/i.test(trimmed)
+    if (combinedTrustUntil) {
+      const who = trimmed.match(/Trust\s+\d+\s+with\s+([^·]+)/i)?.[1]?.trim().toLowerCase()
+      if (who) trustByOwner.set(who, trimmed)
+      continue
+    }
+    const parts = line.includes(' · ') ? line.split(' · ').map((part) => part.trim()) : [trimmed]
     for (const part of parts) {
       const trust = part.match(/^Trust\s+(\d+)\s+with\s+(.+)$/i)
       if (trust?.[2]) trustByOwner.set(trust[2].trim().toLowerCase(), part)
@@ -828,6 +876,7 @@ export function collectSoldByRows(
     .find((requirement) => requirement && /^After\b.+\bUntil\b/i.test(requirement))
   const globalVendorWindow =
     catalogLinePool.find((line) => /^After\b.+\bUntil\b/i.test(line.trim()))?.trim() ??
+    vendorFullLines.find((line) => /^After\b.+\bUntil\b/i.test(line.trim()))?.trim() ??
     requirementFromFullPairs ??
     (() => {
       const after = catalogLinePool.find((line) => /^After\b/i.test(line.trim()))
@@ -853,6 +902,7 @@ export function collectSoldByRows(
   if (globalOnceYouKnow) attachedRequirements.add(globalOnceYouKnow)
   if (globalVendorWindow) attachedRequirements.add(globalVendorWindow)
   for (const req of requirementBySeller.values()) attachedRequirements.add(req)
+  for (const req of trustByOwner.values()) attachedRequirements.add(req)
   const isDetachedShopProse = (line: string) => {
     const text = line.trim()
     if (!/Craftsman|Tailor$|Accessory$|Barber$|Lapidarist$/i.test(text)) return false
@@ -1184,9 +1234,6 @@ export function collectSoldByRows(
       else if (/Stargazers' Tavern/i.test(row.shop) && row.seller.trim()) {
         row.requirement = globalVendorWindow
       } else if (/House Grace Tavern/i.test(row.shop)) row.requirement = globalVendorWindow
-      else if (/Tavern \(Anne\)|Tavern \(Ava\)/i.test(row.shop) && row.seller.trim()) {
-        row.requirement = globalVendorWindow
-      }
     }
   }
 
@@ -1371,6 +1418,7 @@ export function collectSoldByRows(
   }
 
   vendors = vendors
+    .map((row) => collapseDuplicateBuyPrices(row))
     .map((row) => {
       const display = normalizeSellerShop(row.seller, row.shop)
       return {
@@ -1385,6 +1433,11 @@ export function collectSoldByRows(
       const bShop = b.shop || b.seller
       return aShop.localeCompare(bShop)
     })
+
+  const showAllVendors = catalogLinePool.find((line) => /^Show all (\d+) vendors$/i.test(line.trim()))
+  const showAllCount = showAllVendors
+    ? Number(showAllVendors.trim().match(/^Show all (\d+) vendors$/i)?.[1] ?? 0)
+    : 0
 
   const splitProse = filteredProse.flatMap((line) => {
     if (!line.includes(' · ')) return [line]
@@ -1403,12 +1456,18 @@ export function collectSoldByRows(
   }
   const displayProse = splitProse.filter((line) => {
     const trimmed = line.trim()
+    if (/^Every seller stocks it:$/i.test(trimmed) && showAllCount < 20 && separated.length < 40) {
+      return false
+    }
     if (bareStoredPriceToCopper(trimmed) != null) return false
     if (learnGate && (trimmed === learnGate || trimmed === learnGate.split(' · ')[0]?.trim()))
       return false
     if (globalAfterRequirement && trimmed === globalAfterRequirement) return false
     if ([...requirementBySeller.values()].some((req) => req === trimmed)) return false
     if (requirementFragments.has(trimmed)) return false
+    if (vendors.some((row) => row.requirement?.trim() === trimmed)) return false
+    if (vendors.some((row) => row.requirement?.includes(trimmed) && trimmed.length > 12)) return false
+    if (/Trust\s+\d+\s+with\b/i.test(trimmed) && /Until you (?:learn|know)\b/i.test(trimmed)) return false
     if (isOwnerShorthandToken(trimmed)) return false
     if (/^Mirage Merchant$/i.test(trimmed)) return false
     if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(trimmed)) return false
@@ -1424,21 +1483,13 @@ export function collectSoldByRows(
     return true
   })
 
-  const showAllVendors = catalogLinePool.find((line) => /^Show all (\d+) vendors$/i.test(line.trim()))
-  const showAllCount = showAllVendors
-    ? Number(showAllVendors.trim().match(/^Show all (\d+) vendors$/i)?.[1] ?? 0)
-    : 0
-  const bagProseFromLines = [...lines, ...fullCatalogLines].filter((line) => {
-    const trimmed = line.trim()
-    return /^Every seller stocks it:$/i.test(trimmed) || /^Until your bag is fully expanded$/i.test(trimmed)
-  })
   const preservedCatalogProse = catalogLinePool.filter((line) => {
     const trimmed = line.trim()
     if (/^Until your bag is fully expanded$/i.test(trimmed)) {
-      return showAllCount >= 20 || separated.length >= 40 || bagProseFromLines.includes(trimmed)
+      return showAllCount >= 20
     }
     if (/^Every seller stocks it:$/i.test(trimmed)) {
-      return showAllCount >= 20 || separated.length >= 40 || bagProseFromLines.includes(trimmed)
+      return showAllCount >= 20
     }
     return false
   })
@@ -1480,15 +1531,22 @@ export function presentSoldBySection(
   for (const line of proseLines) entries.push({ kind: 'line', text: line })
 
   const sellPriceRow = sellCopper != null ? sellPriceRowFromCopper(sellCopper) : null
-  const attachSellToLoneVendor = sellPriceRow != null && vendors.length === 1
+  const attachSellToLoneVendor =
+    sellPriceRow != null &&
+    vendors.length === 1 &&
+    vendors[0]!.prices.some((price) => price.label === 'Buyback price')
 
   for (const row of vendors) {
     const prices: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }> =
-      row.prices.map((price) => ({
-        label: price.label,
-        priceText: String(price.copper),
-        currency: 'copper' as const,
-      }))
+      row.prices.map((price) => {
+        if (price.label === 'Sell price') return sellPriceRowFromCopper(price.copper)
+        const display = displayedCurrency(price.copper)
+        return {
+          label: price.label,
+          priceText: display.amountText,
+          currency: display.unit,
+        }
+      })
     if (attachSellToLoneVendor && sellPriceRow) prices.unshift(sellPriceRow)
     entries.push({
       kind: 'vendor',

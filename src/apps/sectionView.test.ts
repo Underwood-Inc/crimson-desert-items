@@ -9,6 +9,7 @@ import { locationSectionHasContent } from '../molecules/catalog/locationPresenta
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
+import { isOwnerShorthandToken } from '../molecules/catalog/vendorPresentation.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
@@ -281,8 +282,8 @@ describe('section view', () => {
         prices: [
           expect.objectContaining({
             label: 'Buy from vendor',
-            priceText: '120',
-            currency: 'copper',
+            priceText: '1.2',
+            currency: 'silver',
           }),
         ],
       }),
@@ -356,7 +357,12 @@ describe('section view', () => {
           entry.kind === 'vendor' &&
           entry.seller === 'Varin' &&
           entry.shop === 'Vellua Tanner' &&
-          entry.prices?.some((price) => price.label === 'Buy from vendor' && price.priceText === '4500'),
+          entry.prices?.some(
+            (price) =>
+              price.label === 'Buy from vendor' &&
+              price.priceText === '45' &&
+              price.currency === 'silver',
+          ),
       ),
     ).toBe(true)
     expect(
@@ -470,21 +476,14 @@ describe('section view', () => {
     expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
     const vendors = presented.entries.filter((e) => e.kind === 'vendor')
     expect(
-      vendors.some(
-        (e) => e.kind === 'vendor' && e.seller === 'Anne' && /Tavern \(Anne\)/i.test(e.shop ?? ''),
-      ),
+      vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Del Tavern'),
     ).toBe(true)
     expect(
-      vendors.some(
-        (e) => e.kind === 'vendor' && e.seller === 'Ava' && /Tavern \(Ava\)/i.test(e.shop ?? ''),
-      ),
+      vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Pai Tavern'),
     ).toBe(true)
     expect(
       vendors.filter(
-        (e) =>
-          e.kind === 'vendor' &&
-          e.seller === 'Anne' &&
-          /Tavern \(Anne\)/i.test(e.shop ?? ''),
+        (e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Del Tavern',
       ),
     ).toHaveLength(1)
     expect(
@@ -644,7 +643,9 @@ describe('section view', () => {
           entry.kind === 'vendor' &&
           entry.seller === 'Brek' &&
           entry.shop === 'Demeniss Smuggler' &&
-          entry.prices?.some((price) => price.priceText === '4026'),
+          entry.prices?.some(
+            (price) => price.priceText === '40.26' && price.currency === 'silver',
+          ),
       ),
     ).toBe(true)
   })
@@ -862,11 +863,20 @@ describe('section view', () => {
           if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
           }
-          if (
-            (title === 'Sold By' || title === 'Vendors') &&
-            presented.entries.filter((row) => row.kind === 'vendor').length > 0
-          ) {
-            continue
+          if (title === 'Sold By' || title === 'Vendors') {
+            if (presented.entries.filter((row) => row.kind === 'vendor').length > 0) {
+              continue
+            }
+            if (
+              /BlackMarket$/i.test(text) ||
+              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane)\s+General$/i.test(text) ||
+              (/(?:Smuggler|BlackMarket)$/i.test(text) && !/\bat\b/i.test(text)) ||
+              isOwnerShorthandToken(text) ||
+              isBarePrice(text) ||
+              /^Show all \d+ vendors$/i.test(text)
+            ) {
+              continue
+            }
           }
           if (!tokenVisible(text, shown, entry.title.trim())) {
             missing.push(`${item.id} / ${entry.title}: ${text}`)

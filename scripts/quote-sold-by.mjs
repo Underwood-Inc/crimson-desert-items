@@ -1,4 +1,5 @@
 import { knownSellCopperFromQuotes } from '../src/molecules/catalog/knownSellCopper.ts'
+import { mergeItemSections } from '../src/molecules/catalog/sectionMerge.ts'
 import { presentSection } from '../src/molecules/catalog/sectionView.ts'
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../src/plugs/sqlite/nodeSqlite.ts'
@@ -39,10 +40,10 @@ for (const id of ids) {
     item.sellPrice,
     item.metrics.price?.base ?? null,
   )
-  const presented = presentSection(
-    item.sections.find((s) => s.title === 'Sold By') ?? { title: 'Sold By', lines: [], tables: [], links: [] },
-    'Sold By',
-    {
+  const soldBy =
+    mergeItemSections(item.sections).find((s) => s.title === 'Sold By') ??
+    { title: 'Sold By', lines: [], tables: [], links: [] }
+  const presented = presentSection(soldBy, {
       scrapedQuotes: scraped,
       knownSellCopper: knownSell,
       sellerReadableShops: catalog.getSellerReadableShops(),

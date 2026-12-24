@@ -2,18 +2,18 @@
   "source": "crimsondesert.th.gl",
   "pages": 848,
   "before": {
-    "rows": 4584,
-    "vendor": 3668,
+    "rows": 4631,
+    "vendor": 3715,
     "sell": 735
   },
   "after": {
-    "rows": 3047,
-    "vendor": 2131,
+    "rows": 4631,
+    "vendor": 3715,
     "sell": 735
   },
-  "removedBeforeRebuild": 4584,
+  "removedBeforeRebuild": 4631,
   "addedVendor": 1522,
-  "addedVendorStock": 790,
+  "addedVendorStock": 2374,
   "addedSell": 735,
   "vendorPages": 278,
   "skippedAmbiguous": 1,
@@ -21,9 +21,9 @@
   "skippedDescriptionMismatch": 50,
   "skippedStockMismatch": 0,
   "skippedStockAmbiguous": 18,
-  "skippedStockUnmatched": 1634,
-  "hrefMappings": 2430,
-  "itemsWithVendorPrice": 618,
+  "skippedStockUnmatched": 50,
+  "hrefMappings": 3324,
+  "itemsWithVendorPrice": 1511,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -158,226 +158,10 @@
   ],
   "stockUnmatchedSample": [
     {
-      "itemHref": "/db/miscellaneous/item_inventory_expansion_1",
-      "itemName": "Small Bag #",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/documents/item_permit_her_general",
-      "itemName": "Provisions Supply Contract - Hernand",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_gimmick_tool_kinetic_barbell_0002",
-      "itemName": "Kinetic Knight",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/documents/item_recipe_item_lamp_streetlamp_03",
-      "itemName": "Blueprint: Wooden Streetlight",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/documents/item_recipe_item_lamp_brazier_02_on",
-      "itemName": "Blueprint: Quad-Base Crown of Thorns Brazier",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0018",
-      "itemName": "White-Handled Water Bottle",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0001",
-      "itemName": "Bread Plate",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0002",
-      "itemName": "Deep Bowl",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0003",
-      "itemName": "Storage Bowl",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0006",
-      "itemName": "Grain Bowl",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0013",
-      "itemName": "Damaged Bowl",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0002",
-      "itemName": "Candle",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0003",
-      "itemName": "Plain Candle",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0020",
-      "itemName": "Grain Jar",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_tool_0002",
-      "itemName": "Pot #",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0001",
-      "itemName": "Simple Dress Doll",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0005",
-      "itemName": "Brown Dress Doll",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0006",
-      "itemName": "Doll Wearing Brown Bonnet",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0001",
-      "itemName": "Icy White Glass Lamp",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0001_index01",
-      "itemName": "Twilight Glass Lamp",
-      "vendorName": "Hernand Farmhouse Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
       "itemHref": "/db/miscellaneous/item_collection_prop_flowerpot_0001",
       "itemName": "Flower Basket #",
       "vendorName": "Hernand Farmhouse Provisioner's Shop",
       "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_inventory_expansion_1",
-      "itemName": "Small Bag #",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/documents/item_permit_cal_general",
-      "itemName": "Provisions Supply Contract - Calphade",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/documents/item_recipe_item_lamp_firepot_03_on",
-      "itemName": "Blueprint: Tall Quad-Base Brazier",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0002",
-      "itemName": "Wooden Container",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0003",
-      "itemName": "Portable Wooden Container",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0008",
-      "itemName": "Sturdy Clay Container",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0034",
-      "itemName": "White Jar-Shaped Water Bottle",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0037",
-      "itemName": "Long White Water Bottle",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0023",
-      "itemName": "Wooden Beaker",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0001",
-      "itemName": "Twin Candles",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0007",
-      "itemName": "Iron Cup Candle",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_tool_0007",
-      "itemName": "Ornate Magnifying Glass",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_tool_0009",
-      "itemName": "Scales",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0001",
-      "itemName": "Simple Dress Doll",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0004",
-      "itemName": "Beige Bandana Doll",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0013",
-      "itemName": "Gray Jar",
-      "vendorName": "Calphade Provisioner's Shop",
-      "reason": "unique_name_no_description"
     },
     {
       "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002",
@@ -398,245 +182,389 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_inventory_expansion_1",
-      "itemName": "Small Bag #",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/documents/item_permit_del_general",
-      "itemName": "Provisions Supply Contract - Delesyia",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_gimmick_tool_kinetic_boat_0001",
-      "itemName": "Kinetic Boat",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/documents/item_recipe_item_gimmick_lamp_streetlamp_0001_index02",
-      "itemName": "Blueprint: Soft Streetlight",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0014",
-      "itemName": "Pale Blue Container",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0038",
-      "itemName": "Long Yellow Water Bottle",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0007",
-      "itemName": "Iron Cup Candle",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0009",
-      "itemName": "Tripod Candle",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0011",
-      "itemName": "Tarnished Four-Candle Candelabra",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_chest_0005",
-      "itemName": "Engraved Wooden Box",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_chest_0006",
-      "itemName": "Iron-Adorned Storage",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0003",
-      "itemName": "Simple Brown Bonnet Doll",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0004",
-      "itemName": "Beige Bandana Doll",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0005",
-      "itemName": "Brown Dress Doll",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0028",
-      "itemName": "Dark Brown Jar",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0013",
-      "itemName": "Gray Jar",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0027",
-      "itemName": "Wide Jar",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_gemstone_lamp_0001",
-      "itemName": "Icy White Processed Crystal",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_gemstone_lamp_0001_index02",
-      "itemName": "Lilac Processed Crystal",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_gemstone_lamp_0002",
-      "itemName": "Icy White Crystal",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_gemstone_lamp_0002_index01",
-      "itemName": "Twilight Crystal",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_gemstone_lamp_0002_index02",
-      "itemName": "Lilac Crystal",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_collection_prop_viewingstone_0003",
-      "itemName": "Red Fire Decorative Stone",
-      "vendorName": "Delesyia Provisioner's Shop",
-      "reason": "unique_name_no_description"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_inventory_expansion_1",
-      "itemName": "Small Bag #",
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003",
+      "itemName": "Icy White Glass Watchtower Lamp",
       "vendorName": "Pailune Provisioner's Shop",
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/documents/item_permit_pai_general",
-      "itemName": "Provisions Supply Contract - Pailune",
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index01",
+      "itemName": "Twilight Glass Watchtower Lamp",
       "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_gimmick_tool_kinetic_circle_0001",
-      "itemName": "Kinetic Circle",
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index02",
+      "itemName": "Lilac Glass Watchtower Lamp",
       "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/documents/item_recipe_item_lamp_streetlamp_03_index01",
-      "itemName": "Blueprint: Red Wooden Streetlight",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
+      "itemName": "Five-Candle Candelabra #",
+      "vendorName": "Pailune Beighen Provisioner's Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0007",
-      "itemName": "Liquor Bottle",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002",
+      "itemName": "Icy White Glass Pavilion Lamp",
+      "vendorName": "Tommaso Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0008",
-      "itemName": "Sturdy Clay Container",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002_index01",
+      "itemName": "Twilight Glass Pavilion Lamp",
+      "vendorName": "Tommaso Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0034",
-      "itemName": "White Jar-Shaped Water Bottle",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002_index02",
+      "itemName": "Lilac Glass Pavilion Lamp",
+      "vendorName": "Tommaso Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bottle_0027",
-      "itemName": "Decorative Brass Water Bottle",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
+      "itemName": "Five-Candle Candelabra #",
+      "vendorName": "Vellua Provisioner's Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0004",
-      "itemName": "Wide Bowl",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003",
+      "itemName": "Icy White Glass Watchtower Lamp",
+      "vendorName": "Vellua Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0006",
-      "itemName": "Grain Bowl",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index01",
+      "itemName": "Twilight Glass Watchtower Lamp",
+      "vendorName": "Vellua Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0025",
-      "itemName": "Two-Handled Bronze Cup",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index02",
+      "itemName": "Lilac Glass Watchtower Lamp",
+      "vendorName": "Vellua Provisioner's Shop",
+      "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0001",
-      "itemName": "Twin Candles",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_golden_onehandsword",
+      "itemName": "Golden Sword",
+      "vendorName": "Hernand Equipment Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0010",
-      "itemName": "Four-Candle Candelabra",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_desert_harrier_platearmor_armor_i",
+      "itemName": "Desert Marauder's Plate Armor #",
+      "vendorName": "Tommaso Equipment Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0011",
-      "itemName": "Tarnished Four-Candle Candelabra",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_jackal_leather_helm",
+      "itemName": "Jackals' Leather Helm #",
+      "vendorName": "Pailune Tailor's Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_ceramic_0030",
-      "itemName": "Golden Carafe",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_desert_harrier_leather_boots_i",
+      "itemName": "Helms Leather Boots #",
+      "vendorName": "Tommaso Tailor's Shop",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_tool_0003",
-      "itemName": "Gilded Mirror",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_light_arrowhead_leather_armor_v",
+      "itemName": "Blinding Arrow's Leather Armor #",
+      "vendorName": "Bloodsteel Smuggler",
+      "reason": "ambiguous"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_doll_0002",
-      "itemName": "Fine Blue Bonnet Doll",
-      "vendorName": "Pailune Provisioner's Shop",
-      "reason": "unique_name_no_description"
+      "itemHref": "/db/equipment/item_graverobber_leather_armor_iv",
+      "itemName": "Grave Robber's Leather Armor #",
+      "vendorName": "Pailune Smuggler",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Delesyia Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/equipment/item_owls_of_the_mist_leahter_armor_v",
+      "itemName": "Mistcloaked Owl Leather Armor #",
+      "vendorName": "Muiquun Smuggler",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/equipment/item_owls_of_the_mist_platearmor_helm",
+      "itemName": "Mistcloaked Owl Plate Helm (Tier 3)",
+      "vendorName": "Muiquun Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Demeniss Port Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Stoneward Harbor Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Vellua Dock Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_trade_pearl",
+      "itemName": "Pearl #",
+      "vendorName": "Vellua Dock Smuggler",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_multiarrow",
+      "itemName": "Bundle of Arrows #",
+      "vendorName": "Mysterious Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_multibullet",
+      "itemName": "Bundle of Bullets #",
+      "vendorName": "Mysterious Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_multicannonball",
+      "itemName": "Bundle of Cannonballs #",
+      "vendorName": "Mysterious Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_000_0001",
+      "itemName": "Cozy Winter Festival Tree",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
+      "itemName": "Dazzling Winter Festival Tree",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0001",
+      "itemName": "Cozy Winter Festival Gift",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
+      "itemName": "Generous Winter Festival Gifts",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0003",
+      "itemName": "Lavish Winter Festival Gifts",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_gimmick_item_tool_book_0001",
+      "itemName": "Book #",
+      "vendorName": "Camp Carpenter",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_cd_ex_dpf_flowerpot_21_housing",
+      "itemName": "Small Potted Tree",
+      "vendorName": "Camp Carpenter",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002",
+      "itemName": "Icy White Glass Pavilion Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002_index01",
+      "itemName": "Twilight Glass Pavilion Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index02",
+      "itemName": "Lilac Glass Watchtower Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
+      "itemName": "Five-Candle Candelabra #",
+      "vendorName": "Camp Consumables",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002_index02",
+      "itemName": "Lilac Glass Pavilion Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003",
+      "itemName": "Icy White Glass Watchtower Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003_index01",
+      "itemName": "Twilight Glass Watchtower Lamp",
+      "vendorName": "Camp Consumables",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_000_0001",
+      "itemName": "Cozy Winter Festival Tree",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
+      "itemName": "Dazzling Winter Festival Tree",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0001",
+      "itemName": "Cozy Winter Festival Gift",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
+      "itemName": "Generous Winter Festival Gifts",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0003",
+      "itemName": "Lavish Winter Festival Gifts",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_background_lamp_04",
+      "itemName": "Five-Candle Candelabra #",
+      "vendorName": "Greymane Castle Furniture Shop",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/equipment/item_desert_harrier_leather_boots_i",
+      "itemName": "Helms Leather Boots #",
+      "vendorName": "Camp Tailor",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/equipment/item_desert_harrier_platearmor_armor_i",
+      "itemName": "Desert Marauder's Plate Armor #",
+      "vendorName": "Camp Outfitter",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Satyros Island Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_trade_pearl",
+      "itemName": "Pearl #",
+      "vendorName": "Satyros Island Smuggler",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
+      "itemName": "Drifting Cargo Box",
+      "vendorName": "Samora Island Smuggler",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
+      "itemName": "Dazzling Winter Festival Tree",
+      "vendorName": "Beighen Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
+      "itemName": "Generous Winter Festival Gifts",
+      "vendorName": "Beighen Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_cd_ex_dpf_flowerpot_21_housing",
+      "itemName": "Small Potted Tree",
+      "vendorName": "Beighen Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_kusunsla_hanglamp_01_off",
+      "itemName": "Firefly Lantern",
+      "vendorName": "Beighen Furniture Shop",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/documents/item_recipe_seastring_seasoned",
+      "itemName": "Recipe: Seasoned Red Sea Algae",
+      "vendorName": "Delesyia Fishing Dock Vendor (Perrin)",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
+      "itemName": "Dazzling Winter Festival Tree",
+      "vendorName": "Delesyia Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0003",
+      "itemName": "Lavish Winter Festival Gifts",
+      "vendorName": "Delesyia Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_000_0001",
+      "itemName": "Cozy Winter Festival Tree",
+      "vendorName": "Demeniss Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
+      "itemName": "Generous Winter Festival Gifts",
+      "vendorName": "Demeniss Furniture Shop",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_cog",
+      "itemName": "Cogwheel #",
+      "vendorName": "Sky Galleon Vargon Merchant",
+      "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_small_mechanical_powerplant",
+      "itemName": "Small Battery #",
+      "vendorName": "Sky Galleon Vargon Merchant",
+      "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_specialty_oil",
+      "itemName": "Lubricant #",
+      "vendorName": "Sky Galleon Vargon Merchant",
+      "reason": "unmatched"
     }
   ],
-  "stockUnmatchedTotal": 500
+  "stockUnmatchedTotal": 68
 }

@@ -25,7 +25,7 @@ describe('recoverable pricing labels', () => {
         },
       ],
     })
-    expect(prices).toEqual([{ label: 'Buyback price', priceText: '1510', currency: 'silver' }])
+    expect(prices).toEqual([{ label: 'Buyback price', priceText: '1,510', currency: 'silver' }])
   })
 
   test('Black Lion Earring shows token 5 as silver-scale 5, not 0.05', () => {
@@ -105,7 +105,7 @@ describe('recoverable pricing labels', () => {
           ).prices
         : []
     expect(ancientPrices).toEqual(
-      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', priceText: '1510' })]),
+      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', priceText: '1,510' })]),
     )
     expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(true)
   })

@@ -1,4 +1,5 @@
 import { isBarePrice } from './craftingCost.ts'
+import { displayedCurrency } from './currency.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { recoverableSellLabelJustified, vendorCopperForShop } from './recoverableTokenScale.ts'
 
@@ -34,21 +35,20 @@ export function labeledRecoverablePrices(
         currency: 'silver',
       })
     } else {
-      const silver = vendorCopper / 100
-      if (Number.isInteger(silver)) {
-        prices.push({
-          label: 'Buyback price',
-          priceText: String(silver),
-          currency: 'silver',
-        })
-      } else {
-        prices.push({
-          label: 'Buyback price',
-          priceText: String(vendorCopper),
-          currency: 'copper',
-        })
-      }
+      const buybackDisplay = displayedCurrency(vendorCopper)
+      prices.push({
+        label: 'Buyback price',
+        priceText: buybackDisplay.amountText,
+        currency: buybackDisplay.unit,
+      })
     }
+  } else if (!sellLabel && context.knownSellCopper != null) {
+    const buybackDisplay = displayedCurrency(context.knownSellCopper)
+    prices.push({
+      label: 'Buyback price',
+      priceText: buybackDisplay.amountText,
+      currency: buybackDisplay.unit,
+    })
   } else if (!sellLabel) {
     prices.push({
       label: 'Buyback price',

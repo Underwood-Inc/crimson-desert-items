@@ -44,10 +44,6 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Tash Tavern': "Stargazers' Tavern",
   'Kha Tavern': 'Scholastone Brewer',
   'Dem Tavern': 'Demeniss Tavern',
-  /** th.gl vendor_store_del_tavern vendorName */
-  'Del Tavern': 'Tavern (Anne)',
-  /** th.gl vendor_store_pai_tavern vendorName */
-  'Pai Tavern': 'Tavern (Ava)',
   'Del Church': 'Delesyia Church',
   'Pai Church': 'Pailune Church',
   'DemEast Church': 'Demeniss East Church',
@@ -190,6 +186,9 @@ function looksLikeSellerToken(token: string): boolean {
 function isProseToken(token: string): boolean {
   const text = token.trim()
   if (SOLD_BY_CONTEXT_TAGS.has(text)) return true
+  if (/^Every seller stocks it/i.test(text) || /^Until your bag is fully expanded$/i.test(text)) {
+    return true
+  }
   if (/^Only at\b/i.test(text) || /^Once you have\b/i.test(text) || /^After\b/i.test(text)) return true
   if (/^Trust\s+\d+\s+with\b/i.test(text) || /^Once you know\b/i.test(text) || /^Until\b/i.test(text)) {
     return true

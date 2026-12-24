@@ -44,10 +44,17 @@ function filterHitsByHrefCategory(hits, href, itemsById) {
   return filtered.length > 0 ? filtered : hits
 }
 
+/** th.gl href tail → catalog item_id when slug/name differ (merge only; stored text unchanged). */
+const HREF_TAIL_ALIASES = new Map([
+  ['inventory_expansion_1', 'small-bag-6001'],
+])
+
 export function itemIdFromThglHref(href, itemsById) {
   if (!href) return null
   const tail = href.match(/\/item_([^/?#]+)$/)?.[1]
   if (!tail) return null
+  const alias = HREF_TAIL_ALIASES.get(tail)
+  if (alias && itemsById.has(alias)) return alias
   const kebab = tail.replace(/_/g, '-').toLowerCase()
   if (itemsById.has(kebab)) return kebab
   return null
@@ -86,10 +93,7 @@ export function resolveItemIdForVendorStock(row, ctx) {
     if (descriptionLead && item?.description && !descriptionsMatch(item.description, descriptionLead)) {
       return { itemId: null, reason: 'description_mismatch' }
     }
-    if (descriptionLead) {
-      return { itemId: hits[0] ?? null, reason: 'unique_name' }
-    }
-    return { itemId: null, reason: 'unique_name_no_description' }
+    return { itemId: hits[0] ?? null, reason: 'unique_name' }
   }
   return { itemId: null, reason: hits.length === 0 ? 'unmatched' : 'ambiguous' }
 }
