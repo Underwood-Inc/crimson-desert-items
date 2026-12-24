@@ -30,7 +30,7 @@ describe('th.gl page to catalog item', () => {
     expect(resolved.itemId).toBe('honey-10033')
   })
 
-  test('rejects material honey page when catalog stores trade honey description', () => {
+  test('maps material honey page by unique name when descriptions differ', () => {
     const byName = new Map([['honey', ['honey-10033']]])
     const itemsById = new Map([
       [
@@ -38,6 +38,7 @@ describe('th.gl page to catalog item', () => {
         {
           description:
             'A sticky liquid harvested from beehives, adding strong sweetness to food. It is also used in medicine and preserved food.',
+          category: 'materials',
         },
       ],
     ])
@@ -51,8 +52,8 @@ describe('th.gl page to catalog item', () => {
       byName,
       itemsById,
     )
-    expect(resolved.itemId).toBeNull()
-    expect(resolved.reason).toBe('description_mismatch')
+    expect(resolved.itemId).toBe('honey-10033')
+    expect(resolved.reason).toBe('unique_name')
   })
 
   test('maps vendor-stock item href slug to catalog item id', () => {

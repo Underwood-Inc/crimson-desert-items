@@ -44,8 +44,9 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Tash Tavern': "Stargazers' Tavern",
   'Kha Tavern': 'Scholastone Brewer',
   'Dem Tavern': 'Demeniss Tavern',
-  'Del Tavern': 'Tavern (Anne)',
-  'Pai Tavern': 'Tavern (Ava)',
+  'Del Tavern': 'Delesyia Tavern',
+  'Pai Tavern': 'Pailune Tavern',
+  'Camp Grocery': 'Greymane Camp Cook',
   'Var Tavern': 'Varnia Tavern',
   'Bei Tavern': 'Beighen Tavern',
   'Housing Grocery': 'Greymane Castle Cook',
@@ -59,6 +60,17 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
 
 const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
   'Cook WildFryingpan': 'Campfire Frying Pan',
+}
+
+/** catalog_1 tavern tokens paired with a named seller → regional tavern shop */
+const REGION_TAVERN_BY_SELLER: Record<string, string> = {
+  Anne: 'Delesyia Tavern',
+  Ava: 'Pailune Tavern',
+}
+
+const SCRAPED_TAVERN_LABEL_TO_SHOP: Record<string, string> = {
+  'tavern (anne)': 'Delesyia Tavern',
+  'tavern (ava)': 'Pailune Tavern',
 }
 
 const SHOP_TOKEN =
@@ -121,6 +133,12 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   if (/^(Her|Dem)\s+Owner$/i.test(trimmed) && fullHint && /Owner$/i.test(fullHint)) {
     return fullHint
   }
+  const seller = fullHint?.trim() ?? ''
+  if (seller && REGION_TAVERN_BY_SELLER[seller] && (trimmed === 'Tavern' || /Tavern$/i.test(trimmed))) {
+    return REGION_TAVERN_BY_SELLER[seller]
+  }
+  const scrapedTavern = SCRAPED_TAVERN_LABEL_TO_SHOP[trimmed.toLowerCase()]
+  if (scrapedTavern) return scrapedTavern
   return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed
 }
 
@@ -230,7 +248,7 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
   if (!trimmed) return []
   const rows: VendorListingRow[] = []
   const pattern =
-    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables|Tailor|Barber|Lapidarist|Craftsman|Tavern))\s*((?:(?:After|Until|Once you (?:have|know))\s+[\w\s'’(),.-]+?|Trust\s+\d+\s+with\s+[\w\s'’]+?)\s*)?(\d+(?:\.\d+)?)/g
+    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables|Tailor|Barber|Lapidarist|Craftsman|Tavern))\s*((?:(?:After|Until|Once you (?:have|know))[\s\S]*?)?)\s*(\d+(?:\.\d+)?)/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(trimmed))) {
     const seller = match[1]?.trim() ?? ''
@@ -242,6 +260,15 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
     if (isBrokenStreetVendorParseRow({ seller, shop, priceText })) continue
     if (/^Vendor\s+/i.test(shop)) continue
     rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor', requirement })
+  }
+  const streetVendorReqPattern =
+    /((?:Southern|Desert|Northern)\s+Street Vendor)\s+(After[\s\S]+?)(\d+(?:\.\d+)?)/g
+  while ((match = streetVendorReqPattern.exec(trimmed))) {
+    const shop = match[1]?.trim() ?? ''
+    const requirement = match[2]?.trim() ?? ''
+    const priceText = match[3] ?? ''
+    if (!shop || !requirement || !isBarePrice(priceText)) continue
+    rows.push({ seller: '', shop, priceText, priceLabel: 'Buy from vendor', requirement })
   }
   const doubleShopPattern = /((?:[A-Z][\w\s'’]+?Shop)\s+(?:[A-Z][\w\s'’]+?Shop))\s+(\d+(?:\.\d+)?)/g
   while ((match = doubleShopPattern.exec(trimmed))) {
@@ -305,6 +332,49 @@ export function isBrokenStreetVendorParseRow(row: VendorListingRow): boolean {
 
 export function isMashedSoldBySpacedLine(line: string): boolean {
   return /Trust\s+\d+\s+with|After\s+Expanding|Once you have|Once you know/i.test(line)
+}
+
+export function isQuestRequirementProse(line: string): boolean {
+  const text = line.trim()
+  if (!text) return false
+  if (/^Trust\s+\d+\s+with\b/i.test(text)) return true
+  if (/^(?:After|Until|Once you|While)\b/.test(text)) return true
+  if (/^After\b.+\bUntil\b/i.test(text)) return true
+  return false
+}
+
+/** catalog_2 prose mashed without spaces: Street VendorSouthern Street VendorAfter … 34 */
+export function parseGluedSellerShopRequirementLine(line: string): VendorListingRow[] {
+  const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
+  if (!trimmed) return []
+  const rows: VendorListingRow[] = []
+  let match: RegExpExecArray | null
+  const streetGlued =
+    /Street Vendor\s*((?:Southern|Desert|Northern)\s+Street Vendor)\s*(After[\s\S]+?)(\d+(?:\.\d+)?)/gi
+  while ((match = streetGlued.exec(trimmed))) {
+    const shop = match[1]?.trim() ?? ''
+    const requirement = match[2]?.trim() ?? ''
+    const priceText = match[3] ?? ''
+    if (!shop || !isBarePrice(priceText) || !requirement) continue
+    rows.push({
+      seller: '',
+      shop,
+      priceText,
+      priceLabel: 'Buy from vendor',
+      requirement,
+    })
+  }
+  const sellerGlued =
+    /([A-Z][a-z]+)\s*(Stargazers' Tavern|(?:Delesyia|Pailune|Demeniss|Varnia|Beighen)\s+Tavern)\s*(After[\s\S]+?)(\d+(?:\.\d+)?)/g
+  while ((match = sellerGlued.exec(trimmed))) {
+    const seller = match[1]?.trim() ?? ''
+    const shop = match[2]?.trim() ?? ''
+    const requirement = match[3]?.trim() ?? ''
+    const priceText = match[4] ?? ''
+    if (!shop || !isBarePrice(priceText) || !requirement) continue
+    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor', requirement })
+  }
+  return rows
 }
 
 export function isGluedPriceVendorRow(row: VendorListingRow): boolean {
@@ -434,6 +504,22 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       })
       index += 3
       continue
+    }
+    if (/^(?:Southern|Northern|Desert)\s+Street Vendor$/i.test(token.trim())) {
+      const priceIndex = isBarePrice(next)
+        ? index + 1
+        : priceIndexAfterOptionalRequirements(tokens, index + 1)
+      if (priceIndex >= 0 && isBarePrice(tokens[priceIndex] ?? '')) {
+        vendors.push({
+          seller: '',
+          shop: expandStreetVendorShort(token.trim()) || token.trim(),
+          priceText: tokens[priceIndex] ?? '',
+          priceLabel: 'Buy from vendor',
+          requirement: joinRequirementTokens(tokens.slice(index + 1, priceIndex)),
+        })
+        index = priceIndex + 1
+        continue
+      }
     }
     if (/^Street Vendor$/i.test(token.trim())) {
       const nextTrim = next.trim()

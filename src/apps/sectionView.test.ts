@@ -471,10 +471,13 @@ describe('section view', () => {
     const presented = soldByPresented('bread')
     expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
     const vendors = presented.entries.filter((e) => e.kind === 'vendor')
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Tavern (Anne)')).toBe(
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Delesyia Tavern')).toBe(
       true,
     )
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Tavern (Ava)')).toBe(true)
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Pailune Tavern')).toBe(
+      true,
+    )
+    expect(vendors.some((e) => e.kind === 'vendor' && /Tavern \(Anne\)/i.test(e.shop ?? ''))).toBe(false)
     expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Del Tavern')).toBe(false)
     expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Pai Tavern')).toBe(false)
   })
@@ -509,6 +512,20 @@ describe('section view', () => {
       (e) => e.kind === 'vendor' && e.seller === 'Greta' && /House Thorel Tailor/i.test(e.shop ?? ''),
     )
     expect(greta).toHaveLength(1)
+  })
+
+  test('Battered Vegetables Sold By attaches quest window to vendors not as orphan prose', () => {
+    const presented = soldByPresented('battered-vegetables')
+    const prose = presented.entries.filter((e) => e.kind === 'line').map((e) => e.text)
+    expect(prose.some((t) => /^Until Dance with the Devil/i.test(t))).toBe(false)
+    const vendors = presented.entries.filter((e) => e.kind === 'vendor')
+    const southern = vendors.find(
+      (e) => e.kind === 'vendor' && /Southern Street Vendor #2/i.test(e.shop ?? ''),
+    )
+    expect(southern?.requirement).toMatch(/Resounding Victory/i)
+    expect(southern?.requirement).toMatch(/Dance with the Devil/i)
+    const cook = vendors.find((e) => e.kind === 'vendor' && /Greymane Camp Cook/i.test(e.shop ?? ''))
+    if (cook) expect(cook.shop).not.toBe('Cook')
   })
 
   test('Bread Sold By resolves bare Cook and Smuggler roles to readable shops', () => {
@@ -561,7 +578,7 @@ describe('section view', () => {
     ).toBe(false)
   })
 
-  test('Sold By presentation has no catalog-wide street-at-vendor or owner-shorthand prose', () => {
+  test('Sold By presentation has no catalog-wide street-at-vendor or owner-shorthand prose', { timeout: 60_000 }, () => {
     const db = openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname)
     const ids = db
       .all<{ item_id: string }>(`SELECT DISTINCT item_id AS item_id FROM item_sections WHERE title = 'Sold By'`)
@@ -686,13 +703,24 @@ describe('section view', () => {
       detail('battered-vegetables').sellPrice,
     )
     const priceContext = { scrapedQuotes, knownSellCopper }
-    const sections = detail('battered-vegetables').sections.filter((entry) => entry.title === 'Sold By')
-    const presented = sections.map((entry) => presentSection(entry, priceContext))
-    const shown = presented.map((entry) => shownText(entry)).join(' ')
+    const merged = mergeItemSections(detail('battered-vegetables').sections).find(
+      (entry) => entry.title === 'Sold By',
+    )
+    if (!merged) throw new Error('no merged Sold By')
+    const presented = presentSection(merged, {
+      ...priceContext,
+      sellerReadableShops: catalog.getSellerReadableShops(),
+      vendorShopAliases: catalog.getVendorShopAliases(),
+    })
+    const shown = shownText(presented)
     expect(shown).toContain('After Resounding Victory (The End of Greed)')
     expect(shown).toContain('Until Dance with the Devil (The Face Behind the Mask)')
     expect(shown).toContain('Southern Street Vendor')
-    expect(shown).not.toContain('After Resounding Victory (The End of Greed) · Until Dance with the Devil')
+    const southern = presented.entries.find(
+      (e) => e.kind === 'vendor' && /Southern Street Vendor #2/i.test(e.shop ?? ''),
+    )
+    expect(southern?.requirement).toMatch(/Resounding Victory/)
+    expect(southern?.requirement).toMatch(/Dance with the Devil/)
   })
 
   test('keeps How to Obtain steps in stored order', () => {

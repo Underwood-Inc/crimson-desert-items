@@ -29,6 +29,21 @@ export function descriptionsMatch(catalogDescription, pageDescription) {
  *   itemsById: Map<string, { description: string | null }>,
  * }} ctx
  */
+export function categoryFromThglHref(href) {
+  const match = href?.match(/^\/db\/([^/]+)\//)
+  return match?.[1] ?? null
+}
+
+function filterHitsByHrefCategory(hits, href, itemsById) {
+  const hrefCategory = categoryFromThglHref(href)
+  if (!hrefCategory || hits.length === 0) return hits
+  const filtered = hits.filter((id) => {
+    const category = itemsById.get(id)?.category
+    return category && category.toLowerCase() === hrefCategory.toLowerCase()
+  })
+  return filtered.length > 0 ? filtered : hits
+}
+
 export function itemIdFromThglHref(href, itemsById) {
   if (!href) return null
   const tail = href.match(/\/item_([^/?#]+)$/)?.[1]
@@ -59,6 +74,14 @@ export function resolveItemIdForVendorStock(row, ctx) {
     )
     if (resolved.itemId) return { itemId: resolved.itemId, reason: 'description_or_name' }
     if (resolved.reason === 'description_mismatch') {
+      const nameHits = ctx.byName.get(name.toLowerCase()) ?? []
+      if (nameHits.length === 1) {
+        return { itemId: nameHits[0] ?? null, reason: 'unique_name' }
+      }
+      const catHits = filterHitsByHrefCategory(nameHits, href ?? '', ctx.itemsById)
+      if (catHits.length === 1) {
+        return { itemId: catHits[0] ?? null, reason: 'href_category' }
+      }
       return { itemId: null, reason: 'description_mismatch' }
     }
     if (resolved.reason === 'ambiguous') {
@@ -91,11 +114,22 @@ export function resolveItemForThglPage(page, byName, itemsById) {
     return { itemId: withDesc[0] ?? null, reason: 'resolved' }
   }
   if (withDesc.length === 0) {
+    if (hits.length === 1) {
+      return { itemId: hits[0] ?? null, reason: 'unique_name' }
+    }
     const fromSlug = page.href ? itemIdFromThglHref(page.href, itemsById) : null
     if (fromSlug && hits.includes(fromSlug)) {
       return { itemId: fromSlug, reason: 'href_slug' }
     }
+    const catHits = filterHitsByHrefCategory(hits, page.href, itemsById)
+    if (catHits.length === 1) {
+      return { itemId: catHits[0] ?? null, reason: 'href_category' }
+    }
     return { itemId: null, reason: 'description_mismatch', candidateIds: hits }
+  }
+  const catHits = filterHitsByHrefCategory(withDesc, page.href, itemsById)
+  if (catHits.length === 1) {
+    return { itemId: catHits[0] ?? null, reason: 'href_category' }
   }
   return { itemId: null, reason: 'ambiguous', candidateIds: withDesc }
 }
