@@ -2,8 +2,8 @@
   "source": "crimsondesert.th.gl",
   "pages": 848,
   "before": {
-    "rows": 4519,
-    "vendor": 3613,
+    "rows": 4572,
+    "vendor": 3666,
     "sell": 729
   },
   "after": {
@@ -11,7 +11,7 @@
     "vendor": 3666,
     "sell": 729
   },
-  "removedBeforeRebuild": 4519,
+  "removedBeforeRebuild": 4572,
   "addedVendor": 1493,
   "addedVendorStock": 2350,
   "addedSell": 729,

@@ -388,6 +388,109 @@ describe('section view', () => {
     ).toBe(false)
   })
 
+  function soldByPresented(itemId: string) {
+    const item = detail(itemId)
+    const merged = mergeItemSections(item.sections).find((entry) => entry.title === 'Sold By')
+    if (!merged) throw new Error(`no Sold By on ${itemId}`)
+    return presentSection(merged, priceContextFor(itemId))
+  }
+
+  test('Bread Sold By avoids Street-at-Vendor catalog parse row', () => {
+    const presented = soldByPresented('bread')
+    const text = shownText(presented)
+    expect(text).not.toMatch(/Street at Vendor/i)
+    expect(
+      presented.entries.filter(
+        (entry) => entry.kind === 'vendor' && entry.seller === 'Street',
+      ),
+    ).toHaveLength(0)
+    expect(text).not.toMatch(/BlackMarket/i)
+  })
+
+  test('Apple Sold By maps farm owners and drops owner shorthand prose', () => {
+    const presented = soldByPresented('apple')
+    const prose = presented.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)
+    expect(prose.some((line) => /^Her \d+ Owner$/i.test(line))).toBe(false)
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Glenbright Farm Owner')).toBe(
+      true,
+    )
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Butcher')).toBe(false)
+  })
+
+  test('Copper Ore Sold By does not pair Odeck General with street vendors', () => {
+    const vendors = soldByPresented('copper-ore').entries.filter((entry) => entry.kind === 'vendor')
+    expect(
+      vendors.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Odeck General' &&
+          /Street Vendor/i.test(entry.shop ?? ''),
+      ),
+    ).toBe(false)
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Tobit')).toBe(true)
+  })
+
+  test('Feather Sold By attaches Greymanes requirement to provisioners instead of loose prose', () => {
+    const presented = soldByPresented('feather')
+    expect(
+      presented.entries.some(
+        (entry) => entry.kind === 'line' && /After Greymanes Reunited/i.test(entry.text),
+      ),
+    ).toBe(false)
+    expect(
+      presented.entries.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Alden' &&
+          entry.requirement?.includes('Greymanes Reunited'),
+      ),
+    ).toBe(true)
+  })
+
+  test('Satisfying Grilled Fruit Sold By has desert street vendor and mysterious shop without Street seller', () => {
+    const presented = soldByPresented('satisfying-grilled-fruit')
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(vendors.some((entry) => entry.kind === 'vendor' && /Desert Street Vendor #2/i.test(entry.shop ?? ''))).toBe(
+      true,
+    )
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.shop === 'Mysterious Shop')).toBe(true)
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Street')).toBe(false)
+    expect(
+      presented.entries.some((entry) => entry.kind === 'line' && entry.text === 'Mirage Merchant'),
+    ).toBe(false)
+  })
+
+  test('Sold By presentation has no catalog-wide street-at-vendor or owner-shorthand prose', () => {
+    const db = openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname)
+    const ids = db
+      .all<{ item_id: string }>(`SELECT DISTINCT item_id AS item_id FROM item_sections WHERE title = 'Sold By'`)
+      .map((row) => row.item_id)
+    const bad: string[] = []
+    for (const itemId of ids) {
+      const item = catalog.getItemDetail(itemId)
+      if (!item) continue
+      const merged = mergeItemSections(item.sections).find((entry) => entry.title === 'Sold By')
+      if (!merged) continue
+      const presented = presentSection(merged, priceContextFor(itemId))
+      const text = shownText(presented)
+      if (/Street at Vendor/i.test(text) || /\bVendor Southern Street Vendor\b/i.test(text)) {
+        bad.push(`${itemId}: street-vendor mash`)
+      }
+      if (presented.entries.some((entry) => entry.kind === 'vendor' && entry.seller === 'Street')) {
+        bad.push(`${itemId}: seller Street`)
+      }
+      if (
+        presented.entries.some(
+          (entry) => entry.kind === 'line' && /^(?:Her|Dem|Del|Cal|Pai)\s+\d+\s+Owner$/i.test(entry.text),
+        )
+      ) {
+        bad.push(`${itemId}: owner shorthand prose`)
+      }
+    }
+    expect(bad).toEqual([])
+  })
+
   test('Abyssal Rays Sold By maps Brek to Demeniss Smuggler at scraped vendor copper', () => {
     const presented = presentSection(
       detail('abyssal-rays').sections.find((entry) => entry.title === 'Sold By')!,

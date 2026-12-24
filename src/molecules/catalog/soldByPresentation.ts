@@ -11,6 +11,11 @@ import {
   parseDuplicateSellerSoldByLine,
   parseSellerShopAfterRequirementLine,
   parseSpacedSoldByLine,
+  isBrokenStreetVendorParseRow,
+  isGenericVendorRoleSeller,
+  isNamedFarmOrApiaryOwner,
+  isOwnerShorthandToken,
+  isRegionShortGeneralToken,
   SOLD_BY_CONTEXT_TAGS,
   type VendorListingRow,
 } from './vendorPresentation.ts'
@@ -236,7 +241,66 @@ function sortPrices(prices: LabeledVendorPrice[]): LabeledVendorPrice[] {
 }
 
 function isShortGeneralShop(shop: string): boolean {
-  return /\bGeneral$/i.test(shop.trim())
+  return isRegionShortGeneralToken(shop) || /\bGeneral$/i.test(shop.trim())
+}
+
+function sanitizeVendorSeller(seller: string, shop: string): string {
+  const text = seller.trim()
+  if (!text) return ''
+  if (isGenericVendorRoleSeller(text)) return ''
+  if (isRegionShortGeneralToken(text) && /Street Vendor/i.test(shop)) return ''
+  if (/^(?:Southern|Northern|Desert) Street Vendor$/i.test(text) && /Street Vendor #/i.test(shop)) {
+    return ''
+  }
+  return text
+}
+
+function shopsMatchForStoredRequirement(storedShop: string, rowShop: string): boolean {
+  const stored = normalizeVendorShop(storedShop)
+  const row = normalizeVendorShop(rowShop)
+  if (!stored || !row) return false
+  if (stored === row || stored.includes(row) || row.includes(stored)) return true
+  if (/street vendor #?\d*$/i.test(stored) && /street vendor #?\d*$/i.test(row)) {
+    const storedRegion = stored.match(/^(southern|northern|desert)/)?.[1]
+    const rowRegion = row.match(/^(southern|northern|desert)/)?.[1]
+    return Boolean(storedRegion && storedRegion === rowRegion)
+  }
+  return false
+}
+
+function applyStoredRequirementsToVendors(
+  storedPairs: VendorListingRow[],
+  vendors: SoldByVendorRow[],
+  readableBySeller: Map<string, string>,
+  vendorShopAliases: ReadonlyMap<string, string>,
+) {
+  for (const stored of storedPairs) {
+    const requirement = stored.requirement?.trim()
+    if (!requirement) continue
+    const seller = stored.seller.trim()
+    const shop = canonicalProvisionerShop(
+      seller,
+      expandShopLabel(stored.shop, seller),
+      readableBySeller,
+      vendorShopAliases,
+    )
+    const row =
+      vendors.find(
+        (entry) =>
+          shopsMatchForStoredRequirement(shop, entry.shop) ||
+          (seller && entry.seller.trim() === seller && shopsMatchForStoredRequirement(shop, entry.shop)),
+      ) ??
+      vendors.find((entry) => seller && entry.seller.trim() === seller)
+    if (row && !row.requirement) row.requirement = requirement
+  }
+}
+
+function filterVendorListingRows(rows: VendorListingRow[]): VendorListingRow[] {
+  return rows.filter((row) => {
+    if (isBrokenStreetVendorParseRow(row)) return false
+    if (isOwnerShorthandToken(row.seller) && isNamedFarmOrApiaryOwner(row.shop)) return false
+    return true
+  })
 }
 
 /** For each seller, map short catalog tokens (e.g. Her General) to the stored readable shop name with a price. */
@@ -290,16 +354,18 @@ function rowMergeKey(
   return `${seller.trim().toLowerCase()}|${normalizeVendorShop(canonical)}|${copperPart}`
 }
 
-function isSkippableProseLine(line: string, skipRequirements = false): boolean {
+function isSkippableProseLine(line: string): boolean {
   const text = line.trim()
   if (!text) return true
   if (SOLD_BY_CONTEXT_TAGS.has(text)) return true
-  if (skipRequirements && /^After\b/i.test(text)) return true
   if (/^show all\s+\d+\s+vendors?$/i.test(text)) return true
   if (/^Trust\s+\d+\s+with\b/i.test(text)) return true
   if (/^(Street Vendor|Southern Street Vendor|Northern Street Vendor|Desert Street Vendor)$/i.test(text)) {
     return true
   }
+  if (isOwnerShorthandToken(text)) return true
+  if (/BlackMarket$/i.test(text)) return true
+  if (/^Mirage Merchant$/i.test(text)) return true
   if (/Smuggler$/i.test(text) && !/\bat\b/i.test(text)) return true
   return false
 }
@@ -317,11 +383,13 @@ export function collectSoldByRows(
   const mashedPairs = separated
     .map((token) => parseMashedSoldByToken(token) ?? parseMashedDuplicateSoldByToken(token))
     .filter((row): row is VendorListingRow => row != null)
-  const spacedPairs = extraLines.flatMap((line) => [
-    ...parseSpacedSoldByLine(line),
-    ...parseDuplicateSellerSoldByLine(line),
-    ...parseSellerShopAfterRequirementLine(line),
-  ])
+  const spacedPairs = filterVendorListingRows(
+    extraLines.flatMap((line) => [
+      ...parseSpacedSoldByLine(line),
+      ...parseDuplicateSellerSoldByLine(line),
+      ...parseSellerShopAfterRequirementLine(line),
+    ]),
+  )
   const duplicateMashFromLines = extraLines
     .map((line) => parseMashedDuplicateSoldByToken(line.trim()))
     .filter((row): row is VendorListingRow => row != null)
@@ -349,7 +417,7 @@ export function collectSoldByRows(
       if (trust?.[2]) trustByOwner.set(trust[2].trim().toLowerCase(), part)
     }
   }
-  let proseLines = lines.filter((line) => !isSkippableProseLine(line, false))
+  let proseLines = lines.filter((line) => !isSkippableProseLine(line))
   const orphanPriceCoppers = proseLines
     .map((line) => bareStoredPriceToCopper(line.trim()))
     .filter((copper): copper is number => copper != null)
@@ -369,6 +437,7 @@ export function collectSoldByRows(
     const existing = readableBySeller.get(seller)
     if (!existing || shop.length > existing.length) readableBySeller.set(seller, shop)
   }
+  const globalAfterRequirement = lines.find((line) => /^After\b/i.test(line.trim()))?.trim()
   const requirementBySeller = new Map<string, string>()
   for (const stored of pairedStored) {
     if (stored.priceText || !stored.seller.trim()) continue
@@ -379,19 +448,32 @@ export function collectSoldByRows(
       vendorShopAliases,
     )
     if (!/Outfitter$/i.test(shopLabel)) continue
-    const requirement = lines.find((line) => /^After\b/i.test(line.trim()))
-    if (requirement) requirementBySeller.set(stored.seller.trim(), requirement.trim())
+    if (globalAfterRequirement) requirementBySeller.set(stored.seller.trim(), globalAfterRequirement)
   }
-  proseLines = lines.filter((line) => !isSkippableProseLine(line, requirementBySeller.size > 0))
+  const attachedRequirements = new Set<string>()
+  if (globalAfterRequirement) attachedRequirements.add(globalAfterRequirement)
+  for (const req of requirementBySeller.values()) attachedRequirements.add(req)
+  proseLines = lines.filter((line) => {
+    const trimmed = line.trim()
+    if (attachedRequirements.has(trimmed)) return false
+    return !isSkippableProseLine(line)
+  })
   const byShop = new Map<string, SoldByVendorRow>()
 
-  const upsertVendorRow = (seller: string, shop: string, copper: number) => {
+  const upsertVendorRow = (
+    seller: string,
+    shop: string,
+    copper: number,
+    requirement?: string,
+  ) => {
+    seller = sanitizeVendorSeller(seller, shop)
     const displayShop = canonicalProvisionerShop(seller, shop, readableBySeller, vendorShopAliases)
     if (storedPriceIsSellLeak(copper, sellCopper, vendorQuotes, displayShop, vendorShopAliases)) return
     const key = rowMergeKey(seller, shop, copper, readableBySeller, vendorShopAliases)
     const row = byShop.get(key) ?? { seller, shop: displayShop, prices: [] }
     if (seller && !row.seller) row.seller = seller
     row.shop = displayShop
+    if (requirement?.trim() && !row.requirement) row.requirement = requirement.trim()
     const label = vendorPriceLabel(copper, sellCopper, displayShop, 'vendor')
     pushUniquePrice(row, label, copper)
     byShop.set(key, row)
@@ -432,7 +514,7 @@ export function collectSoldByRows(
       if (vendorQuotes.length > 0 && scrapedVendorQuoteForShop(canonicalShop, vendorQuotes, vendorShopAliases)) {
         continue
       }
-      upsertVendorRow(seller, shop, pricedCopper)
+      upsertVendorRow(seller, shop, pricedCopper, stored.requirement)
       continue
     }
     if (vendorQuotes.length > 0) continue
@@ -456,6 +538,7 @@ export function collectSoldByRows(
   }
 
   let vendors = [...byShop.values()]
+  applyStoredRequirementsToVendors(storedPairs, vendors, readableBySeller, vendorShopAliases)
 
   const mergeDuplicateShops = () => {
     const merged = new Map<string, SoldByVendorRow>()
@@ -542,6 +625,7 @@ export function collectSoldByRows(
   }
   vendors = [...byShop.values()]
   mergeDuplicateShops()
+  applyStoredRequirementsToVendors(storedPairs, vendors, readableBySeller, vendorShopAliases)
 
   for (const row of vendors) {
     if (row.seller.trim()) continue
@@ -552,11 +636,21 @@ export function collectSoldByRows(
   vendors = vendors.filter((row) => !isShortGeneralShop(row.shop))
 
   for (const row of vendors) {
+    row.seller = sanitizeVendorSeller(row.seller, row.shop)
     const req =
       requirementBySeller.get(row.seller.trim()) ??
       trustByOwner.get(row.seller.trim().toLowerCase()) ??
       trustByOwner.get(row.shop.trim().toLowerCase())
     if (req) row.requirement = req
+    else if (
+      globalAfterRequirement &&
+      globalAfterRequirement.includes('Greymanes Reunited') &&
+      (/Provisioner'?s Shop$/i.test(row.shop) ||
+        /Camp Consumables$/i.test(row.shop) ||
+        /Farmhouse Provisioner'?s Shop$/i.test(row.shop))
+    ) {
+      row.requirement = globalAfterRequirement
+    }
   }
 
   const collapsed = new Map<string, SoldByVendorRow>()
@@ -649,7 +743,8 @@ export function collectSoldByRows(
   })
 
   vendors = vendors.filter((row) => {
-    if (row.seller.trim() === 'Street' && /^Vendor South$/i.test(row.shop.trim())) return false
+    if (row.seller.trim() === 'Street') return false
+    if (isBrokenStreetVendorParseRow({ seller: row.seller, shop: row.shop })) return false
     const seller = row.seller.trim()
     if (!seller || row.shop.trim()) return true
   if (/Fishing Dock Vendor$/i.test(seller)) {
@@ -686,10 +781,21 @@ export function collectSoldByRows(
       .map((part) => part.trim())
       .filter(Boolean)
   })
+  const requirementFragments = new Set<string>()
+  for (const row of vendors) {
+    if (!row.requirement) continue
+    for (const part of row.requirement.split(' · ').map((part) => part.trim()).filter(Boolean)) {
+      requirementFragments.add(part)
+    }
+  }
   const displayProse = splitProse.filter((line) => {
     const trimmed = line.trim()
     if (bareStoredPriceToCopper(trimmed) != null) return false
+    if (globalAfterRequirement && trimmed === globalAfterRequirement) return false
     if ([...requirementBySeller.values()].some((req) => req === trimmed)) return false
+    if (requirementFragments.has(trimmed)) return false
+    if (isOwnerShorthandToken(trimmed)) return false
+    if (/^Mirage Merchant$/i.test(trimmed)) return false
     return true
   })
 
@@ -725,11 +831,20 @@ export function presentSoldBySection(
   }
 
   for (const row of vendors) {
+    const requirementParts = (row.requirement ?? '')
+      .split(' · ')
+      .map((part) => part.trim())
+      .filter(Boolean)
+    if (requirementParts.length > 1) {
+      for (const part of requirementParts) {
+        entries.push({ kind: 'line', text: part })
+      }
+    }
     entries.push({
       kind: 'vendor',
       seller: row.seller,
       shop: row.shop,
-      requirement: row.requirement,
+      requirement: requirementParts.length === 1 ? requirementParts[0] : undefined,
       prices: row.prices.map((price) => ({
         label: price.label,
         priceText: String(price.copper),

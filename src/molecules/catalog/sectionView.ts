@@ -178,13 +178,30 @@ function pushVendor(
   entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel, prices })
 }
 
+function soldByExtraLines(section: RestoredSection, tokens: string[]): string[] {
+  if (section.lineTokens.length === 0) {
+    return section.lines.map((line) => line.trim()).filter(Boolean)
+  }
+  const tokenCompact = tokens.join('').replace(/\s+/g, '')
+  return section.lines
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) return false
+      if (tokens.includes(line)) return false
+      if (line.replace(/\s+/g, '') === tokenCompact) return false
+      if (/Street Vendor(?:Southern|Northern|Desert)\s+Street Vendor/i.test(line.replace(/\s+/g, ''))) {
+        return false
+      }
+      return true
+    })
+}
+
 function presentVendorSection(
   section: RestoredSection,
   tokens: string[],
   context?: SectionPresentContext,
 ): SectionPresentation {
-  const extraLines =
-    section.lineTokens.length > 0 ? section.lines.map((line) => line.trim()).filter(Boolean) : []
+  const extraLines = soldByExtraLines(section, tokens)
   return presentSoldBySection(
     tokens,
     context?.scrapedQuotes ?? [],

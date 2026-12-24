@@ -241,7 +241,11 @@ if (!/Ronnard[\s\S]*Pailune Provisioner'?s Shop/i.test(fishingText)) {
 }
 await snapPinnedTooltip(catalogPage, 'fishing-rod-sold-by-1280.png', 'Fishing Rod', 1280)
 
-for (const { query, title, file } of [
+for (const { query, title, file, assert } of [
+  { query: 'bread', title: 'Bread', file: 'bread-sold-by-1280.png', assert: (text) => !/Street at Vendor/i.test(text) },
+  { query: 'apple', title: 'Apple', file: 'apple-sold-by-1280.png', assert: (text) => !/^Her \d+ Owner$/m.test(text) },
+  { query: 'copper-ore', title: 'Copper Ore', file: 'copper-ore-sold-by-1280.png', assert: (text) => !/Odeck General at Southern Street Vendor/i.test(text) },
+  { query: 'satisfying-grilled-fruit', title: 'Satisfying Grilled Fruit', file: 'satisfying-grilled-fruit-sold-by-1280.png', assert: (text) => !/Street at Vendor/i.test(text) && !/Mirage Merchant\n(?!.*Mysterious)/i.test(text) },
   { query: '@tools fishing rod', title: 'Fine Fishing Rod', file: 'fine-fishing-rod-sold-by-1280.png' },
   { query: '@materials azurite', title: 'Azurite', file: 'azurite-sold-by-1280.png' },
   { query: 'abyssal-rays', title: 'Abyssal Rays', file: 'abyssal-rays-sold-by-1280.png' },
@@ -259,6 +263,7 @@ for (const { query, title, file } of [
     throw new Error(`${title} Sold By missing Buy from vendor labels`)
   }
   if (/BlackMarket/i.test(text)) throw new Error(`${title} Sold By still shows BlackMarket labels`)
+  if (assert && !assert(text)) throw new Error(`${title} Sold By failed custom assertion`)
   await snapPinnedTooltip(catalogPage, file, title, 1280)
 }
 

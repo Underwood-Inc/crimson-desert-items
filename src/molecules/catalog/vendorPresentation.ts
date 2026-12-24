@@ -37,7 +37,28 @@ const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
 }
 
 const SHOP_TOKEN =
-  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Owner)$/i
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern)$/i
+
+const OWNER_SHORTHAND_RE =
+  /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|BeeFarm|Housing|Greymane)\s+(?:\d+\s+)?Owner$/i
+
+export function isOwnerShorthandToken(token: string): boolean {
+  return OWNER_SHORTHAND_RE.test(token.trim())
+}
+
+export function isNamedFarmOrApiaryOwner(token: string): boolean {
+  return /(?:Farm|Apiary|Ranch)\s+Owner$/i.test(token.trim())
+}
+
+export function isRegionShortGeneralToken(token: string): boolean {
+  return /^(?:Her|Dem|Cal|Pai|Del|Odeck|Bei|Var|Skog|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane)\s+General$/i.test(
+    token.trim(),
+  )
+}
+
+export function isGenericVendorRoleSeller(token: string): boolean {
+  return /^(?:Butcher|Wanderer|Aegrin)$/i.test(token.trim())
+}
 
 export function normalizeVendorShop(shop: string): string {
   return expandShopLabel(shop, shop).trim().toLowerCase().replace(/\s+/g, ' ')
@@ -70,8 +91,13 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
 function looksLikeShopToken(token: string): boolean {
   const text = token.trim()
   if (!text || isBarePrice(text) || isProseToken(text)) return false
+  if (isNamedFarmOrApiaryOwner(text)) return false
+  if (/^Mirage Merchant$/i.test(text)) return false
+  if (/^Vendor$/i.test(text)) return false
+  if (isOwnerShorthandToken(text)) return true
   if (/Apiary Owner$/i.test(text)) return false
   if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(text)) return true
+  if (/^(Southern|Northern|Desert) Street Vendor$/i.test(text)) return true
   if (/^(Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Vellua|Camp|Crim)\s+.+/i.test(text)) return true
   return SHOP_TOKEN.test(text) || /^Southern Street Vendor|^Northern Street Vendor|^Desert Street Vendor/.test(text)
 }
@@ -97,6 +123,9 @@ export const SOLD_BY_CONTEXT_TAGS = new Set([
 function looksLikeSellerToken(token: string): boolean {
   const text = token.trim()
   if (!text || isBarePrice(text) || isProseToken(text)) return false
+  if (isOwnerShorthandToken(text)) return false
+  if (isNamedFarmOrApiaryOwner(text)) return true
+  if (/^Mirage Merchant$/i.test(text)) return true
   if (/Apiary Owner$/i.test(text)) return true
   if (SOLD_BY_CONTEXT_TAGS.has(text)) return false
   if (/^Only at\b/i.test(text) || /^Once you have\b/i.test(text) || /^After\b/i.test(text)) return false
@@ -130,6 +159,32 @@ export interface VendorListingRow {
   shop: string
   priceText?: string
   priceLabel?: string
+  requirement?: string
+}
+
+function priceIndexAfterOptionalRequirements(tokens: string[], start: number): number {
+  let cursor = start
+  while (cursor < tokens.length) {
+    const text = (tokens[cursor] ?? '').trim()
+    if (isBarePrice(text)) return cursor
+    if (
+      isProseToken(text) ||
+      /^After\b|^Until\b|^While\b|^Once you\b|^Trust\s+\d+\s+with\b/i.test(text)
+    ) {
+      cursor += 1
+      continue
+    }
+    return -1
+  }
+  return -1
+}
+
+function joinRequirementTokens(parts: string[]): string | undefined {
+  const text = parts
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' · ')
+  return text || undefined
 }
 
 /** Seller name immediately followed by shop name and trailing copper/silver amount (no spaces). */
@@ -147,6 +202,7 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
     const priceText = match[3] ?? ''
     if (!seller || !shop || !isBarePrice(priceText)) continue
     if (/^(Street|Northern|Southern|Desert|Vendor|Shop)$/i.test(seller)) continue
+    if (isBrokenStreetVendorParseRow({ seller, shop, priceText })) continue
     if (/^Vendor\s+/i.test(shop)) continue
     rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
   }
@@ -195,9 +251,16 @@ export function parseMashedDuplicateSoldByToken(text: string): VendorListingRow 
   return { seller: a, shop: a, priceText, priceLabel: 'Buy from vendor' }
 }
 
+export function isBrokenStreetVendorParseRow(row: VendorListingRow): boolean {
+  if (row.seller.trim() === 'Street') return true
+  if (/^Vendor\s+(?:Southern|Northern|Desert)\s+Street\s+Vendor/i.test(row.shop.trim())) return true
+  return false
+}
+
 export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
   const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
   if (!trimmed) return []
+  if (/Street Vendor\s+(?:Southern|Northern|Desert)\s+Street Vendor/i.test(trimmed)) return []
   if (!/Shop\s+\d+(?:\.\d+)?(?:\s|$)/i.test(trimmed)) return []
   const rows: VendorListingRow[] = []
   const pattern = /([A-Z][a-z]+)\s+((?:(?!\s+\d).)+)\s+(\d+(?:\.\d+)?)/g
@@ -207,7 +270,13 @@ export function parseSpacedSoldByLine(line: string): VendorListingRow[] {
     const shop = match[2]?.trim() ?? ''
     const priceText = match[3] ?? ''
     if (!seller || !shop || !isBarePrice(priceText)) continue
-    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
+    const row = { seller, shop, priceText, priceLabel: 'Buy from vendor' as const }
+    if (isBrokenStreetVendorParseRow(row)) continue
+    if (isGenericVendorRoleSeller(seller)) {
+      rows.push({ seller: '', shop, priceText, priceLabel: 'Buy from vendor' })
+      continue
+    }
+    rows.push(row)
   }
   return rows
 }
@@ -269,6 +338,59 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
     const next = tokens[index + 1] ?? ''
+    const afterNext = tokens[index + 2] ?? ''
+    if (
+      /^(Southern|Northern|Desert) Street Vendor$/i.test(token.trim()) &&
+      /Street Vendor #/i.test(next.trim()) &&
+      isBarePrice(afterNext)
+    ) {
+      vendors.push({
+        seller: '',
+        shop: next.trim(),
+        priceText: afterNext,
+        priceLabel: 'Buy from vendor',
+      })
+      index += 3
+      continue
+    }
+    if (/^Street Vendor$/i.test(token.trim())) {
+      const nextTrim = next.trim()
+      if (/^(Southern|Northern|Desert) Street Vendor$/i.test(nextTrim)) {
+        const priceIndex =
+          isBarePrice(afterNext) ? index + 2 : priceIndexAfterOptionalRequirements(tokens, index + 2)
+        if (priceIndex >= 0 && isBarePrice(tokens[priceIndex] ?? '')) {
+          vendors.push({
+            seller: '',
+            shop: nextTrim,
+            priceText: tokens[priceIndex] ?? '',
+            priceLabel: 'Buy from vendor',
+            requirement: joinRequirementTokens(tokens.slice(index + 2, priceIndex)),
+          })
+          index = priceIndex + 1
+          continue
+        }
+      }
+      if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(nextTrim)) {
+        const priceIndex =
+          isBarePrice(afterNext) ? index + 2 : priceIndexAfterOptionalRequirements(tokens, index + 2)
+        if (priceIndex >= 0 && isBarePrice(tokens[priceIndex] ?? '')) {
+          vendors.push({
+            seller: '',
+            shop: expandStreetVendorShort(nextTrim),
+            priceText: tokens[priceIndex] ?? '',
+            priceLabel: 'Buy from vendor',
+            requirement: joinRequirementTokens(tokens.slice(index + 2, priceIndex)),
+          })
+          index = priceIndex + 1
+          continue
+        }
+      }
+    }
+    if (isNamedFarmOrApiaryOwner(token) && isOwnerShorthandToken(next)) {
+      vendors.push({ seller: token.trim(), shop: '' })
+      index += 2
+      continue
+    }
     if (isProseToken(token) || token === ',' || /^[a-z]/.test(token)) {
       lines.push(token)
       index += 1
@@ -300,17 +422,23 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 3
       continue
     }
-    if (looksLikeSellerToken(token) && looksLikeShopToken(next) && isBarePrice(tokens[index + 2] ?? '')) {
-      vendors.push({
-        seller: token,
-        shop: expandShopLabel(next, next),
-        priceText: tokens[index + 2] ?? '',
-        priceLabel: 'Buy from vendor',
-      })
-      index += 3
-      continue
-    }
     if (looksLikeSellerToken(token) && looksLikeShopToken(next)) {
+      let priceIndex = index + 2
+      if (!isBarePrice(tokens[priceIndex] ?? '')) {
+        const scanned = priceIndexAfterOptionalRequirements(tokens, index + 2)
+        if (scanned >= 0) priceIndex = scanned
+      }
+      if (isBarePrice(tokens[priceIndex] ?? '')) {
+        vendors.push({
+          seller: token,
+          shop: expandShopLabel(next, next),
+          priceText: tokens[priceIndex] ?? '',
+          priceLabel: 'Buy from vendor',
+          requirement: joinRequirementTokens(tokens.slice(index + 2, priceIndex)),
+        })
+        index = priceIndex + 1
+        continue
+      }
       vendors.push({
         seller: token,
         shop: expandShopLabel(next),
