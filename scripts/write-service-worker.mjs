@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import {
   buildPrecacheUrls,
   computePrecacheContentVersion,
+  listRuntimeIconWebpPaths,
 } from './lib/serviceWorkerPrecache.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -26,7 +27,8 @@ const relativeFiles = walk(dist)
   .sort()
 
 const unique = buildPrecacheUrls(relativeFiles)
-const version = computePrecacheContentVersion(dist, unique, [readFileSync(templatePath)])
+const runtimeIconWebps = listRuntimeIconWebpPaths(relativeFiles)
+const version = computePrecacheContentVersion(dist, unique, [readFileSync(templatePath)], runtimeIconWebps)
 const source = template
   .replace('__CACHE_VERSION__', version)
   .replace('__PRECACHE__', JSON.stringify(unique))

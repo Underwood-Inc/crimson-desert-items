@@ -23,12 +23,28 @@ export function buildPrecacheUrls(relativeDistFiles) {
   return [...new Set(['./', './index.html', ...paths.map((path) => `./${path}`)])]
 }
 
+/** @param {string} relativePath path under dist without leading ./ */
+export function isRuntimeIconWebp(relativePath) {
+  return relativePath.startsWith('icons/') && relativePath.endsWith('.webp')
+}
+
+/** @param {string[]} relativeDistFiles */
+export function listRuntimeIconWebpPaths(relativeDistFiles) {
+  return relativeDistFiles.filter(isRuntimeIconWebp).sort()
+}
+
 /**
  * @param {string} distRoot
  * @param {string[]} precacheUrls
  * @param {Buffer[]} [versionSalts] extra bytes mixed into the version (e.g. service worker template)
+ * @param {string[]} [versionOnlyDistPaths] dist-relative paths whose bytes are hashed into the version but not precached
  */
-export function computePrecacheContentVersion(distRoot, precacheUrls, versionSalts = []) {
+export function computePrecacheContentVersion(
+  distRoot,
+  precacheUrls,
+  versionSalts = [],
+  versionOnlyDistPaths = [],
+) {
   const hash = createHash('sha256')
   for (const salt of versionSalts) {
     hash.update(salt)
@@ -39,6 +55,13 @@ export function computePrecacheContentVersion(distRoot, precacheUrls, versionSal
     hash.update('\0')
     const filePath = resolvePrecacheFile(distRoot, url)
     if (filePath) hash.update(readFileSync(filePath))
+    hash.update('\0')
+  }
+  for (const rel of [...versionOnlyDistPaths].sort()) {
+    hash.update('runtime:')
+    hash.update(rel)
+    hash.update('\0')
+    hash.update(readFileSync(join(distRoot, rel)))
     hash.update('\0')
   }
   return hash.digest('hex').slice(0, 12)

@@ -1,21 +1,25 @@
 const CACHE = 'crimson-desert-items-__CACHE_VERSION__'
 const PRECACHE = __PRECACHE__
+const SQLITE = './data/crimson-desert-items.sqlite'
 
 function scoped(path) {
   return new URL(path, self.registration.scope).href
 }
 
+/** @returns {Promise<boolean>} */
 async function cacheOne(cache, path) {
   const url = scoped(path)
   try {
     const response = await fetch(url, { cache: 'reload' })
     if (!response.ok) {
       console.warn(`[sw] precache skipped ${path} (${response.status})`)
-      return
+      return false
     }
     await cache.put(url, response)
+    return true
   } catch (error) {
     console.warn(`[sw] precache failed ${path}`, error)
+    return false
   }
 }
 
@@ -32,6 +36,9 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE)
       await cacheBatch(cache, PRECACHE)
+      if (!(await cache.match(scoped(SQLITE)))) {
+        console.warn('[sw] install finished without database in cache; first fetch will retry')
+      }
       await self.skipWaiting()
     })(),
   )
@@ -60,7 +67,7 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE)
       if (request.mode === 'navigate') {
         try {
-          const fresh = await fetch(request)
+          const fresh = await fetch(request, { cache: 'no-cache' })
           if (fresh.ok) {
             await cache.put(scoped('./index.html'), fresh.clone())
           }
