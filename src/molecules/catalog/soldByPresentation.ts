@@ -266,6 +266,7 @@ export function vendorPriceLabel(
     /equipment shop/i.test(shop) &&
     !/tailor's shop|barber shop|lapidarist|craftsman/i.test(shop)
   ) {
+    if (sellCopper != null && copper <= sellCopper) return 'Buy from vendor'
     if (sellCopper == null || copper > Math.max(sellCopper * 5, 500)) return 'Buyback price'
   }
   return 'Buy from vendor'
@@ -608,7 +609,7 @@ function collapseVendorRowsBySellerShop(
         price.label !== 'Sell price' &&
         !storedPriceIsSellLeak(price.copper, sellCopper, vendorQuotes, shop, vendorShopAliases),
     )
-    if (keptPrices.length === 0 && seller && vendorQuotes.length === 0) continue
+    if (keptPrices.length === 0 && seller && vendorQuotes.length > 0) continue
     const existing = collapsed.get(key)
     if (!existing) {
       collapsed.set(key, {
@@ -903,6 +904,13 @@ export function collectSoldByRows(
   if (globalVendorWindow) attachedRequirements.add(globalVendorWindow)
   for (const req of requirementBySeller.values()) attachedRequirements.add(req)
   for (const req of trustByOwner.values()) attachedRequirements.add(req)
+  for (const line of catalogLinePool) {
+    const trimmed = line.trim()
+    if (/^Once you have\b.+\bSupply Contract\b/i.test(trimmed)) attachedRequirements.add(trimmed)
+    if (/^Trust\s+\d+\s+with\b.+\bUntil you have\b.+\bSupply Contract\b/i.test(trimmed)) {
+      attachedRequirements.add(trimmed)
+    }
+  }
   const isDetachedShopProse = (line: string) => {
     const text = line.trim()
     if (!/Craftsman|Tailor$|Accessory$|Barber$|Lapidarist$/i.test(text)) return false
@@ -948,7 +956,7 @@ export function collectSoldByRows(
   for (const quote of vendorQuotes) {
     const parsed = parseShopQuoteLabel(quote.label)
     const copper = toCopper(quote.value, quote.currency)
-    const resolved =
+    let resolved =
       parsed.seller.length > 0
         ? { seller: parsed.seller, shop: parsed.shop }
         : resolveScrapedVendorRow(
@@ -958,9 +966,26 @@ export function collectSoldByRows(
             readableBySeller,
             vendorShopAliases,
           )
+    if (/^Cook$/i.test(resolved.shop)) {
+      const ronnie =
+        storedPairs.find(
+          (entry) => entry.seller.trim() === 'Ronnie' && /grocery|cook$/i.test(entry.shop),
+        ) ?? storedPairs.find((entry) => /camp grocery/i.test(entry.shop))
+      if (ronnie) {
+        resolved = {
+          seller: ronnie.seller.trim() || 'Ronnie',
+          shop: /camp grocery/i.test(ronnie.shop) ? ronnie.shop : 'Camp Grocery',
+        }
+      }
+    }
     const seller =
       resolved.seller || sellerForStreetVendorFromTokens(separated, resolved.shop)
-    upsertVendorRow(seller, resolved.shop, copper)
+    let shop = resolved.shop
+    if (/^Cook$/i.test(shop) && seller) {
+      const storedShop = storedShopTokenForSeller(seller, storedPairs)
+      if (storedShop) shop = storedShop
+    }
+    upsertVendorRow(seller, shop, copper)
   }
 
   for (const stored of storedPairs) {
@@ -984,8 +1009,18 @@ export function collectSoldByRows(
       continue
     }
     if (stored.priceText) {
-      const pricedCopper = soldByCatalogTokenToCopper(stored.priceText, sellCopper)
+      let pricedCopper = soldByCatalogTokenToCopper(stored.priceText, sellCopper)
       if (pricedCopper == null) continue
+      const cookQuote = vendorQuotes.find(
+        (quote) => quote.kind === 'vendor' && /^Cook$/i.test(quote.label.trim()),
+      )
+      if (
+        cookQuote &&
+        seller === 'Ronnie' &&
+        (/^Cook$/i.test(stored.shop.trim()) || /camp grocery/i.test(shop))
+      ) {
+        pricedCopper = toCopper(cookQuote.value, cookQuote.currency)
+      }
       if (isShortGeneralShop(shop) && seller && readableBySeller.has(seller)) continue
       if (vendorQuotes.length > 0 && scrapedVendorQuoteForShop(canonicalShop, vendorQuotes, vendorShopAliases)) {
         continue
@@ -1063,7 +1098,6 @@ export function collectSoldByRows(
     vendors = [...merged.values()]
   }
   mergeDuplicateShops()
-
   for (const stored of storedPairs) {
     const seller = stored.seller.trim()
     if (!seller) continue
@@ -1143,7 +1177,6 @@ export function collectSoldByRows(
   }
 
   vendors = vendors.filter((row) => !isShortGeneralShop(row.shop))
-
   const learnGate =
     catalogLinePool.find((line) => /^Only at .+Until you (?:learn|know)\b/i.test(line.trim()))?.trim() ??
     fullPaired
@@ -1203,7 +1236,6 @@ export function collectSoldByRows(
     for (const price of bestPrice) pushUniquePrice(existing, price.label, price.copper)
   }
   vendors = [...collapsed.values()]
-
   vendors = ensureAllScrapedVendorQuotes(
     vendors,
     vendorQuotes,
@@ -1222,14 +1254,15 @@ export function collectSoldByRows(
     sellCopper,
     vendorQuotes,
   )
-
   applyStoredRequirementsToVendors(storedPairs, vendors, readableBySeller, vendorShopAliases)
   applyStoredRequirementsToVendors(fullPaired, vendors, readableBySeller, vendorShopAliases)
   attachRequirementsFromCatalogLines(fullCatalogLines, vendors, readableBySeller, vendorShopAliases)
 
   if (globalVendorWindow) {
+    const bagUntilOnly = /^Until your bag is fully expanded$/i.test(globalVendorWindow.trim())
     for (const row of vendors) {
       if (row.requirement?.trim()) continue
+      if (bagUntilOnly) continue
       if (/Street Vendor #/i.test(row.shop)) row.requirement = globalVendorWindow
       else if (/Stargazers' Tavern/i.test(row.shop) && row.seller.trim()) {
         row.requirement = globalVendorWindow
@@ -1252,7 +1285,6 @@ export function collectSoldByRows(
         : apiaryGate
     }
   }
-
   vendors = vendors
     .map((row) => ({
       ...row,
@@ -1263,7 +1295,6 @@ export function collectSoldByRows(
         row.prices.length > 0 ||
         (vendorQuotes.length === 0 && (row.seller.trim().length > 0 || row.shop.trim().length > 0)),
     )
-
   for (const stored of pairedStored) {
     const seller = stored.seller.trim()
     if (!seller || stored.priceText) continue
@@ -1320,6 +1351,7 @@ export function collectSoldByRows(
   })
 
   vendors = vendors.filter((row) => {
+    if (/\bTavern\s+\d+/i.test(row.shop.trim())) return false
     if (isGluedPriceVendorRow({ seller: row.seller, shop: row.shop })) return false
     if (
       isFragmentaryVendorShopRow(

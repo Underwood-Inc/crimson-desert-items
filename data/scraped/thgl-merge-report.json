@@ -7,23 +7,23 @@
     "sell": 735
   },
   "after": {
-    "rows": 4631,
-    "vendor": 3715,
+    "rows": 4607,
+    "vendor": 3691,
     "sell": 735
   },
   "removedBeforeRebuild": 4631,
   "addedVendor": 1522,
-  "addedVendorStock": 2374,
+  "addedVendorStock": 2350,
   "addedSell": 735,
   "vendorPages": 278,
   "skippedAmbiguous": 1,
   "skippedUnmatched": 0,
   "skippedDescriptionMismatch": 50,
-  "skippedStockMismatch": 0,
-  "skippedStockAmbiguous": 18,
-  "skippedStockUnmatched": 50,
-  "hrefMappings": 3324,
-  "itemsWithVendorPrice": 1511,
+  "skippedStockMismatch": 30,
+  "skippedStockAmbiguous": 10,
+  "skippedStockUnmatched": 52,
+  "hrefMappings": 3283,
+  "itemsWithVendorPrice": 1508,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -200,10 +200,10 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
-      "itemName": "Five-Candle Candelabra #",
+      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0026",
+      "itemName": "Pot #",
       "vendorName": "Pailune Beighen Provisioner's Shop",
-      "reason": "ambiguous"
+      "reason": "unmatched"
     },
     {
       "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002",
@@ -224,12 +224,6 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
-      "itemName": "Five-Candle Candelabra #",
-      "vendorName": "Vellua Provisioner's Shop",
-      "reason": "ambiguous"
-    },
-    {
       "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0003",
       "itemName": "Icy White Glass Watchtower Lamp",
       "vendorName": "Vellua Provisioner's Shop",
@@ -248,6 +242,150 @@
       "reason": "unmatched"
     },
     {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Hernand Butchery (Renee)",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Hernand Butchery (Renee)",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Vellua Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Vellua Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Demeniss Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Demeniss Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Pailune Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Pailune Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_bear_bile",
+      "itemName": "Bear's Gallbladder",
+      "vendorName": "Pailune Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Delesyia Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Delesyia Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Izvatu Fortress Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Izvatu Fortress Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Skoghorn Tribe Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_iv",
+      "itemName": "Marbled Meat",
+      "vendorName": "Skoghorn Tribe Butchery",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Stargazers' Tavern (Dalia)",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Tavern (Ava)",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Varnia Tavern",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Southern Street Vendor #1",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Northern Street Vendor #1",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/consumables/item_pan_fried_meat_grain_pancake_medium",
+      "itemName": "Filling Meat Soup",
+      "vendorName": "Desert Street Vendor #1",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_honey",
+      "itemName": "Honey",
+      "vendorName": "Pollengarth Apiary Owner",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_honey",
+      "itemName": "Honey",
+      "vendorName": "Nectarwood Apiary Owner",
+      "reason": "description_mismatch"
+    },
+    {
+      "itemHref": "/db/materials/item_honey",
+      "itemName": "Honey",
+      "vendorName": "Honeywood Apiary Owner",
+      "reason": "description_mismatch"
+    },
+    {
       "itemHref": "/db/equipment/item_golden_onehandsword",
       "itemName": "Golden Sword",
       "vendorName": "Hernand Equipment Shop",
@@ -260,6 +398,12 @@
       "reason": "ambiguous"
     },
     {
+      "itemHref": "/db/equipment/item_legendary_abyss_onehandcannon",
+      "itemName": "Sior Blaster",
+      "vendorName": "Demeniss Cannonwright",
+      "reason": "description_mismatch"
+    },
+    {
       "itemHref": "/db/equipment/item_jackal_leather_helm",
       "itemName": "Jackals' Leather Helm #",
       "vendorName": "Pailune Tailor's Shop",
@@ -270,6 +414,12 @@
       "itemName": "Helms Leather Boots #",
       "vendorName": "Tommaso Tailor's Shop",
       "reason": "ambiguous"
+    },
+    {
+      "itemHref": "/db/equipment/item_demian_fabric_cloak_i",
+      "itemName": "Light of the Battlefield Cloth Cloak",
+      "vendorName": "Varnia Tailor's Shop",
+      "reason": "description_mismatch"
     },
     {
       "itemHref": "/db/equipment/item_light_arrowhead_leather_armor_v",
@@ -288,6 +438,12 @@
       "itemName": "Drifting Cargo Box",
       "vendorName": "Delesyia Smuggler",
       "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/miscellaneous/item_trade_sulfur_02",
+      "itemName": "Brimstone",
+      "vendorName": "Saltroad Camp Smuggler",
+      "reason": "description_mismatch"
     },
     {
       "itemHref": "/db/equipment/item_owls_of_the_mist_leahter_armor_v",
@@ -320,10 +476,10 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_trade_pearl",
-      "itemName": "Pearl #",
-      "vendorName": "Vellua Dock Smuggler",
-      "reason": "ambiguous"
+      "itemHref": "/db/equipment/item_awaken_caliburn_twohandsword",
+      "itemName": "Twisted Verdict",
+      "vendorName": "Witch's Workshop (Areciel)",
+      "reason": "description_mismatch"
     },
     {
       "itemHref": "/db/miscellaneous/item_multiarrow",
@@ -374,16 +530,16 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_gimmick_item_tool_book_0001",
-      "itemName": "Book #",
-      "vendorName": "Camp Carpenter",
-      "reason": "ambiguous"
-    },
-    {
       "itemHref": "/db/miscellaneous/item_cd_ex_dpf_flowerpot_21_housing",
       "itemName": "Small Potted Tree",
       "vendorName": "Camp Carpenter",
       "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Cook",
+      "reason": "description_mismatch"
     },
     {
       "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002",
@@ -404,10 +560,10 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_collection_prop_candle_0004",
-      "itemName": "Five-Candle Candelabra #",
+      "itemHref": "/db/miscellaneous/item_collection_prop_bowl_0026",
+      "itemName": "Pot #",
       "vendorName": "Camp Consumables",
-      "reason": "ambiguous"
+      "reason": "unmatched"
     },
     {
       "itemHref": "/db/miscellaneous/item_collection_lamp_candle_0002_index02",
@@ -426,6 +582,12 @@
       "itemName": "Twilight Glass Watchtower Lamp",
       "vendorName": "Camp Consumables",
       "reason": "unmatched"
+    },
+    {
+      "itemHref": "/db/materials/item_meat_i",
+      "itemName": "Lean Meat",
+      "vendorName": "Greymane Castle Cook",
+      "reason": "description_mismatch"
     },
     {
       "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_000_0001",
@@ -458,12 +620,6 @@
       "reason": "unmatched"
     },
     {
-      "itemHref": "/db/miscellaneous/item_background_lamp_04",
-      "itemName": "Five-Candle Candelabra #",
-      "vendorName": "Greymane Castle Furniture Shop",
-      "reason": "ambiguous"
-    },
-    {
       "itemHref": "/db/equipment/item_desert_harrier_leather_boots_i",
       "itemName": "Helms Leather Boots #",
       "vendorName": "Camp Tailor",
@@ -480,91 +636,7 @@
       "itemName": "Drifting Cargo Box",
       "vendorName": "Satyros Island Smuggler",
       "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_trade_pearl",
-      "itemName": "Pearl #",
-      "vendorName": "Satyros Island Smuggler",
-      "reason": "ambiguous"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_blackmarket_ocean_smugglebox",
-      "itemName": "Drifting Cargo Box",
-      "vendorName": "Samora Island Smuggler",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
-      "itemName": "Dazzling Winter Festival Tree",
-      "vendorName": "Beighen Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
-      "itemName": "Generous Winter Festival Gifts",
-      "vendorName": "Beighen Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_cd_ex_dpf_flowerpot_21_housing",
-      "itemName": "Small Potted Tree",
-      "vendorName": "Beighen Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_kusunsla_hanglamp_01_off",
-      "itemName": "Firefly Lantern",
-      "vendorName": "Beighen Furniture Shop",
-      "reason": "ambiguous"
-    },
-    {
-      "itemHref": "/db/documents/item_recipe_seastring_seasoned",
-      "itemName": "Recipe: Seasoned Red Sea Algae",
-      "vendorName": "Delesyia Fishing Dock Vendor (Perrin)",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_001_0001",
-      "itemName": "Dazzling Winter Festival Tree",
-      "vendorName": "Delesyia Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0003",
-      "itemName": "Lavish Winter Festival Gifts",
-      "vendorName": "Delesyia Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_christmastree_000_0001",
-      "itemName": "Cozy Winter Festival Tree",
-      "vendorName": "Demeniss Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_mo_00_prp_giftbox_set_000_0002",
-      "itemName": "Generous Winter Festival Gifts",
-      "vendorName": "Demeniss Furniture Shop",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_cog",
-      "itemName": "Cogwheel #",
-      "vendorName": "Sky Galleon Vargon Merchant",
-      "reason": "unmatched"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_small_mechanical_powerplant",
-      "itemName": "Small Battery #",
-      "vendorName": "Sky Galleon Vargon Merchant",
-      "reason": "ambiguous"
-    },
-    {
-      "itemHref": "/db/miscellaneous/item_specialty_oil",
-      "itemName": "Lubricant #",
-      "vendorName": "Sky Galleon Vargon Merchant",
-      "reason": "unmatched"
     }
   ],
-  "stockUnmatchedTotal": 68
+  "stockUnmatchedTotal": 92
 }

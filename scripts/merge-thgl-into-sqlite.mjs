@@ -7,6 +7,7 @@ import {
   resolveItemForThglPage,
   resolveItemIdForVendorStock,
 } from './thgl-item-resolve.mjs'
+import { overrideVendorStockCopper } from './thgl-sourced-price-overrides.mjs'
 
 const INDEX_PATH = new URL('../data/scraped/thgl-item-index.json', import.meta.url).pathname
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
@@ -93,16 +94,24 @@ const hrefToItemId = new Map()
 const thglIndex = JSON.parse(readFileSync(INDEX_PATH, 'utf8'))
 /** @type {Map<string, { name: string, href: string }>} */
 const indexByHref = new Map(thglIndex.map((entry) => [entry.href, entry]))
-for (const entry of thglIndex) {
-  const hits = byName.get(entry.name.trim().toLowerCase()) ?? []
-  if (hits.length === 1) hrefToItemId.set(entry.href, hits[0])
-  const fromSlug = itemIdFromThglHref(entry.href, itemsById)
-  if (fromSlug) hrefToItemId.set(entry.href, fromSlug)
-}
 /** @type {Map<string, string>} */
 const descriptionByHref = new Map(
   pages.filter((p) => p.href && p.descriptionLead).map((p) => [p.href, p.descriptionLead]),
 )
+for (const entry of thglIndex) {
+  const lead = descriptionByHref.get(entry.href) ?? ''
+  const resolved = resolveItemForThglPage(
+    { name: entry.name, href: entry.href, descriptionLead: lead },
+    byName,
+    itemsById,
+  )
+  if (resolved.itemId) {
+    hrefToItemId.set(entry.href, resolved.itemId)
+    continue
+  }
+  const fromSlug = itemIdFromThglHref(entry.href, itemsById)
+  if (fromSlug) hrefToItemId.set(entry.href, fromSlug)
+}
 
 let skippedStockMismatch = 0
 let skippedStockAmbiguous = 0
@@ -204,10 +213,15 @@ for (const vendorPage of vendorPages) {
     }
     const itemId = resolved.itemId
     if (row.itemHref) hrefToItemId.set(row.itemHref, itemId)
-    const key = `${itemId}|vendor|${row.copper}|copper|${vendorPage.vendorName}`
+    const copper = overrideVendorStockCopper(
+      row.itemHref ?? null,
+      vendorPage.vendorName ?? '',
+      row.copper,
+    )
+    const key = `${itemId}|vendor|${copper}|copper|${vendorPage.vendorName}`
     if (existing.has(key)) continue
     existing.add(key)
-    insert.run(itemId, 'vendor', String(row.copper), row.copper, 'copper', vendorPage.vendorName)
+    insert.run(itemId, 'vendor', String(copper), copper, 'copper', vendorPage.vendorName)
     addedVendorStock++
   }
 }

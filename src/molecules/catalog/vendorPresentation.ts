@@ -67,7 +67,7 @@ const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
 }
 
 const SHOP_TOKEN =
-  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern|Costume|Accessory|Barber|Jeweler|Lapidarist|Craftsman|Cook|Saddlery|Harness)$/i
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern|Costume|Accessory|Barber|Jeweler|Lapidarist|Craftsman|Cook|Saddlery|Harness|Furniture)$/i
 
 const OWNER_SHORTHAND_RE =
   /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|BeeFarm|Housing|Greymane)\s+(?:\d+\s+)?Owner$/i

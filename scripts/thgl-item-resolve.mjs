@@ -44,13 +44,25 @@ function filterHitsByHrefCategory(hits, href, itemsById) {
   return filtered.length > 0 ? filtered : hits
 }
 
-/** th.gl href tail → catalog item_id when slug/name differ (merge only; stored text unchanged). */
-const HREF_TAIL_ALIASES = new Map([
-  ['inventory_expansion_1', 'small-bag-6001'],
+/** Full th.gl item href → catalog id when slug or unique-name resolution would be wrong. */
+const HREF_ITEM_ID = new Map([
+  ['/db/consumables/item_jerky', 'fine-jerky'],
+  ['/db/consumables/item_jerky_pieces', 'jerky'],
+  ['/db/miscellaneous/item_inventory_expansion_1', 'small-bag-6001'],
+  ['/db/miscellaneous/item_collection_prop_tool_0002', 'pot-1001153'],
 ])
+
+/** th.gl hrefs that must not merge via slug or generic name (different item, same label). */
+const HREF_BLOCKLIST = new Set(['/db/miscellaneous/item_collection_prop_bowl_0026'])
+
+/** th.gl href tail → catalog item_id when slug/name differ (merge only; stored text unchanged). */
+const HREF_TAIL_ALIASES = new Map([['inventory_expansion_1', 'small-bag-6001']])
 
 export function itemIdFromThglHref(href, itemsById) {
   if (!href) return null
+  if (HREF_BLOCKLIST.has(href)) return null
+  const fromFull = HREF_ITEM_ID.get(href)
+  if (fromFull && itemsById.has(fromFull)) return fromFull
   const tail = href.match(/\/item_([^/?#]+)$/)?.[1]
   if (!tail) return null
   const alias = HREF_TAIL_ALIASES.get(tail)
@@ -65,15 +77,14 @@ export function resolveItemIdForVendorStock(row, ctx) {
   if (href && ctx.hrefToItemIdFromPages.has(href)) {
     return { itemId: ctx.hrefToItemIdFromPages.get(href) ?? null, reason: 'scraped_page' }
   }
-  if (href) {
-    const fromSlug = itemIdFromThglHref(href, ctx.itemsById)
-    if (fromSlug) return { itemId: fromSlug, reason: 'href_slug' }
+  if (href && HREF_BLOCKLIST.has(href)) {
+    return { itemId: null, reason: 'unmatched' }
   }
   const indexEntry = href ? ctx.indexByHref.get(href) : null
   const name = (indexEntry?.name ?? row.itemName ?? '').replace(/\s+#$/u, '').trim()
   if (!name) return { itemId: null, reason: 'unmatched' }
   const descriptionLead = href ? (ctx.descriptionByHref.get(href) ?? null) : null
-  if (descriptionLead || indexEntry) {
+  if (descriptionLead || indexEntry || name) {
     const resolved = resolveItemForThglPage(
       { name, href: href ?? '', descriptionLead: descriptionLead ?? '' },
       ctx.byName,
@@ -86,6 +97,10 @@ export function resolveItemIdForVendorStock(row, ctx) {
     if (resolved.reason === 'ambiguous') {
       return { itemId: null, reason: 'ambiguous' }
     }
+  }
+  if (href) {
+    const fromSlug = itemIdFromThglHref(href, ctx.itemsById)
+    if (fromSlug) return { itemId: fromSlug, reason: 'href_slug' }
   }
   const hits = ctx.byName.get(name.toLowerCase()) ?? []
   if (hits.length === 1) {
