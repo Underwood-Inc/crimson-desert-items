@@ -10,7 +10,7 @@ import {
 } from './vendorPresentation.ts'
 
 const READABLE_SHOP_SUFFIX =
-  /(?:Provisioner'?s Shop|Equipment Shop|Tailor's Shop|Barber Shop|Lapidarist|Craftsman|Consumables|Smuggler|Fishing Dock Vendor|Dock Vendor|Tavern|Brewer)$/
+  /(?:Provisioner'?s Shop|Equipment Shop|Tailor's Shop|Barber Shop|Lapidarist|Craftsman|Consumables|Smuggler|Fishing Dock Vendor|Dock Vendor|Tavern|Brewer|Saddlery|Harness)$/
 
 const MASHED_SELLER_SHOP_RE =
   /^([A-Z][a-z]+)((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables))(?:After Enlightenment|Trust\s+\d+\s+with\s+.+?)?(\d+(?:\.\d+)?)$/

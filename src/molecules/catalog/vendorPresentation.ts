@@ -44,8 +44,19 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Tash Tavern': "Stargazers' Tavern",
   'Kha Tavern': 'Scholastone Brewer',
   'Dem Tavern': 'Demeniss Tavern',
+  /** th.gl vendor_store_del_tavern vendorName */
+  'Del Tavern': 'Tavern (Anne)',
+  /** th.gl vendor_store_pai_tavern vendorName */
+  'Pai Tavern': 'Tavern (Ava)',
+  'Del Church': 'Delesyia Church',
+  'Pai Church': 'Pailune Church',
+  'DemEast Church': 'Demeniss East Church',
+  'DemWest Church': 'Demeniss West Church',
   'Var Tavern': 'Varnia Tavern',
   'Bei Tavern': 'Beighen Tavern',
+  'BeeFarm Tavern': 'House Grace Tavern',
+  'Her Harness': 'Hernand Saddlery',
+  'Her2 Harness': 'Equinsher Saddlery',
   'Housing Grocery': 'Greymane Castle Cook',
   'Camp Accessory': 'Camp Craftsman',
   'Greymane Jeweler': 'Greymane Castle Lapidarist',
@@ -60,7 +71,7 @@ const CRAFT_STATION_EXPANSIONS: Record<string, string> = {
 }
 
 const SHOP_TOKEN =
-  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern|Costume|Accessory|Barber|Jeweler|Lapidarist|Craftsman|Cook)$/i
+  /(?:Equipment Shop|Equipment|Tailor's Shop|Provisioner's Shop|Fishing Dock|Consumables|BlackMarket|Grocer's Shop|Shop|Street Vendor|Provisioner|Smuggler|Merchant|Workshop|Witch|General|Fishing|Butchery|Nonghyeop|Grocery|Tavern|Costume|Accessory|Barber|Jeweler|Lapidarist|Craftsman|Cook|Saddlery|Harness)$/i
 
 const OWNER_SHORTHAND_RE =
   /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|BeeFarm|Housing|Greymane)\s+(?:\d+\s+)?Owner$/i
@@ -119,7 +130,8 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   if (/^(Her|Dem)\s+Owner$/i.test(trimmed) && fullHint && /Owner$/i.test(fullHint)) {
     return fullHint
   }
-  if (/^Tavern$/i.test(trimmed) && fullHint?.trim()) {
+  if (/^Tavern\s*\(/i.test(trimmed)) return trimmed
+  if (/^Tavern$/i.test(trimmed) && fullHint?.trim() && !/^tavern\b/i.test(fullHint.trim())) {
     return `Tavern (${fullHint.trim()})`
   }
   return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed

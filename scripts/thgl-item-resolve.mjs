@@ -63,7 +63,7 @@ export function resolveItemIdForVendorStock(row, ctx) {
     if (fromSlug) return { itemId: fromSlug, reason: 'href_slug' }
   }
   const indexEntry = href ? ctx.indexByHref.get(href) : null
-  const name = (indexEntry?.name ?? row.itemName ?? '').trim()
+  const name = (indexEntry?.name ?? row.itemName ?? '').replace(/\s+#$/u, '').trim()
   if (!name) return { itemId: null, reason: 'unmatched' }
   const descriptionLead = href ? (ctx.descriptionByHref.get(href) ?? null) : null
   if (descriptionLead || indexEntry) {
@@ -86,7 +86,10 @@ export function resolveItemIdForVendorStock(row, ctx) {
     if (descriptionLead && item?.description && !descriptionsMatch(item.description, descriptionLead)) {
       return { itemId: null, reason: 'description_mismatch' }
     }
-    return { itemId: hits[0] ?? null, reason: 'unique_name' }
+    if (descriptionLead) {
+      return { itemId: hits[0] ?? null, reason: 'unique_name' }
+    }
+    return { itemId: null, reason: 'unique_name_no_description' }
   }
   return { itemId: null, reason: hits.length === 0 ? 'unmatched' : 'ambiguous' }
 }

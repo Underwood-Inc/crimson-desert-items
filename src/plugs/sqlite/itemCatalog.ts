@@ -994,9 +994,13 @@ export class SqliteItemCatalog implements ItemCatalog {
     let score = candidate.length
     if (candidate.some((token) => /^After\b/i.test(token.trim()))) score += 200
     if (candidate.some((token) => /^Until\b/i.test(token.trim()))) score += 100
+    if (candidate.some((token) => /^Until you (?:learn|know)\b/i.test(token.trim()))) score += 150
     if (candidate.some((token) => /^Trust\s+\d+\s+with\b/i.test(token.trim()))) score += 80
+    if (candidate.some((token) => /^Every seller stocks it:/i.test(token.trim()))) score += 500
+    if (candidate.some((token) => /^After\b.+\bUntil\b/i.test(token.trim()))) score += 120
     return score
   }
+  const prosePrefix: string[] = []
   let richest: string[] = []
   let bestScore = -1
   for (const row of rows) {
@@ -1009,13 +1013,22 @@ export class SqliteItemCatalog implements ItemCatalog {
             ...parseStoredLines(row.tables_json),
             ...parseStoredLines(row.links_json),
           ])
+    for (const token of candidate) {
+      const trimmed = token.trim()
+      if (
+        /^Every seller stocks it:$/i.test(trimmed) ||
+        /^Until your bag is fully expanded$/i.test(trimmed)
+      ) {
+        if (!prosePrefix.includes(trimmed)) prosePrefix.push(trimmed)
+      }
+    }
     const score = vendorLineScore(candidate)
     if (score > bestScore) {
       bestScore = score
       richest = candidate
     }
   }
-  return richest
+  return [...prosePrefix, ...richest.filter((token) => !prosePrefix.includes(token.trim()))]
   }
 
   private readCraftingAlternatives(itemId: string) {

@@ -8,10 +8,10 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 293,
-    "incomplete": 1355,
+    "complete": 285,
+    "incomplete": 1363,
     "missingMaterialPrice": 1026,
-    "missingSellPrice": 990,
+    "missingSellPrice": 1033,
     "cannotSell": 43
   },
   "incompleteSample": [
@@ -192,5 +192,5 @@
     }
   ],
   "materialMissingCount": 1026,
-  "sellMissingCount": 322
+  "sellMissingCount": 330
 }

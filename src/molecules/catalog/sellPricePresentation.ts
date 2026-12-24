@@ -14,7 +14,7 @@ export function sellPriceSectionEntry(copper: number): SectionEntry {
   return {
     kind: 'vendor',
     seller: '',
-    shop: '',
+    shop: "This item's sell price",
     prices: [sellPriceRowFromCopper(copper)],
   }
 }
@@ -25,7 +25,7 @@ export function sellPriceSectionEntryFromSilverToken(token: string): SectionEntr
   return {
     kind: 'vendor',
     seller: '',
-    shop: '',
+    shop: "This item's sell price",
     prices: [{ label: 'Sell price', priceText: trimmed, currency: 'silver' }],
   }
 }

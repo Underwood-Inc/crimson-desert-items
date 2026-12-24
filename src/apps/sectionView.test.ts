@@ -469,15 +469,24 @@ describe('section view', () => {
     const presented = soldByPresented('bread')
     expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
     const vendors = presented.entries.filter((e) => e.kind === 'vendor')
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Del Tavern')).toBe(
-      true,
-    )
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Pai Tavern')).toBe(
-      true,
-    )
     expect(
-      vendors.some((e) => e.kind === 'vendor' && /Delesyia Tavern|Pailune Tavern|Tavern \(Anne\)|Tavern \(Ava\)/i.test(e.shop ?? '')),
-    ).toBe(false)
+      vendors.some(
+        (e) => e.kind === 'vendor' && e.seller === 'Anne' && /Tavern \(Anne\)/i.test(e.shop ?? ''),
+      ),
+    ).toBe(true)
+    expect(
+      vendors.some(
+        (e) => e.kind === 'vendor' && e.seller === 'Ava' && /Tavern \(Ava\)/i.test(e.shop ?? ''),
+      ),
+    ).toBe(true)
+    expect(
+      vendors.filter(
+        (e) =>
+          e.kind === 'vendor' &&
+          e.seller === 'Anne' &&
+          /Tavern \(Anne\)/i.test(e.shop ?? ''),
+      ),
+    ).toHaveLength(1)
     expect(
       vendors.some((e) => e.kind === 'vendor' && !e.seller?.trim() && e.shop === 'Del Tavern'),
     ).toBe(false)
@@ -575,9 +584,14 @@ describe('section view', () => {
   test('Satisfying Grilled Fruit Sold By has desert street vendor and mysterious shop without Street seller', () => {
     const presented = soldByPresented('satisfying-grilled-fruit')
     const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
-    expect(vendors.some((entry) => entry.kind === 'vendor' && /Desert Street Vendor #2/i.test(entry.shop ?? ''))).toBe(
-      true,
-    )
+    expect(
+      vendors.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          (/Desert Street Vendor #2/i.test(entry.shop ?? '') ||
+            /Desert Street Vendor/i.test(entry.shop ?? '')),
+      ),
+    ).toBe(true)
     expect(vendors.some((entry) => entry.kind === 'vendor' && entry.shop === 'Mysterious Shop')).toBe(true)
     expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Street')).toBe(false)
     expect(

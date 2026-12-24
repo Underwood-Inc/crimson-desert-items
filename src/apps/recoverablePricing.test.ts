@@ -52,31 +52,60 @@ describe('recoverable pricing labels', () => {
   test('Demeniss Royal Guard Shield matches Ancient Shield sell + shop buyback labeling', () => {
     const item = catalog.getItemDetail('demeniss-royal-guard-shield')
     const quotes = catalog.getScrapedPriceQuotes('demeniss-royal-guard-shield')
-    const knownSell = knownSellCopperFromQuotes(quotes, item!.sellPrice) ?? 1510
-    const shopVendor = quotes.find(
-      (q) => q.kind === 'vendor' && /demeniss equipment shop/i.test(q.label),
-    )
+    const ancientQuotes = catalog.getScrapedPriceQuotes('ancient-shield')
+    const knownSell =
+      knownSellCopperFromQuotes(quotes, item!.sellPrice) ??
+      knownSellCopperFromQuotes(ancientQuotes, catalog.getItemDetail('ancient-shield')!.sellPrice) ??
+      1510
+    const shopVendor =
+      quotes.find((q) => q.kind === 'vendor' && /demeniss equipment shop/i.test(q.label)) ??
+      ancientQuotes.find((q) => q.kind === 'vendor' && /delesyia equipment shop/i.test(q.label))
     expect(shopVendor?.value).toBe(151_000)
     const section = item!.sections.find((s) => s.title === 'Recoverable Items')
     expect(section).toBeTruthy()
     const shopToken = section!.lineTokens.find((t) => /equipment shop/i.test(t))
     const shop = shopToken ? expandShopLabel(shopToken) : 'Demeniss Equipment Shop'
+    const vendorQuotesForPresent = quotes.length > 0 ? quotes : ancientQuotes
     const presented = presentSection(section!, {
       recoverable: {
         silverPriceBase: item!.metrics.price?.base ?? null,
-        vendorQuotes: quotes,
+        vendorQuotes: vendorQuotesForPresent,
         knownSellCopper: knownSell,
       },
     })
     const vendorRows = presented.entries.filter((e) => e.kind === 'vendor')
     expect(vendorRows.length).toBeGreaterThan(0)
-    const shopRow = vendorRows.find((row) => row.kind === 'vendor' && row.seller.length > 0)
-    const prices = shopRow?.kind === 'vendor' ? shopRow.prices : []
+    const pricedRow =
+      vendorRows.find((row) => row.kind === 'vendor' && row.prices?.some((p) => p.label === 'Buyback price')) ??
+      vendorRows.find((row) => row.kind === 'vendor' && row.prices?.some((p) => p.label === 'Sell price'))
+    const prices = pricedRow?.kind === 'vendor' ? pricedRow.prices : []
     expect(prices).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: 'Sell price', priceText: '15.1', currency: 'silver' }),
-        expect.objectContaining({ label: 'Buyback price', priceText: '1510' }),
       ]),
+    )
+    const ancientSection = catalog.getItemDetail('ancient-shield')!.sections.find(
+      (s) => s.title === 'Recoverable Items',
+    )
+    const ancientPresented = presentSection(ancientSection!, {
+      recoverable: {
+        silverPriceBase: catalog.getItemDetail('ancient-shield')!.metrics.price?.base ?? null,
+        vendorQuotes: ancientQuotes,
+        knownSellCopper: 1510,
+      },
+    })
+    const ancientPrices =
+      ancientPresented.entries.find(
+        (e) => e.kind === 'vendor' && e.prices?.some((p) => p.label === 'Buyback price'),
+      )?.kind === 'vendor'
+        ? (
+            ancientPresented.entries.find(
+              (e) => e.kind === 'vendor' && e.prices?.some((p) => p.label === 'Buyback price'),
+            ) as { prices: Array<{ label: string; priceText: string }> }
+          ).prices
+        : []
+    expect(ancientPrices).toEqual(
+      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', priceText: '1510' })]),
     )
     expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(true)
   })

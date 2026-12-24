@@ -87,7 +87,10 @@ function scrapedShopMatchesLabel(
 ): boolean {
   const shopNorm = normalizeVendorShop(expandShopWithAliases(shop, vendorShopAliases))
   const labelNorm = normalizeVendorShop(quoteLabel)
-  return shopNorm === labelNorm || shopNorm.includes(labelNorm) || labelNorm.includes(shopNorm)
+  if (shopNorm === labelNorm) return true
+  const minLen = Math.min(shopNorm.length, labelNorm.length)
+  if (minLen < 10) return false
+  return shopNorm.includes(labelNorm) || labelNorm.includes(shopNorm)
 }
 
 function storedPriceIsSellLeak(
@@ -361,6 +364,7 @@ function sanitizeVendorRowRequirement(row: SoldByVendorRow) {
     .map((part) => part.trim())
     .filter(Boolean)
   const kept = parts.filter((part) => {
+    if (/^Until you (?:learn|know)\b/i.test(part)) return true
     const trust = part.match(/^Trust\s+\d+\s+with\s+(.+)$/i)
     if (trust?.[1]) {
       const who = trust[1].trim().toLowerCase()
@@ -450,8 +454,12 @@ function resolveBareRoleShopLabel(
 function storedShopTokenForSeller(seller: string, storedPairs: VendorListingRow[]): string | null {
   const sellerText = seller.trim()
   if (!sellerText) return null
-  const row = storedPairs.find((entry) => entry.seller.trim() === sellerText && entry.shop.trim())
-  return row?.shop.trim() ?? null
+  const rows = storedPairs.filter((entry) => entry.seller.trim() === sellerText && entry.shop.trim())
+  const campGrocery = rows.find((entry) => /^Camp Grocery$/i.test(entry.shop.trim()))
+  if (campGrocery) return campGrocery.shop.trim()
+  const cattower = rows.find((entry) => /cattower shop/i.test(entry.shop.trim()))
+  if (cattower) return cattower.shop.trim()
+  return rows[0]?.shop.trim() ?? null
 }
 
 function canonicalProvisionerShop(
@@ -470,6 +478,9 @@ function canonicalProvisionerShop(
       /pet furniture shop/i.test(shopText) ||
       /^tavern\s*\(/i.test(shopText.trim())
     ) {
+      shopText = storedShop
+    }
+    if (/cattower/i.test(storedShop) && /pet furniture shop/i.test(shopText)) {
       shopText = storedShop
     }
   }
@@ -531,6 +542,48 @@ function rowMergeKey(
   )
   const copperPart = copper == null ? '' : String(copper)
   return `${seller.trim().toLowerCase()}|${normalizeVendorShop(canonical)}|${copperPart}`
+}
+
+function collapseVendorRowsBySellerShop(
+  vendors: SoldByVendorRow[],
+  readableBySeller: Map<string, string>,
+  vendorShopAliases: ReadonlyMap<string, string>,
+  storedPairs: VendorListingRow[],
+  sellCopper: number | null,
+  vendorQuotes: ScrapedPriceQuote[],
+): SoldByVendorRow[] {
+  const collapsed = new Map<string, SoldByVendorRow>()
+  for (const row of vendors) {
+    const shop = canonicalProvisionerShop(
+      row.seller,
+      row.shop,
+      readableBySeller,
+      vendorShopAliases,
+      storedPairs,
+    )
+    const seller = sanitizeVendorSeller(row.seller, shop)
+    const key = `${seller.trim().toLowerCase()}|${normalizeVendorShop(shop)}`
+    const keptPrices = row.prices.filter(
+      (price) =>
+        price.label !== 'Sell price' &&
+        !storedPriceIsSellLeak(price.copper, sellCopper, vendorQuotes, shop, vendorShopAliases),
+    )
+    if (keptPrices.length === 0 && seller && vendorQuotes.length === 0) continue
+    const existing = collapsed.get(key)
+    if (!existing) {
+      collapsed.set(key, {
+        seller,
+        shop,
+        prices: [...keptPrices],
+        requirement: row.requirement,
+      })
+      continue
+    }
+    if (!existing.seller && seller) existing.seller = seller
+    if (!existing.requirement && row.requirement) existing.requirement = row.requirement
+    for (const price of keptPrices) pushUniquePrice(existing, price.label, price.copper)
+  }
+  return [...collapsed.values()]
 }
 
 function vendorRowMatchesScrapedQuote(
@@ -598,14 +651,48 @@ function ensureAllScrapedVendorQuotes(
       if (byShop?.seller.trim()) resolved = { seller: byShop.seller.trim(), shop: byShop.shop }
     }
     if (!resolved.seller && /^Cook$/i.test(resolved.shop)) {
-      const cookSeller = storedPairs.find(
-        (entry) => /grocery|cook$/i.test(entry.shop) && separated.includes(entry.seller.trim()),
-      )
-      if (cookSeller) resolved = { seller: cookSeller.seller.trim(), shop: cookSeller.shop }
+      const ronnie =
+        storedPairs.find(
+          (entry) => entry.seller.trim() === 'Ronnie' && /grocery|cook$/i.test(entry.shop),
+        ) ??
+        storedPairs.find(
+          (entry) => /grocery|cook$/i.test(entry.shop) && separated.includes(entry.seller.trim()),
+        )
+      if (ronnie) {
+        resolved = {
+          seller: ronnie.seller.trim(),
+          shop: /^Cook$/i.test(ronnie.shop) ? 'Camp Grocery' : ronnie.shop,
+        }
+      }
     }
     if (!resolved.seller && /pet furniture shop/i.test(resolved.shop)) {
-      const markan = storedPairs.find((entry) => entry.seller.trim() === 'Markan' && entry.shop.trim())
+      const markan = storedPairs.find(
+        (entry) => entry.seller.trim() === 'Markan' && /cattower/i.test(entry.shop),
+      )
       if (markan) resolved = { seller: markan.seller.trim(), shop: markan.shop }
+    }
+    if (
+      resolved.seller &&
+      /pet furniture shop/i.test(resolved.shop) &&
+      storedPairs.some((entry) => entry.seller.trim() === resolved.seller && /cattower/i.test(entry.shop))
+    ) {
+      const cattower = storedPairs.find(
+        (entry) => entry.seller.trim() === resolved.seller && /cattower/i.test(entry.shop),
+      )
+      if (cattower) resolved = { seller: resolved.seller, shop: cattower.shop.trim() }
+    }
+    if (!resolved.seller && /smuggler/i.test(resolved.shop) && !/^smuggler$/i.test(resolved.shop)) {
+      const blackMarketSeller = storedPairs.find(
+        (entry) =>
+          entry.seller.trim() &&
+          /blackmarket$/i.test(entry.shop.trim()) &&
+          scrapedShopMatchesLabel(
+            expandShopLabel(entry.shop, entry.seller),
+            quote.label,
+            vendorShopAliases,
+          ),
+      )
+      if (blackMarketSeller) resolved = { seller: blackMarketSeller.seller.trim(), shop: resolved.shop }
     }
     const seller =
       resolved.seller || sellerForStreetVendorFromTokens(separated, resolved.shop)
@@ -687,6 +774,7 @@ export function collectSoldByRows(
     .map((line) => parseMashedDuplicateSoldByToken(line.trim()))
     .filter((row): row is VendorListingRow => row != null)
   const storedPairs = [
+    ...fullPaired,
     ...pairedStored,
     ...mashedPairs,
     ...spacedPairs,
@@ -840,7 +928,11 @@ export function collectSoldByRows(
       copper != null
         ? rowMergeKey(seller, shop, copper, readableBySeller, vendorShopAliases, storedPairs)
         : normalizeVendorShop(canonicalShop)
-    if (byShop.has(key)) continue
+    if (byShop.has(key)) {
+      const existing = byShop.get(key)
+      if (existing && seller && !existing.seller.trim()) existing.seller = seller
+      continue
+    }
     if (stored.priceText) {
       const pricedCopper = soldByCatalogTokenToCopper(stored.priceText, sellCopper)
       if (pricedCopper == null) continue
@@ -851,7 +943,28 @@ export function collectSoldByRows(
       upsertVendorRow(seller, shop, pricedCopper, stored.requirement)
       continue
     }
-    if (vendorQuotes.length > 0) continue
+    if (vendorQuotes.length > 0) {
+      if (seller && /blackmarket$/i.test(stored.shop.trim())) {
+        const matchQuote = vendorQuotes.find(
+          (quote) =>
+            quote.kind === 'vendor' &&
+            scrapedShopMatchesLabel(
+              canonicalShop,
+              quote.label,
+              vendorShopAliases,
+            ),
+        )
+        if (matchQuote) {
+          upsertVendorRow(
+            seller,
+            stored.shop,
+            toCopper(matchQuote.value, matchQuote.currency),
+            stored.requirement,
+          )
+        }
+      }
+      continue
+    }
     if (!seller && !stored.priceText) continue
     byShop.set(key, {
       seller,
@@ -1051,6 +1164,16 @@ export function collectSoldByRows(
     separated,
   )
 
+  vendors = collapseVendorRowsBySellerShop(
+    vendors,
+    readableBySeller,
+    vendorShopAliases,
+    storedPairs,
+    sellCopper,
+    vendorQuotes,
+  )
+
+  applyStoredRequirementsToVendors(storedPairs, vendors, readableBySeller, vendorShopAliases)
   applyStoredRequirementsToVendors(fullPaired, vendors, readableBySeller, vendorShopAliases)
   attachRequirementsFromCatalogLines(fullCatalogLines, vendors, readableBySeller, vendorShopAliases)
 
@@ -1061,6 +1184,9 @@ export function collectSoldByRows(
       else if (/Stargazers' Tavern/i.test(row.shop) && row.seller.trim()) {
         row.requirement = globalVendorWindow
       } else if (/House Grace Tavern/i.test(row.shop)) row.requirement = globalVendorWindow
+      else if (/Tavern \(Anne\)|Tavern \(Ava\)/i.test(row.shop) && row.seller.trim()) {
+        row.requirement = globalVendorWindow
+      }
     }
   }
 
@@ -1202,9 +1328,21 @@ export function collectSoldByRows(
       return !vendors.some(
         (other) =>
           other !== row &&
-          other.seller.trim().length > 0 &&
-          /Cook$/i.test(other.shop.trim()),
+          (other.seller.trim() === 'Ronnie' ||
+            (other.seller.trim().length > 0 && /Cook$/i.test(other.shop.trim()))),
       )
+    }
+    return true
+  })
+
+  vendors = vendors.filter((row) => {
+    if (!row.seller.trim() && /^blackmarket$/i.test(row.shop.trim())) return false
+    if (
+      row.shop.trim() === 'Cook' &&
+      !row.seller.trim() &&
+      (separated.includes('Ronnie') || vendors.some((other) => other.seller.trim() === 'Ronnie'))
+    ) {
+      return false
     }
     return true
   })
@@ -1223,6 +1361,14 @@ export function collectSoldByRows(
   })
 
   for (const row of vendors) sanitizeVendorRowRequirement(row)
+
+  for (const row of vendors) {
+    if (row.seller.trim()) continue
+    if (/^Greymane Castle Cook$/i.test(row.shop.trim())) {
+      const ronnieListed = separated.includes('Ronnie') || storedPairs.some((p) => p.seller.trim() === 'Ronnie')
+      if (ronnieListed) row.seller = 'Ronnie'
+    }
+  }
 
   vendors = vendors
     .map((row) => {
@@ -1265,6 +1411,7 @@ export function collectSoldByRows(
     if (requirementFragments.has(trimmed)) return false
     if (isOwnerShorthandToken(trimmed)) return false
     if (/^Mirage Merchant$/i.test(trimmed)) return false
+    if (/^(South|North|Desert)\s*\d+\s*StreetVendor$/i.test(trimmed)) return false
     return true
   })
 
@@ -1277,11 +1424,36 @@ export function collectSoldByRows(
     return true
   })
 
-  const preservedCatalogProse = catalogLinePool.filter((line) => {
+  const showAllVendors = catalogLinePool.find((line) => /^Show all (\d+) vendors$/i.test(line.trim()))
+  const showAllCount = showAllVendors
+    ? Number(showAllVendors.trim().match(/^Show all (\d+) vendors$/i)?.[1] ?? 0)
+    : 0
+  const bagProseFromLines = [...lines, ...fullCatalogLines].filter((line) => {
     const trimmed = line.trim()
     return /^Every seller stocks it:$/i.test(trimmed) || /^Until your bag is fully expanded$/i.test(trimmed)
   })
-  const proseOut = [...new Set([...preservedCatalogProse, ...displayProse])]
+  const preservedCatalogProse = catalogLinePool.filter((line) => {
+    const trimmed = line.trim()
+    if (/^Until your bag is fully expanded$/i.test(trimmed)) {
+      return showAllCount >= 20 || separated.length >= 40 || bagProseFromLines.includes(trimmed)
+    }
+    if (/^Every seller stocks it:$/i.test(trimmed)) {
+      return showAllCount >= 20 || separated.length >= 40 || bagProseFromLines.includes(trimmed)
+    }
+    return false
+  })
+  const preservedFromVendorFull = vendorFullLines
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (/^Until your bag is fully expanded$/i.test(line)) {
+        return showAllCount >= 20 || separated.length >= 40
+      }
+      if (/^Every seller stocks it:$/i.test(line)) {
+        return showAllCount >= 20 || separated.length >= 40
+      }
+      return false
+    })
+  const proseOut = [...new Set([...preservedFromVendorFull, ...preservedCatalogProse, ...displayProse])]
 
   return { proseLines: proseOut, sellCopper, vendors }
 }

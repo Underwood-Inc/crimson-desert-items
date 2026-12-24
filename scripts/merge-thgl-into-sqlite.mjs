@@ -2,7 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { collectRecipes } from '../src/molecules/catalog/craftingCost.ts'
 import { inferSellCopper, parseVendorLinkText, streetVendorFromHref } from './thgl-parse.mjs'
-import { resolveItemForThglPage, resolveItemIdForVendorStock } from './thgl-item-resolve.mjs'
+import {
+  itemIdFromThglHref,
+  resolveItemForThglPage,
+  resolveItemIdForVendorStock,
+} from './thgl-item-resolve.mjs'
 
 const INDEX_PATH = new URL('../data/scraped/thgl-item-index.json', import.meta.url).pathname
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
@@ -92,6 +96,8 @@ const indexByHref = new Map(thglIndex.map((entry) => [entry.href, entry]))
 for (const entry of thglIndex) {
   const hits = byName.get(entry.name.trim().toLowerCase()) ?? []
   if (hits.length === 1) hrefToItemId.set(entry.href, hits[0])
+  const fromSlug = itemIdFromThglHref(entry.href, itemsById)
+  if (fromSlug) hrefToItemId.set(entry.href, fromSlug)
 }
 /** @type {Map<string, string>} */
 const descriptionByHref = new Map(
@@ -101,6 +107,8 @@ const descriptionByHref = new Map(
 let skippedStockMismatch = 0
 let skippedStockAmbiguous = 0
 let skippedStockUnmatched = 0
+/** @type {{ itemHref: string | null, itemName: string, vendorName: string, reason: string }[]} */
+const stockUnmatched = []
 
 const removedBeforeRebuild = db.prepare('SELECT COUNT(*) AS n FROM scraped_prices').get().n
 db.exec('DELETE FROM scraped_prices')
@@ -184,6 +192,14 @@ for (const vendorPage of vendorPages) {
       if (resolved.reason === 'description_mismatch') skippedStockMismatch++
       else if (resolved.reason === 'ambiguous') skippedStockAmbiguous++
       else skippedStockUnmatched++
+      if (stockUnmatched.length < 500) {
+        stockUnmatched.push({
+          itemHref: row.itemHref ?? null,
+          itemName: row.itemName ?? '',
+          vendorName: vendorPage.vendorName ?? '',
+          reason: resolved.reason ?? 'unmatched',
+        })
+      }
       continue
     }
     const itemId = resolved.itemId
@@ -227,6 +243,8 @@ const report = {
   ambiguousSample: ambiguous.slice(0, 30),
   unmatchedSample: unmatched.slice(0, 30),
   descriptionMismatchSample: descriptionMismatch.slice(0, 30),
+  stockUnmatchedSample: stockUnmatched.slice(0, 80),
+  stockUnmatchedTotal: stockUnmatched.length,
 }
 writeFileSync(REPORT, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
