@@ -10,8 +10,19 @@ import {
   buildRichTooltipSections,
   type RichTooltipContext,
 } from '../../molecules/catalog/richTooltipSections.tsx'
+import { silverCurrencySearchDisclosure } from '../../molecules/catalog/silverCurrencyLookup.ts'
+import type { DetailSection } from '../components/DetailCard.tsx'
+import { CurrencyConversionSection } from '../components/CurrencyConversionSection.tsx'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { TooltipPresentation } from '../../atoms/tooltipTarget.ts'
+
+function currencyConversionSection(assetBaseUrl: string): DetailSection {
+  return {
+    kind: 'node',
+    title: CATALOG_COPY.currencyConversion,
+    node: <CurrencyConversionSection assetBaseUrl={assetBaseUrl} />,
+  }
+}
 
 interface RichTooltipDetailProps extends RichTooltipContext {
   presentation: TooltipPresentation
@@ -38,13 +49,17 @@ export function RichTooltipDetail({
   ...context
 }: RichTooltipDetailProps) {
   if (presentation === 'currency' && currencyUnit) {
-    const leading = [
-      {
-        kind: 'text' as const,
-        title: CATALOG_COPY.currencyConversion,
-        text: CATALOG_COPY.currencyConversionRule,
-      },
-    ]
+    const leading: DetailSection[] = [currencyConversionSection(context.assetBaseUrl)]
+    const silverOnly: DetailSection[] =
+      currencyUnit === 'silver' && item == null
+        ? [
+            {
+              kind: 'text',
+              title: CATALOG_COPY.storedCurrencyData,
+              text: silverCurrencySearchDisclosure(),
+            },
+          ]
+        : []
     const sections =
       item != null
         ? buildRichTooltipSections(item, context, {
@@ -52,7 +67,7 @@ export function RichTooltipDetail({
             leadingSections: leading,
             unknownAcquisitionText: CATALOG_COPY.materialAcquisitionUnknown,
           })
-        : leading
+        : [...leading, ...silverOnly]
 
     return (
       <DetailCard

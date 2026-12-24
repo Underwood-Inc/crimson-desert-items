@@ -310,9 +310,13 @@ function MaterialRow({
   )
 }
 
-function formatAlternativeGroup(group: AlternativeCostLine): string {
-  const names = group.options.map((option) => option.name)
-  const list = names.join(', ')
+function AlternativeGroupNote({
+  group,
+  materialItemId,
+}: {
+  group: AlternativeCostLine
+  materialItemId: (name: string) => string | null
+}) {
   const qty = group.quantityText
   const unpriced = group.options
     .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
@@ -320,27 +324,73 @@ function formatAlternativeGroup(group: AlternativeCostLine): string {
   const priced = group.options
     .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
     .map((option) => option.name)
+
+  const nameLinks = group.options.map((option, index) => (
+    <span key={option.name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={option.name} materialItemId={materialItemId} className="craft-name">
+        {option.name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+
   if (unpriced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; each has a vendor or craft price.`
+    return (
+      <>
+        Any {qty} of {nameLinks} satisfy this requirement; each has a vendor or craft price.
+      </>
+    )
   }
   if (priced.length === 0) {
-    return `Any ${qty} of ${list} satisfy this requirement; none have a vendor or craft price, so material cost is unknown.`
+    return (
+      <>
+        Any {qty} of {nameLinks} satisfy this requirement; none have a vendor or craft price, so material cost is
+        unknown.
+      </>
+    )
   }
-  return `Any ${qty} of ${list} satisfy this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
+
+  const pricedLinks = priced.map((name, index) => (
+    <span key={name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
+        {name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+  const unpricedLinks = unpriced.map((name, index) => (
+    <span key={name}>
+      {index > 0 ? ', ' : ''}
+      <MaterialTooltipTrigger name={name} materialItemId={materialItemId} className="craft-name">
+        {name}
+      </MaterialTooltipTrigger>
+    </span>
+  ))
+
+  return (
+    <>
+      Any {qty} of {nameLinks} satisfy this requirement. Priced: {pricedLinks}. No vendor or craft price:{' '}
+      {unpricedLinks}.
+    </>
+  )
 }
 
 function GroupBlock({
   group,
   depth,
+  materialItemId,
   assetBaseUrl,
 }: {
   group: AlternativeCostLine
   depth: number
+  materialItemId: (name: string) => string | null
   assetBaseUrl: string
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <p className="craft-note">{formatAlternativeGroup(group)}</p>
+      <p className="craft-note">
+        <AlternativeGroupNote group={group} materialItemId={materialItemId} />
+      </p>
       {group.lineCost != null ? (
         <p className="craft-line-cost">
           <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
@@ -381,6 +431,7 @@ function RecipeCost({
           key={`${group.groupName}-${group.quantityText}`}
           group={group}
           depth={depth}
+          materialItemId={materialItemId}
           assetBaseUrl={assetBaseUrl}
         />
       ))}

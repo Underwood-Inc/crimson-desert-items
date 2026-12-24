@@ -49,3 +49,7 @@ export function isMaterialTooltipId(id: string): boolean {
 export function isCurrencyTooltipId(id: string): boolean {
   return id.startsWith(CURRENCY_PREFIX)
 }
+
+export function isNestedRichTooltipId(id: string): boolean {
+  return isMaterialTooltipId(id) || isCurrencyTooltipId(id)
+}

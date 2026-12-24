@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { placeFollowCursor } from '../molecules/tooltip/placeTooltip.ts'
+import { placeBesideAnchorAvoiding, placeFollowCursor } from '../molecules/tooltip/placeTooltip.ts'
 
 describe('placeFollowCursor', () => {
   test('places the tooltip below and to the right of the cursor', () => {
@@ -66,5 +66,37 @@ describe('placeFollowCursor', () => {
       placed.top < avoid.bottom &&
       placed.top + 420 > avoid.top
     expect(overlaps).toBe(false)
+  })
+})
+
+describe('placeBesideAnchorAvoiding', () => {
+  test('places beside a chip without overlapping a pinned parent tooltip', () => {
+    const anchor = { left: 520, top: 340, right: 680, bottom: 368, width: 160, height: 28 }
+    const pinned = { left: 480, top: 120, right: 920, bottom: 620, width: 440, height: 500 }
+    const placed = placeBesideAnchorAvoiding(anchor, 380, 320, 1440, 900, [pinned])
+    const overlaps =
+      placed.left < pinned.right &&
+      placed.left + 380 > pinned.left &&
+      placed.top < pinned.bottom &&
+      placed.top + 320 > pinned.top
+    expect(overlaps).toBe(false)
+    expect(placed.left + 380).toBeLessThanOrEqual(1432)
+    expect(placed.top + 320).toBeLessThanOrEqual(892)
+  })
+})
+
+describe('placeBesideAnchorAvoiding', () => {
+  test('places beside a chip without overlapping a pinned parent tooltip', () => {
+    const anchor = { left: 520, top: 340, right: 680, bottom: 368, width: 160, height: 28 }
+    const pinned = { left: 480, top: 120, right: 920, bottom: 620, width: 440, height: 500 }
+    const placed = placeBesideAnchorAvoiding(anchor, 380, 320, 1440, 900, [pinned])
+    const overlaps =
+      placed.left < pinned.right &&
+      placed.left + 380 > pinned.left &&
+      placed.top < pinned.bottom &&
+      placed.top + 320 > pinned.top
+    expect(overlaps).toBe(false)
+    expect(placed.left + 380).toBeLessThanOrEqual(1432)
+    expect(placed.top + 320).toBeLessThanOrEqual(892)
   })
 })
