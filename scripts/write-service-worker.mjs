@@ -1,11 +1,15 @@
-import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import {
+  buildPrecacheUrls,
+  computePrecacheContentVersion,
+} from './lib/serviceWorkerPrecache.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const template = readFileSync(join(root, 'src/plugs/browser/service-worker.js'), 'utf8')
+const templatePath = join(root, 'src/plugs/browser/service-worker.js')
+const template = readFileSync(templatePath, 'utf8')
 
 function walk(directory) {
   const entries = []
@@ -17,17 +21,15 @@ function walk(directory) {
   return entries
 }
 
-const files = walk(dist)
+const relativeFiles = walk(dist)
   .map((path) => relative(dist, path).split('\\').join('/'))
-  .filter((path) => path !== 'sw.js')
   .sort()
 
-const precache = ['./', './index.html', ...files.map((path) => `./${path}`)]
-const unique = [...new Set(precache)]
-const version = createHash('sha256').update(unique.join('\n')).digest('hex').slice(0, 12)
+const unique = buildPrecacheUrls(relativeFiles)
+const version = computePrecacheContentVersion(dist, unique, [readFileSync(templatePath)])
 const source = template
   .replace('__CACHE_VERSION__', version)
   .replace('__PRECACHE__', JSON.stringify(unique))
 
 writeFileSync(join(dist, 'sw.js'), source)
-console.log(`wrote dist/sw.js with ${unique.length} precache entries`)
+console.log(`wrote dist/sw.js (${version}) with ${unique.length} precache entries`)
