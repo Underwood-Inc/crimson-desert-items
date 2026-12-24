@@ -983,7 +983,7 @@ export class SqliteItemCatalog implements ItemCatalog {
       )
       .map((row) => ({
         collection: row.collection,
-        title: row.title?.trim() || row.collection,
+        title: row.title?.trim() ?? '',
         lines: uniqueLines([
           ...parseStoredLines(row.lines_json),
           ...parseStoredLines(row.tables_json),

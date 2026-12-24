@@ -28,6 +28,7 @@ import {
 } from './vendorPresentation.ts'
 import { sellerForReadableShop } from './sellerReadableShopIndex.ts'
 import { expandShopWithAliases } from './vendorShopAliasIndex.ts'
+import { storeSellerLabel } from './internalCodeLabel.ts'
 
 function pricedRowsFromDuplicateTokens(tokens: string[]): VendorListingRow[] {
   const rows: VendorListingRow[] = []
@@ -362,9 +363,16 @@ function ronnieGreymaneCookShop(
   return shop
 }
 
-function normalizeSellerShop(seller: string, shop: string): { seller: string; shop: string } {
-  const s = seller.trim()
+function sanitizeVendorShopLabel(shop: string): string {
   const sh = shop.trim()
+  if (!sh) return ''
+  if (/^store_/i.test(sh)) return storeSellerLabel(sh)
+  return sh
+}
+
+function normalizeSellerShop(seller: string, shop: string): { seller: string; shop: string } {
+  let s = sanitizeVendorSeller(seller, shop)
+  let sh = sanitizeVendorShopLabel(shop)
   if (!sh) return { seller: s, shop: '' }
   if (!s) return { seller: '', shop: sh }
   if (s.toLowerCase() === sh.toLowerCase()) return { seller: s, shop: '' }
@@ -391,6 +399,7 @@ function sanitizeVendorSeller(seller: string, shop: string): string {
   if (/^(?:Southern|Northern|Desert) Street Vendor$/i.test(text) && /Street Vendor #/i.test(shop)) {
     return ''
   }
+  if (/^store_/i.test(text)) return storeSellerLabel(text)
   return text
 }
 
@@ -1441,8 +1450,16 @@ export function collectSoldByRows(
     vendors.map((row) => row.seller.trim().toLowerCase()).filter(Boolean),
   )
   for (const stored of pairedStored) {
-    const seller = stored.seller.trim()
-    if (!seller || stored.priceText || listedSellers.has(seller.toLowerCase())) continue
+    const rawSeller = stored.seller.trim()
+    if (!rawSeller || stored.priceText || listedSellers.has(rawSeller.toLowerCase())) continue
+    const shop = canonicalProvisionerShop(
+        rawSeller,
+        expandShopLabel(stored.shop, rawSeller),
+        readableBySeller,
+        vendorShopAliases,
+        storedPairs,
+      )
+    const seller = sanitizeVendorSeller(rawSeller, shop)
     vendors.push({
       seller,
       shop: canonicalProvisionerShop(
@@ -1575,7 +1592,15 @@ export function collectSoldByRows(
     const row = vendors.find(
       (entry) => normalizeVendorShop(entry.shop) === normalizeVendorShop(displayShop),
     )
-    if (row && !row.seller.trim()) row.seller = seller
+    if (row && !row.seller.trim()) row.seller = sanitizeVendorSeller(seller, row.shop)
+  }
+
+  for (const row of vendors) {
+    row.seller = sanitizeVendorSeller(row.seller, row.shop)
+    row.shop = sanitizeVendorShopLabel(row.shop)
+    const display = normalizeSellerShop(row.seller, row.shop)
+    row.seller = display.seller
+    row.shop = display.shop
   }
 
   const coveredShops = new Set(

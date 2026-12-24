@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MetricPrice, PriceCopy } from '../components/Price.tsx'
+import { MetricPrice } from '../components/Price.tsx'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
 import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
@@ -8,6 +8,12 @@ import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import {
+  acquisitionStatusLabel,
+  displayUserFacingLabel,
+  formatEffectLine,
+  resolvedSectionTitle,
+} from '../../molecules/catalog/internalCodeLabel.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
@@ -152,7 +158,7 @@ export function CatalogDetail({
     sections.push({
       kind: 'text',
       title: CATALOG_COPY.acquisitionStatus,
-      text: acquisition.status,
+      text: acquisitionStatusLabel(acquisition.status),
     })
     if (acquisition.locationText) {
       sections.push({
@@ -244,15 +250,7 @@ export function CatalogDetail({
         const baseText = formatMetricValue(value.base, unit)
         const metricLabel = key === 'price' ? 'Silver Price' : (definition?.label ?? key)
         return [
-          {
-            text: metricLabel,
-            node:
-              key === 'price' ? (
-                metricLabel
-              ) : (
-                <PriceCopy text={metricLabel} assetBaseUrl={assetBaseUrl} />
-              ),
-          },
+          { text: metricLabel, node: metricLabel },
           { text: baseText, node: <MetricPrice value={value.base} unit={unit} assetBaseUrl={assetBaseUrl} /> },
           cue
             ? { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} />, mark: cue.mark, tone: cue.tone }
@@ -272,7 +270,7 @@ export function CatalogDetail({
           <StatsBlock
             assetBaseUrl={assetBaseUrl}
             chips={[]}
-            lines={item.effects.map((effect) => (effect.category ? `${effect.name} (${effect.category})` : effect.name))}
+            lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
           />
         </>
       ),
@@ -464,6 +462,7 @@ export function CatalogDetail({
     if (/^refinement\b/i.test(section.title.trim())) continue
     if (isRefinementStatsSection(section)) continue
     if (item.abyssGear && section.title.trim() === 'Sockets') continue
+    const displayTitle = resolvedSectionTitle(section)
     const sectionTitle = section.title.trim()
     if (sectionTitle === 'Location' && sectionTitleSet.has('Locations')) continue
     if (
@@ -508,10 +507,10 @@ export function CatalogDetail({
     })
     sections.push({
       kind: 'node',
-      title: section.title,
+      title: displayTitle,
       node: (
         <>
-          <h3>{section.title}</h3>
+          <h3>{displayTitle}</h3>
           <StatsBlock
             assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
         </>
@@ -524,7 +523,9 @@ export function CatalogDetail({
   )
   for (const walkthrough of item.walkthroughs) {
     if (!walkthrough.text.trim()) continue
-    const walkthroughTitle = (walkthrough.sectionType || CATALOG_COPY.walkthrough).trim()
+    const walkthroughTitle = displayUserFacingLabel(
+      (walkthrough.sectionType || CATALOG_COPY.walkthrough).trim(),
+    )
     if (sectionTitleSet.has(walkthroughTitle) || renderedSectionTitles.has(walkthroughTitle)) {
       continue
     }

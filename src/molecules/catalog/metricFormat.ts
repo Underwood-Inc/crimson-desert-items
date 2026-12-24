@@ -35,9 +35,8 @@ export function formatMetricRange(
 
 export function trimNumber(value: number): string {
   if (Number.isInteger(value)) {
-    return value.toLocaleString('en-US')
+    return String(value)
   }
-  return value.toLocaleString('en-US', {
-    maximumFractionDigits: 2,
-  })
+  const fixed = value.toFixed(4)
+  return fixed.replace(/\.?0+$/, '') || '0'
 }

@@ -1,4 +1,5 @@
 import { categoryLabel, metricGroupLabel } from './categoryLabels.ts'
+import { acquisitionStatusLabel } from './internalCodeLabel.ts'
 import type { ColumnSortKey } from '../../atoms/catalogQuery.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import { COLUMN_SORT_KEYS, RARITY_ORDER } from '../../atoms/catalogQuery.ts'
@@ -218,9 +219,9 @@ export function filterSelects(input: {
     ],
     acquisitionStatus: [
       { value: 'all', label: CATALOG_COPY.allAcquisitionStatuses },
-      { value: 'specific_source', label: 'specific_source' },
-      { value: 'generic_taming_only', label: 'generic_taming_only' },
-      { value: 'unknown', label: 'unknown' },
+      { value: 'specific_source', label: acquisitionStatusLabel('specific_source') },
+      { value: 'generic_taming_only', label: acquisitionStatusLabel('generic_taming_only') },
+      { value: 'unknown', label: acquisitionStatusLabel('unknown') },
     ],
     value: [
       { value: 'base', label: 'Base' },
