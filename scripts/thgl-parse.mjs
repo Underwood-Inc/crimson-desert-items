@@ -168,6 +168,8 @@ export function inferSellCopper(item, flags) {
     return null
   }
   if (price < minV) return price
+  // th.gl headline PRICE often equals the sole vendor buy price, not merchant sell.
+  if (price === minV && minV === maxV) return null
   if (price <= maxV && price >= minV) return price
   if (price === minV && minV === maxV && price >= 500_000) return null
   if (price > maxV && vendorCoppers.every((v) => v === price)) return null

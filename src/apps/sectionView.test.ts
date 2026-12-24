@@ -905,9 +905,18 @@ describe('section view', () => {
     expect(proseIndex).toBeGreaterThanOrEqual(0)
     expect(shopIndex).toBeGreaterThan(proseIndex)
     const shopRow = presented.entries[shopIndex]
+    expect(knownSellCopperFromQuotes(quotes, item.sellPrice)).toBe(574)
     expect(
       presented.entries.some(
-        (entry) => entry.kind === 'vendor' && entry.prices?.some((p) => p.label === 'Sell price' && p.copper === 1510),
+        (entry) =>
+          entry.kind === 'vendor' && entry.prices?.some((p) => p.label === 'Sell price' && p.copper === 1510),
+      ),
+    ).toBe(false)
+    expect(
+      presented.entries.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.prices?.some((p) => p.label === 'Buyback price' && p.copper === 151_000),
       ),
     ).toBe(true)
   })

@@ -8,103 +8,33 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 494,
-    "incomplete": 1154,
-    "missingMaterialPrice": 543,
-    "missingSellPrice": 978,
+    "complete": 700,
+    "incomplete": 948,
+    "missingMaterialPrice": 165,
+    "missingSellPrice": 854,
     "cannotSell": 43
   },
   "incompleteSample": [
     {
-      "itemId": "abalone-porridge",
-      "name": "Abalone Porridge",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 284
-    },
-    {
-      "itemId": "abyssal-assimilation",
-      "name": "Abyssal Assimilation",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 360
-    },
-    {
       "itemId": "abyssal-dragon-armor",
       "name": "Abyssal Dragon Armor",
       "status": "Incomplete: stored as cannot sell",
-      "craftCostCopper": null,
+      "craftCostCopper": 466618,
       "sellCopper": null
     },
     {
       "itemId": "abyssal-fusion",
       "name": "Abyssal Fusion",
       "status": "Incomplete: stored as cannot sell",
-      "craftCostCopper": null,
+      "craftCostCopper": 7018,
       "sellCopper": null
-    },
-    {
-      "itemId": "abyssal-rays",
-      "name": "Abyssal Rays",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2013
-    },
-    {
-      "itemId": "abyssbane-i",
-      "name": "Abyssbane I",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 533
-    },
-    {
-      "itemId": "abyssbane-ii",
-      "name": "Abyssbane II",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1060
-    },
-    {
-      "itemId": "abyssbane-iii",
-      "name": "Abyssbane III",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2133
-    },
-    {
-      "itemId": "aegis-i",
-      "name": "Aegis I",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 513
-    },
-    {
-      "itemId": "aegis-ii",
-      "name": "Aegis II",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1060
-    },
-    {
-      "itemId": "aegis-iii",
-      "name": "Aegis III",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2167
     },
     {
       "itemId": "ancient-bamboo-stalk",
       "name": "Ancient Bamboo Stalk",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 128
-    },
-    {
-      "itemId": "ancient-reckoning",
-      "name": "Ancient Reckoning",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1580
+      "sellCopper": 49
     },
     {
       "itemId": "ancient-relic",
@@ -114,46 +44,11 @@
       "sellCopper": null
     },
     {
-      "itemId": "ancient-retribution",
-      "name": "Ancient Retribution",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 1973
-    },
-    {
       "itemId": "ancient-tree-branch",
       "name": "Ancient Tree Branch",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 128
-    },
-    {
-      "itemId": "ancient-wrath",
-      "name": "Ancient Wrath",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 2033
-    },
-    {
-      "itemId": "antler-tea",
-      "name": "Antler Tea",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 155
-    },
-    {
-      "itemId": "apollonias-elixir",
-      "name": "Apollonia's Elixir",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 300
-    },
-    {
-      "itemId": "apollonias-lesser-elixir",
-      "name": "Apollonia's Lesser Elixir",
-      "status": "Incomplete: material price unknown",
-      "craftCostCopper": null,
-      "sellCopper": 100
+      "sellCopper": 49
     },
     {
       "itemId": "shields-apprentice-cooks-frying-pan",
@@ -165,32 +60,137 @@
     {
       "itemId": "weapons-apprentice-cooks-frying-pan",
       "name": "Apprentice Cook's Frying Pan",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
+      "sellCopper": 30
     },
     {
       "itemId": "apprentice-cooks-jar-lid",
       "name": "Apprentice Cook's Jar Lid",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 80
+      "sellCopper": 30
     },
     {
       "itemId": "apprentice-cooks-kitchen-knife",
       "name": "Apprentice Cook's Kitchen Knife",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 80
+      "sellCopper": 30
     },
     {
       "itemId": "apprentice-cooks-ladle",
       "name": "Apprentice Cook's Ladle",
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": 80
+      "sellCopper": 30
+    },
+    {
+      "itemId": "abyss_gear-arrow-rain",
+      "name": "Arrow Rain",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 5267,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bamboo-sapling-stalk",
+      "name": "Bamboo Sapling Stalk",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3
+    },
+    {
+      "itemId": "bamboo-shoot",
+      "name": "Bamboo Shoot",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2
+    },
+    {
+      "itemId": "bitter-jellyfish-bell",
+      "name": "Bitter Jellyfish Bell",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 57
+    },
+    {
+      "itemId": "bloodbane-iii",
+      "name": "Bloodbane III",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 6788,
+      "sellCopper": null
+    },
+    {
+      "itemId": "blue-chocolate",
+      "name": "Blue Chocolate",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "blue-coral-lamp",
+      "name": "Blue Coral Lamp",
+      "status": "Incomplete: Sell price and material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "blue-dye",
+      "name": "Blue Dye",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 220,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bonfire",
+      "name": "Bonfire",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 145,
+      "sellCopper": null
+    },
+    {
+      "itemId": "breath-of-the-abyss",
+      "name": "Breath of the Abyss",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": 29,
+      "sellCopper": null
+    },
+    {
+      "itemId": "brick-roof-well",
+      "name": "Brick Roof Well",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 3645,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bright-blue-dye",
+      "name": "Bright Blue Dye",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 250,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bright-green-dye",
+      "name": "Bright Green Dye",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 280,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bright-orange-dye",
+      "name": "Bright Orange Dye",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 470,
+      "sellCopper": null
+    },
+    {
+      "itemId": "bright-purple-dye",
+      "name": "Bright Purple Dye",
+      "status": "Incomplete: Sell price unknown",
+      "craftCostCopper": 250,
+      "sellCopper": null
     }
   ],
-  "materialMissingCount": 543,
-  "sellMissingCount": 597
+  "materialMissingCount": 165,
+  "sellMissingCount": 758
 }

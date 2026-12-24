@@ -45,15 +45,16 @@ describe('catalog detail standalone scraped sell', () => {
         ),
       ).toBe(true)
     }
-    expect(detailContext('bluewake-sail').knownSellCopper).toBe(40_000)
+    expect(detailContext('bluewake-sail').knownSellCopper).toBe(15_200)
+    expect(priceDisplayFromCopper(15_200).amountText).toBe('152')
     expect(detailContext('fancy-meal').knownSellCopper).toBe(1072)
     expect(priceDisplayFromCopper(1072).amountText).toBe('10.72')
-    expect(detailContext('abalone').knownSellCopper).toBe(90)
+    expect(detailContext('abalone').knownSellCopper).toBe(34)
   })
 
-  test('Apollonia Elixir sell stays in Sold By only (Conrad row unchanged)', () => {
+  test('Apollonia Elixir sell stays in Sold By only (not standalone detail chip)', () => {
     const ctx = detailContext('apollonias-elixir')
-    expect(ctx.knownSellCopper).toBe(300)
+    expect(ctx.knownSellCopper).toBe(114)
     expect(
       shouldPresentStandaloneSellPrice(
         ctx.item.flags.cannotSell,
@@ -72,7 +73,14 @@ describe('catalog detail standalone scraped sell', () => {
     })
     expect(sellPriceEntryCount(presented.entries)).toBe(1)
     const vendorRows = presented.entries.filter((entry) => entry.kind === 'vendor')
-    expect(vendorRows.some((row) => row.seller.includes('Conrad'))).toBe(true)
-    expect(priceDisplayFromCopper(300).amountText).toBe('3')
+    const sellRow = vendorRows.find((row) =>
+      row.prices?.some((price) => /^sell price$/i.test(price.label) && price.copper === 114),
+    )
+    expect(sellRow).toBeTruthy()
+    const vendorRow = vendorRows.find((row) =>
+      row.prices?.some((price) => price.label === 'Buy from vendor' && price.copper === 300),
+    )
+    expect(vendorRow).toBeTruthy()
+    expect(priceDisplayFromCopper(114).amountText).toBe('1.14')
   })
 })

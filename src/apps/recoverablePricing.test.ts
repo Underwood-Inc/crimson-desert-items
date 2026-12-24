@@ -54,8 +54,8 @@ describe('recoverable pricing labels', () => {
     const ancientQuotes = catalog.getScrapedPriceQuotes('ancient-shield')
     const knownSell =
       knownSellCopperFromQuotes(quotes, item!.sellPrice) ??
-      knownSellCopperFromQuotes(ancientQuotes, catalog.getItemDetail('ancient-shield')!.sellPrice) ??
-      1510
+      knownSellCopperFromQuotes(ancientQuotes, catalog.getItemDetail('ancient-shield')!.sellPrice)
+    expect(knownSell).toBe(574)
     const shopVendor =
       quotes.find((q) => q.kind === 'vendor' && /demeniss equipment shop/i.test(q.label)) ??
       ancientQuotes.find((q) => q.kind === 'vendor' && /delesyia equipment shop/i.test(q.label))
@@ -88,7 +88,10 @@ describe('recoverable pricing labels', () => {
       recoverable: {
         silverPriceBase: catalog.getItemDetail('ancient-shield')!.metrics.price?.base ?? null,
         vendorQuotes: ancientQuotes,
-        knownSellCopper: 1510,
+        knownSellCopper: knownSellCopperFromQuotes(
+          ancientQuotes,
+          catalog.getItemDetail('ancient-shield')!.sellPrice,
+        ),
       },
     })
     const ancientPrices =
@@ -104,6 +107,6 @@ describe('recoverable pricing labels', () => {
     expect(ancientPrices).toEqual(
       expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', copper: 151_000 })]),
     )
-    expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(true)
+    expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(false)
   })
 })

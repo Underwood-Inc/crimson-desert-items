@@ -413,6 +413,28 @@ export function collectRecipes(input: CraftingCatalogInput): Map<string, ParsedR
   return byItem
 }
 
+/** Same display name, different catalog rows — prefer the one with vendor/scraped purchase data. */
+const CRAFT_MATERIAL_ID_PREFERENCE = new Map([
+  ['Cogwheel', 'miscellaneous-cogwheel'],
+  ['Lubricant', 'miscellaneous-lubricant'],
+  ['Small Battery', 'miscellaneous-small-battery'],
+])
+
+function narrowCraftMaterialMatches(
+  name: string,
+  matches: CraftingItemPrice[],
+): CraftingItemPrice[] {
+  if (matches.length <= 1) return matches
+  const preferredId = CRAFT_MATERIAL_ID_PREFERENCE.get(name)
+  if (preferredId) {
+    const preferred = matches.filter((item) => item.id === preferredId)
+    if (preferred.length === 1) return preferred
+  }
+  const priced = matches.filter((item) => copperVendorAmountsForItem(item).length > 0)
+  if (priced.length === 1) return priced
+  return matches
+}
+
 function indexItems(items: CraftingItemPrice[]): Map<string, CraftingItemPrice[]> {
   const byName = new Map<string, CraftingItemPrice[]>()
   for (const item of items) {
@@ -646,7 +668,7 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
     quantityText: string,
     stack: string[],
   ): MaterialCostLine => {
-    const matches = itemsByName.get(name) ?? []
+    const matches = narrowCraftMaterialMatches(name, itemsByName.get(name) ?? [])
     const buy = sharedBuy(matches)
     const vendor = sharedVendor(matches)
     const copperVendor = sharedCopperVendor(matches)
