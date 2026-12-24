@@ -121,9 +121,9 @@ function ItemPriceReferenceLines({
       label: 'Silver Price stat (base → max refinement)',
       node: (
         <>
-          <Price assetBaseUrl={assetBaseUrl} silver={selected.silverBase} />
+          <Price assetBaseUrl={assetBaseUrl} copper={selected.silverBase ?? null} />
           {' → '}
-          <Price assetBaseUrl={assetBaseUrl} silver={selected.silverMax ?? selected.silverBase} />
+          <Price assetBaseUrl={assetBaseUrl} copper={selected.silverMax ?? selected.silverBase ?? null} />
         </>
       ),
     })
@@ -317,7 +317,7 @@ function sellDisplay(row: CraftProfitRow, assetBaseUrl: string): ReactNode {
   if (row.cannotSell) return 'Cannot sell'
   if (row.sellCopper != null) return <Price assetBaseUrl={assetBaseUrl} copper={row.sellCopper} />
   if (row.sellValue != null) {
-    return <bdi className="figure">{formatUnstatedPrice(row.sellPriceText ?? String(row.sellValue))}</bdi>
+    return <Price assetBaseUrl={assetBaseUrl} copper={row.sellPriceText ?? row.sellValue} />
   }
   return 'Unknown'
 }
@@ -490,7 +490,10 @@ export function CraftingHelper({
                           if (sellQuotes.length === 0) {
                             return selected.sellValue != null ? (
                               <bdi className="figure">
-                                {formatUnstatedPrice(selected.sellPriceText ?? String(selected.sellValue))}
+                                <Price
+                                  assetBaseUrl={assetBaseUrl}
+                                  copper={selected.sellCopper ?? selected.sellValue}
+                                />
                               </bdi>
                             ) : (
                               'Sell price unknown'

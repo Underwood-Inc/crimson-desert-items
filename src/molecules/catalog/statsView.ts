@@ -101,8 +101,14 @@ function looksLikeRunOn(token: string): boolean {
   return /[A-Za-z]\d|\d[A-Za-z]/.test(text) && hits.length >= 1
 }
 
+function tokenText(token: string | number): string {
+  return typeof token === 'number' ? String(token) : token.trim()
+}
+
 function sourceLines(section: RestoredSection): string[] {
-  if (section.lineTokens.length > 0) return section.lineTokens.map((token) => token.trim()).filter(Boolean)
+  if (section.lineTokens.length > 0) {
+    return section.lineTokens.map((token) => tokenText(token)).filter(Boolean)
+  }
   return section.lines.map((line) => line.trim()).filter(Boolean)
 }
 
@@ -175,5 +181,5 @@ export function isStatsSection(section: RestoredSection): boolean {
 }
 
 export function isRefinementStatsSection(section: RestoredSection): boolean {
-  return isStatsSection(section) && section.lineTokens[0]?.trim() === 'Refinement'
+  return isStatsSection(section) && String(section.lineTokens[0] ?? '').trim() === 'Refinement'
 }

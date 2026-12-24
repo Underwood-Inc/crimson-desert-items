@@ -1,13 +1,8 @@
-import { displayedCurrency } from './currency.ts'
+import { bareStoredPriceToCopper } from './craftingCost.ts'
 import type { SectionEntry } from './sectionView.ts'
 
-export function sellPriceRowFromCopper(copper: number): {
-  label: string
-  priceText: string
-  currency: 'copper' | 'silver'
-} {
-  const display = displayedCurrency(copper)
-  return { label: 'Sell price', priceText: display.amountText, currency: display.unit }
+export function sellPriceRowFromCopper(copper: number): { label: string; copper: number } {
+  return { label: 'Sell price', copper }
 }
 
 export function sellPriceSectionEntry(copper: number): SectionEntry {
@@ -19,13 +14,12 @@ export function sellPriceSectionEntry(copper: number): SectionEntry {
   }
 }
 
-/** Recoverable Item Stats sell tokens are already silver-scale text (e.g. 15.1). */
-export function sellPriceSectionEntryFromSilverToken(token: string): SectionEntry {
-  const trimmed = token.trim()
+export function sellPriceSectionEntryFromStoredToken(token: string | number): SectionEntry {
+  const copper = bareStoredPriceToCopper(token)
   return {
     kind: 'vendor',
     seller: '',
     shop: "This item's sell price",
-    prices: [{ label: 'Sell price', priceText: trimmed, currency: 'silver' }],
+    prices: copper != null ? [sellPriceRowFromCopper(copper)] : [],
   }
 }

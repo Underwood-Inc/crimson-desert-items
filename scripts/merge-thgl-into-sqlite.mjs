@@ -7,7 +7,6 @@ import {
   resolveItemForThglPage,
   resolveItemIdForVendorStock,
 } from './thgl-item-resolve.mjs'
-import { overrideVendorStockCopper } from './thgl-sourced-price-overrides.mjs'
 
 const INDEX_PATH = new URL('../data/scraped/thgl-item-index.json', import.meta.url).pathname
 import { SqliteItemCatalog } from '../src/plugs/sqlite/itemCatalog.ts'
@@ -213,11 +212,7 @@ for (const vendorPage of vendorPages) {
     }
     const itemId = resolved.itemId
     if (row.itemHref) hrefToItemId.set(row.itemHref, itemId)
-    const copper = overrideVendorStockCopper(
-      row.itemHref ?? null,
-      vendorPage.vendorName ?? '',
-      row.copper,
-    )
+    const copper = row.copper
     const key = `${itemId}|vendor|${copper}|copper|${vendorPage.vendorName}`
     if (existing.has(key)) continue
     existing.add(key)

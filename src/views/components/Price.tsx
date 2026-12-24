@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react'
-import { currencyIconPath, displayedCurrency, type StatedCurrency } from '../../molecules/catalog/currency.ts'
+import { currencyIconPath, priceDisplayFromCopper, type StatedCurrency } from '../../molecules/catalog/currency.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
@@ -27,41 +27,30 @@ export function PriceCoin({
     <img
       className="price-coin"
       src={publicAssetUrl(currencyIconPath(unit), assetBaseUrl)}
-      alt={unit}
-      title={unit}
+      alt=""
+      title=""
       onError={() => setFailed(true)}
     />
   )
 }
 
-/**
- * One reusable price control: amount + coin on a single line.
- * Root is not a span, and the amount is a text node (not a nested span), so a parent
- * rule like `.craft-score span { display: block }` cannot put the coin on the next line.
- */
+/** Renders one monetary amount from integer copper. Coin precedes value; no unit words in UI. */
 export function Price({
   copper,
-  silver,
   assetBaseUrl,
 }: {
-  copper?: number | null
-  silver?: number | null
+  copper: number | null | undefined
   assetBaseUrl: string
 }) {
-  const copperValue = copper ?? (silver == null ? null : toCopperFromSilver(silver))
-  if (copperValue == null) return <bdi className="price">Unknown</bdi>
+  if (copper == null || !Number.isFinite(copper)) return <bdi className="price">Unknown</bdi>
 
-  const display = displayedCurrency(copperValue)
+  const display = priceDisplayFromCopper(copper)
   return (
-    <bdi className="price" title={display.text} aria-label={display.text}>
-      <PriceCoin unit={display.unit} assetBaseUrl={assetBaseUrl} />
+    <bdi className="price" aria-label={display.amountText}>
+      <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} />
       {display.amountText}
     </bdi>
   )
-}
-
-function toCopperFromSilver(silver: number): number {
-  return silver * 100
 }
 
 /** Replace copper/silver currency words in UI copy with PriceCoin. Do not use on item names from the database. */
@@ -104,7 +93,7 @@ export function MetricPrice({
   unit: MetricUnit
   assetBaseUrl: string
 }) {
-  if (unit === 'silver') return <Price silver={value} assetBaseUrl={assetBaseUrl} />
+  if (unit === 'silver') return <Price copper={Math.round(value * 100)} assetBaseUrl={assetBaseUrl} />
   if (unit === 'boolean') return <>{formatMetricValue(value, unit)}</>
   return <bdi className="figure">{formatMetricValue(value, unit)}</bdi>
 }

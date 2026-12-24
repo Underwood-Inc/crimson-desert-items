@@ -130,7 +130,8 @@ export function addAlternative(draft: LevelDraft, alternative: RefinementAlterna
   draft.alternatives.push(alternative)
 }
 
-export function parseNumeric(value: string): number | null {
+export function parseNumeric(value: string | number): number | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
   const match = value.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/)
   if (!match) return null
   const numeric = Number(match[0])

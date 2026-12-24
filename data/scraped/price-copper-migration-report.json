@@ -1,0 +1,95 @@
+{
+  "generatedAt": "2026-12-24T08:25:40.940Z",
+  "sources": [
+    {
+      "table": "items.buy_price",
+      "beforeUnit": "silver text (comma decimals); evidence crossroads-necklace 3,200.00 → scraped vendor 320000 copper",
+      "afterUnit": "integer copper",
+      "rowsConverted": {
+        "buy": 124,
+        "sell": 190
+      },
+      "sampleBefore": {
+        "id": "crossroads-necklace",
+        "buy_price": "3,200.00",
+        "sell_price": "30.40"
+      },
+      "sampleAfter": {
+        "id": "crossroads-necklace",
+        "buy_price": 320000,
+        "sell_price": 3040
+      }
+    },
+    {
+      "table": "refinement_levels.price",
+      "beforeUnit": "REAL copper (evidence ancient-shield level 0 price 1510 matches metric base 1510)",
+      "afterUnit": "integer copper (ROUND)",
+      "fractionalRowsRounded": 0,
+      "sampleAfter": [
+        {
+          "level": 0,
+          "price": 1510
+        },
+        {
+          "level": 1,
+          "price": 1546
+        },
+        {
+          "level": 2,
+          "price": 1600
+        }
+      ]
+    },
+    {
+      "table": "scraped_prices.amount",
+      "beforeUnit": "REAL copper, amount_text mixed",
+      "afterUnit": "integer copper REAL + amount_text digits only",
+      "rows": 4607,
+      "sampleAfter": [
+        {
+          "amount": 1000,
+          "amount_text": "1000.0",
+          "currency": "copper"
+        },
+        {
+          "amount": 1000,
+          "amount_text": "1000.0",
+          "currency": "copper"
+        },
+        {
+          "amount": 2000,
+          "amount_text": "2000.0",
+          "currency": "copper"
+        }
+      ]
+    },
+    {
+      "table": "item_sections/item_vendors_full/item_quest_rewards_full lines_json",
+      "beforeUnit": "bare price strings (silver decimals, comma copper/silver display, copper integers)",
+      "afterUnit": "JSON numbers integer copper for price tokens only",
+      "valuesConverted": 18631
+    },
+    {
+      "table": "item_sections tables_json Price column cells",
+      "beforeUnit": "comma-formatted price strings (Refinement Price matches refinement_levels copper)",
+      "afterUnit": "JSON numbers integer copper",
+      "valuesConverted": 12681
+    }
+  ],
+  "unconverted": [],
+  "totals": {
+    "items": 7882,
+    "linesConverted": 18631,
+    "tablesConverted": 12681,
+    "unconvertedCount": 0
+  },
+  "samplesAfter": {
+    "honey": {
+      "sell_price": null
+    },
+    "ancientShield": {
+      "buy_price": null,
+      "sell_price": null
+    }
+  }
+}

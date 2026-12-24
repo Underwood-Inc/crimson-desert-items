@@ -21,16 +21,18 @@ describe('recoverable sell labels', () => {
       if (!item) continue
       const section = item.sections.find((entry) => entry.title === 'Recoverable Items')
       if (!section) continue
-      const token = section.lineTokens[section.lineTokens.length - 1] ?? ''
+      const tokenRaw = section.lineTokens[section.lineTokens.length - 1] ?? ''
+      const token = typeof tokenRaw === 'number' ? String(tokenRaw) : tokenRaw
       if (!isBarePrice(token)) continue
-      const shop = expandShopLabel(section.lineTokens[section.lineTokens.length - 2] ?? '')
+      const shopRaw = section.lineTokens[section.lineTokens.length - 2] ?? ''
+      const shop = expandShopLabel(typeof shopRaw === 'number' ? String(shopRaw) : shopRaw)
       const quotes = catalog.getScrapedPriceQuotes(itemId)
       const knownSell = knownSellCopperFromQuotes(
         quotes,
         item.sellPrice,
         item.metrics.price?.base ?? null,
       )
-      const prices = labeledRecoverablePrices(shop, token, {
+      const prices = labeledRecoverablePrices(shop, tokenRaw, {
         silverPriceBase: item.metrics.price?.base ?? null,
         vendorQuotes: quotes,
         knownSellCopper: knownSell,

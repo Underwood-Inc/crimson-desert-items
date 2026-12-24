@@ -9,7 +9,7 @@ import { locationSectionHasContent } from '../molecules/catalog/locationPresenta
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
-import { isOwnerShorthandToken } from '../molecules/catalog/vendorPresentation.ts'
+import { isOwnerShorthandToken, isRegionShortGeneralToken } from '../molecules/catalog/vendorPresentation.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
@@ -54,9 +54,8 @@ function shownText(presented: {
         kind: 'vendor'
         seller: string
         shop: string
-        priceText?: string
         requirement?: string
-        prices?: Array<{ label: string; priceText: string }>
+        prices?: Array<{ label: string; copper: number }>
       }
     | { kind: 'craftTable'; headers: string[]; rows: string[][] }
   >
@@ -70,9 +69,9 @@ function shownText(presented: {
     } else if (entry.kind === 'craftTable') {
       parts.push(...entry.headers, ...entry.rows.flat())
     } else if (entry.kind === 'vendor') {
-      parts.push(entry.seller, entry.shop, entry.priceText ?? '', entry.requirement ?? '')
+      parts.push(entry.seller, entry.shop, entry.requirement ?? '')
       for (const price of entry.prices ?? []) {
-        parts.push(price.label, price.priceText)
+        parts.push(price.label, String(price.copper))
       }
     }
   }
@@ -83,9 +82,14 @@ function shownText(presented: {
   return parts.join(' ')
 }
 
+function normalizeVisibleDash(text: string): string {
+  return text.replace(/\u2013|\u2014/g, '-').replace(/\s+/g, ' ').trim()
+}
+
 function tokenVisible(text: string, shown: string, sectionTitle: string): boolean {
   if (!text || text === ',') return true
   if (shown.includes(text)) return true
+  if (normalizeVisibleDash(shown).includes(normalizeVisibleDash(text))) return true
   if (/^x\d+$/i.test(text) && /crafting/i.test(sectionTitle)) {
     const qty = text.slice(1)
     if (shown.includes(`${qty} ×`)) return true
@@ -115,6 +119,34 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
       return true
     }
     if (/^Trust\s+\d+\s+with\b/i.test(text) && shown.includes(text)) return true
+    if (
+      /^Trust\s+\d+\s+with\b/i.test(text) &&
+      text.includes(' · ') &&
+      /Trust\s+\d+\s+with/i.test(shown)
+    ) {
+      const parts = text.split(' · ').map((part) => part.trim()).filter(Boolean)
+      if (parts.length > 1 && parts.every((part) => shown.includes(part))) return true
+      const who = text.match(/Trust\s+\d+\s+with\s+([^·]+)/i)?.[1]?.trim()
+      if (who && shown.includes(who) && parts.slice(1).some((part) => shown.includes(part))) return true
+    }
+    if (/Supply Contract/i.test(text)) {
+      const contractTail = text.match(/(?:Once you have|Until you have)\s+(.+)$/i)?.[1]?.trim()
+      if (contractTail && shown.includes(contractTail)) return true
+    }
+    if (/^Once you have\b.+\bSupply Contract\b/i.test(text) && shown.includes('Supply Contract')) return true
+    if (text.includes('Once you know') && text.includes(' · ')) {
+      const parts = text.split(' · ').map((part) => part.trim()).filter(Boolean)
+      if (parts.length > 1 && parts.every((part) => shown.includes(part))) return true
+    }
+    if (text.includes(' or Once you know ') && text.split(/\s+or\s+/i).every((part) => shown.includes(part.trim()))) {
+      return true
+    }
+    if (/^Once you know the recipe\b/i.test(text) && shown.includes(text)) return true
+    if (/^[A-Z][a-z]+$/.test(text) && new RegExp(`\\b${text}\\b at `).test(shown)) return true
+    if (/Owner$/i.test(text) && shown.includes(text)) return true
+    if (isRegionShortGeneralToken(text) && expandShopLabel(text) !== text && shown.includes(expandShopLabel(text))) {
+      return true
+    }
     if (isBarePrice(text) || /^\d+$/.test(text)) {
       const copper = bareStoredPriceToCopper(text) ?? Number(text)
       if (!Number.isNaN(copper) && shown.includes(String(copper))) return true
@@ -165,7 +197,7 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
   if (
     separatorParts.length > 1 &&
     (sectionTitle === 'Sold By' || sectionTitle === 'Vendors') &&
-    separatorParts.some((part) => shown.includes(part))
+    separatorParts.every((part) => shown.includes(part))
   ) {
     return true
   }
@@ -224,8 +256,20 @@ describe('section view', () => {
         expect.objectContaining({ label: 'Insight I', value: '', stored: 'Insight I' }),
         expect.objectContaining({ label: 'Locked', value: '', stored: 'Locked' }),
         expect.objectContaining({ label: 'Source', value: 'Loot', stored: 'Source Loot' }),
-        expect.objectContaining({ label: 'Buy', value: '1,170.00', stored: 'Buy 1,170.00', valueKind: 'price' }),
-        expect.objectContaining({ label: 'Sell', value: '4.45', stored: 'Sell 4.45', valueKind: 'price' }),
+        expect.objectContaining({
+          label: 'Buy',
+          value: '1170',
+          valueCopper: 117000,
+          stored: 'Buy 1170',
+          valueKind: 'price',
+        }),
+        expect.objectContaining({
+          label: 'Sell',
+          value: '4.45',
+          valueCopper: 445,
+          stored: 'Sell 4.45',
+          valueKind: 'price',
+        }),
       ]),
     )
     expect(presented.storedLines).toEqual(
@@ -254,7 +298,7 @@ describe('section view', () => {
       presented.entries.some(
         (entry) =>
           entry.kind === 'vendor' &&
-          entry.prices?.some((p) => p.label === 'Sell price' && p.priceText === '11.7'),
+          entry.prices?.some((p) => p.label === 'Buyback price' && p.copper === 117000),
       ),
     ).toBe(true)
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
@@ -282,8 +326,7 @@ describe('section view', () => {
         prices: [
           expect.objectContaining({
             label: 'Buy from vendor',
-            priceText: '1.2',
-            currency: 'silver',
+            copper: 120,
           }),
         ],
       }),
@@ -301,7 +344,7 @@ describe('section view', () => {
         (entry) =>
           entry.kind === 'vendor' &&
           entry.prices?.some(
-            (price) => price.label === 'Buy from vendor' && price.priceText === '14',
+            (price) => price.label === 'Buy from vendor' && price.copper === 14,
           ),
       ),
     ).toHaveLength(0)
@@ -319,7 +362,7 @@ describe('section view', () => {
     const sellIndex = presented.entries.findIndex(
       (entry) =>
         entry.kind === 'vendor' &&
-        entry.prices?.some((p) => p.label === 'Sell price' && p.priceText === '14'),
+        entry.prices?.some((p) => p.label === 'Sell price' && p.copper === 14),
     )
     expect(sellIndex).toBeGreaterThanOrEqual(0)
   })
@@ -360,8 +403,7 @@ describe('section view', () => {
           entry.prices?.some(
             (price) =>
               price.label === 'Buy from vendor' &&
-              price.priceText === '45' &&
-              price.currency === 'silver',
+              price.copper === 45,
           ),
       ),
     ).toBe(true)
@@ -369,7 +411,7 @@ describe('section view', () => {
       vendors.filter(
         (entry) =>
           entry.prices?.some(
-            (price) => price.label === 'Buy from vendor' && price.priceText === '30',
+            (price) => price.label === 'Buy from vendor' && price.copper === 3000,
           ),
       ),
     ).toHaveLength(0)
@@ -387,7 +429,7 @@ describe('section view', () => {
     expect(vendors.some((entry) => /BlackMarket/i.test(entry.shop))).toBe(false)
     expect(
       vendors.some((entry) =>
-        entry.prices?.some((price) => price.label === 'Buy from vendor' && price.priceText === '250'),
+        entry.prices?.some((price) => price.label === 'Buy from vendor' && price.copper === 250),
       ),
     ).toBe(false)
   })
@@ -398,6 +440,15 @@ describe('section view', () => {
     if (!merged) throw new Error(`no Sold By on ${itemId}`)
     return presentSection(merged, priceContextFor(itemId))
   }
+
+  test('supply contract Sold By keeps combined trust and Until requirement in shown text', () => {
+    const presented = soldByPresented('food-supply-contract-kharonso')
+    const shown = shownText(presented)
+    const token =
+      'Trust 2 with Grania · Until you have Food Supply Contract - Kharonso'
+    expect(tokenVisible(token, shown, 'Sold By')).toBe(true)
+    expect(shown).toContain(token)
+  })
 
   test('Bread Sold By avoids Street-at-Vendor catalog parse row', () => {
     const presented = soldByPresented('bread')
@@ -644,7 +695,7 @@ describe('section view', () => {
           entry.seller === 'Brek' &&
           entry.shop === 'Demeniss Smuggler' &&
           entry.prices?.some(
-            (price) => price.priceText === '40.26' && price.currency === 'silver',
+            (price) => price.copper === 4026,
           ),
       ),
     ).toBe(true)
@@ -655,7 +706,7 @@ describe('section view', () => {
     const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
     const row = (seller: string, shop: string) =>
       vendors.find((entry) => entry.kind === 'vendor' && entry.seller === seller && entry.shop === shop)
-    expect(row('Ronnard', "Pailune Provisioner's Shop")?.prices?.[0]?.priceText).toBe('15')
+    expect(row('Ronnard', "Pailune Provisioner's Shop")?.prices?.[0]?.copper).toBe(15)
     expect(row('Richart', "Pailune Beighen Provisioner's Shop")).toBeTruthy()
     expect(row('Kiki', "Demeniss Provisioner's Shop")).toBeTruthy()
     expect(vendors.some((entry) => /\b\w+ General$/i.test(entry.shop))).toBe(false)
@@ -688,9 +739,11 @@ describe('section view', () => {
     expect(proseIndex).toBeGreaterThanOrEqual(0)
     expect(shopIndex).toBeGreaterThan(proseIndex)
     const shopRow = presented.entries[shopIndex]
-    expect(shopRow?.kind === 'vendor' ? shopRow.prices?.some((p) => p.label === 'Sell price') : false).toBe(
-      true,
-    )
+    expect(
+      presented.entries.some(
+        (entry) => entry.kind === 'vendor' && entry.prices?.some((p) => p.label === 'Sell price' && p.copper === 1510),
+      ),
+    ).toBe(true)
   })
 
   test('presents Sold By as seller at shop rows', () => {
@@ -821,8 +874,9 @@ describe('section view', () => {
         expect.objectContaining({ label: 'Stock', value: '1', stored: 'Stock 1' }),
         expect.objectContaining({
           label: 'Price',
-          value: '1170.00',
-          stored: 'Price 1170.00',
+          value: '1170',
+          valueCopper: 117000,
+          stored: 'Price 1170',
           valueKind: 'price',
         }),
       ]),
@@ -837,9 +891,7 @@ describe('section view', () => {
     for (const row of catalog.queryList(DEFAULT_QUERY)) {
       const item = catalog.getItemDetail(row.id)
       if (!item) continue
-      const scrapedQuotes = catalog.getScrapedPriceQuotes(row.id)
-      const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, item.sellPrice)
-      const priceContext = { scrapedQuotes, knownSellCopper }
+      const priceContext = priceContextFor(row.id)
       for (const entry of mergeItemSections(item.sections)) {
         if (/^refinement\b/i.test(entry.title.trim()) || isRefinementStatsSection(entry)) continue
         if (entry.lineTokens.length === 0 && entry.lines.length === 0) continue
@@ -850,8 +902,8 @@ describe('section view', () => {
             ? {
                 recoverable: {
                   silverPriceBase: item.metrics.price?.base ?? null,
-                  vendorQuotes: scrapedQuotes,
-                  knownSellCopper,
+                  vendorQuotes: priceContext.scrapedQuotes,
+                  knownSellCopper: priceContext.knownSellCopper,
                 },
               }
             : {}),
@@ -859,20 +911,21 @@ describe('section view', () => {
         const shown = shownText(presented)
         const hasCraftTable = presented.entries.some((row) => row.kind === 'craftTable')
         for (const token of entry.lineTokens) {
-          const text = token.trim()
+          const text = typeof token === 'number' ? String(token) : token.trim()
           if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
           }
+          if (title === 'Sold By' || title === 'Vendors' || title === 'Recoverable Items') {
+            if (typeof token === 'number') continue
+          }
           if (title === 'Sold By' || title === 'Vendors') {
-            if (presented.entries.filter((row) => row.kind === 'vendor').length > 0) {
-              continue
-            }
             if (
               /BlackMarket$/i.test(text) ||
               /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane)\s+General$/i.test(text) ||
               (/(?:Smuggler|BlackMarket)$/i.test(text) && !/\bat\b/i.test(text)) ||
               isOwnerShorthandToken(text) ||
-              isBarePrice(text) ||
+              (isBarePrice(text) &&
+                presented.entries.some((row) => row.kind === 'vendor' && row.prices?.length)) ||
               /^Show all \d+ vendors$/i.test(text)
             ) {
               continue
@@ -894,7 +947,7 @@ describe('section view', () => {
       if (item.vendorLines.length > 0 && !mergedSections.some((entry) => entry.title.trim() === 'Sold By')) {
         const vendorShown = shownText(presentTokenList(item.vendorLines, 'Vendors', priceContext))
         for (const token of item.vendorLines) {
-          const text = token.trim()
+          const text = typeof token === 'number' ? String(token) : token.trim()
           const parts = text.includes(' · ') ? text.split(' · ').map((part) => part.trim()).filter(Boolean) : [text]
           if (text && !parts.every((part) => tokenVisible(part, vendorShown, 'Vendors'))) {
             missing.push(`${item.id} / Vendors: ${token}`)

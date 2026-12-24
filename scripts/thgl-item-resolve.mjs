@@ -56,7 +56,22 @@ const HREF_ITEM_ID = new Map([
 const HREF_BLOCKLIST = new Set(['/db/miscellaneous/item_collection_prop_bowl_0026'])
 
 /** th.gl href tail → catalog item_id when slug/name differ (merge only; stored text unchanged). */
-const HREF_TAIL_ALIASES = new Map([['inventory_expansion_1', 'small-bag-6001']])
+const HREF_TAIL_ALIASES = new Map([
+  ['inventory_expansion_1', 'small-bag-6001'],
+  ['meat_i', 'lean-meat'],
+  ['meat_iv', 'marbled-meat'],
+  ['bear_bile', 'bears-gallbladder'],
+])
+
+/** Vendor-stock href → catalog id when page scrape rejects description but stock row is authoritative. */
+const VENDOR_STOCK_HREF_ITEM_ID = new Map([
+  ['/db/materials/item_honey', 'honey-10033'],
+  ['/db/miscellaneous/item_trade_sulfur_02', 'brimstone-1000538'],
+  ['/db/equipment/item_demian_fabric_cloak_i', 'light-of-the-battlefield-cloth-cloak'],
+  ['/db/equipment/item_legendary_abyss_onehandcannon', 'sior-blaster'],
+  ['/db/equipment/item_awaken_caliburn_twohandsword', 'twisted-verdict'],
+  ['/db/consumables/item_pan_fried_meat_grain_pancake_medium', 'filling-meat-soup'],
+])
 
 export function itemIdFromThglHref(href, itemsById) {
   if (!href) return null
@@ -83,6 +98,17 @@ export function resolveItemIdForVendorStock(row, ctx) {
   const indexEntry = href ? ctx.indexByHref.get(href) : null
   const name = (indexEntry?.name ?? row.itemName ?? '').replace(/\s+#$/u, '').trim()
   if (!name) return { itemId: null, reason: 'unmatched' }
+  if (href) {
+    const mappedStock = VENDOR_STOCK_HREF_ITEM_ID.get(href)
+    if (mappedStock && ctx.itemsById.has(mappedStock)) {
+      return { itemId: mappedStock, reason: 'vendor_stock_href' }
+    }
+    const indexNorm = indexEntry?.name.replace(/\s+#$/u, '').trim().toLowerCase()
+    if (indexNorm && indexNorm === name.toLowerCase()) {
+      const fromSlug = itemIdFromThglHref(href, ctx.itemsById)
+      if (fromSlug) return { itemId: fromSlug, reason: 'vendor_stock_href' }
+    }
+  }
   const descriptionLead = href ? (ctx.descriptionByHref.get(href) ?? null) : null
   if (descriptionLead || indexEntry || name) {
     const resolved = resolveItemForThglPage(
@@ -92,6 +118,10 @@ export function resolveItemIdForVendorStock(row, ctx) {
     )
     if (resolved.itemId) return { itemId: resolved.itemId, reason: 'description_or_name' }
     if (resolved.reason === 'description_mismatch') {
+      const hits = ctx.byName.get(name.toLowerCase()) ?? []
+      if (hits.length === 1) {
+        return { itemId: hits[0] ?? null, reason: 'vendor_stock_unique_name' }
+      }
       return { itemId: null, reason: 'description_mismatch' }
     }
     if (resolved.reason === 'ambiguous') {

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
-import { bareVendorPriceProps } from '../../molecules/catalog/craftingCost.ts'
+import { bareStoredPriceToCopper } from '../../molecules/catalog/craftingCost.ts'
 import { Price } from './Price.tsx'
 
 export interface StatsBlockChip {
   label: string
   value: string
+  valueCopper?: number | null
   valueKind?: 'price' | 'text'
 }
 
@@ -15,51 +16,39 @@ export type StatsBlockEntry =
       kind: 'vendor'
       seller: string
       shop: string
-      priceText?: string
+      priceCopper?: number | null
       priceLabel?: string
       requirement?: string
-      prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
+      prices?: Array<{ label: string; copper: number }>
     }
   | { kind: 'craftTable'; headers: string[]; rows: string[][] }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
 function chipValueIsPrice(chip: StatsBlockChip): boolean {
-  if (chip.valueKind === 'price') return true
+  if (chip.valueKind === 'price' || chip.valueCopper != null) return true
   if (chip.valueKind === 'text') return false
   return PRICE_CHIP_LABELS.has(chip.label) || /^sell\b/i.test(chip.label)
 }
 
 function PriceAmount({
+  copper,
   amountText,
-  currency,
-  priceLabel,
   assetBaseUrl,
 }: {
-  amountText: string
-  priceLabel?: string
-  currency?: 'copper' | 'silver'
+  copper?: number | null
+  amountText?: string
   assetBaseUrl: string
 }) {
-  if (
-    currency == null &&
-    priceLabel &&
-    /^(buyback price|sell price)$/i.test(priceLabel.trim()) &&
-    /^\d+(?:\.\d+)?$/.test(amountText.trim())
-  ) {
-    currency = 'silver'
+  if (copper != null && Number.isFinite(copper)) {
+    return <Price assetBaseUrl={assetBaseUrl} copper={copper} />
   }
-  if (currency === 'silver' && /^\d+(?:\.\d+)?$/.test(amountText.trim())) {
-    const value = Number(amountText)
-    if (Number.isFinite(value)) return <Price assetBaseUrl={assetBaseUrl} silver={value} />
+  if (amountText != null) {
+    const parsed = bareStoredPriceToCopper(amountText)
+    if (parsed != null) return <Price assetBaseUrl={assetBaseUrl} copper={parsed} />
+    return <bdi className="price">{amountText}</bdi>
   }
-  if (currency === 'copper' && /^\d+$/.test(amountText.trim())) {
-    const value = Number(amountText)
-    if (Number.isFinite(value)) return <Price assetBaseUrl={assetBaseUrl} copper={value} />
-  }
-  const props = bareVendorPriceProps(amountText)
-  if (props) return <Price assetBaseUrl={assetBaseUrl} {...props} />
-  return <>{amountText}</>
+  return <bdi className="price">Unknown</bdi>
 }
 
 function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: string }) {
@@ -71,7 +60,11 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
           <span className="refine-stat-label">{chip.label}</span>
           <span className="refine-stat-value">
             {showPrice ? (
-              <PriceAmount amountText={chip.value} priceLabel={chip.label} assetBaseUrl={assetBaseUrl} />
+              <PriceAmount
+                copper={chip.valueCopper}
+                amountText={chip.value}
+                assetBaseUrl={assetBaseUrl}
+              />
             ) : (
               chip.value
             )}
@@ -87,7 +80,7 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
 function VendorRow({
   seller,
   shop,
-  priceText,
+  priceCopper,
   priceLabel,
   requirement,
   prices,
@@ -95,10 +88,10 @@ function VendorRow({
 }: {
   seller: string
   shop: string
-  priceText?: string
+  priceCopper?: number | null
   priceLabel?: string
   requirement?: string
-  prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
+  prices?: Array<{ label: string; copper: number }>
   assetBaseUrl: string
 }) {
   const sellerText = seller.trim()
@@ -117,19 +110,17 @@ function VendorRow({
   } else if (shopText) {
     place = <span>{shopText}</span>
   }
+  const priceRows =
+    prices ??
+    (priceCopper != null ? [{ label: priceLabel ?? 'Price', copper: priceCopper }] : [])
   return (
     <div className="section-vendor-row">
       {place ? <div className="section-vendor-place">{place}</div> : null}
       {requirement ? <p className="section-vendor-requirement">{requirement}</p> : null}
-      {(prices ?? (priceText ? [{ label: priceLabel ?? 'Price', priceText }] : [])).map((row) => (
-        <div className="section-vendor-price" key={`${row.label}-${row.priceText}`}>
+      {priceRows.map((row) => (
+        <div className="section-vendor-price" key={`${row.label}-${row.copper}`}>
           <span className="section-price-kind">{row.label}</span>
-          <PriceAmount
-            amountText={row.priceText}
-            priceLabel={row.label}
-            currency={row.currency}
-            assetBaseUrl={assetBaseUrl}
-          />
+          <PriceAmount copper={row.copper} assetBaseUrl={assetBaseUrl} />
         </div>
       ))}
     </div>
@@ -162,45 +153,64 @@ export function StatsBlock({
     | { kind: 'chips'; chips: StatsBlockChip[] }
     | { kind: 'lines'; lines: string[] }
     | { kind: 'vendors'; rows: Extract<StatsBlockEntry, { kind: 'vendor' }>[] }
-    | { kind: 'craftTable'; headers: string[]; rows: string[][] }
+    | { kind: 'craftTable'; table: Extract<StatsBlockEntry, { kind: 'craftTable' }> }
   > = []
 
   for (const entry of ordered) {
-    const last = groups[groups.length - 1]
     if (entry.kind === 'chip') {
+      const last = groups[groups.length - 1]
       if (last?.kind === 'chips') last.chips.push(entry.chip)
       else groups.push({ kind: 'chips', chips: [entry.chip] })
       continue
     }
+    if (entry.kind === 'line') {
+      const last = groups[groups.length - 1]
+      if (last?.kind === 'lines') last.lines.push(entry.text)
+      else groups.push({ kind: 'lines', lines: [entry.text] })
+      continue
+    }
     if (entry.kind === 'vendor') {
+      const last = groups[groups.length - 1]
       if (last?.kind === 'vendors') last.rows.push(entry)
       else groups.push({ kind: 'vendors', rows: [entry] })
       continue
     }
     if (entry.kind === 'craftTable') {
-      groups.push({
-        kind: 'craftTable',
-        headers: entry.headers,
-        rows: entry.rows,
-      })
-      continue
+      groups.push({ kind: 'craftTable', table: entry })
     }
-    if (last?.kind === 'lines') last.lines.push(entry.text)
-    else groups.push({ kind: 'lines', lines: [entry.text] })
   }
 
   return (
-    <div className="stats-block">
-      {groups.map((group, groupIndex) => {
+    <div className="refine-stats-block">
+      {groups.map((group, index) => {
+        if (group.kind === 'chips') {
+          return (
+            <div className="refine-stat-row" key={`chips-${index}`}>
+              {group.chips.map((chip) => (
+                <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
+              ))}
+            </div>
+          )
+        }
+        if (group.kind === 'lines') {
+          return group.lines.map((text, lineIndex) => (
+            <p
+              key={`line-${index}-${lineIndex}`}
+              className={isNumberedStep(text) ? 'section-numbered-step' : undefined}
+            >
+              {text}
+            </p>
+          ))
+        }
         if (group.kind === 'vendors') {
           return (
-            <div className="section-vendor-list" key={`vendors-${groupIndex}`}>
-              {group.rows.map((row, index) => (
+            <div className="section-vendor-list" key={`vendors-${index}`}>
+              {group.rows.map((row, rowIndex) => (
                 <VendorRow
-                  key={`${row.seller}-${row.shop}-${row.priceText ?? ''}-${index}`}
+                  key={`${row.seller}-${row.shop}-${rowIndex}`}
                   seller={row.seller}
                   shop={row.shop}
-                  priceText={row.priceText}
+                  priceCopper={row.priceCopper}
                   priceLabel={row.priceLabel}
                   requirement={row.requirement}
                   prices={row.prices}
@@ -210,57 +220,25 @@ export function StatsBlock({
             </div>
           )
         }
-        if (group.kind === 'craftTable') {
-          return (
-            <table className="craft-ingredient-table" key={`craft-table-${groupIndex}`}>
-              <thead>
-                <tr>
-                  {group.headers.map((header) => (
-                    <th key={header}>{header}</th>
+        return (
+          <table key={`craft-${index}`} className="craft-ingredient-table">
+            <thead>
+              <tr>
+                {group.table.headers.map((header) => (
+                  <th key={header}>{header}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {group.table.rows.map((cells, rowIndex) => (
+                <tr key={rowIndex}>
+                  {cells.map((cell, cellIndex) => (
+                    <td key={cellIndex}>{cell}</td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {group.rows.map((row, rowIndex) => (
-                  <tr key={`craft-row-${rowIndex}`}>
-                    {row.map((cell, cellIndex) => (
-                      <td key={`craft-cell-${rowIndex}-${cellIndex}`}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )
-        }
-        if (group.kind === 'chips') {
-          const labelOnly = group.chips.every((chip) => !chip.value?.trim())
-          if (labelOnly) {
-            return (
-              <div className="tooltip-notes" key={`chips-${groupIndex}`}>
-                {group.chips.map((chip, index) => (
-                  <p className="tooltip-note" key={`${chip.label}-${index}`}>
-                    {chip.label}
-                  </p>
-                ))}
-              </div>
-            )
-          }
-          return (
-            <div className="refine-stats is-plain" key={`chips-${groupIndex}`}>
-              {group.chips.map((chip, index) => (
-                <Chip chip={chip} assetBaseUrl={assetBaseUrl} key={`${chip.label}-${chip.value}-${index}`} />
               ))}
-            </div>
-          )
-        }
-        return (
-          <div className="tooltip-notes" key={`lines-${groupIndex}`}>
-            {group.lines.map((line, index) => (
-              <p className={isNumberedStep(line) ? 'tooltip-step' : 'tooltip-note'} key={`${line}-${index}`}>
-                {line}
-              </p>
-            ))}
-          </div>
+            </tbody>
+          </table>
         )
       })}
     </div>

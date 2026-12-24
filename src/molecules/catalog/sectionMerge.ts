@@ -63,8 +63,8 @@ export function mergeItemSections(sections: RestoredSection[]): RestoredSection[
       const introPrefix = 'Camp dispatch operations that can reward this item.'
       let start = 0
       if (
-        section.lineTokens[0]?.trim().startsWith(introPrefix.slice(0, 24)) &&
-        existing.lineTokens.some((token) => token.trim().startsWith(introPrefix.slice(0, 24)))
+        String(section.lineTokens[0] ?? '').trim().startsWith(introPrefix.slice(0, 24)) &&
+        existing.lineTokens.some((token) => String(token).trim().startsWith(introPrefix.slice(0, 24)))
       ) {
         start = 1
       }

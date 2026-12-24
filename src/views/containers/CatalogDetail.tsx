@@ -421,7 +421,7 @@ export function CatalogDetail({
 
   const questRewardTokens = new Set(
     (mergedSections.find((entry) => entry.title.trim() === 'Quest Rewards')?.lineTokens ?? []).map(
-      (token) => token.trim(),
+      (token) => (typeof token === 'number' ? String(token) : token.trim()),
     ),
   )
   const acquisitionLocationTokens = new Set(
@@ -446,10 +446,15 @@ export function CatalogDetail({
     ) {
       let lineTokens =
         questRewardTokens.size > 0
-          ? filterLocationTokens(section.lineTokens, questRewardTokens)
-          : [...section.lineTokens]
+          ? filterLocationTokens(
+              section.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token)),
+              questRewardTokens,
+            )
+          : section.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token))
       if (acquisitionLocationTokens.size > 0) {
-        lineTokens = lineTokens.filter((token) => !acquisitionLocationTokens.has(token.trim()))
+        lineTokens = lineTokens.filter(
+          (token) => !acquisitionLocationTokens.has(typeof token === 'number' ? String(token) : token.trim()),
+        )
       }
       if (lineTokens.length === 0 || !locationSectionHasContent(lineTokens)) continue
       section = { ...section, lineTokens, lines: [] }

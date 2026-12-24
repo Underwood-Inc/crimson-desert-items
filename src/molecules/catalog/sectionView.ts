@@ -1,4 +1,5 @@
-import { isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
+import { priceDisplayFromCopper } from './currency.ts'
 import {
   parseMashedRecoverableLink,
   presentCraftingRecipeView,
@@ -10,7 +11,7 @@ import {
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { presentSoldBySection } from './soldByPresentation.ts'
-import { sellPriceSectionEntryFromSilverToken } from './sellPricePresentation.ts'
+import { sellPriceSectionEntryFromStoredToken } from './sellPricePresentation.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
@@ -31,6 +32,7 @@ export interface SectionChip {
   stored: string
   /** When set to price, UI may render the value with coin glyphs. */
   valueKind?: 'price' | 'text'
+  valueCopper?: number
 }
 
 export type SectionEntry =
@@ -40,10 +42,10 @@ export type SectionEntry =
       kind: 'vendor'
       seller: string
       shop: string
-      priceText?: string
+      priceCopper?: number | null
       priceLabel?: string
       requirement?: string
-      prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>
+      prices?: Array<{ label: string; copper: number }>
     }
   | { kind: 'craftTable'; headers: string[]; rows: string[][] }
 
@@ -133,8 +135,17 @@ function isSentenceGlue(token: string): boolean {
   return words(text).length <= 4 && /[A-Za-z]/.test(text)
 }
 
+function tokenString(token: string | number): string {
+  return typeof token === 'number' ? String(token) : token.trim()
+}
+
+function isStoredPriceToken(token: string | number): boolean {
+  if (typeof token === 'number') return Number.isFinite(token)
+  return isBarePrice(token)
+}
+
 function sectionTokens(section: RestoredSection): string[] {
-  if (section.lineTokens.length > 0) return section.lineTokens.map((token) => token.trim()).filter(Boolean)
+  if (section.lineTokens.length > 0) return section.lineTokens.map((token) => tokenString(token)).filter(Boolean)
   return section.lines.map((line) => line.trim()).filter(Boolean)
 }
 
@@ -150,7 +161,10 @@ function extraTexts(section: RestoredSection): string[] {
   for (const table of section.tables) {
     for (const header of table.headers) if (header.trim()) extras.push(header.trim())
     for (const row of table.rows) {
-      for (const cell of row.cells) if (cell.trim()) extras.push(cell.trim())
+      for (const cell of row.cells) {
+        const text = typeof cell === 'number' ? String(cell) : cell.trim()
+        if (text) extras.push(text)
+      }
     }
   }
   for (const link of section.links) if (link.trim()) extras.push(link.trim())
@@ -164,8 +178,9 @@ function pushChip(
   stored: string,
   entries?: SectionEntry[],
   valueKind?: SectionChip['valueKind'],
+  valueCopper?: number,
 ) {
-  const chip = { label, value, stored, valueKind }
+  const chip = { label, value, stored, valueKind, valueCopper }
   chips.push(chip)
   entries?.push({ kind: 'chip', chip })
 }
@@ -174,11 +189,11 @@ function pushVendor(
   entries: SectionEntry[],
   seller: string,
   shop: string,
-  priceText?: string,
+  priceCopper?: number | null,
   priceLabel?: string,
-  prices?: Array<{ label: string; priceText: string; currency?: 'copper' | 'silver' }>,
+  prices?: Array<{ label: string; copper: number }>,
 ) {
-  entries.push({ kind: 'vendor', seller, shop, priceText, priceLabel, prices })
+  entries.push({ kind: 'vendor', seller, shop, priceCopper, priceLabel, prices })
 }
 
 function soldByExtraLines(section: RestoredSection, tokens: string[]): string[] {
@@ -235,24 +250,24 @@ function presentRecoverableSection(
     index += 1
   }
   let sellAttached = false
+  const rawTokens = section.lineTokens.length > 0 ? section.lineTokens : tokens
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
     const next = tokens[index + 1] ?? ''
-    const after = tokens[index + 2] ?? ''
-    if (token && next && isBarePrice(after) && !isBarePrice(token) && !isBarePrice(next)) {
+    const afterRaw = rawTokens[index + 2]
+    const after = tokenString(afterRaw ?? '')
+    if (token && next && isStoredPriceToken(afterRaw ?? '') && !isBarePrice(token) && !isBarePrice(next)) {
       const shop = expandShopLabel(next, next)
       const prices =
         context != null
-          ? labeledRecoverablePrices(shop, after, context)
-          : [{ label: 'Buyback price', priceText: after, currency: 'silver' as const }]
+          ? labeledRecoverablePrices(shop, afterRaw ?? after, context)
+          : [{ label: 'Buyback price', copper: bareStoredPriceToCopper(afterRaw ?? after) ?? 0 }]
+      const sellCopper = sellToken ? bareStoredPriceToCopper(sellToken) : null
       const withSell =
-        sellToken && !sellAttached
-          ? [
-              { label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' as const },
-              ...prices,
-            ]
+        sellCopper != null && !sellAttached
+          ? [{ label: 'Sell price', copper: sellCopper }, ...prices]
           : prices
-      if (sellToken && !sellAttached) sellAttached = true
+      if (sellCopper != null && !sellAttached) sellAttached = true
       pushVendor(entries, token, shop, undefined, undefined, withSell)
       index += 3
       continue
@@ -275,12 +290,12 @@ function presentRecoverableSection(
       context != null && parsed.priceText
         ? labeledRecoverablePrices(shop, parsed.priceText, context)
         : parsed.priceText
-          ? [{ label: 'Sell price', priceText: parsed.priceText, currency: 'silver' as const }]
+          ? [{ label: 'Sell price', copper: bareStoredPriceToCopper(parsed.priceText) ?? 0 }]
           : []
     pushVendor(entries, parsed.seller, shop, undefined, undefined, prices)
   }
   if (sellToken && !sellAttached) {
-    entries.push(sellPriceSectionEntryFromSilverToken(sellToken))
+    entries.push(sellPriceSectionEntryFromStoredToken(sellToken))
   }
   return presentation([], storedLines, [], entries)
 }
@@ -376,13 +391,21 @@ function presentLocationList(tokens: string[]): SectionPresentation {
 function attachBareVendorPrice(
   chips: SectionChip[],
   entries: SectionEntry[],
-  priceToken: string,
+  priceToken: string | number,
 ): boolean {
   const last = chips[chips.length - 1]
   if (!last || last.value) return false
-  last.value = priceToken
+  const copper = bareStoredPriceToCopper(priceToken)
+  if (copper != null) {
+    const display = priceDisplayFromCopper(copper)
+    last.value = display.amountText
+    last.valueCopper = copper
+    last.stored = `${last.label} ${display.amountText}`
+  } else {
+    last.value = typeof priceToken === 'number' ? String(priceToken) : priceToken
+    last.stored = `${last.label} ${last.value}`
+  }
   last.valueKind = 'price'
-  last.stored = `${last.label} ${priceToken}`
   const lastEntry = entries[entries.length - 1]
   if (lastEntry?.kind === 'chip') lastEntry.chip = last
   return true
@@ -453,8 +476,17 @@ function presentItemStats(tokens: string[]): SectionPresentation {
     }
 
     if ((ITEM_STAT_VALUE_LABELS.has(token) || (isName(token) && isValue(next))) && next && !isProse(next)) {
-      const priceKind =
-        ITEM_STAT_VALUE_LABELS.has(token) && (token === 'Buy' || token === 'Sell') ? 'price' : 'text'
+      const isBuySell = token === 'Buy' || token === 'Sell'
+      const priceKind = ITEM_STAT_VALUE_LABELS.has(token) && isBuySell ? 'price' : 'text'
+      if (isBuySell) {
+        const copper = bareStoredPriceToCopper(next)
+        if (copper != null) {
+          const display = priceDisplayFromCopper(copper)
+          pushChip(chips, token, display.amountText, `${token} ${display.amountText}`, entries, priceKind, copper)
+          index += 2
+          continue
+        }
+      }
       pushChip(chips, token, next, `${token} ${next}`, entries, priceKind)
       index += 2
       continue
@@ -582,7 +614,13 @@ function presentRebuy(tokens: string[]): SectionPresentation {
   }
   pushChip(chips, 'Location', location, `Location ${location}`, entries)
   pushChip(chips, 'Stock', stock, `Stock ${stock}`, entries)
-  pushChip(chips, 'Price', price, `Price ${price}`, entries, 'price')
+  const priceCopper = bareStoredPriceToCopper(price)
+  if (priceCopper != null) {
+    const display = priceDisplayFromCopper(priceCopper)
+    pushChip(chips, 'Price', display.amountText, `Price ${display.amountText}`, entries, 'price', priceCopper)
+  } else {
+    pushChip(chips, 'Price', price, `Price ${price}`, entries, 'price')
+  }
   return presentation(chips, storedLines, [], entries)
 }
 
@@ -641,7 +679,7 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
 
     flush()
 
-    if (VENDOR_PRICE_SECTIONS.has(title) && isBarePrice(token)) {
+    if (VENDOR_PRICE_SECTIONS.has(title) && isStoredPriceToken(token)) {
       if (attachBareVendorPrice(chips, entries, token)) {
         const last = chips[chips.length - 1]
         if (last) last.valueKind = 'price'

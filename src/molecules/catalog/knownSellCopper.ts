@@ -4,7 +4,7 @@ import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 
 export function knownSellCopperFromQuotes(
   scrapedQuotes: ScrapedPriceQuote[],
-  storedSellPrice: string | null,
+  storedSellPrice: string | number | null,
   silverPriceBase: number | null = null,
 ): number | null {
   const sells = scrapedQuotes.filter((quote) => quote.kind === 'sell')

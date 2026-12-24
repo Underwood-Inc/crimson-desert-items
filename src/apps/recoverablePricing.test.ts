@@ -25,7 +25,7 @@ describe('recoverable pricing labels', () => {
         },
       ],
     })
-    expect(prices).toEqual([{ label: 'Buyback price', priceText: '1,510', currency: 'silver' }])
+    expect(prices).toEqual([{ label: 'Buyback price', copper: 151_000 }])
   })
 
   test('Black Lion Earring shows token 5 as silver-scale 5, not 0.05', () => {
@@ -43,8 +43,7 @@ describe('recoverable pricing labels', () => {
     })
     expect(prices[0]).toEqual({
       label: 'Buyback price',
-      priceText: '5',
-      currency: 'silver',
+      copper: 500,
     })
     expect(recoverableTokenCopper('5')).toBe(500)
   })
@@ -63,8 +62,8 @@ describe('recoverable pricing labels', () => {
     expect(shopVendor?.value).toBe(151_000)
     const section = item!.sections.find((s) => s.title === 'Recoverable Items')
     expect(section).toBeTruthy()
-    const shopToken = section!.lineTokens.find((t) => /equipment shop/i.test(t))
-    const shop = shopToken ? expandShopLabel(shopToken) : 'Demeniss Equipment Shop'
+    const shopToken = section!.lineTokens.find((t) => /equipment shop/i.test(String(t)))
+    const shop = shopToken ? expandShopLabel(String(shopToken)) : 'Demeniss Equipment Shop'
     const vendorQuotesForPresent = quotes.length > 0 ? quotes : ancientQuotes
     const presented = presentSection(section!, {
       recoverable: {
@@ -80,9 +79,7 @@ describe('recoverable pricing labels', () => {
       vendorRows.find((row) => row.kind === 'vendor' && row.prices?.some((p) => p.label === 'Sell price'))
     const prices = pricedRow?.kind === 'vendor' ? pricedRow.prices : []
     expect(prices).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ label: 'Sell price', priceText: '15.1', currency: 'silver' }),
-      ]),
+      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', copper: 151_000 })]),
     )
     const ancientSection = catalog.getItemDetail('ancient-shield')!.sections.find(
       (s) => s.title === 'Recoverable Items',
@@ -101,11 +98,11 @@ describe('recoverable pricing labels', () => {
         ? (
             ancientPresented.entries.find(
               (e) => e.kind === 'vendor' && e.prices?.some((p) => p.label === 'Buyback price'),
-            ) as { prices: Array<{ label: string; priceText: string }> }
+            ) as { prices: Array<{ label: string; copper: number }> }
           ).prices
         : []
     expect(ancientPrices).toEqual(
-      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', priceText: '1,510' })]),
+      expect.arrayContaining([expect.objectContaining({ label: 'Buyback price', copper: 151_000 })]),
     )
     expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(true)
   })

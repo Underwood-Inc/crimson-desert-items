@@ -11,7 +11,7 @@ export interface LabeledSellQuote {
 /** One sell row when sources agree; otherwise label each distinct source. */
 export function labeledSellQuotes(
   scrapedQuotes: ScrapedPriceQuote[],
-  storedSellPrice: string | null,
+  storedSellPrice: string | number | null,
   cannotSell: boolean,
 ): LabeledSellQuote[] {
   if (cannotSell) return []
@@ -36,8 +36,8 @@ export function labeledSellQuotes(
         source: 'stored',
       })
     }
-  } else if (storedSellPrice?.trim() && storedValue == null) {
-    const parsed = Number(storedSellPrice.replaceAll(',', ''))
+  } else if (storedSellPrice != null && String(storedSellPrice).trim() && storedValue == null) {
+    const parsed = Number(String(storedSellPrice).replaceAll(',', ''))
     if (Number.isFinite(parsed)) {
       out.push({
         label: 'Sell price (stored, currency not stated)',
