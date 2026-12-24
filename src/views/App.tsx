@@ -179,7 +179,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           />
         ) : (
           <>
-        <SummaryPanel lines={listing.summaryLines} />
+        <SummaryPanel headline={listing.summaryHeadline} lines={listing.summaryLines} />
         {listing.level === 'items' ? (
           <>
             <DrillBar

@@ -232,14 +232,53 @@
   display: none;
 }
 
+.result-summary.result-summary-compact {
+  padding: 4px 10px;
+}
+
+.result-summary-details {
+  margin: 0;
+}
+
 .result-summary-details summary {
   cursor: pointer;
   color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
   list-style: none;
 }
 
 .result-summary-details summary::-webkit-details-marker {
   display: none;
+}
+
+.result-summary-details summary::before {
+  content: '▸ ';
+  display: inline-block;
+  color: var(--accent);
+  transition: transform 0.12s ease;
+}
+
+.result-summary-details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.result-summary-details .result-summary-body {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.result-summary-details .result-summary-body p {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.result-summary-details .result-summary-body p:last-child {
+  margin-bottom: 0;
 }
 
 @media (max-width: 767px) {

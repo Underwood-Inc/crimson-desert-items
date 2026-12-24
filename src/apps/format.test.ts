@@ -2,7 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { CATALOG_COPY, emptyResultsExplanation } from '../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines, withUnconfirmedSpot } from '../molecules/catalog/acquisitionText.ts'
 import { rarityClass } from '../molecules/catalog/rarityClass.ts'
-import { buildResultSummary, summarizeGroups } from '../molecules/catalog/queryItems.ts'
+import {
+  buildResultSummary,
+  buildResultSummaryHeadline,
+  summarizeGroups,
+} from '../molecules/catalog/queryItems.ts'
 import type { ListItem } from '../atoms/catalogList.ts'
 
 describe('acquisition display text', () => {
@@ -51,6 +55,54 @@ describe('empty results copy', () => {
 })
 
 describe('result summaries and grouping', () => {
+  test('builds a compact headline for narrowed best-in-slot results', () => {
+    expect(
+      buildResultSummaryHeadline({
+        catalogCount: 7882,
+        matchedFilters: 2287,
+        listed: 191,
+        withMetric: 191,
+        metricLabel: 'Attack',
+        valueSourceLabel: 'max refined',
+        bestInSlot: true,
+        groupBySlot: true,
+        slotGroupCount: 2,
+      }),
+    ).toBe('Filter summary · 191 of 2,287 shown')
+  })
+
+  test('builds a compact headline for search and filter narrowing', () => {
+    expect(
+      buildResultSummaryHeadline({
+        catalogCount: 7882,
+        matchedFilters: 8,
+        listed: 8,
+        withMetric: 0,
+        metricLabel: null,
+        valueSourceLabel: 'max refined',
+        bestInSlot: false,
+        groupBySlot: false,
+        slotGroupCount: 0,
+      }),
+    ).toBe('Filter summary · 8 of 7,882 shown')
+  })
+
+  test('uses a generic headline when the full catalog is listed', () => {
+    expect(
+      buildResultSummaryHeadline({
+        catalogCount: 7882,
+        matchedFilters: 7882,
+        listed: 7882,
+        withMetric: 7882,
+        metricLabel: 'Attack',
+        valueSourceLabel: 'max refined',
+        bestInSlot: true,
+        groupBySlot: false,
+        slotGroupCount: 0,
+      }),
+    ).toBe('Filter summary')
+  })
+
   test('explains the Stamina Siphon best-in-slot counts', () => {
     const lines = buildResultSummary({
       catalogCount: 7882,
