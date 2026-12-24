@@ -8,10 +8,10 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 700,
-    "incomplete": 948,
+    "complete": 1455,
+    "incomplete": 193,
     "missingMaterialPrice": 165,
-    "missingSellPrice": 854,
+    "missingSellPrice": 6,
     "cannotSell": 43
   },
   "incompleteSample": [
@@ -114,39 +114,18 @@
       "sellCopper": 57
     },
     {
-      "itemId": "bloodbane-iii",
-      "name": "Bloodbane III",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 6788,
-      "sellCopper": null
-    },
-    {
       "itemId": "blue-chocolate",
       "name": "Blue Chocolate",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
+      "sellCopper": 190
     },
     {
       "itemId": "blue-coral-lamp",
       "name": "Blue Coral Lamp",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "blue-dye",
-      "name": "Blue Dye",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 220,
-      "sellCopper": null
-    },
-    {
-      "itemId": "bonfire",
-      "name": "Bonfire",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 145,
-      "sellCopper": null
+      "sellCopper": 304
     },
     {
       "itemId": "breath-of-the-abyss",
@@ -156,41 +135,62 @@
       "sellCopper": null
     },
     {
-      "itemId": "brick-roof-well",
-      "name": "Brick Roof Well",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 3645,
+      "itemId": "candle-arrangement",
+      "name": "Candle Arrangement",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1
+    },
+    {
+      "itemId": "elowens-letter",
+      "name": "Elowen's Letter",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2
+    },
+    {
+      "itemId": "enhanced-fatum-blaster",
+      "name": "Enhanced Fatum Blaster",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 431
+    },
+    {
+      "itemId": "enhanced-kuku-disruptor",
+      "name": "Enhanced Kuku Disruptor",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
       "sellCopper": null
     },
     {
-      "itemId": "bright-blue-dye",
-      "name": "Bright Blue Dye",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 250,
+      "itemId": "enhanced-kuku-pot",
+      "name": "Enhanced Kuku Pot",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": 1130,
       "sellCopper": null
     },
     {
-      "itemId": "bright-green-dye",
-      "name": "Bright Green Dye",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 280,
-      "sellCopper": null
+      "itemId": "expert-cooks-frying-pan",
+      "name": "Expert Cook's Frying Pan",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 122
     },
     {
-      "itemId": "bright-orange-dye",
-      "name": "Bright Orange Dye",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 470,
-      "sellCopper": null
+      "itemId": "expert-cooks-frying-pan-lid",
+      "name": "Expert Cook's Frying Pan Lid",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 122
     },
     {
-      "itemId": "bright-purple-dye",
-      "name": "Bright Purple Dye",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 250,
-      "sellCopper": null
+      "itemId": "expert-cooks-jar-lid",
+      "name": "Expert Cook's Jar Lid",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 122
     }
   ],
   "materialMissingCount": 165,
-  "sellMissingCount": 758
+  "sellMissingCount": 3
 }

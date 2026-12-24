@@ -1,6 +1,6 @@
 import { DEFAULT_QUERY } from './queryItems.ts'
-import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
-import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
+import { SqliteItemCatalog } from '../../plugs/sqlite/itemCatalog.ts'
+import { openNodeSqlite } from '../../plugs/sqlite/nodeSqlite.ts'
 import { knownSellCopperFromQuotes } from './knownSellCopper.ts'
 import { presentSection, presentTokenList } from './sectionView.ts'
 import { mergeItemSections } from './sectionMerge.ts'
@@ -14,11 +14,11 @@ import {
   formatUserFacingCopy,
   humanizeStoredStatLabel,
   humanizeVendorDisplayToken,
-} from '../molecules/catalog/presentationCopy.ts'
-import type { SectionPresentation } from '../molecules/catalog/sectionPresentationTypes.ts'
+} from './presentationCopy.ts'
+import type { SectionPresentation } from './sectionPresentationTypes.ts'
 
 const catalog = new SqliteItemCatalog(
-  openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
+  openNodeSqlite(new URL('../../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
 )
 
 function detail(id: string) {
@@ -376,4 +376,7 @@ export {
   tokenVisible,
   tokenVisibleInPresentation,
   shownText,
+  openNodeSqlite,
+  mergeItemSections,
+  isBarePrice,
 }

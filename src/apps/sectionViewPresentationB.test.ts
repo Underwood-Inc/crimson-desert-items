@@ -14,6 +14,8 @@ import {
   tokenVisible,
   tokenVisibleInPresentation,
   shownText,
+  mergeItemSections,
+  isBarePrice,
 } from '../molecules/catalog/sectionViewTestHarness.ts'
 
 describe('section view presentation b', () => {

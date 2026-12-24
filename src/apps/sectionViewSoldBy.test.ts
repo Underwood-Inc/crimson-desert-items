@@ -10,6 +10,9 @@ import {
   tokenVisible,
   tokenVisibleInPresentation,
   shownText,
+  presentTokenList,
+  mergeItemSections,
+  locationSectionHasContent,
 } from '../molecules/catalog/sectionViewTestHarness.ts'
 
 describe('section view sold by a', () => {

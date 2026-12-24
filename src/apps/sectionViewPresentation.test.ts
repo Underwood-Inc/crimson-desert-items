@@ -10,6 +10,8 @@ import {
   tokenVisible,
   tokenVisibleInPresentation,
   shownText,
+  openNodeSqlite,
+  mergeItemSections,
 } from '../molecules/catalog/sectionViewTestHarness.ts'
 
 describe('section view presentation a', () => {
