@@ -24,5 +24,10 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/plugs/sqlite/nodeSqlite.ts"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/molecules/catalog/sectionViewTestHarness.ts",
+    "src/plugs/sqlite/nodeSqlite.ts"
+  ]
 }

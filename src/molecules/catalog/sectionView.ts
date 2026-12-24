@@ -2,12 +2,14 @@ import { bareStoredPriceToCopper, isBarePrice } from './storedPriceTokens.ts'
 import { priceDisplayFromCopper } from './currency.ts'
 import {
   parseMashedRecoverableLink,
-  presentCraftingRecipeView,
-  presentCraftingGuideView,
-  presentCraftingTableView,
   expandShopLabel,
   expandCraftStation,
 } from './vendorPresentation.ts'
+import {
+  presentCraftingRecipeView,
+  presentCraftingGuideView,
+  presentCraftingTableView,
+} from './vendorCraftingPresentation.ts'
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { presentSoldBySection } from './soldByPresentation.ts'
