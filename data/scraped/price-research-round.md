@@ -29,8 +29,9 @@
 | --- | ---: |
 | Index pages | 2638 |
 | Scraped hrefs in `thgl-prices.jsonl` (start of follow-up) | 873 |
-| After `THGL_ALL_INDEX` batches (+650 pages) | **1504** |
-| Still unscraped | **1134** |
+| After `7ab6a0e` / review (`c482d98`) | **1504** |
+| After full `THGL_ALL_INDEX` pass (this follow-up) | **2612** unique hrefs in jsonl |
+| Index pages still without a stored scrape row | **26** (mostly documents/equipment pages where th.gl returns no PRICE/vendors) |
 
 +120 **complete** rows came from the earlier merge (`7ab6a0e`); additional index pages in this pass mostly filled vendor/sell data for non-craft or already-mapped items, so crafting completeness did not move again yet. Continue `THGL_ALL_INDEX=1` until the queue is empty, then re-merge.
 

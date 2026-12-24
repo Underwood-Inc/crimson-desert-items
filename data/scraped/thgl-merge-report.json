@@ -1,29 +1,29 @@
 {
   "source": "crimsondesert.th.gl",
-  "pages": 1504,
+  "pages": 2612,
   "before": {
-    "rows": 4954,
-    "vendor": 3749,
-    "sell": 918
+    "rows": 5820,
+    "vendor": 3839,
+    "sell": 1416
   },
   "after": {
-    "rows": 5203,
-    "vendor": 3803,
-    "sell": 1084
+    "rows": 5893,
+    "vendor": 3839,
+    "sell": 1489
   },
-  "removedBeforeRebuild": 4954,
-  "addedVendor": 2092,
-  "addedVendorStock": 2027,
-  "addedSell": 1084,
+  "removedBeforeRebuild": 5820,
+  "addedVendor": 2567,
+  "addedVendorStock": 1837,
+  "addedSell": 1489,
   "vendorPages": 278,
-  "skippedAmbiguous": 3,
-  "skippedUnmatched": 39,
-  "skippedDescriptionMismatch": 188,
+  "skippedAmbiguous": 16,
+  "skippedUnmatched": 216,
+  "skippedDescriptionMismatch": 567,
   "skippedStockMismatch": 0,
   "skippedStockAmbiguous": 10,
   "skippedStockUnmatched": 52,
-  "hrefMappings": 3192,
-  "itemsWithVendorPrice": 1543,
+  "hrefMappings": 3335,
+  "itemsWithVendorPrice": 1556,
   "ambiguousSample": [
     {
       "name": "Arrow Rain",
@@ -44,6 +44,97 @@
       "ids": [
         "blue-jay",
         "pet-blue-jay"
+      ]
+    },
+    {
+      "name": "Chipmunk",
+      "ids": [
+        "chipmunk",
+        "pet-chipmunk"
+      ]
+    },
+    {
+      "name": "Desert Wheatear",
+      "ids": [
+        "desert-wheatear",
+        "pet-desert-wheatear"
+      ]
+    },
+    {
+      "name": "Flying Squirrel",
+      "ids": [
+        "flying-squirrel",
+        "pet-flying-squirrel"
+      ]
+    },
+    {
+      "name": "Kentish Plover",
+      "ids": [
+        "kentish-plover",
+        "pet-kentish-plover"
+      ]
+    },
+    {
+      "name": "Long-Tailed Tit",
+      "ids": [
+        "long-tailed-tit",
+        "pet-long-tailed-tit"
+      ]
+    },
+    {
+      "name": "Meadow Bunting",
+      "ids": [
+        "meadow-bunting",
+        "pet-meadow-bunting"
+      ]
+    },
+    {
+      "name": "Meerkat",
+      "ids": [
+        "meerkat",
+        "pet-meerkat"
+      ]
+    },
+    {
+      "name": "Snowfield Chipmunk",
+      "ids": [
+        "snowfield-chipmunk",
+        "pet-snowfield-chipmunk"
+      ]
+    },
+    {
+      "name": "Sparrow",
+      "ids": [
+        "sparrow",
+        "pet-sparrow"
+      ]
+    },
+    {
+      "name": "Three-Toed Woodpecker",
+      "ids": [
+        "three-toed-woodpecker",
+        "pet-three-toed-woodpecker"
+      ]
+    },
+    {
+      "name": "Red Squirrel",
+      "ids": [
+        "red-squirrel",
+        "pet-red-squirrel"
+      ]
+    },
+    {
+      "name": "White-Winged Redstart",
+      "ids": [
+        "white-winged-redstart",
+        "pet-white-winged-redstart"
+      ]
+    },
+    {
+      "name": "Yellow-Billed Oxpecker",
+      "ids": [
+        "yellow-billed-oxpecker",
+        "pet-yellow-billed-oxpecker"
       ]
     }
   ],

@@ -109,7 +109,15 @@ for (const entry of thglIndex) {
     continue
   }
   const fromSlug = itemIdFromThglHref(entry.href, itemsById)
-  if (fromSlug) hrefToItemId.set(entry.href, fromSlug)
+  if (fromSlug) {
+    hrefToItemId.set(entry.href, fromSlug)
+    continue
+  }
+  const indexName = entry.name.replace(/\s+#$/u, '').trim().toLowerCase()
+  const nameHits = byName.get(indexName) ?? []
+  if (nameHits.length === 1) {
+    hrefToItemId.set(entry.href, nameHits[0])
+  }
 }
 
 let skippedStockMismatch = 0
