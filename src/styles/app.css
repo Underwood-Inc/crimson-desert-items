@@ -936,6 +936,7 @@
 .craft-row > .craft-row-item {
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 .craft-row-item {
@@ -949,6 +950,7 @@
   display: block;
   flex: 1 1 0;
   min-width: 0;
+  text-align: left;
   white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -996,7 +998,7 @@
 }
 
 .craft-list-head span:nth-child(n + 2),
-.craft-row span:nth-child(n + 2),
+.craft-row > .craft-price-cell,
 .craft-list-head button {
   text-align: right;
   white-space: nowrap;
@@ -1425,7 +1427,7 @@
     justify-content: flex-end;
   }
 
-  .craft-row span:nth-child(n + 2) {
+  .craft-row > .craft-price-cell {
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: 0.65rem;
