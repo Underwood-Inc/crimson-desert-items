@@ -8,10 +8,10 @@
   ],
   "summary": {
     "craftable": 1648,
-    "complete": 452,
-    "incomplete": 1196,
-    "missingMaterialPrice": 581,
-    "missingSellPrice": 1021,
+    "complete": 494,
+    "incomplete": 1154,
+    "missingMaterialPrice": 543,
+    "missingSellPrice": 978,
     "cannotSell": 43
   },
   "incompleteSample": [
@@ -144,23 +144,16 @@
     {
       "itemId": "apollonias-elixir",
       "name": "Apollonia's Elixir",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
-    },
-    {
-      "itemId": "apollonias-greater-elixir",
-      "name": "Apollonia's Greater Elixir",
-      "status": "Incomplete: Sell price unknown",
-      "craftCostCopper": 429,
-      "sellCopper": null
+      "sellCopper": 300
     },
     {
       "itemId": "apollonias-lesser-elixir",
       "name": "Apollonia's Lesser Elixir",
-      "status": "Incomplete: Sell price and material price unknown",
+      "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
-      "sellCopper": null
+      "sellCopper": 100
     },
     {
       "itemId": "shields-apprentice-cooks-frying-pan",
@@ -189,8 +182,15 @@
       "status": "Incomplete: material price unknown",
       "craftCostCopper": null,
       "sellCopper": 80
+    },
+    {
+      "itemId": "apprentice-cooks-ladle",
+      "name": "Apprentice Cook's Ladle",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 80
     }
   ],
-  "materialMissingCount": 581,
-  "sellMissingCount": 601
+  "materialMissingCount": 543,
+  "sellMissingCount": 597
 }

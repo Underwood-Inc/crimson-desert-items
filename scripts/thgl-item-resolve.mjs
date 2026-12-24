@@ -15,7 +15,37 @@ export function descriptionsMatch(catalogDescription, pageDescription) {
   if (catalog === page) return true
   const short = Math.min(72, catalog.length, page.length)
   if (short >= 24 && catalog.slice(0, short) === page.slice(0, short)) return true
+  // th.gl descriptionLead is often the catalog body without the leading flavor sentence.
+  const minContained = 20
+  if (page.length >= minContained && catalog.includes(page)) return true
+  if (catalog.length >= minContained && page.includes(catalog)) return true
   return false
+}
+
+const SHARED_SUBSTRING_MIN = 24
+
+/** Longest common substring (≥ minLen) when unique catalog name matches; rejects unrelated texts (e.g. material vs trade Honey). */
+export function longestSharedDescriptionSubstring(catalogDescription, pageDescription, minLen = SHARED_SUBSTRING_MIN) {
+  const catalog = normalizeDescription(catalogDescription)
+  const page = normalizeDescription(pageDescription)
+  if (!catalog || !page) return 0
+  const shorter = catalog.length <= page.length ? catalog : page
+  const longer = catalog.length <= page.length ? page : catalog
+  const cap = Math.min(shorter.length, 160)
+  for (let len = cap; len >= minLen; len--) {
+    for (let i = 0; i + len <= shorter.length; i++) {
+      if (longer.includes(shorter.slice(i, i + len))) return len
+    }
+  }
+  return 0
+}
+
+export function descriptionsSubstantiallyRelated(catalogDescription, pageDescription) {
+  if (descriptionsMatch(catalogDescription, pageDescription)) return true
+  const catalog = normalizeDescription(catalogDescription)
+  const page = normalizeDescription(pageDescription)
+  if (!catalog || !page) return true
+  return longestSharedDescriptionSubstring(catalog, page) >= SHARED_SUBSTRING_MIN
 }
 
 /**
@@ -115,6 +145,7 @@ export function resolveItemIdForVendorStock(row, ctx) {
       { name, href: href ?? '', descriptionLead: descriptionLead ?? '' },
       ctx.byName,
       ctx.itemsById,
+      { thglPagesByName: ctx.thglPagesByName },
     )
     if (resolved.itemId) return { itemId: resolved.itemId, reason: 'description_or_name' }
     if (resolved.reason === 'description_mismatch') {
@@ -135,7 +166,11 @@ export function resolveItemIdForVendorStock(row, ctx) {
   const hits = ctx.byName.get(name.toLowerCase()) ?? []
   if (hits.length === 1) {
     const item = ctx.itemsById.get(hits[0])
-    if (descriptionLead && item?.description && !descriptionsMatch(item.description, descriptionLead)) {
+    if (
+      descriptionLead &&
+      item?.description &&
+      !descriptionsSubstantiallyRelated(item.description, descriptionLead)
+    ) {
       return { itemId: null, reason: 'description_mismatch' }
     }
     return { itemId: hits[0] ?? null, reason: 'unique_name' }
@@ -143,7 +178,18 @@ export function resolveItemIdForVendorStock(row, ctx) {
   return { itemId: null, reason: hits.length === 0 ? 'unmatched' : 'ambiguous' }
 }
 
-export function resolveItemForThglPage(page, byName, itemsById) {
+function anotherThglPageMatchesCatalog(page, catalogDescription, thglPagesByName) {
+  const siblings = thglPagesByName?.get(page.name.trim().toLowerCase()) ?? []
+  if (siblings.length <= 1) return false
+  for (const sibling of siblings) {
+    if (sibling.href === page.href) continue
+    if (descriptionsMatch(catalogDescription, sibling.descriptionLead ?? '')) return true
+  }
+  return false
+}
+
+export function resolveItemForThglPage(page, byName, itemsById, options = {}) {
+  const { thglPagesByName } = options
   const hits = byName.get(page.name.trim().toLowerCase()) ?? []
   if (hits.length === 0) {
     return { itemId: null, reason: 'unmatched' }
@@ -161,6 +207,19 @@ export function resolveItemForThglPage(page, byName, itemsById) {
     const fromSlug = page.href ? itemIdFromThglHref(page.href, itemsById) : null
     if (fromSlug && hits.includes(fromSlug)) {
       return { itemId: fromSlug, reason: 'href_slug' }
+    }
+    if (hits.length === 1) {
+      const onlyId = hits[0]
+      const item = itemsById.get(onlyId)
+      if (
+        item?.description &&
+        lead &&
+        !descriptionsMatch(item.description, lead) &&
+        anotherThglPageMatchesCatalog(page, item.description, thglPagesByName)
+      ) {
+        return { itemId: null, reason: 'description_mismatch', candidateIds: hits }
+      }
+      return { itemId: onlyId ?? null, reason: 'unique_name' }
     }
     return { itemId: null, reason: 'description_mismatch', candidateIds: hits }
   }

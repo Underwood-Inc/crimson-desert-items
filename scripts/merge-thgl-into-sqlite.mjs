@@ -18,9 +18,20 @@ const REPORT = new URL('../data/scraped/thgl-merge-report.json', import.meta.url
 const dbPath = new URL('../public/data/crimson-desert-items.sqlite', import.meta.url).pathname
 
 const lines = readFileSync(JSONL, 'utf8').trim().split('\n').filter(Boolean)
-const pages = lines
-  .map((line) => JSON.parse(line))
-  .filter((page) => page.name && page.name !== '429' && (page.vendors?.length > 0 || page.priceCopper != null))
+const allScrapedPages = lines.map((line) => JSON.parse(line))
+const pages = allScrapedPages.filter(
+  (page) => page.name && page.name !== '429' && (page.vendors?.length > 0 || page.priceCopper != null),
+)
+/** @type {Map<string, { href: string, descriptionLead: string }[]>} */
+const thglPagesByName = new Map()
+for (const page of allScrapedPages) {
+  if (!page.name) continue
+  const key = page.name.trim().toLowerCase()
+  const list = thglPagesByName.get(key) ?? []
+  list.push({ href: page.href, descriptionLead: page.descriptionLead ?? '' })
+  thglPagesByName.set(key, list)
+}
+const resolveOpts = { thglPagesByName }
 /** @type {{ vendorName: string, rows: { itemName: string, copper: number }[] }[]} */
 const vendorPages = existsVendorFile()
   ? readFileSync(VENDOR_JSONL, 'utf8')
@@ -103,6 +114,7 @@ for (const entry of thglIndex) {
     { name: entry.name, href: entry.href, descriptionLead: lead },
     byName,
     itemsById,
+    resolveOpts,
   )
   if (resolved.itemId) {
     hrefToItemId.set(entry.href, resolved.itemId)
@@ -132,7 +144,7 @@ existing.clear()
 
 db.exec('BEGIN')
 for (const page of pages) {
-  const resolved = resolveItemForThglPage(page, byName, itemsById)
+  const resolved = resolveItemForThglPage(page, byName, itemsById, resolveOpts)
   if (!resolved.itemId) {
     if (resolved.reason === 'description_mismatch') {
       skippedDescriptionMismatch++
@@ -196,6 +208,7 @@ const stockCtx = {
   descriptionByHref,
   byName,
   itemsById,
+  thglPagesByName,
 }
 
 for (const vendorPage of vendorPages) {

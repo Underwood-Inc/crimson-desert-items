@@ -17,10 +17,10 @@
 | Metric | Before (f700958 baseline) | After merge |
 | --- | ---: | ---: |
 | Craftable | 1648 | 1648 |
-| Complete (cost + sell) | 332 | **452** (stable after further index scrapes) |
-| Incomplete | 1316 | 1196 |
-| Missing material price | 866 | **581** |
-| Missing sell price | 1033 | **1021** |
+| Complete (cost + sell) | 332 | **494** (after description-aware unique-name merge) |
+| Incomplete | 1316 | 1154 |
+| Missing material price | 866 | **543** |
+| Missing sell price | 1033 | **978** |
 | Cannot sell | 43 | 43 |
 
 **th.gl index scrape progress (this follow-up):**
@@ -31,9 +31,11 @@
 | Scraped hrefs in `thgl-prices.jsonl` (start of follow-up) | 873 |
 | After `7ab6a0e` / review (`c482d98`) | **1504** |
 | After full `THGL_ALL_INDEX` pass (this follow-up) | **2612** unique hrefs in jsonl |
-| Index pages still without a stored scrape row | **26** (mostly documents/equipment pages where th.gl returns no PRICE/vendors) |
+| Index pages still without a stored scrape row | **26** (equipment and miscellaneous — horse armor, crowns, contribution flags, nobility degrees, abyss artifact chests, one recipe; pages where scrape returned no PRICE/vendors) |
 
-+120 **complete** rows came from the earlier merge (`7ab6a0e`); additional index pages in this pass mostly filled vendor/sell data for non-craft or already-mapped items, so crafting completeness did not move again yet. Continue `THGL_ALL_INDEX=1` until the queue is empty, then re-merge.
+**Description merge fix:** `resolveItemForThglPage` now accepts a **unique exact catalog name** when th.gl text is a paraphrase or short catalog blurb, and rejects same-name collisions only when another scraped th.gl page matches the catalog description (e.g. trade vs apiary **Honey**). Re-merge moved `scraped_prices` **5893 → 6469** rows (`skippedDescriptionMismatch` **567 → 2**). **468** sellable unique-name gaps with th.gl `priceCopper` all received merged prices; **+42** craft rows became complete (**452 → 494**).
+
++120 **complete** rows came from the earlier merge (`7ab6a0e`); the full index scrape plus this resolver fix added vendor/sell data for previously skipped unique-name matches.
 
 ## Still missing (representative reasons)
 
