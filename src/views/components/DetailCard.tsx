@@ -69,6 +69,7 @@ export function DetailCard({
           <IconImage
             className="tooltip-icon"
             src={imageUrl}
+            loading="eager"
             fallback={<span className="icon-fallback tooltip-icon">{imageFallback}</span>}
           />
         ) : (

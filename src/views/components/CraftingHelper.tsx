@@ -1,4 +1,5 @@
-import { type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import type {
   AlternativeCostLine,
   CraftProfitRow,
@@ -33,7 +34,7 @@ export interface CraftingHelperProps {
   assetBaseUrl: string
 }
 
-function CraftIcon({ src, lazy = false }: { src: string | null; lazy?: boolean }) {
+function CraftIcon({ src, lazy = true }: { src: string | null; lazy?: boolean }) {
   if (!src) {
     return <span className="icon-fallback craft-icon" aria-hidden="true" />
   }
@@ -403,6 +404,13 @@ export function CraftingHelper({
   assetBaseUrl,
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
+  const listScrollRef = useRef<HTMLDivElement>(null)
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => listScrollRef.current,
+    estimateSize: () => 40,
+    overscan: 12,
+  })
 
   return (
     <section className="craft-helper">
@@ -495,7 +503,7 @@ export function CraftingHelper({
         </details>
       </div>
       <div className="craft-layout">
-        <div className="craft-list" role="list">
+        <div className="craft-list">
           <div className="craft-list-head">
             <span>Item</span>
             <span>Sell price</span>
@@ -508,31 +516,60 @@ export function CraftingHelper({
               onSort={() => onSortProfit()}
             />
           </div>
-          {rows.map((row) => (
-            <button
-              type="button"
-              role="listitem"
-              key={row.itemId}
-              className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
-              onClick={() => onSelect(row.itemId)}
-            >
-              <span className="craft-row-item">
-                <CraftIcon src={itemImageUrl(row.icon)} lazy />
-                <span>{row.name}</span>
-              </span>
-              <span className="craft-price-cell">{sellDisplay(row, assetBaseUrl)}</span>
-              <span className="craft-price-cell">
-                {row.craftCostCopper == null ? 'Unknown' : <Price assetBaseUrl={assetBaseUrl} copper={row.craftCostCopper} />}
-              </span>
-              <span
-                className={
-                  row.complete && row.profitCopper != null ? 'craft-profit craft-price-cell' : 'craft-incomplete craft-price-cell'
-                }
-              >
-                {row.complete && row.profitCopper != null ? <Price assetBaseUrl={assetBaseUrl} copper={row.profitCopper} /> : 'Incomplete'}
-              </span>
-            </button>
-          ))}
+          <div ref={listScrollRef} className="craft-list-scroll" role="list">
+            {rows.length === 0 ? (
+              <p className="craft-list-empty">No craftable items match this filter.</p>
+            ) : (
+              <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}>
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const row = rows[virtualRow.index]
+                  if (!row) return null
+                  return (
+                    <button
+                      type="button"
+                      role="listitem"
+                      key={row.itemId}
+                      className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        transform: `translateY(${virtualRow.start}px)`,
+                      }}
+                      onClick={() => onSelect(row.itemId)}
+                    >
+                      <span className="craft-row-item">
+                        <CraftIcon src={itemImageUrl(row.icon)} />
+                        <span>{row.name}</span>
+                      </span>
+                      <span className="craft-price-cell">{sellDisplay(row, assetBaseUrl)}</span>
+                      <span className="craft-price-cell">
+                        {row.craftCostCopper == null ? (
+                          'Unknown'
+                        ) : (
+                          <Price assetBaseUrl={assetBaseUrl} copper={row.craftCostCopper} />
+                        )}
+                      </span>
+                      <span
+                        className={
+                          row.complete && row.profitCopper != null
+                            ? 'craft-profit craft-price-cell'
+                            : 'craft-incomplete craft-price-cell'
+                        }
+                      >
+                        {row.complete && row.profitCopper != null ? (
+                          <Price assetBaseUrl={assetBaseUrl} copper={row.profitCopper} />
+                        ) : (
+                          'Incomplete'
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         </div>
         <div className="craft-detail">
           {selected ? (

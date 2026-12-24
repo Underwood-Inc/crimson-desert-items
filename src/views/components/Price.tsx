@@ -45,6 +45,7 @@ export function PriceCoin({
         className="price-coin"
         src={src}
         alt={label}
+        loading="eager"
         fallback={
           <bdi className="price-coin-fallback" aria-label={label}>
             {unit}

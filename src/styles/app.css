@@ -684,13 +684,27 @@
   overflow: hidden;
 }
 
-.craft-list,
+.craft-list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+}
+
+.craft-list-scroll,
 .craft-detail {
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
   min-width: 0;
+  flex: 1;
   -webkit-overflow-scrolling: touch;
+}
+
+.craft-list-empty {
+  margin: 12px;
+  color: var(--muted);
 }
 
 .app-shell.is-crafting .craft-list,
