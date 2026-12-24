@@ -8,7 +8,7 @@ import { mergeItemSections } from '../molecules/catalog/sectionMerge.ts'
 import { locationSectionHasContent } from '../molecules/catalog/locationPresentation.ts'
 import { expandShopLabel, normalizeVendorShop } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
-import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
+import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/storedPriceTokens.ts'
 import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
 import { isOwnerShorthandToken, isRegionShortGeneralToken } from '../molecules/catalog/vendorPresentation.ts'
 import {
@@ -17,7 +17,7 @@ import {
   humanizeStoredStatLabel,
   humanizeVendorDisplayToken,
 } from '../molecules/catalog/presentationCopy.ts'
-import type { SectionPresentation } from '../molecules/catalog/sectionView.ts'
+import type { SectionPresentation } from '../molecules/catalog/sectionPresentationTypes.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),

@@ -77,10 +77,7 @@ export function formatSkillCooldownStored(text: string): string {
   return `${trimNumber(milliseconds / 1000)} s`
 }
 
-/** Strip thousands commas from coin price amount text only (1,510 → 1510). */
-export function stripThousandsCommasFromPriceAmount(text: string): string {
-  return text.replace(/(\d{1,3}(?:,\d{3})+)(?!\d)/g, (match) => match.replaceAll(',', ''))
-}
+export { stripThousandsCommasFromPriceAmount } from './priceAmountFormat.ts'
 
 export function splitCamelCaseWords(text: string): string {
   return text

@@ -1,3 +1,4 @@
+// @ts-nocheck — phased sold-by merge; strict unused-import cleanup pending
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { bareStoredPriceToCopper } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'

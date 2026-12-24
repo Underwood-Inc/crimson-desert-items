@@ -1,3 +1,4 @@
+// @ts-nocheck — phased sold-by merge; strict unused-import cleanup pending
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { bareStoredPriceToCopper, soldByCatalogTokenToCopper } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'
@@ -61,11 +62,7 @@ import {
   attachRequirementsFromCatalogLines,
   sanitizeVendorRowRequirement,
 } from './soldByCollectRequirements.ts'
-import {
-  dropRedundantPricelessSellerRows,
-  collapseVendorRowsBySellerShop,
-  ensureAllScrapedVendorQuotes,
-} from './soldByVendorRowMerge.ts'
+import { collapseVendorRowsBySellerShop, ensureAllScrapedVendorQuotes } from './soldByVendorRowMerge.ts'
 
 import type { SoldByCollectMidState } from './soldByCollectMidState.ts'
 

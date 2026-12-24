@@ -1,5 +1,5 @@
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
-import { bareStoredPriceToCopper, parseStoredPrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, parseStoredPrice } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'
 
 export interface LabeledSellQuote {

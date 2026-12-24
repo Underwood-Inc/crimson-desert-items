@@ -1,4 +1,4 @@
-import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, isBarePrice } from './storedPriceTokens.ts'
 import { priceDisplayFromCopper } from './currency.ts'
 import {
   parseMashedRecoverableLink,
@@ -15,48 +15,17 @@ import { sellPriceSectionEntryFromStoredToken } from './sellPricePresentation.ts
 import { polishSectionPresentation } from './sectionPresentationPolish.ts'
 import { humanizeCraftStationLabel } from './presentationCopy.ts'
 import { presentStatsSection } from './statsView.ts'
+import { looksLikeMash, presentItemStats, presentMountStats } from './sectionViewStats.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
-import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 
-export interface SectionPresentContext {
-  recoverable?: RecoverableItemContext
-  scrapedQuotes?: ScrapedPriceQuote[]
-  knownSellCopper?: number | null
-  sellerReadableShops?: ReadonlyMap<string, string>
-  vendorShopAliases?: ReadonlyMap<string, string>
-  /** Rich vendor rows from item_vendors_full (requirements + prices). */
-  vendorFullLines?: string[]
-}
+export type {
+  SectionChip,
+  SectionEntry,
+  SectionPresentation,
+  SectionPresentContext,
+} from './sectionPresentationTypes.ts'
 
-export interface SectionChip {
-  label: string
-  value: string
-  stored: string
-  /** When set to price, UI may render the value with coin glyphs. */
-  valueKind?: 'price' | 'text'
-  valueCopper?: number
-}
-
-export type SectionEntry =
-  | { kind: 'chip'; chip: SectionChip }
-  | { kind: 'line'; text: string }
-  | {
-      kind: 'vendor'
-      seller: string
-      shop: string
-      priceCopper?: number | null
-      priceLabel?: string
-      requirement?: string
-      prices?: Array<{ label: string; copper: number }>
-    }
-  | { kind: 'craftTable'; headers: string[]; rows: string[][] }
-
-export interface SectionPresentation {
-  chips: SectionChip[]
-  storedLines: string[]
-  unsplittable: string[]
-  entries: SectionEntry[]
-}
+import type { SectionChip, SectionEntry, SectionPresentation, SectionPresentContext } from './sectionPresentationTypes.ts'
 
 const VALUE_TOKEN =
   /^(?:Lv\.?\s*[+-]?\d+(?:\s*→\s*Lv\.?\s*[+-]?\d+)?|[+-]?\d[\d,]*(?:\.\d+)?%?(?:\s*→\s*[+-]?\d[\d,]*(?:\.\d+)?%?)?|.+\s*→\s*.+)$/i
@@ -73,7 +42,6 @@ const PAIR_LABELS = new Set([
   'Cooldown',
   'Required Quest',
 ])
-const ITEM_STAT_VALUE_LABELS = new Set(['Buy', 'Sell', 'Source'])
 const QUANTITY_THEN_NAME = new Set(['Crafting Recipes'])
 const CRAFTING_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 const SOCKET_STAT_LABELS = new Set(['Attack', 'Attack Speed', 'Critical Rate', 'Defense', 'Movement Speed'])
@@ -558,102 +526,6 @@ function presentation(chips: SectionChip[], storedLines: string[], unsplittable:
   return { chips, storedLines, unsplittable, entries }
 }
 
-function looksLikeMash(token: string): boolean {
-  const text = token.trim()
-  if (!text || text.includes(' ') || text.length < 12) return false
-  return /[a-z][A-Z].*\d|\d[A-Za-z]{3,}/.test(text)
-}
-
-function presentItemStats(tokens: string[]): SectionPresentation {
-  const chips: SectionChip[] = []
-  const storedLines: string[] = []
-  const unsplittable: string[] = []
-  const entries: SectionEntry[] = []
-  let index = 0
-  while (index < tokens.length) {
-    const token = tokens[index] ?? ''
-    const next = tokens[index + 1] ?? ''
-
-    if (looksLikeMash(token)) {
-      unsplittable.push(token)
-      pushChip(chips, token, '', token, entries)
-      index += 1
-      continue
-    }
-
-    if (isProse(token)) {
-      pushLine(storedLines, token, entries)
-      index += 1
-      continue
-    }
-
-    if (token === 'Usable by:') {
-      const names: string[] = []
-      let cursor = index + 1
-      while (cursor < tokens.length) {
-        const candidate = tokens[cursor] ?? ''
-        if (candidate === ',') {
-          cursor += 1
-          continue
-        }
-        if (
-          isProse(candidate) ||
-          candidate === 'Locked' ||
-          ITEM_STAT_VALUE_LABELS.has(candidate) ||
-          isValue(tokens[cursor + 1] ?? '')
-        ) {
-          break
-        }
-        if (!isName(candidate)) break
-        names.push(candidate)
-        cursor += 1
-      }
-      pushChip(chips, token, names.join(', '), names.length > 0 ? `${token} ${names.join(', ')}` : token, entries)
-      index = cursor
-      continue
-    }
-
-    if ((ITEM_STAT_VALUE_LABELS.has(token) || (isName(token) && isValue(next))) && next && !isProse(next)) {
-      const isBuySell = token === 'Buy' || token === 'Sell'
-      const priceKind = ITEM_STAT_VALUE_LABELS.has(token) && isBuySell ? 'price' : 'text'
-      if (isBuySell) {
-        const copper = bareStoredPriceToCopper(next)
-        if (copper != null) {
-          const display = priceDisplayFromCopper(copper)
-          pushChip(chips, token, display.amountText, `${token} ${display.amountText}`, entries, priceKind, copper)
-          index += 2
-          continue
-        }
-      }
-      pushChip(chips, token, next, `${token} ${next}`, entries, priceKind)
-      index += 2
-      continue
-    }
-
-    pushChip(chips, token, '', token, entries)
-    index += 1
-  }
-  return presentation(chips, storedLines, unsplittable, entries)
-}
-
-function presentMountStats(tokens: string[]): SectionPresentation {
-  const chips: SectionChip[] = []
-  const entries: SectionEntry[] = []
-  let index = 0
-  while (index < tokens.length) {
-    const token = tokens[index] ?? ''
-    const next = tokens[index + 1] ?? ''
-    if (isName(token) && /^\d+(?:\.\d+)?$/.test(String(next))) {
-      pushChip(chips, token, String(next), `${token} ${next}`, entries, 'text')
-      index += 2
-      continue
-    }
-    pushChip(chips, token, '', token, entries, 'text')
-    index += 1
-  }
-  return presentation(chips, [], [], entries)
-}
-
 function isUnfinished(token: string): boolean {
   const text = token.trim()
   if (!text || endsSentence(text)) return false
@@ -949,7 +821,12 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
       ],
     })
   }
-  if (title === 'Item Stats') return finishSection(section, presentItemStats(expandNamedAlternatives(tokens, title)))
+  if (title === 'Item Stats') {
+    return finishSection(
+      section,
+      presentItemStats(expandNamedAlternatives(tokens, title), isProse, isName, isValue),
+    )
+  }
   if (/^Sockets \(\d+\)$/.test(title)) return finishSection(section, presentSockets(tokens))
   if (title === 'How to Obtain') return finishSection(section, presentHowToObtainSection(section))
   if (title === 'Rebuy from Merchant') return finishSection(section, presentRebuy(tokens))
@@ -969,7 +846,7 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
     return finishSection(section, presentLocationList(tokens))
   }
   if ((title === '' || title === section.collection) && tokens.includes('Health') && tokens.includes('Stamina')) {
-    return finishSection(section, presentMountStats(tokens))
+    return finishSection(section, presentMountStats(tokens, isName))
   }
   return finishSection(section, presentTokens(tokens, title))
 }

@@ -13,7 +13,7 @@ export interface PriceDisplay {
   amountText: string
 }
 
-import { stripThousandsCommasFromPriceAmount } from './presentationCopy.ts'
+import { stripThousandsCommasFromPriceAmount } from './priceAmountFormat.ts'
 
 function formatPriceAmount(amount: number): string {
   let text: string

@@ -1,5 +1,5 @@
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
-import type { LabeledVendorPrice, SoldByVendorRow } from './soldByCollectTypes.ts'
+import type { SoldByVendorRow } from './soldByCollectTypes.ts'
 import { collectSoldByRowsPhaseOne } from './soldByCollectPhases.ts'
 import { collectSoldByRowsPhaseTwo } from './soldByCollectPhasesFinalize.ts'
 

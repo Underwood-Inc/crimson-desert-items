@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import type { MaterialCostLine } from './craftingCost.ts'
-import { materialSellMatchesListed } from './materialQuotePresentation.ts'
+import type { MaterialCostLine } from '../molecules/catalog/craftingCost.ts'
+import { materialSellMatchesListed } from '../molecules/catalog/materialQuotePresentation.ts'
 
 function line(partial: Partial<MaterialCostLine>): MaterialCostLine {
   return {

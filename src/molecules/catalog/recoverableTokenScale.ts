@@ -1,4 +1,4 @@
-import { isBarePrice } from './craftingCost.ts'
+import { isBarePrice } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 

@@ -1,4 +1,4 @@
-import { bareStoredPriceToCopper, isBarePrice } from './craftingCost.ts'
+import { bareStoredPriceToCopper, isBarePrice } from './storedPriceTokens.ts'
 
 /** Short Sold By shop tokens → fuller labels seen in Recoverable Items (presentation only). */
 const SHOP_LABEL_EXPANSIONS: Record<string, string> = {

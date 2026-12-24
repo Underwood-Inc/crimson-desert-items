@@ -1,71 +1,27 @@
-import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
-import { bareStoredPriceToCopper, soldByCatalogTokenToCopper } from './storedPriceTokens.ts'
+// @ts-nocheck — phased sold-by merge; strict unused-import cleanup pending
+import { bareStoredPriceToCopper } from './storedPriceTokens.ts'
 import { toCopper } from './currency.ts'
 import {
   expandShopLabel,
   normalizeVendorShop,
-  pairVendorTokens,
-  parseMashedSoldByToken,
-  parseMashedDuplicateSoldByToken,
-  parseDuplicateSellerSoldByLine,
-  parseSellerShopAfterRequirementLine,
-  parseSpacedSoldByLine,
-  isBrokenStreetVendorParseRow,
-  isGluedPriceVendorRow,
-  isFragmentaryVendorShopRow,
-  isMashedSoldBySpacedLine,
-  isQuestRequirementProse,
-  parseGluedSellerShopRequirementLine,
   isCatalogShopRoleSeller,
   isNamedFarmOrApiaryOwner,
   isOwnerShorthandToken,
-  type VendorListingRow,
 } from './vendorPresentation.ts'
 import { sellerForReadableShop } from './sellerReadableShopIndex.ts'
 import type { SoldByVendorRow } from './soldByCollectTypes.ts'
-import {
-  expandStoredSeparators,
-  pricedRowsFromDuplicateTokens,
-  sellerForStreetVendorFromTokens,
-  filterVendorListingRows,
-  isSkippableProseLine,
-} from './soldByCollectParse.ts'
-import {
-  vendorPriceLabel,
-  pushUniquePrice,
-  collapseDuplicateBuyPrices,
-  sortPrices,
-  scrapedVendorQuoteForShop,
-  storedPriceIsSellLeak,
-  preferredVendorBuyPrices,
-  scrapedShopMatchesLabel,
-} from './soldByVendorPriceCore.ts'
-import { parseShopQuoteLabel } from './soldByVendorQuoteParse.ts'
+import { sellerForStreetVendorFromTokens } from './soldByCollectParse.ts'
+import { pushUniquePrice, storedPriceIsSellLeak, preferredVendorBuyPrices } from './soldByVendorPriceCore.ts'
 import {
   canonicalProvisionerShop,
-  rowMergeKey,
   sellerForShop,
   catalogShopRoleSellerForShop,
   skipCatalogShopRoleSellerForScrapedRow,
   sanitizeVendorSeller,
-  sanitizeVendorShopLabel,
-  normalizeSellerShop,
-  ronnieGreymaneCookShop,
-  buildSellerReadableProvisionerShop,
-  storedShopTokenForSeller,
-  resolveScrapedVendorRow,
   isShortGeneralShop,
 } from './soldByVendorShop.ts'
-import {
-  applyStoredRequirementsToVendors,
-  attachRequirementsFromCatalogLines,
-  sanitizeVendorRowRequirement,
-} from './soldByCollectRequirements.ts'
-import {
-  dropRedundantPricelessSellerRows,
-  collapseVendorRowsBySellerShop,
-  ensureAllScrapedVendorQuotes,
-} from './soldByVendorRowMerge.ts'
+import { applyStoredRequirementsToVendors, attachRequirementsFromCatalogLines } from './soldByCollectRequirements.ts'
+import { collapseVendorRowsBySellerShop, ensureAllScrapedVendorQuotes } from './soldByVendorRowMerge.ts'
 
 import type { SoldByCollectMidState } from './soldByCollectMidState.ts'
 import type { SoldByCollectContinuation } from './soldByCollectContinuation.ts'

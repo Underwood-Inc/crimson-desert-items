@@ -1,4 +1,4 @@
-import { bareStoredPriceToCopper } from './craftingCost.ts'
+import { bareStoredPriceToCopper } from './storedPriceTokens.ts'
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 
