@@ -1,7 +1,8 @@
-import { displayedCurrency, toCopper } from './currency.ts'
+import { priceDisplayFromCopper } from './currency.ts'
 import { formatMetricValue } from './metricFormat.ts'
 import {
   LEVEL_TOKEN,
+  QUANTITY_TOKEN,
   resolveIcon,
   compact,
   uniquePush,
@@ -24,7 +25,18 @@ import {
   materialSignature,
   chipSignature,
   rememberMaterialSet,
+  humanizeRefinementStatLine,
 } from './refinementHelpers.ts'
+
+function refinementCellText(cell: string | number | undefined): string {
+  if (cell == null) return ''
+  const raw = typeof cell === 'number' ? String(cell) : cell.trim()
+  if (!raw || LEVEL_TOKEN.test(raw) || QUANTITY_TOKEN.test(raw)) return raw
+  if (/level_ship/i.test(raw) || /^.+Level_Ship\d+$/i.test(raw)) {
+    return humanizeRefinementStatLine(raw)
+  }
+  return raw
+}
 import type { LevelDraft, RefinementCurve, RefinementLevelView, RefinementViewModel } from './refinementTypes.ts'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
@@ -69,7 +81,7 @@ export function buildRefinementView(
       const definition = metricsByKey.get(key)
       addStat(draft, definition?.label ?? key, formatMetricValue(value, definition?.unit ?? 'flat'), value)
     }
-    if (entry.price != null) uniquePush(draft.prices, entry.price.toLocaleString('en-US'))
+    if (entry.price != null) uniquePush(draft.prices, String(Math.round(entry.price)))
     const structured = entry.materials.map((material) => ({
       quantity: `${material.quantity}×`,
       name: material.name,
@@ -101,14 +113,15 @@ export function buildRefinementView(
   }
 
   for (const section of item.sections) {
-    if (section.title.trim() === 'Stats' && section.lineTokens[0]?.trim() === 'Refinement') {
-      const level = levelNumber(section.lineTokens[1] ?? '')
-      const text = section.lines.join(' ').trim() || section.lineTokens.join(' ')
+    const lineTokens = section.lineTokens.map((token) => refinementCellText(token))
+    if (section.title.trim() === 'Stats' && lineTokens[0] === 'Refinement') {
+      const level = levelNumber(lineTokens[1] ?? '')
+      const text = section.lines.join(' ').trim() || lineTokens.join(' ')
       if (level == null) uniquePush(leftover, text)
       else {
         const draft = draftFor(levels, level)
         uniquePush(draft.extra, text)
-        addParsedStats(draft, statsFromLooseTokens(section.lineTokens, statLabels))
+        addParsedStats(draft, statsFromLooseTokens(lineTokens, statLabels))
       }
       continue
     }
@@ -116,7 +129,11 @@ export function buildRefinementView(
 
     const usedTokens = new Set<string>()
     const levelLabels = new Set(
-      section.tables.flatMap((table) => table.rows.map((row) => (row.cells[0] ?? '').trim()).filter((label) => levelNumber(label) != null)),
+      section.tables.flatMap((table) =>
+        table.rows
+          .map((row) => refinementCellText(row.cells[0]))
+          .filter((label) => levelNumber(label) != null),
+      ),
     )
     for (const table of section.tables) {
       let previousMaterials = ''
@@ -125,35 +142,36 @@ export function buildRefinementView(
         if (mobile) {
           const cell = row.cells.join('')
           if (previousMaterials && compact(cell) === compact(previousMaterials)) continue
-          if (cell.trim()) uniquePush(leftover, cell)
+          if (refinementCellText(cell as string | number)) uniquePush(leftover, refinementCellText(cell as string | number))
           continue
         }
-        const level = levelNumber(row.cells[0] ?? '')
+        const level = levelNumber(refinementCellText(row.cells[0]))
         if (level == null) {
-          uniquePush(leftover, row.cells.filter(Boolean).join(' '))
+          uniquePush(leftover, row.cells.map((c) => refinementCellText(c)).filter(Boolean).join(' '))
           continue
         }
         const draft = draftFor(levels, level)
-        uniquePush(draft.labels, row.cells[0] ?? '')
+        uniquePush(draft.labels, refinementCellText(row.cells[0]))
         table.headers.forEach((header, index) => {
           const cell = row.cells[index] ?? ''
           const name = header.trim()
           if (!name || name === 'Level') return
           if (/^price$/i.test(name)) {
-            draft.priceLabel = name
-            uniquePush(draft.prices, cell)
+            draft.priceLabel = 'Silver Price'
+            uniquePush(draft.prices, refinementCellText(cell as string | number))
             return
           }
           if (/material/i.test(name)) {
-            previousMaterials = cell
-            uniquePush(draft.rawMaterials, cell)
-            const tokenBits = tokensForLevel(section.lineTokens, level, draft.labels, levelLabels)
+            const materialText = refinementCellText(cell as string | number)
+            previousMaterials = materialText
+            uniquePush(draft.rawMaterials, materialText)
+            const tokenBits = tokensForLevel(lineTokens, level, draft.labels, levelLabels)
             const fromTokens = chipsFromTokens(tokenBits)
-            const fromCell = splitMaterials(cell)
+            const fromCell = splitMaterials(materialText)
             const parsed = fromCell.length >= fromTokens.materials.length ? fromCell : fromTokens.materials
             const tokenChips = fromTokens.materials.map((chip) => ({ ...chip, icon: resolveIcon(chip.name, iconForName) }))
             const cellChips = fromCell.map((chip) => ({ ...chip, icon: resolveIcon(chip.name, iconForName) }))
-            rememberMaterialSet(draft, cellChips.length > 0 ? cellChips : tokenChips, cell)
+            rememberMaterialSet(draft, cellChips.length > 0 ? cellChips : tokenChips, materialText)
             for (const chip of tokenChips) addChip(draft, chip)
             for (const chip of cellChips) addChip(draft, chip)
             for (const alternative of fromTokens.alternatives) {
@@ -162,24 +180,27 @@ export function buildRefinementView(
                 chips: alternative.chips.map((chip) => ({ ...chip, icon: resolveIcon(chip.name, iconForName) })),
               })
             }
-            if (cell.trim() && cell.trim() !== '—' && parsed.length === 0) uniquePush(draft.materialText, cell)
+            const cellText = refinementCellText(cell as string | number)
+            if (cellText && cellText !== '—' && parsed.length === 0) uniquePush(draft.materialText, cellText)
             else if (
-              cell.trim() &&
-              compact(cell) !== compact(parsed.map((chip) => `${chip.quantity}${chip.name}`).join('')) &&
-              compact(cell) !== compact(parsed.map((chip) => `${chip.name}${chip.quantity}`).join(''))
+              cellText &&
+              compact(cellText) !== compact(parsed.map((chip) => `${chip.quantity}${chip.name}`).join('')) &&
+              compact(cellText) !== compact(parsed.map((chip) => `${chip.name}${chip.quantity}`).join(''))
             ) {
-              uniquePush(draft.materialText, cell)
+              uniquePush(draft.materialText, cellText)
             }
             return
           }
           if (/^stats\b/i.test(name) || /stats and perks/i.test(name)) {
-            uniquePush(draft.statText, cell)
-            const tokenStats = statsFromTokens(tokensForLevel(section.lineTokens, level, draft.labels, levelLabels), statLabels)
+            uniquePush(draft.statText, refinementCellText(cell as string | number))
+            const tokenStats = statsFromTokens(tokensForLevel(lineTokens, level, draft.labels, levelLabels), statLabels)
             addParsedStats(draft, tokenStats)
-            if (tokenStats.length === 0) addParsedStats(draft, parseStatText(cell, statLabels))
+            if (tokenStats.length === 0) {
+              addParsedStats(draft, parseStatText(refinementCellText(cell as string | number), statLabels))
+            }
             return
           }
-          addStat(draft, name, cell, parseNumeric(cell))
+          addStat(draft, name, refinementCellText(cell as string | number), parseNumeric(cell as string | number))
         })
       }
     }
@@ -187,10 +208,10 @@ export function buildRefinementView(
     for (const level of levels.keys()) {
       const draft = levels.get(level)
       if (!draft) continue
-      const tokenBits = tokensForLevel(section.lineTokens, level, draft.labels, levelLabels)
+      const tokenBits = tokensForLevel(lineTokens, level, draft.labels, levelLabels)
       addParsedStats(draft, statsFromTokens(tokenBits, statLabels))
     }
-    for (const token of section.lineTokens) usedTokens.add(token)
+    for (const token of lineTokens) usedTokens.add(token)
     for (const link of section.links) {
       const signature = materialSignature(link)
       const hosts = [...levels.values()].filter(
@@ -217,7 +238,11 @@ export function buildRefinementView(
       for (const line of section.lines) uniquePush(leftover, line)
     } else {
       const headers = new Set(section.tables.flatMap((table) => table.headers))
-      for (const token of section.lineTokens) {
+      const priceTokens = new Set(
+        [...levels.values()].flatMap((draft) => draft.prices).map((value) => refinementCellText(value)),
+      )
+      for (const token of lineTokens) {
+        if (priceTokens.has(token)) continue
         if (headers.has(token) || LEVEL_TOKEN.test(token) || token === 'Materials' || token === 'Fusion') {
           if ((token === 'Materials' || token === 'Fusion') && !headers.has(token)) uniquePush(leftover, token)
         }
@@ -274,7 +299,12 @@ export function buildRefinementView(
       priceLabel: draft.priceLabel,
       price: draft.prices[0] ?? null,
       priceSilver: draft.prices[0] ? parseNumeric(draft.prices[0]) : null,
-      extra: [...draft.prices.slice(1), ...draft.extra, ...draft.labels.filter((label) => label !== levelLabel(draft.level, draft.labels))],
+      extra: (() => {
+        const priceText = draft.prices[0] ? refinementCellText(draft.prices[0]) : null
+        return [...draft.prices.slice(1), ...draft.extra, ...draft.labels.filter((label) => label !== levelLabel(draft.level, draft.labels))].filter(
+          (entry) => refinementCellText(entry as string | number) !== priceText,
+        )
+      })(),
       storedLevels: [],
       notes: [],
     }
@@ -339,12 +369,12 @@ export function buildRefinementView(
   if (prices.some((value) => value != null)) {
     const shown = views.flatMap((level) => {
       if (level.priceSilver != null) {
-        return [displayedCurrency(toCopper(level.priceSilver, 'silver')).amountText]
+        return [priceDisplayFromCopper(level.priceSilver).amountText]
       }
       return level.price ? [level.price] : []
     })
     curves.push({
-      label: views.find((level) => level.priceLabel)?.priceLabel ?? 'Price',
+      label: views.find((level) => level.priceLabel)?.priceLabel ?? 'Silver Price',
       range: shown.length > 1 ? `${shown[0]} → ${shown[shown.length - 1]}` : (shown[0] ?? ''),
       values: prices,
       price: true,

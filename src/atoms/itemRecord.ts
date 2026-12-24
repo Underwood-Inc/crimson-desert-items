@@ -86,8 +86,10 @@ export interface ItemRecord {
   abyssGear: AbyssGearInfo | null
   refinement: RefinementLevel[]
   acquisition: Acquisition[]
-  buyPrice: string | null
-  sellPrice: string | null
+  /** Integer copper from baked catalog. */
+  buyPrice: number | null
+  /** Integer copper from baked catalog. */
+  sellPrice: number | null
   sourceLabel: string | null
   variantOf: string | null
   sections: RestoredSection[]

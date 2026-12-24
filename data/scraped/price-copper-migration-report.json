@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-24T09:46:01.164Z",
+  "sources": [
+    {
+      "table": "sections-only-pass",
+      "note": "Skipped items/scraped/refinement rebuild; re-migrated section JSON only"
+    },
+    {
+      "table": "item_sections/item_vendors_full/item_quest_rewards_full lines_json",
+      "beforeUnit": "bare price strings (silver decimals, comma copper/silver display, copper integers)",
+      "afterUnit": "JSON numbers integer copper for price tokens only",
+      "valuesConverted": 18631
+    },
+    {
+      "table": "item_sections tables_json Price column cells",
+      "beforeUnit": "comma-formatted price strings (Refinement Price matches refinement_levels copper)",
+      "afterUnit": "JSON numbers integer copper",
+      "valuesConverted": 15
+    }
+  ],
+  "unconverted": [],
+  "totals": {
+    "items": 7882,
+    "linesConverted": 18631,
+    "tablesConverted": 15,
+    "unconvertedCount": 0
+  },
+  "samplesAfter": {
+    "honey": {
+      "sell_price": null
+    },
+    "ancientShield": {
+      "buy_price": null,
+      "sell_price": null
+    }
+  }
+}

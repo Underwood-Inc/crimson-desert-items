@@ -21,6 +21,9 @@ interface CatalogCompareProps {
   metricScales: Record<string, { max: number | null }>
   materialIcon?: (name: string) => string | null
   assetBaseUrl: string
+  scrapedVendorQuotesForItem?: (itemId: string) => import('../../atoms/craftingCatalog.ts').ScrapedPriceQuote[]
+  sellerReadableShops?: ReadonlyMap<string, string>
+  vendorShopAliases?: ReadonlyMap<string, string>
   onClose: () => void
 }
 
@@ -33,6 +36,9 @@ export function CatalogCompare({
   metricScales,
   materialIcon,
   assetBaseUrl,
+  scrapedVendorQuotesForItem,
+  sellerReadableShops,
+  vendorShopAliases,
   onClose,
 }: CatalogCompareProps) {
   const [mode, setMode] = useState<'cards' | 'diff'>('cards')
@@ -103,6 +109,9 @@ export function CatalogCompare({
                     onRefinementLevelChange={setRefinementLevel}
                     materialIcon={materialIcon}
                     assetBaseUrl={assetBaseUrl}
+                    scrapedVendorQuotes={scrapedVendorQuotesForItem?.(item.id) ?? []}
+                    sellerReadableShops={sellerReadableShops}
+                    vendorShopAliases={vendorShopAliases}
                   />
                 </article>
               )

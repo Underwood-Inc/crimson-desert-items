@@ -1,4 +1,6 @@
 import { categoryLabel, metricGroupLabel } from './categoryLabels.ts'
+import { acquisitionStatusLabel } from './internalCodeLabel.ts'
+import { formatIntegerForDisplay } from './presentationCopy.ts'
 import type { ColumnSortKey } from '../../atoms/catalogQuery.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import { COLUMN_SORT_KEYS, RARITY_ORDER } from '../../atoms/catalogQuery.ts'
@@ -134,11 +136,11 @@ export const COLUMN_LABELS: Record<ColumnSortKey, string> = {
 }
 
 export function catalogStats(itemCount: number, metricCount: number): string {
-  return `${itemCount.toLocaleString('en-US')} ${CATALOG_COPY.itemsWord} · ${metricCount} ${CATALOG_COPY.metricsWord}`
+  return `${formatIntegerForDisplay(itemCount)} ${CATALOG_COPY.itemsWord} · ${metricCount} ${CATALOG_COPY.metricsWord}`
 }
 
 export function showingCount(visible: number, total: number, extra = ''): string {
-  return `Showing ${visible.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}${extra}`
+  return `Showing ${formatIntegerForDisplay(visible)} of ${formatIntegerForDisplay(total)}${extra}`
 }
 
 export function emptyResultsExplanation(search: string): string {
@@ -150,7 +152,7 @@ export function bestInSlotSuffix(metricLabel: string, valueSource: 'base' | 'max
 }
 
 export function itemCountLabel(count: number): string {
-  return `${count.toLocaleString('en-US')} ${count === 1 ? CATALOG_COPY.itemWord : CATALOG_COPY.itemsWord}`
+  return `${formatIntegerForDisplay(count)} ${count === 1 ? CATALOG_COPY.itemWord : CATALOG_COPY.itemsWord}`
 }
 
 export function groupCountText(count: number): string {
@@ -161,9 +163,9 @@ export function rarityBreakdownText(
   rarities: Array<{ rarity: string; count: number }>,
   unrated: number,
 ): string {
-  const parts = rarities.map((entry) => `${entry.rarity} ${entry.count.toLocaleString('en-US')}`)
+  const parts = rarities.map((entry) => `${entry.rarity} ${formatIntegerForDisplay(entry.count)}`)
   if (unrated > 0) {
-    parts.push(`${CATALOG_COPY.unrated} ${unrated.toLocaleString('en-US')}`)
+    parts.push(`${CATALOG_COPY.unrated} ${formatIntegerForDisplay(unrated)}`)
   }
   return parts.length > 0 ? parts.join(' · ') : CATALOG_COPY.noRarityData
 }
@@ -218,9 +220,9 @@ export function filterSelects(input: {
     ],
     acquisitionStatus: [
       { value: 'all', label: CATALOG_COPY.allAcquisitionStatuses },
-      { value: 'specific_source', label: 'specific_source' },
-      { value: 'generic_taming_only', label: 'generic_taming_only' },
-      { value: 'unknown', label: 'unknown' },
+      { value: 'specific_source', label: acquisitionStatusLabel('specific_source') },
+      { value: 'generic_taming_only', label: acquisitionStatusLabel('generic_taming_only') },
+      { value: 'unknown', label: acquisitionStatusLabel('unknown') },
     ],
     value: [
       { value: 'base', label: 'Base' },

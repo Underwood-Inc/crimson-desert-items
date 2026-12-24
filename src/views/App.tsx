@@ -63,6 +63,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       exitCompareLabel={CATALOG_COPY.exitCompare}
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
+      dismissPinnedWhen={session.craftingOpen}
       loadDetail={(itemId) => catalog.getItemDetail(itemId)}
       renderDetail={(item, view) => (
         <CatalogDetail
@@ -72,6 +73,9 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           refinementScrub={Boolean(view?.scrubbable)}
           materialIcon={(name) => catalog.iconForName(name)}
           assetBaseUrl={assetBaseUrl}
+          scrapedVendorQuotes={catalog.getScrapedPriceQuotes(item.id)}
+          sellerReadableShops={catalog.getSellerReadableShops()}
+          vendorShopAliases={catalog.getVendorShopAliases()}
         />
       )}
       renderCompare={(items, close) => (
@@ -84,6 +88,9 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           metricScales={metricScales}
           materialIcon={(name) => catalog.iconForName(name)}
           assetBaseUrl={assetBaseUrl}
+          scrapedVendorQuotesForItem={(itemId) => catalog.getScrapedPriceQuotes(itemId)}
+          sellerReadableShops={catalog.getSellerReadableShops()}
+          vendorShopAliases={catalog.getVendorShopAliases()}
           onClose={close}
         />
       )}

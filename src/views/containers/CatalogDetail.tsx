@@ -1,16 +1,30 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MetricPrice, PriceCopy } from '../components/Price.tsx'
+import { MetricPrice } from '../components/Price.tsx'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
-import { StatsBlock } from '../components/StatsBlock.tsx'
+import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import {
+  acquisitionStatusLabel,
+  displayUserFacingLabel,
+  formatEffectLine,
+  resolvedSectionTitle,
+} from '../../molecules/catalog/internalCodeLabel.ts'
+import { formatUserFacingCopy } from '../../molecules/catalog/presentationCopy.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
+import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
+import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
+import {
+  filterLocationTokens,
+  locationSectionHasContent,
+} from '../../molecules/catalog/locationPresentation.ts'
 import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
+import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import {
   isRefinementStatsSection,
   isStatsSection,
@@ -18,6 +32,8 @@ import {
 } from '../../molecules/catalog/statsView.ts'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
+
+const CRAFTING_SECTION_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 
 export interface MetricCue {
   mark: string
@@ -34,6 +50,9 @@ interface CatalogDetailProps {
   onRefinementLevelChange?: (level: number) => void
   materialIcon?: (name: string) => string | null
   assetBaseUrl: string
+  scrapedVendorQuotes?: ScrapedPriceQuote[]
+  sellerReadableShops?: ReadonlyMap<string, string>
+  vendorShopAliases?: ReadonlyMap<string, string>
 }
 
 export function CatalogDetail({
@@ -46,7 +65,33 @@ export function CatalogDetail({
   onRefinementLevelChange,
   materialIcon,
   assetBaseUrl,
+  scrapedVendorQuotes = [],
+  sellerReadableShops,
+  vendorShopAliases,
 }: CatalogDetailProps) {
+  const priceContext = useMemo(
+    () => ({
+      scrapedQuotes: scrapedVendorQuotes,
+      knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
+      sellerReadableShops,
+      vendorShopAliases,
+      vendorFullLines: item.vendorLines,
+    }),
+    [item.sellPrice, item.vendorLines, scrapedVendorQuotes, sellerReadableShops, vendorShopAliases],
+  )
+  const recoverableContext = useMemo(
+    () => ({
+      silverPriceBase: item.metrics.price?.base ?? null,
+      vendorQuotes: scrapedVendorQuotes,
+      knownSellCopper: priceContext.knownSellCopper,
+    }),
+    [item.metrics.price?.base, priceContext.knownSellCopper, scrapedVendorQuotes],
+  )
+  const mergedSections = useMemo(() => mergeItemSections(item.sections), [item.sections])
+  const sectionTitleSet = useMemo(
+    () => new Set(mergedSections.map((entry) => entry.title.trim())),
+    [mergedSections],
+  )
   const refinement = useMemo(
     () => buildRefinementView(item, metricsByKey, (name) => materialIcon?.(name) ?? null),
     [item, materialIcon, metricsByKey],
@@ -61,10 +106,28 @@ export function CatalogDetail({
     onRefinementLevelChange?.(level)
   }
   const sections: DetailSection[] = []
-  const descriptionTexts = [
-    item.description,
-    ...item.descriptions.map((entry) => entry.text),
-  ].filter((text, index, all) => text.trim() !== '' && all.indexOf(text) === index)
+  const descriptionTexts = (() => {
+    const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+    const candidates = [
+      item.description,
+      ...item.descriptions.map((entry) => entry.text),
+    ].filter((text) => text.trim() !== '')
+    const kept: string[] = []
+    for (const text of candidates) {
+      const norm = normalize(text)
+      const existingIndex = kept.findIndex((existing) => {
+        const other = normalize(existing)
+        return other === norm || other.startsWith(norm) || norm.startsWith(other)
+      })
+      if (existingIndex >= 0) {
+        if (text.length > kept[existingIndex]!.length) kept[existingIndex] = text
+        continue
+      }
+      if (kept.some((existing) => normalize(existing) === norm)) continue
+      kept.push(text)
+    }
+    return kept
+  })()
 
   if (descriptionTexts.length === 1 && descriptionTexts[0]) {
     sections.push({
@@ -96,7 +159,7 @@ export function CatalogDetail({
     sections.push({
       kind: 'text',
       title: CATALOG_COPY.acquisitionStatus,
-      text: acquisition.status,
+      text: acquisitionStatusLabel(acquisition.status),
     })
     if (acquisition.locationText) {
       sections.push({
@@ -121,35 +184,59 @@ export function CatalogDetail({
     }
   }
 
-  const restoredDetails = [
-    item.flags.cannotSell ? CATALOG_COPY.cannotSell : null,
-    item.flags.destroyedOnBreak ? CATALOG_COPY.destroyedOnBreak : null,
-    item.flags.hasDlcChip ? CATALOG_COPY.dlcChip : null,
-    item.flags.isNewInDlc ? CATALOG_COPY.newInDlc : null,
-    item.buyPrice ? `${CATALOG_COPY.buyPrice} ${item.buyPrice}` : null,
-    item.sellPrice ? `${CATALOG_COPY.sellPrice} ${item.sellPrice}` : null,
-    item.sourceLabel ? `${CATALOG_COPY.sourceLabel} ${item.sourceLabel}` : null,
-    item.variantOf ? `${CATALOG_COPY.variantOf} ${item.variantOf}` : null,
-  ].filter((line): line is string => Boolean(line))
+  const restoredDetailEntries: StatsBlockEntry[] = [
+    item.flags.cannotSell ? ({ kind: 'line' as const, text: CATALOG_COPY.cannotSell }) : null,
+    item.flags.destroyedOnBreak
+      ? ({ kind: 'line' as const, text: CATALOG_COPY.destroyedOnBreak })
+      : null,
+    item.flags.hasDlcChip ? ({ kind: 'line' as const, text: CATALOG_COPY.dlcChip }) : null,
+    item.flags.isNewInDlc ? ({ kind: 'line' as const, text: CATALOG_COPY.newInDlc }) : null,
+    item.buyPrice
+      ? ({
+          kind: 'chip' as const,
+          chip: {
+            label: CATALOG_COPY.buyPrice,
+            value: '',
+            valueCopper: item.buyPrice,
+            valueKind: 'price' as const,
+          },
+        })
+      : null,
+    item.sellPrice
+      ? ({
+          kind: 'chip' as const,
+          chip: {
+            label: CATALOG_COPY.sellPrice,
+            value: '',
+            valueCopper: item.sellPrice,
+            valueKind: 'price' as const,
+          },
+        })
+      : null,
+    item.sourceLabel
+      ? ({ kind: 'line' as const, text: `${CATALOG_COPY.sourceLabel} ${item.sourceLabel}` })
+      : null,
+    item.variantOf
+      ? ({ kind: 'line' as const, text: `${CATALOG_COPY.variantOf} ${item.variantOf}` })
+      : null,
+  ].filter((entry) => entry != null) as StatsBlockEntry[]
 
-  if (restoredDetails.length > 0) {
+  if (restoredDetailEntries.length > 0) {
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.restoredDetails,
       node: (
         <>
           <h3>{CATALOG_COPY.restoredDetails}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={restoredDetails.map((text) => ({ label: text, value: '' }))}
-            lines={[]}
-          />
+          <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />
         </>
       ),
     })
   }
 
-  const metricEntries = Object.entries(item.metrics)
+  const metricEntries = Object.entries(item.metrics).filter(
+    ([key]) => !(key === 'sockets' && item.abyssGear),
+  )
 
   if (metricEntries.length > 0) {
     sections.push({
@@ -162,12 +249,9 @@ export function CatalogDetail({
         const unit = definition?.unit ?? 'flat'
         const maxText = formatMetricValue(value.max, unit)
         const baseText = formatMetricValue(value.base, unit)
-        const metricLabel = definition?.label ?? key
+        const metricLabel = key === 'price' ? 'Silver Price' : (definition?.label ?? key)
         return [
-          {
-            text: metricLabel,
-            node: <PriceCopy text={metricLabel} assetBaseUrl={assetBaseUrl} />,
-          },
+          { text: metricLabel, node: metricLabel },
           { text: baseText, node: <MetricPrice value={value.base} unit={unit} assetBaseUrl={assetBaseUrl} /> },
           cue
             ? { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} />, mark: cue.mark, tone: cue.tone }
@@ -186,8 +270,8 @@ export function CatalogDetail({
           <h3>{CATALOG_COPY.effects}</h3>
           <StatsBlock
             assetBaseUrl={assetBaseUrl}
-            chips={item.effects.map((effect) => ({ label: effect.name, value: '' }))}
-            lines={[]}
+            chips={[]}
+            lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
           />
         </>
       ),
@@ -195,10 +279,20 @@ export function CatalogDetail({
   }
 
   if (item.abyssGear) {
+    const socketMetric = item.metrics.sockets
+    const socketLine =
+      socketMetric != null
+        ? `${socketMetric.base} / ${socketMetric.max} ${CATALOG_COPY.sockets}`
+        : `${item.abyssGear.sockets} ${CATALOG_COPY.sockets}`
     sections.push({
-      kind: 'text',
+      kind: 'node',
       title: CATALOG_COPY.abyssGear,
-      text: `${item.abyssGear.sockets} ${CATALOG_COPY.sockets}`,
+      node: (
+        <>
+          <h3>{CATALOG_COPY.abyssGear}</h3>
+          <p className="tooltip-note abyss-socket-line">{socketLine}</p>
+        </>
+      ),
     })
     if (item.abyssGear.preSlotted.length > 0) {
       sections.push({
@@ -207,14 +301,13 @@ export function CatalogDetail({
         node: (
           <>
             <h3>{CATALOG_COPY.preSlotted}</h3>
-            <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-              chips={item.abyssGear.preSlotted.map((slot) => ({
-                label: slot.effect ? `${slot.name} — ${slot.effect}` : slot.name,
-                value: '',
-              }))}
-              lines={[]}
-            />
+            <div className="tooltip-notes">
+              {item.abyssGear.preSlotted.map((slot) => (
+                <p className="tooltip-note" key={slot.name}>
+                  {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
+                </p>
+              ))}
+            </div>
           </>
         ),
       })
@@ -289,23 +382,55 @@ export function CatalogDetail({
     }
   }
 
-  if (item.acquisition.length > 0) {
-    const acquisitionItems = item.acquisition.flatMap((entry) => acquisitionLines(entry))
-    const acquisitionChips = acquisitionItems.flatMap((text) => {
-      const match = text.match(/^([^:]{1,40}):\s+(.+)$/)
-      if (!match || /[.!?]$/.test(text)) return []
-      return [{ label: match[1] ?? text, value: match[2] ?? '', stored: text }]
-    })
-    sections.push({
-      kind: 'node',
-      title: CATALOG_COPY.acquisition,
-      node: (
-        <>
-          <h3>{CATALOG_COPY.acquisition}</h3>
-          {acquisitionChips.length === acquisitionItems.length ? (
-            <StatsBlock
-            assetBaseUrl={assetBaseUrl} chips={acquisitionChips} lines={[]} />
-          ) : (
+  const hasCraftingRecipeSection = mergedSections.some((entry) =>
+    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
+  )
+  const hasDispatchSection = mergedSections.some((entry) =>
+    /Dispatch/i.test(entry.title.trim()),
+  )
+  const hasNpcTrustSection = mergedSections.some((entry) =>
+    /NPC Trust/i.test(entry.title.trim()),
+  )
+  const acquisitionEntries = item.acquisition.filter((entry) => {
+    switch (entry.type) {
+      case 'vendor':
+        return !sectionTitleSet.has('Sold By')
+      case 'drop':
+        return !sectionTitleSet.has('Dropped By')
+      case 'world_location':
+        return !sectionTitleSet.has('Lying in the World')
+      case 'world_object':
+        return !sectionTitleSet.has('From Objects in the World')
+      case 'quest':
+        return !sectionTitleSet.has('Quest Rewards')
+      case 'dispatch':
+        return !hasDispatchSection
+      case 'npc_trust':
+        return !hasNpcTrustSection
+      default:
+        return true
+    }
+  })
+  if (acquisitionEntries.length > 0) {
+    const acquisitionItems = acquisitionEntries
+      .flatMap((entry) => acquisitionLines(entry))
+      .filter((line) => {
+        if (hasCraftingRecipeSection && /^Crafted\b/i.test(line)) return false
+        if (
+          (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By')) &&
+          /^Buyback from\b/i.test(line)
+        ) {
+          return false
+        }
+        return true
+      })
+    if (acquisitionItems.length > 0) {
+      sections.push({
+        kind: 'node',
+        title: CATALOG_COPY.acquisition,
+        node: (
+          <>
+            <h3>{CATALOG_COPY.acquisition}</h3>
             <div className="tooltip-notes">
               {acquisitionItems.map((text) => (
                 <p className="tooltip-note" key={text}>
@@ -313,29 +438,80 @@ export function CatalogDetail({
                 </p>
               ))}
             </div>
-          )}
-        </>
-      ),
-    })
+          </>
+        ),
+      })
+    }
   }
 
+  const questRewardTokens = new Set(
+    (mergedSections.find((entry) => entry.title.trim() === 'Quest Rewards')?.lineTokens ?? []).map(
+      (token) => (typeof token === 'number' ? String(token) : token.trim()),
+    ),
+  )
+  const acquisitionLocationTokens = new Set(
+    item.acquisition.flatMap((entry) =>
+      entry.type === 'world_location'
+        ? (entry.locations ?? []).map((location) => location.trim()).filter(Boolean)
+        : [],
+    ),
+  )
+
   const seenStats = new Set<string>()
-  for (const section of item.sections) {
+  for (let section of mergedSections) {
     if (section.lines.length === 0 && section.lineTokens.length === 0) continue
     if (/^refinement\b/i.test(section.title.trim())) continue
     if (isRefinementStatsSection(section)) continue
+    if (item.abyssGear && section.title.trim() === 'Sockets') continue
+    const displayTitle = resolvedSectionTitle(section)
+    const sectionTitle = section.title.trim()
+    if (sectionTitle === 'Location' && sectionTitleSet.has('Locations')) continue
+    if (
+      sectionTitle === 'Locations' &&
+      (questRewardTokens.size > 0 || acquisitionLocationTokens.size > 0)
+    ) {
+      let lineTokens =
+        questRewardTokens.size > 0
+          ? filterLocationTokens(
+              section.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token)),
+              questRewardTokens,
+            )
+          : section.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token))
+      if (acquisitionLocationTokens.size > 0) {
+        lineTokens = lineTokens.filter(
+          (token) => !acquisitionLocationTokens.has(typeof token === 'number' ? String(token) : token.trim()),
+        )
+      }
+      if (lineTokens.length === 0 || !locationSectionHasContent(lineTokens)) continue
+      section = { ...section, lineTokens, lines: [] }
+    }
+    if (
+      refinement.kind === 'gauge' &&
+      (sectionTitle === 'Stats' || sectionTitle === 'Socket Stats' || sectionTitle === 'Refinement')
+    ) {
+      continue
+    }
+    if (
+      sectionTitle === 'Vendors' &&
+      (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By'))
+    ) {
+      continue
+    }
     if (isStatsSection(section)) {
       const key = statsSectionKey(section)
       if (seenStats.has(key)) continue
       seenStats.add(key)
     }
-    const presented = presentSection(section)
+    const presented = presentSection(section, {
+      ...priceContext,
+      ...(sectionTitle === 'Recoverable Items' ? { recoverable: recoverableContext } : {}),
+    })
     sections.push({
       kind: 'node',
-      title: section.title,
+      title: displayTitle,
       node: (
         <>
-          <h3>{section.title}</h3>
+          <h3>{displayTitle}</h3>
           <StatsBlock
             assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
         </>
@@ -343,13 +519,23 @@ export function CatalogDetail({
     })
   }
 
+  const renderedSectionTitles = new Set(
+    sections.map((entry) => entry.title?.trim()).filter((title): title is string => Boolean(title)),
+  )
   for (const walkthrough of item.walkthroughs) {
     if (!walkthrough.text.trim()) continue
+    const walkthroughTitle = displayUserFacingLabel(
+      (walkthrough.sectionType || CATALOG_COPY.walkthrough).trim(),
+    )
+    if (sectionTitleSet.has(walkthroughTitle) || renderedSectionTitles.has(walkthroughTitle)) {
+      continue
+    }
     sections.push({
       kind: 'text',
-      title: walkthrough.sectionType || CATALOG_COPY.walkthrough,
-      text: walkthrough.text,
+      title: walkthroughTitle,
+      text: formatUserFacingCopy(walkthrough.text),
     })
+    renderedSectionTitles.add(walkthroughTitle)
   }
 
   if (item.mapPoints.length > 0) {
@@ -361,16 +547,16 @@ export function CatalogDetail({
           <h3>{CATALOG_COPY.mapPoints}</h3>
           <StatsBlock
             assetBaseUrl={assetBaseUrl}
-            chips={item.mapPoints.map((point) => ({ label: `${point.x}, ${point.y}`, value: '' }))}
-            lines={[]}
+            chips={[]}
+            lines={item.mapPoints.map((point) => `${point.x}, ${point.y}`)}
           />
         </>
       ),
     })
   }
 
-  if (item.vendorLines.length > 0) {
-    const presented = presentTokenList(item.vendorLines, CATALOG_COPY.vendors)
+  if (item.vendorLines.length > 0 && !sectionTitleSet.has('Sold By') && !sectionTitleSet.has('Recoverable Items')) {
+    const presented = presentTokenList(item.vendorLines, CATALOG_COPY.vendors, priceContext)
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.vendors,
@@ -384,7 +570,7 @@ export function CatalogDetail({
     })
   }
 
-  if (item.questLines.length > 0) {
+  if (item.questLines.length > 0 && !sectionTitleSet.has('Quest Rewards')) {
     const presented = presentTokenList(item.questLines)
     sections.push({
       kind: 'node',
@@ -399,24 +585,21 @@ export function CatalogDetail({
     })
   }
 
-  if (item.craftingAlternatives.length > 0) {
+  if (item.craftingAlternatives.length > 0 && !hasCraftingRecipeSection) {
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.craftingAlternatives,
       node: (
         <>
           <h3>{CATALOG_COPY.craftingAlternatives}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={item.craftingAlternatives.flatMap((entry) => [
-              ...(entry.label ? [{ label: entry.label, value: '' }] : []),
-              ...(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).map((name) => ({
-                label: name,
-                value: '',
-              })),
-            ])}
-            lines={[]}
-          />
+          <div className="tooltip-notes">
+            {item.craftingAlternatives.map((entry) => (
+              <p className="tooltip-note" key={entry.label || entry.text}>
+                {entry.label ? `${entry.label}: ` : ''}
+                {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
+              </p>
+            ))}
+          </div>
         </>
       ),
     })

@@ -8,6 +8,7 @@ import {
 } from '../../molecules/catalog/catalogCopy.ts'
 import { MetricPrice } from '../components/Price.tsx'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import { acquisitionStatusLabel } from '../../molecules/catalog/internalCodeLabel.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import type { ListItem, ListRow } from '../../atoms/catalogList.ts'
@@ -73,7 +74,10 @@ function CatalogItemRow({
               },
               {
                 key: 'acquisitionStatus',
-                text: item.petMountAcquisition?.status ?? CATALOG_COPY.emptyValue,
+                text:
+                  item.petMountAcquisition?.status != null
+                    ? acquisitionStatusLabel(item.petMountAcquisition.status)
+                    : CATALOG_COPY.emptyValue,
                 className: 'muted acquisition-cell acquisition-status',
               },
               {

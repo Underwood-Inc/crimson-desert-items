@@ -8,6 +8,7 @@ import {
   presentStatsSection,
   statsSectionKey,
 } from '../molecules/catalog/statsView.ts'
+import { formatUserFacingCopy, humanizeStoredStatLabel } from '../molecules/catalog/presentationCopy.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
@@ -81,13 +82,29 @@ describe('stats view', () => {
         const presented = presentStatsSection(section)
         if (presented.unsplittable) unsplittable.push(`${item.id}: ${presented.sourceLines.join(' ')}`)
         const shown = [
-          ...presented.chips.map((chip) => chip.stored),
+          ...presented.chips.map((chip) => `${chip.label} ${chip.value} ${chip.stored}`),
           ...presented.storedLines,
         ].join(' ')
         for (const token of section.lineTokens) {
-          if (token.trim() && !shown.includes(token.trim()) && !presented.unsplittable) {
-            unsplittable.push(`${item.id} dropped ${token}`)
+          const tokenStr = typeof token === 'number' ? String(token) : token.trim()
+          if (!tokenStr || presented.unsplittable) continue
+          if (shown.includes(tokenStr)) continue
+          const polished = formatUserFacingCopy(tokenStr)
+          if (polished !== tokenStr && shown.includes(polished)) continue
+          if (
+            presented.chips.some(
+              (chip) =>
+                chip.label === humanizeStoredStatLabel(tokenStr) ||
+                chip.value === formatUserFacingCopy(tokenStr) ||
+                chip.stored.includes(tokenStr),
+            )
+          ) {
+            continue
           }
+          if (presented.storedLines.some((line) => line.includes(polished) || line.includes(tokenStr))) {
+            continue
+          }
+          unsplittable.push(`${item.id} dropped ${tokenStr}`)
         }
       }
     }

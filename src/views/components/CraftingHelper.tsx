@@ -6,6 +6,13 @@ import type {
 } from '../../molecules/catalog/craftingCost.ts'
 import type { ScrapedPriceQuote, VendorPriceQuote } from '../../atoms/craftingCatalog.ts'
 import { formatUnstatedPrice } from '../../molecules/catalog/currency.ts'
+import {
+  materialLineCostLabel,
+  materialSellMatchesListed,
+} from '../../molecules/catalog/materialQuotePresentation.ts'
+import { storedVendorQuotesBesideScraped } from '../../molecules/catalog/filterRedundantVendorQuotes.ts'
+import { labeledSellQuotes } from '../../molecules/catalog/sellQuotePresentation.ts'
+import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import { InfoTip } from './InfoTip.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
@@ -63,117 +70,116 @@ function CopperVendorPairs({ quotes, assetBaseUrl }: { quotes: ScrapedPriceQuote
   }
   return (
     <ul className="craft-vendor-pairs">
-      {quotes.map((quote, index) => (
-        <li key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
-          <span>{quote.label}</span>
-          <Price assetBaseUrl={assetBaseUrl} copper={quote.currency === 'silver' ? quote.value * 100 : quote.value} />
-        </li>
-      ))}
+      {quotes.map((quote, index) => {
+        const place = scrapedQuotePlaceLabel(quote) ?? quote.label
+        const copper = quote.currency === 'silver' ? quote.value * 100 : quote.value
+        return (
+          <li className="craft-vendor-pair-row" key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
+            <span className="craft-vendor-name">{place}</span>
+            <span className="craft-vendor-amount">
+              <Price assetBaseUrl={assetBaseUrl} copper={copper} />
+            </span>
+          </li>
+        )
+      })}
     </ul>
   )
 }
 
-function materialFacts(line: MaterialCostLine, assetBaseUrl: string): ReactNode[] {
-  const facts: ReactNode[] = []
+function ItemPriceReferenceLines({
+  selected,
+  assetBaseUrl,
+}: {
+  selected: CraftProfitRow
+  assetBaseUrl: string
+}) {
+  const rows: Array<{ key: string; label: string; node: ReactNode }> = []
+
+  if (selected.copperVendorQuotes.length > 0) {
+    rows.push({
+      key: 'vendor-copper',
+      label: 'Buy from vendor',
+      node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={selected.copperVendorQuotes} />,
+    })
+  }
+
+  const storedVendorQuotes = storedVendorQuotesBesideScraped(
+    selected.vendorQuotes,
+    selected.scrapedQuotes ?? [],
+  )
+  if (storedVendorQuotes.length > 0) {
+    rows.push({
+      key: 'vendor-stored',
+      label: 'Stored vendor price (unstated)',
+      node: <StoredVendorPairs quotes={storedVendorQuotes} />,
+    })
+  }
+
+  if (selected.silverBase != null) {
+    rows.push({
+      key: 'silver-metric',
+      label: 'Silver Price stat (base → max refinement)',
+      node: (
+        <>
+          <Price assetBaseUrl={assetBaseUrl} copper={selected.silverBase ?? null} />
+          {' → '}
+          <Price assetBaseUrl={assetBaseUrl} copper={selected.silverMax ?? selected.silverBase ?? null} />
+        </>
+      ),
+    })
+  }
+
+  if (rows.length === 0) return null
+
+  return (
+    <dl className="craft-price-kinds craft-price-kinds-item">
+      {rows.map((row) => (
+        <div className="craft-price-kind-row" key={row.key}>
+          <dt>{row.label}</dt>
+          <dd>{row.node}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine; assetBaseUrl: string }) {
+  const rows: Array<{ key: string; label: string; node: ReactNode }> = []
+  if (line.craftable && line.craftUnit != null) {
+    rows.push({
+      key: 'craft',
+      label: 'Material cost (craft total)',
+      node: <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />,
+    })
+  }
+
   const copperValues = [...new Set(line.copperVendorQuotes.map((quote) => quote.value))]
-  if (copperValues.length === 0) {
-    facts.push(<PriceCopy key="copper-unknown" text="Copper vendor price unknown" assetBaseUrl={assetBaseUrl} />)
-  } else if (copperValues.length === 1) {
-    facts.push(
-      <span className="craft-fact-price">
-        <PriceCopy text="Copper vendor price" assetBaseUrl={assetBaseUrl} />{' '}
-        <Price assetBaseUrl={assetBaseUrl} copper={line.copperVendorUnit} />
-      </span>,
-    )
-  } else {
-    facts.push(
-      <span className="craft-fact-price">
-        <PriceCopy text="Lowest copper vendor price" assetBaseUrl={assetBaseUrl} />{' '}
-        <Price assetBaseUrl={assetBaseUrl} copper={line.copperVendorUnit} />
-      </span>,
-    )
+  if (copperValues.length === 1 && line.copperVendorUnit != null) {
+    rows.push({
+      key: 'vendor-buy',
+      label: 'Buy from vendor (material)',
+      node: <Price assetBaseUrl={assetBaseUrl} copper={line.copperVendorUnit} />,
+    })
+  } else if (copperValues.length > 1) {
+    rows.push({
+      key: 'vendor-buys',
+      label: 'Buy from vendor (material)',
+      node: <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.copperVendorQuotes} />,
+    })
   }
-  const storedValues = [...new Set(line.vendorQuotes.map((quote) => quote.value))]
-  if (storedValues.length === 1) {
-    facts.push(
-      <PriceCopy
-        key="stored-one"
-        text={`Stored vendor price ${formatUnstatedPrice(String(storedValues[0]))}, not used as copper cost`}
-        assetBaseUrl={assetBaseUrl}
-      />,
-    )
-  } else if (storedValues.length > 1) {
-    facts.push(
-      <PriceCopy
-        key="stored-many"
-        text={`Stored vendor prices ${storedValues.join(', ')} (currency not stated), not used as copper cost`}
-        assetBaseUrl={assetBaseUrl}
-      />,
-    )
-  }
-  if (line.buyUnit != null && line.copperVendorUnit != null && line.buyUnit === line.copperVendorUnit) {
-    facts.push(
-      <span className="craft-fact-price">
-        Buy price <Price assetBaseUrl={assetBaseUrl} copper={line.buyUnit} />, not used as cost
-      </span>,
-    )
-  } else if (line.buyUnit != null) {
-    facts.push(`Buy price ${formatUnstatedPrice(line.buyPriceText ?? String(line.buyUnit))}, not used as cost`)
-  }
-  if (line.craftable) {
-    facts.push(
-      line.craftUnit == null ? (
-        'Craft cost unknown'
-      ) : (
-        <span className="craft-fact-price">
-          Craft cost <Price assetBaseUrl={assetBaseUrl} copper={line.craftUnit} />
-        </span>
-      ),
-    )
-  }
-  if (line.lineCost != null) {
-    facts.push(
-      line.basis === 'craft' ? (
-        'Cost used: craft cost'
-      ) : (
-        <PriceCopy key="cost-used" text="Cost used: copper vendor price" assetBaseUrl={assetBaseUrl} />
-      ),
-    )
-  }
-  if (line.copperVendorUnit == null && line.sellCopper != null) {
-    facts.push(
-      <span className="craft-fact-price">
-        Sell price <Price assetBaseUrl={assetBaseUrl} copper={line.sellCopper} />, not used as cost
-      </span>,
-    )
-  } else if (line.copperVendorUnit == null && line.sellUnit != null) {
-    facts.push(`Sell price ${formatUnstatedPrice(line.sellPriceText ?? String(line.sellUnit))}, not used as cost`)
-  }
-  if (line.copperVendorUnit == null && line.silverBase != null) {
-    facts.push(
-      <span className="craft-fact-price">
-        <PriceCopy text="Silver Price base" assetBaseUrl={assetBaseUrl} />{' '}
-        <Price assetBaseUrl={assetBaseUrl} silver={line.silverBase} />
-        {line.silverMax != null && line.silverMax !== line.silverBase ? (
-          <>
-            {' '}
-            · Max <Price assetBaseUrl={assetBaseUrl} silver={line.silverMax} />
-          </>
-        ) : null}
-        , not used as cost
-      </span>,
-    )
-  }
-  if (
-    line.note &&
-    line.basis === 'unknown' &&
-    line.note !== 'Vendor price unknown' &&
-    line.note !== 'Buy price unknown' &&
-    line.note !== 'Price unknown'
-  ) {
-    facts.push(<PriceCopy key="note" text={line.note} assetBaseUrl={assetBaseUrl} />)
-  }
-  return facts
+
+  if (rows.length === 0) return null
+
+  return (
+    <dl className="craft-price-kinds">
+      {rows.map((row) => (
+        <div className="craft-price-kind-row" key={row.key}>
+          <dt>{row.label}</dt>
+          <dd>{row.node}</dd>
+        </div>
+      ))}
+    </dl>
+  )
 }
 
 function MaterialRow({
@@ -187,6 +193,8 @@ function MaterialRow({
   depth: number
   assetBaseUrl: string
 }) {
+  const costBasisLabel = materialLineCostLabel(line)
+
   return (
     <div className="craft-material" style={{ marginLeft: depth * 14 }}>
       <div className="craft-material-main">
@@ -194,30 +202,26 @@ function MaterialRow({
         <span className="craft-qty">{line.quantityText}</span>
         <span className="craft-name">{line.name}</span>
         <span className="craft-line-cost">
-          {line.lineCost == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={line.lineCost} />}
+          {line.lineCost == null ? (
+            <span className="craft-fact-label">{costBasisLabel}</span>
+          ) : (
+            <>
+              <span className="craft-fact-label">{costBasisLabel}</span>
+              <Price assetBaseUrl={assetBaseUrl} copper={line.lineCost} />
+            </>
+          )}
         </span>
       </div>
-      {new Set(line.copperVendorQuotes.map((quote) => quote.value)).size > 1 ? (
-        <div className="craft-vendor-block">
-          <span className="craft-fact-label">
-            <PriceCopy text="Copper vendor prices" assetBaseUrl={assetBaseUrl} />
-          </span>
-          <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={line.copperVendorQuotes} />
-        </div>
+      <MaterialPriceKindLines line={line} assetBaseUrl={assetBaseUrl} />
+      {line.lineCost == null &&
+      line.copperVendorUnit == null &&
+      line.listedQuotes.length > 0 &&
+      line.vendorQuotes.length === 0 &&
+      !materialSellMatchesListed(line) ? (
+        <p className="craft-note craft-note-tight">
+          Craft cost stays unknown: only a listed price is known, not a named vendor purchase.
+        </p>
       ) : null}
-      {line.vendorQuotes.length > 0 ? (
-        <div className="craft-vendor-block">
-          <span className="craft-fact-label">Stored vendor prices, currency not stated</span>
-          <StoredVendorPairs quotes={line.vendorQuotes} />
-        </div>
-      ) : null}
-      <div className="craft-facts">
-        {materialFacts(line, assetBaseUrl).map((fact, index) => (
-          <span className="craft-fact" key={index}>
-            {fact}
-          </span>
-        ))}
-      </div>
       {line.nested && line.craftable ? (
         <details className="craft-nested">
           <summary>Crafting recipe for {line.name}</summary>
@@ -233,35 +237,43 @@ function MaterialRow({
   )
 }
 
+function formatAlternativeGroup(group: AlternativeCostLine): string {
+  const names = group.options.map((option) => option.name)
+  const list = names.join(', ')
+  const qty = group.quantityText
+  const unpriced = group.options
+    .filter((option) => option.copperVendorUnit == null && option.unitCost == null)
+    .map((option) => option.name)
+  const priced = group.options
+    .filter((option) => option.copperVendorUnit != null || option.unitCost != null)
+    .map((option) => option.name)
+  if (unpriced.length === 0) {
+    return `Any ${qty} of ${list} satisfy this requirement; each has a vendor or craft price.`
+  }
+  if (priced.length === 0) {
+    return `Any ${qty} of ${list} satisfy this requirement; none have a vendor or craft price, so material cost is unknown.`
+  }
+  return `Any ${qty} of ${list} satisfy this requirement. Priced: ${priced.join(', ')}. No vendor or craft price: ${unpriced.join(', ')}.`
+}
+
 function GroupBlock({
   group,
-  materialImageUrl,
   depth,
   assetBaseUrl,
 }: {
   group: AlternativeCostLine
-  materialImageUrl: (name: string) => string | null
   depth: number
   assetBaseUrl: string
 }) {
   return (
     <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <div className="craft-group-head">
-        <span>
-          Any {group.quantityText} · {group.groupName}
-        </span>
-        <span>{group.lineCost == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />}</span>
-      </div>
-      <p className="craft-note">{group.note}</p>
-      {group.options.map((option) => (
-        <MaterialRow
-          key={`${group.groupName}-${option.name}`}
-          line={option}
-          materialImageUrl={materialImageUrl}
-          depth={depth + 1}
-          assetBaseUrl={assetBaseUrl}
-        />
-      ))}
+      <p className="craft-note">{formatAlternativeGroup(group)}</p>
+      {group.lineCost != null ? (
+        <p className="craft-line-cost">
+          <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
+          <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -292,7 +304,6 @@ function RecipeCost({
         <GroupBlock
           key={`${group.groupName}-${group.quantityText}`}
           group={group}
-          materialImageUrl={materialImageUrl}
           depth={depth}
           assetBaseUrl={assetBaseUrl}
         />
@@ -306,7 +317,7 @@ function sellDisplay(row: CraftProfitRow, assetBaseUrl: string): ReactNode {
   if (row.cannotSell) return 'Cannot sell'
   if (row.sellCopper != null) return <Price assetBaseUrl={assetBaseUrl} copper={row.sellCopper} />
   if (row.sellValue != null) {
-    return <bdi className="figure">{formatUnstatedPrice(row.sellPriceText ?? String(row.sellValue))}</bdi>
+    return <Price assetBaseUrl={assetBaseUrl} copper={row.sellPriceText ?? row.sellValue} />
   }
   return 'Unknown'
 }
@@ -466,23 +477,46 @@ export function CraftingHelper({
               </div>
               <div className="craft-score">
                 <div>
-                  <span>Sale value used</span>
+                  <span>Sell price</span>
                   <strong>
                     {selected.cannotSell
                       ? 'Cannot sell'
-                      : selected.sellCopper != null
-                        ? <Price assetBaseUrl={assetBaseUrl} copper={selected.sellCopper} />
-                        : selected.sellValue != null
-                          ? (
+                      : (() => {
+                          const sellQuotes = labeledSellQuotes(
+                            selected.scrapedQuotes ?? [],
+                            selected.sellPriceText,
+                            selected.cannotSell,
+                          )
+                          if (sellQuotes.length === 0) {
+                            return selected.sellValue != null ? (
                               <bdi className="figure">
-                                {formatUnstatedPrice(selected.sellPriceText ?? String(selected.sellValue))}
+                                <Price
+                                  assetBaseUrl={assetBaseUrl}
+                                  copper={selected.sellCopper ?? selected.sellValue}
+                                />
                               </bdi>
+                            ) : (
+                              'Sell price unknown'
                             )
-                          : 'Sell price unknown'}
+                          }
+                          if (sellQuotes.length === 1 && sellQuotes[0]!.label === 'Sell price') {
+                            return <Price assetBaseUrl={assetBaseUrl} copper={sellQuotes[0]!.copper} />
+                          }
+                          return (
+                            <div className="craft-sell-quote-list">
+                              {sellQuotes.map((quote) => (
+                                <span className="craft-sell-quote" key={`${quote.label}-${quote.copper}`}>
+                                  <span className="craft-fact-label">{quote.label}</span>{' '}
+                                  <Price assetBaseUrl={assetBaseUrl} copper={quote.copper} />
+                                </span>
+                              ))}
+                            </div>
+                          )
+                        })()}
                   </strong>
                 </div>
                 <div>
-                  <span>Material cost</span>
+                  <span>Material cost to craft</span>
                   <strong>
                     {selected.craftCostCopper == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={selected.craftCostCopper} />}
                   </strong>
@@ -503,34 +537,7 @@ export function CraftingHelper({
                   </strong>
                 </InfoTip>
               </div>
-              <div className="craft-prices">
-                <div className="craft-price-block">
-                  <div className="craft-price-label">
-                    <PriceCopy text="Copper vendor price, not used as sale value" assetBaseUrl={assetBaseUrl} />
-                  </div>
-                  <CopperVendorPairs assetBaseUrl={assetBaseUrl} quotes={selected.copperVendorQuotes} />
-                </div>
-                <div className="craft-price-block">
-                  <div className="craft-price-label">Stored vendor price, currency not stated</div>
-                  <StoredVendorPairs quotes={selected.vendorQuotes} />
-                </div>
-                <div className="craft-price-block">
-                  <div className="craft-price-label">
-                    <PriceCopy text="Silver Price, not used" assetBaseUrl={assetBaseUrl} />
-                  </div>
-                  <div>
-                    {selected.silverBase == null ? (
-                      <PriceCopy text="Silver Price unknown" assetBaseUrl={assetBaseUrl} />
-                    ) : (
-                      <span className="craft-fact-price">
-                        Base <Price assetBaseUrl={assetBaseUrl} silver={selected.silverBase} />
-                        {' · '}
-                        Max <Price assetBaseUrl={assetBaseUrl} silver={selected.silverMax ?? selected.silverBase} />
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <ItemPriceReferenceLines selected={selected} assetBaseUrl={assetBaseUrl} />
               {selected.recipes.map((recipe, index) => (
                 <div className="craft-recipe-block" key={`${recipe.itemId}-${index}`}>
                   {selected.recipes.length > 1 ? (

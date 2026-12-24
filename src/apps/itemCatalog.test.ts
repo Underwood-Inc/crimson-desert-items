@@ -257,7 +257,7 @@ describe('SQLite item catalog', () => {
     expect(item?.descriptions.every((entry) => entry.text === item.description)).toBe(true)
     expect(item?.sections.length).toBeGreaterThan(0)
     expect(item?.sections.some((section) => section.lines.some((line) => line.includes('{')))).toBe(false)
-    expect(item?.buyPrice).toBe('1,170.00')
+    expect(item?.buyPrice).toBe(117000)
     expect(item?.sourceLabel).toBe('Loot')
 
     const described = catalog.queryList({ ...DEFAULT_QUERY, search: '"radiant golden glow"' })

@@ -306,7 +306,11 @@ export function RefinementGauge({
           <div className="refine-price">
             <span>{readout.priceLabel}</span>
             <span>
-              {readout.priceSilver != null ? <Price silver={readout.priceSilver} assetBaseUrl={assetBaseUrl} /> : readout.price}
+              {readout.priceSilver != null ? (
+                <Price copper={readout.priceSilver} assetBaseUrl={assetBaseUrl} />
+              ) : (
+                readout.price
+              )}
             </span>
           </div>
         ) : null}
@@ -365,7 +369,7 @@ export function RefinementSingle({
             <span>{priceLabel ?? 'Price'}</span>
             <span>
               {priceSilver != null && assetBaseUrl != null ? (
-                <Price silver={priceSilver} assetBaseUrl={assetBaseUrl} />
+                <Price copper={priceSilver} assetBaseUrl={assetBaseUrl} />
               ) : (
                 priceText
               )}

@@ -382,7 +382,7 @@
 
 .craft-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.05fr);
   min-height: 0;
   min-width: 0;
   flex: 1;
@@ -433,14 +433,14 @@
   flex-wrap: wrap;
 }
 
-/* Shared coin size: SVG viewBox is cropped to the disc — size to this line’s lh. */
+/* Coin glyph matches digit cap height and stays inline without growing the row. */
 .price-coin {
-  display: block;
-  width: 1lh;
-  height: 1lh;
+  display: inline-block;
+  width: 0.92em;
+  height: 0.92em;
   object-fit: contain;
   flex: 0 0 auto;
-  line-height: inherit;
+  vertical-align: middle;
 }
 
 .price-coin-fallback {
@@ -583,10 +583,22 @@
 }
 
 .craft-score strong {
-  display: block;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.28em;
   margin-top: 4px;
   font-weight: 600;
   color: var(--text);
+  line-height: 1.35;
+}
+
+.metric-table td .price {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.28em;
+  line-height: inherit;
 }
 
 .info-mark {
@@ -664,23 +676,87 @@
   color: var(--text);
 }
 
+.craft-sell-quote-list {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.craft-sell-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+}
+
 .craft-material,
+.craft-ingredient-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.35rem 0 0.65rem;
+  font-size: 0.92em;
+}
+
+.craft-ingredient-table th,
+.craft-ingredient-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.2rem 0.65rem 0.2rem 0;
+}
+
+.craft-ingredient-table td:first-child {
+  min-width: 9.5em;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.compare-card .craft-ingredient-table td:first-child {
+  min-width: 11em;
+  white-space: nowrap;
+  padding-right: 1.35rem;
+}
+
+.compare-card .craft-ingredient-table td:nth-child(2) {
+  padding-left: 0.35rem;
+}
+
+.craft-ingredient-table th {
+  color: var(--muted, #a89f92);
+  font-weight: 600;
+}
+
 .craft-group {
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 
-.craft-material-main,
-.craft-group-head {
-  display: grid;
-  grid-template-columns: 40px 28px minmax(0, 1fr) auto;
-  gap: 8px;
+.craft-material-main {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
   font-size: 0.78rem;
 }
 
+.craft-material-main .craft-line-cost {
+  flex: 1 1 100%;
+  margin-left: 76px;
+  text-align: left;
+  white-space: normal;
+}
+
 .craft-group-head {
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  font-size: 0.78rem;
+}
+
+.craft-group-head .craft-line-cost {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .craft-facts {
@@ -702,10 +778,8 @@
   color: var(--text-muted);
 }
 
-.craft-line-cost {
+.craft-material-main > .craft-line-cost {
   color: var(--text-secondary);
-  text-align: right;
-  white-space: nowrap;
 }
 
 .craft-nested {
@@ -725,9 +799,23 @@
     grid-template-columns: 1fr;
   }
 
+  .craft-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    max-height: calc(100vh - 200px);
+  }
+
+  .craft-list {
+    max-height: min(42vh, 420px);
+    border-bottom: 1px solid var(--border);
+  }
+
   .craft-detail {
     border-left: 0;
-    border-top: 1px solid var(--border);
+    border-top: 0;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
   }
 }
 
@@ -738,9 +826,18 @@
 
   .craft-list-head,
   .craft-row {
-    gap: 6px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
+    gap: 4px;
+    padding: 6px 6px;
+    font-size: 0.68rem;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.6fr);
+  }
+
+  .craft-list-head span:nth-child(n + 2),
+  .craft-row span:nth-child(n + 2),
+  .craft-list-head button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.65rem;
   }
 
   .craft-controls {
@@ -1885,6 +1982,15 @@ body.is-dragging-tooltip {
   white-space: pre-wrap;
 }
 
+.abyss-socket-line {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
 .tooltip-notes > :last-child {
   margin-bottom: 0;
 }
@@ -2222,6 +2328,138 @@ body.is-dragging-tooltip {
   font-size: 0.76rem;
 }
 
+.tooltip-body .refine-readout .refine-stat,
+.compare-card .refine-stat,
+.stats-block .refine-stat,
+.stats-block .refine-stats.is-plain .refine-stat {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.tooltip-body .refine-chip,
+.compare-card .refine-chip {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  display: inline;
+  font-size: inherit;
+}
+
+.tooltip-body .refine-chips,
+.compare-card .refine-chips,
+.stats-block .refine-stats {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.section-vendor-row {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.craft-alt-list {
+  margin: 4px 0 8px 1.1em;
+  padding: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.refine-stat-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  flex-wrap: wrap;
+  line-height: 1.35;
+}
+
+.refine-stat-label {
+  color: var(--text-muted);
+}
+
+.refine-stat-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.refine-stat-value .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.section-vendor-list {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.section-vendor-row {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.section-vendor-place {
+  color: var(--text-secondary);
+}
+
+.section-vendor-place strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.section-vendor-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35em 0.5em;
+  margin-top: 4px;
+  font-size: inherit;
+  line-height: 1.35;
+}
+
+.section-price-kind {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.section-vendor-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.65em;
+}
+
+.section-vendor-price .price {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: inherit;
+}
+
+.section-vendor-requirement {
+  margin: 2px 0 0;
+  font-size: 0.92em;
+  opacity: 0.9;
+}
+
 .refine-stat b {
   color: var(--text);
 }
@@ -2301,12 +2539,79 @@ body.is-dragging-tooltip {
 
 .refine-price {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
   font-size: 0.76rem;
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid var(--border);
+  line-height: 1.35;
+}
+
+.craft-line-cost {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  flex-wrap: wrap;
+}
+
+.craft-price-kinds {
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.craft-price-kind-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 10rem) minmax(0, 1fr);
+  gap: 0.5em 0.75em;
+  align-items: start;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.craft-price-explain {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.craft-note-tight {
+  margin: 0;
+  max-width: 36em;
+  line-height: 1.4;
+}
+
+.craft-price-kind-row dt {
+  margin: 0;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.craft-price-kind-row dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.craft-price-kind-row dd > .price,
+.craft-price-kind-row dd > .craft-vendor-pairs {
+  display: block;
+  width: 100%;
+}
+
+.craft-price-kind-row dd > .price,
+.craft-price-kind-row dd > .figure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  flex-wrap: wrap;
+}
+
+.craft-vendor-amount .price {
+  align-items: center;
 }
 
 .refine-stored {

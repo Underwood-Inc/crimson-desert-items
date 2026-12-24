@@ -1,4 +1,6 @@
+import { dedupeListedQuotes } from './dedupeListedQuotes.ts'
 import { toCopper } from './currency.ts'
+import { soldBySectionTokenToCopper } from './priceCopper.ts'
 
 import type {
   CraftingAlternativeSource,
@@ -30,7 +32,7 @@ export interface ParsedRecipe {
   title: string
   station: string | null
   ingredients: ParsedIngredient[]
-  storedTokens: string[]
+  storedTokens: Array<string | number>
   parseComplete: boolean
   storedCopies: number
 }
@@ -42,13 +44,14 @@ export interface MaterialCostLine {
   quantity: number
   quantityText: string
   itemIds: string[]
-  buyPriceText: string | null
+  buyPriceText: number | null
   buyUnit: number | null
   vendorUnit: number | null
   vendorQuotes: VendorPriceQuote[]
   copperVendorUnit: number | null
   copperVendorQuotes: ScrapedPriceQuote[]
-  sellPriceText: string | null
+  listedQuotes: ScrapedPriceQuote[]
+  sellPriceText: number | null
   sellUnit: number | null
   sellCopper: number | null
   silverBase: number | null
@@ -87,12 +90,14 @@ export interface CraftProfitRow {
   name: string
   icon: string | null
   recipes: ParsedRecipe[]
-  sellPriceText: string | null
+  sellPriceText: number | null
   sellValue: number | null
   sellCopper: number | null
   vendorUnit: number | null
   vendorQuotes: VendorPriceQuote[]
   copperVendorQuotes: ScrapedPriceQuote[]
+  listedQuotes: ScrapedPriceQuote[]
+  scrapedQuotes: ScrapedPriceQuote[]
   cannotSell: boolean
   silverBase: number | null
   silverMax: number | null
@@ -109,22 +114,23 @@ export interface CraftProfitRow {
 const RECIPE_STOP = new Set(['Required to Learn', 'Required Blueprint', 'Crafting Station'])
 
 export function isBarePrice(text: string): boolean {
-  return /^\d+(?:\.\d+)?$/.test(text.trim())
+  return /^[\d,]+(?:\.\d+)?$/.test(text.trim())
 }
 
 /** Bare vendor tokens: integers are copper, decimals are silver (e.g. 1.20 → 1.2 silver). */
 export function bareVendorPriceProps(text: string): { copper?: number; silver?: number } | null {
   const trimmed = text.trim()
   if (!isBarePrice(trimmed)) return null
-  const value = Number(trimmed)
+  const value = Number(trimmed.replace(/,/g, ''))
   if (!Number.isFinite(value)) return null
   return trimmed.includes('.') ? { silver: value } : { copper: value }
 }
 
-/** Stored catalog_2 vendor tokens and bare Item Stats prices use decimal silver, integer copper. */
-export function bareStoredPriceToCopper(text: string | null | undefined): number | null {
+/** Stored vendor/section price: JSON number is copper; legacy text uses decimal silver or integer copper. */
+export function bareStoredPriceToCopper(text: string | number | null | undefined): number | null {
   if (text == null) return null
-  const props = bareVendorPriceProps(text)
+  if (typeof text === 'number' && Number.isFinite(text)) return Math.round(text)
+  const props = bareVendorPriceProps(String(text))
   if (!props) return null
   if (props.silver != null) return toCopper(props.silver, 'silver')
   return props.copper ?? null
@@ -134,10 +140,19 @@ export function vendorQuoteToCopper(quote: VendorPriceQuote): number | null {
   return bareStoredPriceToCopper(quote.text)
 }
 
+const NAMED_VENDOR_LABELS = new Set(['th.gl listed price', 'th.gl price'])
+
+function isNamedVendorQuote(quote: ScrapedPriceQuote): boolean {
+  if (quote.kind !== 'vendor') return false
+  const label = quote.label.trim().toLowerCase()
+  if (NAMED_VENDOR_LABELS.has(label)) return false
+  return label.length > 0 && label !== 'vendor'
+}
+
 function copperVendorAmountsForItem(item: CraftingItemPrice): number[] {
   const amounts: number[] = []
   for (const quote of item.scrapedQuotes ?? []) {
-    if (quote.kind !== 'vendor') continue
+    if (!isNamedVendorQuote(quote)) continue
     amounts.push(toCopper(quote.value, quote.currency))
   }
   for (const quote of item.vendorQuotes ?? []) {
@@ -147,16 +162,36 @@ function copperVendorAmountsForItem(item: CraftingItemPrice): number[] {
   return amounts
 }
 
-export function parseVendorPriceQuotes(tokens: string[]): VendorPriceQuote[] {
+function tokenTrim(token: string | number | undefined): string {
+  if (token == null) return ''
+  if (typeof token === 'number') return String(token)
+  return token.trim()
+}
+
+export function parseVendorPriceQuotes(tokens: Array<string | number>): VendorPriceQuote[] {
   const quotes: VendorPriceQuote[] = []
   for (let index = 0; index < tokens.length; index++) {
-    const text = tokens[index]?.trim() ?? ''
+    const raw = tokens[index]
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      const previous = tokenTrim(tokens[index - 1])
+      if (!previous || isBarePrice(previous) || /^show all\b/i.test(previous)) continue
+      const labelParts: string[] = []
+      for (let cursor = index - 1; cursor >= 0; cursor--) {
+        const token = tokenTrim(tokens[cursor])
+        if (!token || isBarePrice(token) || /^show all\b/i.test(token)) break
+        labelParts.unshift(token)
+      }
+      const text = String(Math.round(raw))
+      quotes.push({ value: Math.round(raw), text, label: labelParts.join(' · ') })
+      continue
+    }
+    const text = tokenTrim(raw)
     if (!isBarePrice(text)) continue
-    const previous = tokens[index - 1]?.trim() ?? ''
+    const previous = tokenTrim(tokens[index - 1])
     if (!previous || isBarePrice(previous) || /^show all\b/i.test(previous)) continue
     const labelParts: string[] = []
     for (let cursor = index - 1; cursor >= 0; cursor--) {
-      const token = tokens[cursor]?.trim() ?? ''
+      const token = tokenTrim(tokens[cursor])
       if (!token || isBarePrice(token) || /^show all\b/i.test(token)) break
       labelParts.unshift(token)
     }
@@ -169,12 +204,43 @@ export function parseVendorPriceQuotes(tokens: string[]): VendorPriceQuote[] {
   return quotes
 }
 
-export function parseStoredPrice(text: string | null | undefined): number | null {
+export function parseStoredPrice(value: string | number | null | undefined): number | null {
+  if (value == null) return null
+  if (typeof value === 'number') return Number.isFinite(value) ? Math.round(value) : null
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  const parsed = Number(trimmed.replaceAll(',', ''))
+  return Number.isFinite(parsed) ? Math.round(parsed) : null
+}
+
+export function soldByCatalogTokenToCopper(
+  text: string | number | null | undefined,
+  sellCopper: number | null,
+): number | null {
+  if (typeof text === 'number' && Number.isFinite(text)) {
+    return soldBySectionTokenToCopper(String(Math.round(text)), sellCopper)
+  }
+  if (typeof text !== 'string') return null
+  return soldByCatalogTokenToCopperFromText(text, sellCopper)
+}
+
+function soldByCatalogTokenToCopperFromText(
+  text: string | null | undefined,
+  sellCopper: number | null,
+): number | null {
   if (text == null) return null
   const trimmed = text.trim()
-  if (!trimmed) return null
-  const value = Number(trimmed.replaceAll(',', ''))
-  return Number.isFinite(value) ? value : null
+  if (!isBarePrice(trimmed)) return null
+  if (trimmed.includes('.')) return bareStoredPriceToCopper(trimmed)
+  const intVal = Number(trimmed)
+  if (!Number.isFinite(intVal)) return null
+  const asCopper = intVal
+  const asSilverCopper = toCopper(intVal, 'silver')
+  if (sellCopper != null) {
+    if (asSilverCopper === sellCopper) return asSilverCopper
+    if (asCopper === sellCopper) return asCopper
+  }
+  return asCopper
 }
 
 function parseQuantity(text: string): number | null {
@@ -211,20 +277,21 @@ function matchingAlternatives(
 export function parseCraftingRecipeTokens(
   itemId: string,
   title: string,
-  tokens: string[],
+  tokens: Array<string | number>,
   alternatives: CraftingAlternativeSource[] = [],
 ): ParsedRecipe {
+  const normalizedTokens = tokens.map((token) => (typeof token === 'number' ? String(token) : token))
   const ingredients: ParsedIngredient[] = []
   let station: string | null = null
   let parseComplete = true
   let index = 0
 
-  if (tokens[0] === 'Crafted at' && tokens[1]) {
-    station = tokens[1]
+  if (normalizedTokens[0] === 'Crafted at' && normalizedTokens[1]) {
+    station = normalizedTokens[1]
     index = 2
   }
 
-  const materialsAt = tokens.indexOf('Materials', index)
+  const materialsAt = normalizedTokens.indexOf('Materials', index)
   if (materialsAt < 0) {
     return {
       itemId,
@@ -238,15 +305,15 @@ export function parseCraftingRecipeTokens(
   }
 
   index = materialsAt + 1
-  while (index < tokens.length) {
-    const token = tokens[index] ?? ''
+  while (index < normalizedTokens.length) {
+    const token = normalizedTokens[index] ?? ''
     if (RECIPE_STOP.has(token)) break
 
     if (token === 'Any') {
-      const quantityText = tokens[index + 1] ?? ''
+      const quantityText = normalizedTokens[index + 1] ?? ''
       const quantity = parseQuantity(quantityText)
-      const groupName = tokens[index + 2] ?? ''
-      const listed = tokens[index + 3] ?? ''
+      const groupName = normalizedTokens[index + 2] ?? ''
+      const listed = normalizedTokens[index + 3] ?? ''
       if (quantity == null || !groupName || !listed || RECIPE_STOP.has(listed) || listed === 'Any') {
         parseComplete = false
         break
@@ -266,7 +333,7 @@ export function parseCraftingRecipeTokens(
     }
 
     const quantity = parseQuantity(token)
-    const name = tokens[index + 1] ?? ''
+    const name = normalizedTokens[index + 1] ?? ''
     if (quantity != null && name && name !== 'Any' && !RECIPE_STOP.has(name) && parseQuantity(name) == null) {
       ingredients.push({
         kind: 'material',
@@ -278,13 +345,13 @@ export function parseCraftingRecipeTokens(
       continue
     }
 
-    const nextToken = tokens[index + 1]
+    const nextToken = normalizedTokens[index + 1]
     const trailingQuantity = nextToken ? parseQuantity(nextToken) : null
     if (token && trailingQuantity != null && nextToken) {
       ingredients.push({
         kind: 'material',
         quantity: trailingQuantity,
-        quantityText: nextToken,
+        quantityText: String(nextToken),
         name: token,
       })
       index += 2
@@ -357,17 +424,17 @@ function indexItems(items: CraftingItemPrice[]): Map<string, CraftingItemPrice[]
   return byName
 }
 
-function sharedBuy(matches: CraftingItemPrice[]): { text: string | null; value: number | null; note: string } {
+function sharedBuy(matches: CraftingItemPrice[]): { text: number | null; value: number | null; note: string } {
   if (matches.length === 0) {
     return { text: null, value: null, note: 'No catalog item matches this material name.' }
   }
   const parsed = matches.map((item) => ({
-    text: item.buyPrice,
+    text: parseStoredPrice(item.buyPrice),
     value: parseStoredPrice(item.buyPrice),
   }))
   if (parsed.some((entry) => entry.value == null)) {
     return {
-      text: matches.length === 1 ? matches[0]?.buyPrice ?? null : null,
+      text: matches.length === 1 ? parseStoredPrice(matches[0]?.buyPrice ?? null) : null,
       value: null,
       note:
         matches.length === 1
@@ -384,7 +451,7 @@ function sharedBuy(matches: CraftingItemPrice[]): { text: string | null; value: 
     }
   }
   return {
-    text: parsed[0]?.text ?? null,
+    text: first,
     value: first,
     note: 'Buy price',
   }
@@ -394,9 +461,10 @@ function sharedSell(matches: CraftingItemPrice[]): { text: string | null; value:
   if (matches.length !== 1 || !matches[0] || matches[0].cannotSell) {
     return { text: null, value: null }
   }
+  const sell = matches[0].sellPrice
   return {
-    text: matches[0].sellPrice,
-    value: parseStoredPrice(matches[0].sellPrice),
+    text: sell == null ? null : String(sell),
+    value: parseStoredPrice(sell),
   }
 }
 
@@ -431,12 +499,32 @@ function sharedVendor(matches: CraftingItemPrice[]): {
   return { unit: lows[0] ?? null, quotes, note: 'Vendor price' }
 }
 
+function listedCopperAmountsForItem(item: CraftingItemPrice): number[] {
+  return (item.scrapedQuotes ?? [])
+    .filter((quote) => quote.kind === 'listed')
+    .map((quote) => toCopper(quote.value, quote.currency))
+}
+
+/** th.gl item-page listed copper when the item has no named vendor rows (material list price). */
+function sharedListedCopper(matches: CraftingItemPrice[]): number | null {
+  if (matches.length === 0) return null
+  if (matches.some((item) => copperVendorAmountsForItem(item).length > 0)) return null
+  const perMatch = matches.map((item) => listedCopperAmountsForItem(item))
+  if (perMatch.every((amounts) => amounts.length === 0)) return null
+  if (perMatch.some((amounts) => amounts.length === 0)) return null
+  const lows = perMatch.map((amounts) => Math.min(...amounts))
+  if (lows.some((value) => value !== lows[0])) return null
+  const unit = lows[0] ?? null
+  if (unit == null || unit <= 0) return null
+  return unit
+}
+
 function sharedCopperVendor(matches: CraftingItemPrice[]): {
   unit: number | null
   quotes: ScrapedPriceQuote[]
 } {
   const quotes = matches.flatMap((item) =>
-    (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'vendor'),
+    (item.scrapedQuotes ?? []).filter((quote) => isNamedVendorQuote(quote)),
   )
   if (matches.length === 0) return { unit: null, quotes }
   const perMatch = matches.map((item) => copperVendorAmountsForItem(item))
@@ -566,10 +654,19 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
     const sellCopper = sharedCopperSell(matches)
     const silver = sharedSilver(matches)
     let purchaseUnit = copperVendor.unit
+    let usedListedFallback = false
+    if (purchaseUnit == null) {
+      const listedUnit = sharedListedCopper(matches)
+      if (listedUnit != null) {
+        purchaseUnit = listedUnit
+        usedListedFallback = true
+      }
+    }
     if (purchaseUnit == null) {
       purchaseUnit = sharedBuyCopper(matches)
     }
     const usedBuyFallback =
+      !usedListedFallback &&
       copperVendor.unit == null &&
       purchaseUnit != null &&
       sharedBuyCopper(matches) === purchaseUnit
@@ -600,13 +697,21 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
 
     const chosen = chooseUnitCost(purchaseUnit, craftUnit)
     const basis =
-      chosen.basis === 'unknown' ? chosen.basis : usedBuyFallback ? 'buy' : chosen.basis
+      chosen.basis === 'unknown'
+        ? chosen.basis
+        : usedListedFallback
+          ? 'buy'
+          : usedBuyFallback
+            ? 'buy'
+            : chosen.basis
     const note =
       chosen.basis === 'unknown'
         ? vendor.note || buy.note || craftNote || 'Price unknown'
-        : usedBuyFallback
-          ? 'Buy price'
-          : chosen.note
+        : usedListedFallback
+          ? 'th.gl listed purchase price (no vendor rows)'
+          : usedBuyFallback
+            ? 'Buy price'
+            : chosen.note
     return {
       name,
       quantity,
@@ -618,7 +723,10 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorQuotes: vendor.quotes,
       copperVendorUnit: copperVendor.unit,
       copperVendorQuotes: copperVendor.quotes,
-      sellPriceText: sell.text,
+      listedQuotes: dedupeListedQuotes(
+        matches.flatMap((item) => (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed')),
+      ),
+      sellPriceText: sell.value,
       sellUnit: sell.value,
       sellCopper,
       silverBase: silver.base,
@@ -652,25 +760,45 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
         materialLine(name, 1, '1', stack),
       )
       const known = options.filter((option) => option.unitCost != null)
+      const priced = options.filter(
+        (option) => option.copperVendorUnit != null || option.unitCost != null,
+      )
+      const unpriced = options.filter(
+        (option) => option.copperVendorUnit == null && option.unitCost == null,
+      )
       const groupComplete = options.length > 0 && known.length === options.length
-      const cheapest = groupComplete
+      const cheapestComplete = groupComplete
         ? [...known].sort((left, right) => (left.unitCost ?? 0) - (right.unitCost ?? 0))[0]
         : undefined
       const lineCost =
-        cheapest?.unitCost == null ? null : cheapest.unitCost * ingredient.quantity
+        cheapestComplete?.unitCost == null
+          ? null
+          : cheapestComplete.unitCost * ingredient.quantity
       if (lineCost == null) complete = false
       else total += lineCost
+      const pricedNames = priced.map((option) => option.name).join(', ')
+      const unpricedNames = unpriced.map((option) => option.name).join(', ')
+      const cheapestPriced =
+        !groupComplete && priced.length > 0
+          ? [...priced].sort(
+              (left, right) =>
+                (left.unitCost ?? left.copperVendorUnit ?? 0) -
+                (right.unitCost ?? right.copperVendorUnit ?? 0),
+            )[0]
+          : undefined
       groups.push({
         groupName: ingredient.groupName,
         quantity: ingredient.quantity,
         quantityText: ingredient.quantityText,
         options,
         lineCost,
-        chosenName: cheapest?.name ?? null,
+        chosenName: cheapestComplete?.name ?? cheapestPriced?.name ?? null,
         complete: groupComplete,
         note: groupComplete
-          ? `Any ${ingredient.quantityText}: lowest known unit cost is ${cheapest?.name ?? ''}.`
-          : 'Price unknown until every stored alternative has a copper vendor price or a complete craft cost.',
+          ? `Any ${ingredient.quantityText} × ${ingredient.groupName}: lowest named-vendor unit cost is ${cheapestComplete?.name ?? ''}.`
+          : priced.length > 0 && unpriced.length > 0
+            ? `Priced alternatives: ${pricedNames}. Other allowed alternatives (${unpricedNames}) have no named vendor or complete craft cost, so this requirement is incomplete and is not included in the material total.`
+            : `Any ${ingredient.quantityText} × ${ingredient.groupName} needs a named vendor price or complete craft cost for every type member.`,
       })
     }
 
@@ -723,6 +851,10 @@ export function buildCraftProfitRows(input: CraftingCatalogInput): CraftProfitRo
       vendorUnit,
       vendorQuotes,
       copperVendorQuotes,
+      listedQuotes: dedupeListedQuotes(
+        (item.scrapedQuotes ?? []).filter((quote) => quote.kind === 'listed'),
+      ),
+      scrapedQuotes: item.scrapedQuotes ?? [],
       cannotSell: item.cannotSell,
       silverBase: item.silverBase,
       silverMax: item.silverMax,

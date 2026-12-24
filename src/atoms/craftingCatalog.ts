@@ -9,14 +9,14 @@ export interface ScrapedPriceQuote {
   text: string
   label: string
   currency: 'copper' | 'silver'
-  kind: 'vendor' | 'buy' | 'sell'
+  kind: 'vendor' | 'buy' | 'sell' | 'listed'
 }
 
 export interface CraftingItemPrice {
   id: string
   name: string
-  buyPrice: string | null
-  sellPrice: string | null
+  buyPrice: number | null
+  sellPrice: number | null
   cannotSell: boolean
   silverBase: number | null
   silverMax: number | null
@@ -28,7 +28,7 @@ export interface CraftingItemPrice {
 export interface CraftingRecipeSource {
   itemId: string
   title: string
-  tokens: string[]
+  tokens: Array<string | number>
 }
 
 export interface CraftingAlternativeSource {

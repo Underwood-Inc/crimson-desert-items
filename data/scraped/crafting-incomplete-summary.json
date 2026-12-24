@@ -1,0 +1,196 @@
+{
+  "sourcesChecked": [
+    "public/data/crimson-desert-items.sqlite item_stats buy/sell",
+    "item_sections Sold By vendor tokens",
+    "scraped_prices from crimsondesert.th.gl item pages (vendor links + PRICE line)",
+    "scraped_prices th.gl listed price for materials without vendor links",
+    "data/scraped/thgl-vendor-stock.jsonl (merged when present)"
+  ],
+  "summary": {
+    "craftable": 1648,
+    "complete": 283,
+    "incomplete": 1365,
+    "missingMaterialPrice": 1029,
+    "missingSellPrice": 1033,
+    "cannotSell": 43
+  },
+  "incompleteSample": [
+    {
+      "itemId": "atag-power-module",
+      "name": "A.T.A.G. Power Module",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2000
+    },
+    {
+      "itemId": "abalone-porridge",
+      "name": "Abalone Porridge",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 284
+    },
+    {
+      "itemId": "abyssal-assimilation",
+      "name": "Abyssal Assimilation",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 360
+    },
+    {
+      "itemId": "abyssal-dragon-armor",
+      "name": "Abyssal Dragon Armor",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "abyssal-fusion",
+      "name": "Abyssal Fusion",
+      "status": "Incomplete: stored as cannot sell",
+      "craftCostCopper": null,
+      "sellCopper": null
+    },
+    {
+      "itemId": "abyssal-rays",
+      "name": "Abyssal Rays",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2013
+    },
+    {
+      "itemId": "abyssbane-i",
+      "name": "Abyssbane I",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 533
+    },
+    {
+      "itemId": "abyssbane-ii",
+      "name": "Abyssbane II",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1060
+    },
+    {
+      "itemId": "abyssbane-iii",
+      "name": "Abyssbane III",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2133
+    },
+    {
+      "itemId": "acria-sword",
+      "name": "Acria Sword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1170
+    },
+    {
+      "itemId": "aegis-i",
+      "name": "Aegis I",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 513
+    },
+    {
+      "itemId": "aegis-ii",
+      "name": "Aegis II",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1060
+    },
+    {
+      "itemId": "aegis-iii",
+      "name": "Aegis III",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2167
+    },
+    {
+      "itemId": "aeserion-bow",
+      "name": "Aeserion Bow",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2160
+    },
+    {
+      "itemId": "aeserion-dagger",
+      "name": "Aeserion Dagger",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 910
+    },
+    {
+      "itemId": "aeserion-greataxe",
+      "name": "Aeserion Greataxe",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 2760
+    },
+    {
+      "itemId": "aeserion-greathammer",
+      "name": "Aeserion Greathammer",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 4320
+    },
+    {
+      "itemId": "aeserion-halberd",
+      "name": "Aeserion Halberd",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3180
+    },
+    {
+      "itemId": "aeserion-longsword",
+      "name": "Aeserion Longsword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3270
+    },
+    {
+      "itemId": "aeserion-mace",
+      "name": "Aeserion Mace",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1520
+    },
+    {
+      "itemId": "aeserion-spear",
+      "name": "Aeserion Spear",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3160
+    },
+    {
+      "itemId": "aeserion-sword",
+      "name": "Aeserion Sword",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1170
+    },
+    {
+      "itemId": "aeserion-warhammer",
+      "name": "Aeserion Warhammer",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 3330
+    },
+    {
+      "itemId": "ancient-bamboo-stalk",
+      "name": "Ancient Bamboo Stalk",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 128
+    },
+    {
+      "itemId": "ancient-earring",
+      "name": "Ancient Earring",
+      "status": "Incomplete: material price unknown",
+      "craftCostCopper": null,
+      "sellCopper": 1750
+    }
+  ],
+  "materialMissingCount": 1029,
+  "sellMissingCount": 329
+}

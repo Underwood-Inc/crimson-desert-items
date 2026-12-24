@@ -19,6 +19,16 @@ describe('acquisition display text', () => {
   test('keeps a source location that already names coordinates', () => {
     expect(withUnconfirmedSpot('Found at 12.5, 40.25.')).toBe('Found at 12.5, 40.25.')
   })
+
+  test('pairs vendor acquisition tokens as seller at shop', () => {
+    expect(
+      acquisitionLines({
+        type: 'vendor',
+        summary: 'Sold by Leore, Del Equipment.',
+        vendors: ['Leore', 'Del Equipment'],
+      }),
+    ).toEqual(['Sold by Leore at Delesyia Equipment Shop.'])
+  })
 })
 
 describe('rarity class', () => {

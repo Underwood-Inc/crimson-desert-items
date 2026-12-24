@@ -1,4 +1,5 @@
 import type { Acquisition } from '../../atoms/itemRecord.ts'
+import { expandCraftStation, pairVendorTokens } from './vendorPresentation.ts'
 
 const COMMENTARY_PATTERN =
   /shops list it here only after you have found it yourself[^.]*\.?/gi
@@ -25,23 +26,49 @@ export function acquisitionLines(acquisition: Acquisition): string[] {
       const materials = (acquisition.materials ?? [])
         .map((material) => `${material.quantity}x ${material.name}`)
         .join(', ')
-      const station = acquisition.station ? ` at ${acquisition.station}` : ''
+      const expandedStation = acquisition.station
+        ? expandCraftStation(acquisition.station)
+        : null
+      const station = expandedStation ? ` at ${expandedStation}` : ''
       const blueprint = acquisition.blueprint
         ? ` (requires ${acquisition.blueprint})`
         : ''
       return [`Crafted${station}${materials ? ` using ${materials}` : ''}${blueprint}.`]
     }
     case 'vendor': {
-      const vendors = (acquisition.vendors ?? []).filter(
+      const tokens = (acquisition.vendors ?? []).filter(
         (vendor) =>
           !/^\d+(\.\d+)?$/.test(vendor) && !/^once you have\b/i.test(vendor),
       )
-      return vendors.length > 0 ? [`Sold by ${vendors.join(', ')}.`] : ['Sold by a vendor.']
+      const { vendors } = pairVendorTokens(tokens)
+      if (vendors.length > 0) {
+        return vendors.map((row) => {
+          const shop = row.shop.trim()
+          return shop.length > 0
+            ? `Sold by ${row.seller} at ${shop}.`
+            : `Sold by ${row.seller}.`
+        })
+      }
+      return tokens.length > 0 ? [`Sold by ${tokens.join(', ')}.`] : ['Sold by a vendor.']
     }
     case 'drop': {
       const enemies = acquisition.enemies ?? []
       if (enemies.length === 0) return ['Dropped by enemies.']
-      return enemies.map((entry) => `${entry.enemy}: ${entry.rate}`)
+      const rows: Array<{ enemy: string; rate: string }> = []
+      for (const entry of enemies) {
+        const name = entry.enemy.trim()
+        const placeOnly = name.match(/^·\s*(\d+)\s*places?$/i)
+        if (placeOnly && rows.length > 0) {
+          const last = rows[rows.length - 1]!
+          last.rate = `${last.rate} · ${placeOnly[1]} places`.replace(/\s+/g, ' ').trim()
+          continue
+        }
+        if (!name || /^·\s*\d+\s*places?$/i.test(name)) continue
+        rows.push({ enemy: name, rate: entry.rate.trim() })
+      }
+      return rows.map((entry) =>
+        entry.rate ? `${entry.enemy} (${entry.rate})` : entry.enemy,
+      )
     }
     case 'quest': {
       const quests = acquisition.quests ?? []

@@ -7,6 +7,9 @@ import type { MetricUnit } from '../../atoms/metricUnit.ts'
 import type { MetricValue } from '../../atoms/metricValue.ts'
 import { COLUMN_SORT_KEYS } from '../../atoms/catalogQuery.ts'
 import { parseVendorPriceQuotes } from '../../molecules/catalog/craftingCost.ts'
+import { dedupeListedQuotes } from '../../molecules/catalog/dedupeListedQuotes.ts'
+import { filterRedundantStoredVendorQuotes } from '../../molecules/catalog/filterRedundantVendorQuotes.ts'
+import { scrapedPriceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import type {
   CraftingCatalogInput,
   ScrapedPriceQuote,
@@ -15,6 +18,8 @@ import type {
 import { buildSearchClause } from './searchSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
+import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
+import { buildVendorShopAliasIndex } from '../../molecules/catalog/vendorShopAliasIndex.ts'
 
 interface CatalogMeta {
   schemaVersion: string
@@ -104,6 +109,15 @@ function parseAlternativeNames(value: string, fallback: string): string[] {
   }
 }
 
+function readCopperColumn(value: unknown): number | null {
+  if (value == null) return null
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value)
+  const trimmed = String(value).trim()
+  if (!trimmed) return null
+  const parsed = Number(trimmed.replace(/,/g, ''))
+  return Number.isFinite(parsed) ? Math.round(parsed) : null
+}
+
 function parseStoredLines(value: string | null): string[] {
   if (!value) return []
   try {
@@ -113,18 +127,39 @@ function parseStoredLines(value: string | null): string[] {
   }
 }
 
-function parseStoredTokens(value: string | null): string[] {
+export type StoredLineToken = string | number
+
+function storedTokenText(token: StoredLineToken): string {
+  return typeof token === 'number' ? String(token) : token.trim()
+}
+
+function parseStoredTokens(value: string | null): StoredLineToken[] {
   if (!value) return []
   try {
     const parsed = JSON.parse(value) as unknown
     if (!Array.isArray(parsed)) return parseStoredLines(value)
-    return parsed.map((entry) => (entry == null ? '' : String(entry))).filter((entry) => entry.trim() !== '')
+    return parsed
+      .map((entry) => {
+        if (entry == null) return ''
+        if (typeof entry === 'number' && Number.isFinite(entry)) return entry
+        const text = String(entry)
+        return text.trim() === '' ? '' : text
+      })
+      .filter((entry) => entry !== '')
   } catch {
     return [value]
   }
 }
 
-function parseStoredTables(value: string | null): Array<{ headers: string[]; rows: Array<{ rowClass: string | null; cells: string[] }> }> {
+function parseStoredTableCell(cell: unknown): string | number {
+  if (cell == null) return ''
+  if (typeof cell === 'number' && Number.isFinite(cell)) return cell
+  return String(cell)
+}
+
+function parseStoredTables(
+  value: string | null,
+): Array<{ headers: string[]; rows: Array<{ rowClass: string | null; cells: Array<string | number> }> }> {
   if (!value) return []
   try {
     const parsed = JSON.parse(value) as unknown
@@ -137,7 +172,7 @@ function parseStoredTables(value: string | null): Array<{ headers: string[]; row
         ? record.rows.flatMap((row) => {
             if (!row || typeof row !== 'object') return []
             const item = row as { rowClass?: unknown; cells?: unknown }
-            const cells = Array.isArray(item.cells) ? item.cells.map((cell) => (cell == null ? '' : String(cell))) : []
+            const cells = Array.isArray(item.cells) ? item.cells.map((cell) => parseStoredTableCell(cell)) : []
             return [{ rowClass: item.rowClass == null ? null : String(item.rowClass), cells }]
           })
         : []
@@ -174,6 +209,8 @@ export class SqliteItemCatalog implements ItemCatalog {
   private readonly db: SqlClient
   private metricKeys: Set<string> | null = null
   private metricsByItem: Map<string, Record<string, MetricValue>> | null = null
+  private sellerReadableShops: ReadonlyMap<string, string> | null = null
+  private vendorShopAliases: ReadonlyMap<string, string> | null = null
 
   constructor(db: SqlClient) {
     this.db = db
@@ -429,6 +466,51 @@ export class SqliteItemCatalog implements ItemCatalog {
     return scales
   }
 
+  getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[] {
+    const table = this.db.get<{ name: string }>(
+      `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scraped_prices'`,
+    )
+    if (!table) return []
+    const quotes = this.db
+      .all<{
+        kind: string
+        amount_text: string
+        amount: number
+        currency: string | null
+        vendor_name: string | null
+      }>(
+        `SELECT kind, amount_text, amount, currency, vendor_name
+         FROM scraped_prices WHERE item_id = ? AND currency IN ('copper','silver')
+         ORDER BY id`,
+        [itemId],
+      )
+      .filter((row) => row.kind === 'vendor' || row.kind === 'buy' || row.kind === 'sell' || row.kind === 'listed')
+      .map((row) => ({
+        value: Number(row.amount),
+        text: row.amount_text,
+        label: scrapedPriceLabel(row.kind, row.vendor_name),
+        currency: row.currency as 'copper' | 'silver',
+        kind: row.kind as ScrapedPriceQuote['kind'],
+      }))
+    const listed = dedupeListedQuotes(quotes.filter((quote) => quote.kind === 'listed'))
+    const rest = quotes.filter((quote) => quote.kind !== 'listed')
+    return [...rest, ...listed]
+  }
+
+  getSellerReadableShops(): ReadonlyMap<string, string> {
+    if (this.sellerReadableShops == null) {
+      this.sellerReadableShops = buildSellerReadableShopIndex(this.db)
+    }
+    return this.sellerReadableShops
+  }
+
+  getVendorShopAliases(): ReadonlyMap<string, string> {
+    if (this.vendorShopAliases == null) {
+      this.vendorShopAliases = buildVendorShopAliasIndex(this.db)
+    }
+    return this.vendorShopAliases
+  }
+
   listCraftingCatalog(): CraftingCatalogInput {
     const vendorQuotesByItem = new Map<string, VendorPriceQuote[]>()
     const scrapedQuotesByItem = new Map<string, ScrapedPriceQuote[]>()
@@ -450,12 +532,14 @@ export class SqliteItemCatalog implements ItemCatalog {
       )
       for (const row of scrapedRows) {
         if (row.currency !== 'copper' && row.currency !== 'silver') continue
-        if (row.kind !== 'vendor' && row.kind !== 'buy' && row.kind !== 'sell') continue
+        if (row.kind !== 'vendor' && row.kind !== 'buy' && row.kind !== 'sell' && row.kind !== 'listed') {
+          continue
+        }
         const list = scrapedQuotesByItem.get(row.item_id) ?? []
         list.push({
           value: Number(row.amount),
           text: row.amount_text,
-          label: row.vendor_name ?? row.kind,
+          label: scrapedPriceLabel(row.kind, row.vendor_name),
           currency: row.currency,
           kind: row.kind,
         })
@@ -483,8 +567,8 @@ export class SqliteItemCatalog implements ItemCatalog {
         id: string
         name: string
         icon: string | null
-        buy_price: string | null
-        sell_price: string | null
+        buy_price: number | null
+        sell_price: number | null
         cannot_sell: number
         silver_base: number | null
         silver_max: number | null
@@ -498,12 +582,15 @@ export class SqliteItemCatalog implements ItemCatalog {
         id: row.id,
         name: row.name,
         icon: row.icon,
-        buyPrice: row.buy_price,
-        sellPrice: row.sell_price,
+        buyPrice: readCopperColumn(row.buy_price),
+        sellPrice: readCopperColumn(row.sell_price),
         cannotSell: Boolean(row.cannot_sell),
         silverBase: asNullableNumber(row.silver_base ?? undefined),
         silverMax: asNullableNumber(row.silver_max ?? undefined),
-        vendorQuotes: vendorQuotesByItem.get(row.id) ?? [],
+        vendorQuotes: filterRedundantStoredVendorQuotes(
+          vendorQuotesByItem.get(row.id) ?? [],
+          scrapedQuotesByItem.get(row.id) ?? [],
+        ),
         scrapedQuotes: scrapedQuotesByItem.get(row.id) ?? [],
       }))
 
@@ -710,8 +797,8 @@ export class SqliteItemCatalog implements ItemCatalog {
       destroyed_on_break: number
       has_dlc_chip: number
       is_new_in_dlc: number
-      buy_price: string | null
-      sell_price: string | null
+      buy_price: number | null
+      sell_price: number | null
       source_label: string | null
       variant_of: string | null
     }>('SELECT * FROM items WHERE id = ?', [itemId])
@@ -819,8 +906,8 @@ export class SqliteItemCatalog implements ItemCatalog {
           : { sockets: item.abyss_sockets, preSlotted },
       refinement,
       acquisition,
-      buyPrice: item.buy_price,
-      sellPrice: item.sell_price,
+      buyPrice: readCopperColumn(item.buy_price),
+      sellPrice: readCopperColumn(item.sell_price),
       sourceLabel: item.source_label,
       variantOf: item.variant_of,
       sections: this.readSections(itemId),
@@ -896,7 +983,7 @@ export class SqliteItemCatalog implements ItemCatalog {
       )
       .map((row) => ({
         collection: row.collection,
-        title: row.title?.trim() || row.collection,
+        title: row.title?.trim() ?? '',
         lines: uniqueLines([
           ...parseStoredLines(row.lines_json),
           ...parseStoredLines(row.tables_json),
@@ -928,20 +1015,53 @@ export class SqliteItemCatalog implements ItemCatalog {
   }
 
   private readLineTable(table: 'item_vendors_full' | 'item_quest_rewards_full', itemId: string) {
-    return this.db
-      .all<{ lines_json: string | null; tables_json: string | null; links_json: string | null }>(
-        `SELECT lines_json, tables_json, links_json FROM ${table} WHERE item_id = ?`,
-        [itemId],
-      )
-      .flatMap((row) => {
-        const tokens = parseStoredTokens(row.lines_json)
-        if (tokens.length > 0) return tokens
-        return uniqueLines([
-          ...parseStoredLines(row.lines_json),
-          ...parseStoredLines(row.tables_json),
-          ...parseStoredLines(row.links_json),
-        ])
-      })
+    const rows = this.db.all<{
+      lines_json: string | null
+      tables_json: string | null
+      links_json: string | null
+    }>(`SELECT lines_json, tables_json, links_json FROM ${table} WHERE item_id = ?`, [itemId])
+  const vendorLineScore = (candidate: StoredLineToken[]) => {
+    let score = candidate.length
+    if (candidate.some((token) => /^After\b/i.test(storedTokenText(token)))) score += 200
+    if (candidate.some((token) => /^Until\b/i.test(storedTokenText(token)))) score += 100
+    if (candidate.some((token) => /^Until you (?:learn|know)\b/i.test(storedTokenText(token)))) score += 150
+    if (candidate.some((token) => /^Trust\s+\d+\s+with\b/i.test(storedTokenText(token)))) score += 80
+    if (candidate.some((token) => /^Every seller stocks it:/i.test(storedTokenText(token)))) score += 500
+    if (candidate.some((token) => /^After\b.+\bUntil\b/i.test(storedTokenText(token)))) score += 120
+    return score
+  }
+  const prosePrefix: string[] = []
+  let richest: StoredLineToken[] = []
+  let bestScore = -1
+  for (const row of rows) {
+    const tokens = parseStoredTokens(row.lines_json)
+    const candidate =
+      tokens.length > 0
+        ? tokens
+        : uniqueLines([
+            ...parseStoredLines(row.lines_json),
+            ...parseStoredLines(row.tables_json),
+            ...parseStoredLines(row.links_json),
+          ])
+    for (const token of candidate) {
+      const trimmed = storedTokenText(token)
+      if (
+        /^Every seller stocks it:$/i.test(trimmed) ||
+        /^Until your bag is fully expanded$/i.test(trimmed)
+      ) {
+        if (!prosePrefix.includes(trimmed)) prosePrefix.push(trimmed)
+      }
+    }
+    const score = vendorLineScore(candidate)
+    if (score > bestScore) {
+      bestScore = score
+      richest = candidate
+    }
+  }
+  return [
+    ...prosePrefix,
+    ...richest.map(storedTokenText).filter((token) => !prosePrefix.includes(token)),
+  ]
   }
 
   private readCraftingAlternatives(itemId: string) {

@@ -7,7 +7,6 @@ export interface CompareTableColumn {
 }
 
 import type { ReactNode } from 'react'
-import { PriceCopy } from './Price.tsx'
 
 export interface CompareTableCell {
   text: string
@@ -38,7 +37,6 @@ export function CompareTable({
   columns,
   rows,
   emptyText,
-  assetBaseUrl,
 }: CompareTableProps) {
   return (
     <section className="compare-panel">
@@ -61,7 +59,7 @@ export function CompareTable({
             <tbody>
               {rows.map((row) => (
                 <tr key={row.key}>
-                  <th>{assetBaseUrl ? <PriceCopy text={row.label} assetBaseUrl={assetBaseUrl} /> : row.label}</th>
+                  <th>{row.label}</th>
                   {row.cells.map((cell, index) => (
                     <td
                       key={`${row.key}-${columns[index]?.id ?? index}`}

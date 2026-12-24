@@ -1,6 +1,8 @@
 import { Fragment, useState, type ReactNode } from 'react'
-import { currencyIconPath, displayedCurrency, type StatedCurrency } from '../../molecules/catalog/currency.ts'
+import { currencyUnitMatchesInCopy } from '../../molecules/catalog/currencyCopy.ts'
+import { currencyIconPath, priceDisplayFromCopper, type StatedCurrency } from '../../molecules/catalog/currency.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import { metricPriceBaseToCopper } from '../../molecules/catalog/priceCopper.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
 
@@ -27,44 +29,36 @@ export function PriceCoin({
     <img
       className="price-coin"
       src={publicAssetUrl(currencyIconPath(unit), assetBaseUrl)}
-      alt={unit}
-      title={unit}
+      alt=""
+      title=""
       onError={() => setFailed(true)}
     />
   )
 }
 
-/**
- * One reusable price control: amount + coin on a single line.
- * Root is not a span, and the amount is a text node (not a nested span), so a parent
- * rule like `.craft-score span { display: block }` cannot put the coin on the next line.
- */
+/** Renders one monetary amount from integer copper. Coin precedes value; no unit words in UI. */
 export function Price({
   copper,
-  silver,
   assetBaseUrl,
 }: {
-  copper?: number | null
-  silver?: number | null
+  copper: number | null | undefined
   assetBaseUrl: string
 }) {
-  const copperValue = copper ?? (silver == null ? null : toCopperFromSilver(silver))
-  if (copperValue == null) return <bdi className="price">Unknown</bdi>
+  if (copper == null || !Number.isFinite(copper)) return <bdi className="price">Unknown</bdi>
 
-  const display = displayedCurrency(copperValue)
+  const display = priceDisplayFromCopper(copper)
   return (
-    <bdi className="price" title={display.text} aria-label={display.text}>
-      <PriceCoin unit={display.unit} assetBaseUrl={assetBaseUrl} />
+    <bdi className="price" aria-label={display.amountText}>
+      <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} />
       {display.amountText}
     </bdi>
   )
 }
 
-function toCopperFromSilver(silver: number): number {
-  return silver * 100
-}
-
-/** Replace copper/silver currency words in UI copy with PriceCoin. Do not use on item names from the database. */
+/**
+ * Replace copper/silver in curated UI copy when those words name the currency unit.
+ * Never pass dynamic labels, metric names, or item names — use plain text there.
+ */
 export function PriceCopy({
   text,
   assetBaseUrl,
@@ -73,18 +67,16 @@ export function PriceCopy({
   assetBaseUrl: string
 }) {
   const parts: ReactNode[] = []
-  const pattern = /\b(copper|silver)\b/gi
+  const hits = currencyUnitMatchesInCopy(text)
+  if (hits.length === 0) return <>{text}</>
   let lastIndex = 0
-  let match: RegExpExecArray | null
   let key = 0
-  while ((match = pattern.exec(text)) != null) {
-    if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index))
-    const unit = match[1]!.toLowerCase() as StatedCurrency
-    parts.push(<PriceCoin key={`price-copy-${key++}`} unit={unit} assetBaseUrl={assetBaseUrl} />)
-    lastIndex = match.index + match[0].length
+  for (const hit of hits) {
+    if (hit.index > lastIndex) parts.push(text.slice(lastIndex, hit.index))
+    parts.push(<PriceCoin key={`price-copy-${key++}`} unit={hit.unit} assetBaseUrl={assetBaseUrl} />)
+    lastIndex = hit.index + hit.length
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex))
-  if (parts.length === 0) return <>{text}</>
   return (
     <bdi className="price-copy">
       {parts.map((part, index) => (
@@ -104,7 +96,10 @@ export function MetricPrice({
   unit: MetricUnit
   assetBaseUrl: string
 }) {
-  if (unit === 'silver') return <Price silver={value} assetBaseUrl={assetBaseUrl} />
+  if (unit === 'silver') {
+    const copper = metricPriceBaseToCopper(value)
+    if (copper != null) return <Price copper={copper} assetBaseUrl={assetBaseUrl} />
+  }
   if (unit === 'boolean') return <>{formatMetricValue(value, unit)}</>
   return <bdi className="figure">{formatMetricValue(value, unit)}</bdi>
 }

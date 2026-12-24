@@ -6,7 +6,7 @@ export interface RestoredDescription {
 
 export interface RestoredTableRow {
   rowClass: string | null
-  cells: string[]
+  cells: Array<string | number>
 }
 
 export interface RestoredTable {
@@ -18,7 +18,7 @@ export interface RestoredSection {
   collection: string
   title: string
   lines: string[]
-  lineTokens: string[]
+  lineTokens: Array<string | number>
   tables: RestoredTable[]
   links: string[]
 }

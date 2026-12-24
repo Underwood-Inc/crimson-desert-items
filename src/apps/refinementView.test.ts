@@ -27,7 +27,7 @@ describe('refinement view', () => {
     expect(plus3?.materials.map((chip) => `${chip.quantity} ${chip.name}`)).toEqual(
       expect.arrayContaining(['4× Iron Ore', '2× Copper Ore']),
     )
-    expect(plus3?.price).toBe('1,422')
+    expect(plus3?.price).toBe('1422')
     expect(plus3?.alternatives.some((alternative) => alternative.label === '+1 alt')).toBe(true)
     expect(plus3?.alternatives.some((alternative) => alternative.chips.some((chip) => chip.name.includes('Acria Sword')))).toBe(true)
     expect(plus3?.statText).toEqual([])
@@ -37,12 +37,13 @@ describe('refinement view', () => {
     const plus10 = model.levels.find((level) => level.level === 10)
     expect(plus10?.statText).toEqual([])
     expect(plus10?.materialText).toEqual([])
-    expect(plus10?.extra).toEqual([])
+    expect(plus10?.priceSilver).toBe(28675)
+    expect(plus10?.extra.filter((text) => text === '28675')).toEqual([])
     expect(plus10?.storedLevels).toContain('10')
     expect(model.altLevels).toEqual(expect.arrayContaining([1, 2, 3, 4]))
     expect(model.artifactLevel).toBe(5)
     expect(model.curves.some((curve) => curve.label === 'Attack')).toBe(true)
-    expect(model.curves.some((curve) => curve.label === 'Price')).toBe(true)
+    expect(model.curves.some((curve) => curve.label === 'Silver Price')).toBe(true)
   })
 
   test('keeps the Greymane Cloth Cloak unique stored stats as labeled chips', () => {

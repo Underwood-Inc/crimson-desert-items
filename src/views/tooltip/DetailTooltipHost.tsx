@@ -62,6 +62,8 @@ interface DetailTooltipHostProps<T> {
   exitCompareLabel: string
   maxPins?: number
   pinLimitText?: string
+  /** When true, clears pinned tooltips and compare mode (e.g. crafting helper open). */
+  dismissPinnedWhen?: boolean
   children: ReactNode
 }
 
@@ -130,6 +132,7 @@ export function DetailTooltipHost<T>({
   exitCompareLabel,
   maxPins,
   pinLimitText,
+  dismissPinnedWhen = false,
   children,
 }: DetailTooltipHostProps<T>) {
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)
@@ -162,6 +165,14 @@ export function DetailTooltipHost<T>({
     width: number
     height: number
   } | null>(null)
+
+  useEffect(() => {
+    if (!dismissPinnedWhen) return
+    setPinned([])
+    setCompareOpen(false)
+    setHover(null)
+    hoverIdRef.current = null
+  }, [dismissPinnedWhen])
 
   const pointerTravelingToTooltip = () => {
     const rect = hoverRef.current?.getBoundingClientRect()

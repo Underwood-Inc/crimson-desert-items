@@ -1,8 +1,6 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useRef, type ReactNode } from 'react'
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
-import { PriceCopy } from './Price.tsx'
-
 export interface SortableColumn {
   key: string
   label: string
@@ -38,7 +36,6 @@ function SortButton({
   direction,
   onSort,
   className,
-  assetBaseUrl,
 }: {
   label: string
   sortKey: string
@@ -56,7 +53,7 @@ function SortButton({
       aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}
       onClick={() => onSort(sortKey)}
     >
-      <span>{assetBaseUrl ? <PriceCopy text={label} assetBaseUrl={assetBaseUrl} /> : label}</span>
+      <span>{label}</span>
       <span className="sort-indicator" aria-hidden="true">
         {active ? (direction === 'asc' ? '▲' : '▼') : ''}
       </span>

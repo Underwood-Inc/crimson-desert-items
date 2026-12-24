@@ -22,7 +22,14 @@ export function CatalogCrafting({ catalog, search, assetBaseUrl }: CatalogCrafti
 
   return (
     <CraftingHelper
-      summaryText={`${board.summary.craftable} craftable items. ${board.summary.complete} have a complete copper cost and sell price. ${board.summary.incomplete} are incomplete. ${board.summary.missingMaterialPrice} lack a complete material cost. ${board.summary.missingSellPrice} have no sell price with a stated currency. ${board.summary.cannotSell} are stored as cannot sell.`}
+      summaryText={[
+        `${board.summary.craftable} craftable recipes.`,
+        `${board.summary.complete} have material cost and sell price.`,
+        `${board.summary.incomplete} are incomplete.`,
+        `${board.summary.missingMaterialPrice} lack material pricing.`,
+        `${board.summary.missingSellPrice} lack a stated sell price.`,
+        `${board.summary.cannotSell} cannot be sold.`,
+      ].join(' ')}
       filter={filter}
       sortDirection={sortDirection}
       rows={board.rows}
