@@ -1,10 +1,22 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { currencyUnitMatchesInCopy } from '../../molecules/catalog/currencyCopy.ts'
 import { currencyIconPath, priceDisplayFromCopper, type StatedCurrency } from '../../molecules/catalog/currency.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
 import { metricPriceBaseToCopper } from '../../molecules/catalog/priceCopper.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { MetricUnit } from '../../atoms/metricUnit.ts'
+import { IconImage } from './IconImage.tsx'
+import { InfoTip } from './InfoTip.tsx'
+
+const CONVERSION_TIP = '100 copper = 1 silver.'
+
+function currencyCoinLabel(unit: StatedCurrency): string {
+  return unit === 'silver' ? 'Silver coin' : 'Copper coin'
+}
+
+function currencyCoinTip(unit: StatedCurrency): string {
+  return `${currencyCoinLabel(unit)} ${CONVERSION_TIP}`
+}
 
 /**
  * Shared coin glyph used by Price and by label copy.
@@ -17,22 +29,23 @@ export function PriceCoin({
   unit: StatedCurrency
   assetBaseUrl: string
 }) {
-  const [failed, setFailed] = useState(false)
-  if (failed) {
-    return (
-      <bdi className="price-coin-fallback" title={unit}>
-        {unit}
-      </bdi>
-    )
-  }
+  const label = currencyCoinLabel(unit)
+  const tip = currencyCoinTip(unit)
+  const src = publicAssetUrl(currencyIconPath(unit), assetBaseUrl)
+
   return (
-    <img
-      className="price-coin"
-      src={publicAssetUrl(currencyIconPath(unit), assetBaseUrl)}
-      alt=""
-      title=""
-      onError={() => setFailed(true)}
-    />
+    <InfoTip tip={tip} className="price-coin-tip" isolatePointer>
+      <IconImage
+        className="price-coin"
+        src={src}
+        alt={label}
+        fallback={
+          <bdi className="price-coin-fallback" aria-label={label}>
+            {unit}
+          </bdi>
+        }
+      />
+    </InfoTip>
   )
 }
 

@@ -10,10 +10,13 @@ export function InfoTip({
   tip,
   className,
   children,
+  isolatePointer = false,
 }: {
   tip: string
   className?: string
   children: ReactNode
+  /** Stops pointer events reaching hover targets under the anchor (e.g. item rows). */
+  isolatePointer?: boolean
 }) {
   const tipId = useId()
   const anchorRef = useRef<HTMLDivElement>(null)
@@ -52,8 +55,14 @@ export function InfoTip({
         className={className}
         tabIndex={0}
         aria-describedby={open ? tipId : undefined}
-        onPointerEnter={() => setOpen(true)}
-        onPointerLeave={() => setOpen(false)}
+        onPointerEnter={(event) => {
+          if (isolatePointer) event.stopPropagation()
+          setOpen(true)
+        }}
+        onPointerLeave={(event) => {
+          if (isolatePointer) event.stopPropagation()
+          setOpen(false)
+        }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
       >

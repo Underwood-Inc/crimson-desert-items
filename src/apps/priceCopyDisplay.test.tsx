@@ -18,6 +18,8 @@ describe('coin icons only on currency amounts', () => {
       <PriceCopy text="Lower of copper vendor price and craft cost" assetBaseUrl="/" />,
     )
     expect(rules.querySelectorAll('.price-coin').length).toBeGreaterThan(0)
+    expect(rules.textContent).toContain('vendor price and craft cost')
+    expect(rules.textContent).toMatch(/Lower of\s+vendor/)
 
     const { container: label } = render(
       <PriceCopy text="Silver Gain Bonus" assetBaseUrl="/" />,

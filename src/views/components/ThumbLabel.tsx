@@ -6,10 +6,12 @@ export interface ThumbLabelProps {
   assetBaseUrl?: string
 }
 
+import { IconImage } from './IconImage.tsx'
+
 export function ThumbLabel({ text, imageUrl, missingImageText, className }: ThumbLabelProps) {
   return (
     <span className={['thumb-label', className].filter(Boolean).join(' ')}>
-      {imageUrl ? <img className="thumb-label-image" src={imageUrl} alt="" /> : null}
+      {imageUrl ? <IconImage className="thumb-label-image" src={imageUrl} alt="" loading="lazy" /> : null}
       <span>{text}</span>
       {!imageUrl && missingImageText ? (
         <span className="thumb-label-missing">{missingImageText}</span>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { IconImage } from './IconImage.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface TableCellModel {
@@ -45,9 +46,14 @@ export function TableRow({
       onClick={(event) => onActivate(event.currentTarget)}
     >
       {imageUrl ? (
-        <img className="item-icon" src={imageUrl} alt="" loading="lazy" />
+        <IconImage
+          className="item-icon"
+          src={imageUrl}
+          loading="lazy"
+          fallback={<span className="icon-fallback item-icon">{imageFallback}</span>}
+        />
       ) : (
-        <span className="icon-fallback">{imageFallback}</span>
+        <span className="icon-fallback item-icon">{imageFallback}</span>
       )}
       {cells.map((cell) => (
         <span key={cell.key} className={cell.className}>

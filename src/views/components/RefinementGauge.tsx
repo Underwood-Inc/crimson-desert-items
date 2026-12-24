@@ -1,5 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
+import { IconImage } from './IconImage.tsx'
 import { Price } from './Price.tsx'
 
 export interface RefinementGaugeProps {
@@ -250,7 +251,7 @@ export function RefinementGauge({
             <div className="refine-chips">
               {(readout.materialSets[0]?.chips ?? readout.materials).map((chip) => (
                 <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                  {chip.icon ? <img src={chip.icon} alt="" /> : null}
+                  {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
                   <b>{chip.quantity}</b> {chip.name}
                 </span>
               ))}
@@ -261,7 +262,7 @@ export function RefinementGauge({
                     <div className="refine-chips">
                       {entry.chips.map((chip) => (
                         <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                          {chip.icon ? <img src={chip.icon} alt="" /> : null}
+                          {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
                           <b>{chip.quantity}</b> {chip.name}
                         </span>
                       ))}
@@ -290,7 +291,7 @@ export function RefinementGauge({
               {alternative.label ? <span className="refine-alt-label">{alternative.label}</span> : null}
               {alternative.chips.map((chip) => (
                 <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
-                  {chip.icon ? <img src={chip.icon} alt="" /> : null}
+                  {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
                   <b>{chip.quantity}</b> {chip.name}
                 </span>
               ))}

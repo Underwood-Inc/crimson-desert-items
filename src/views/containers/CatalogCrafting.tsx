@@ -20,15 +20,23 @@ export function CatalogCrafting({ catalog, search, assetBaseUrl }: CatalogCrafti
     [catalog, search, filter, sortDirection, selectedId],
   )
 
+  const { summary } = board
+  const summaryShort = [
+    `${summary.craftable} craftable`,
+    `${summary.complete} with profit`,
+    `${summary.incomplete} incomplete`,
+  ].join(' · ')
+
   return (
     <CraftingHelper
+      summaryShort={summaryShort}
       summaryText={[
-        `${board.summary.craftable} craftable recipes.`,
-        `${board.summary.complete} have material cost and sell price.`,
-        `${board.summary.incomplete} are incomplete.`,
-        `${board.summary.missingMaterialPrice} lack material pricing.`,
-        `${board.summary.missingSellPrice} lack a stated sell price.`,
-        `${board.summary.cannotSell} cannot be sold.`,
+        `${summary.craftable} craftable recipes.`,
+        `${summary.complete} have material cost and sell price.`,
+        `${summary.incomplete} are incomplete.`,
+        `${summary.missingMaterialPrice} lack material pricing.`,
+        `${summary.missingSellPrice} lack a stated sell price.`,
+        `${summary.cannotSell} cannot be sold.`,
       ].join(' ')}
       filter={filter}
       sortDirection={sortDirection}

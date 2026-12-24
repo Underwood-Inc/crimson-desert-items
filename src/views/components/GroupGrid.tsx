@@ -68,7 +68,10 @@ export function GroupGrid({
           ))
         )}
       </div>
-      <div className="list-footer">{footerText}</div>
+      <div className="list-footer">
+        <span>{footerText}</span>
+        <span className="list-footer-hint">{hintText}</span>
+      </div>
     </div>
   )
 }

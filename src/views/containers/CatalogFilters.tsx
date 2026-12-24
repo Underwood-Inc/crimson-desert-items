@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { FilterPanel } from '../components/FilterPanel.tsx'
+import { SideSheet } from '../components/SideSheet.tsx'
 import {
   CATALOG_COPY,
   filterSelects,
@@ -16,6 +17,9 @@ import {
   replaceActiveAtToken,
 } from '../../molecules/search/parseSearchQuery.ts'
 import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+
+const MOBILE_LAYOUT_QUERY = '(max-width: 767px)'
 
 interface CatalogFiltersProps {
   query: ItemQuery
@@ -46,6 +50,8 @@ export function CatalogFilters({
   assetBaseUrl,
   onChange,
 }: CatalogFiltersProps) {
+  const mobileLayout = useMediaQuery(MOBILE_LAYOUT_QUERY)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
   const options = filterSelects({
     categories,
@@ -76,8 +82,9 @@ export function CatalogFilters({
     setRecentSearches(recentSearchStore.remember(value))
   }
 
-  return (
+  const filterPanel = (
     <FilterPanel
+      layout={mobileLayout ? 'drawer' : 'toolbar'}
       searchValue={query.search}
       searchLabel={CATALOG_COPY.searchLabel}
       searchPlaceholder={CATALOG_COPY.searchPlaceholder}
@@ -236,5 +243,34 @@ export function CatalogFilters({
         },
       ]}
     />
+  )
+
+  if (!mobileLayout) {
+    return filterPanel
+  }
+
+  const searchSnippet = query.search.trim()
+  const activeSnippet =
+    searchSnippet.length > 0
+      ? `${searchSnippet.slice(0, 42)}${searchSnippet.length > 42 ? '…' : ''}`
+      : null
+
+  return (
+    <>
+      <div className="mobile-chrome-bar">
+        <button type="button" className="mobile-chrome-button" onClick={() => setSheetOpen(true)}>
+          {CATALOG_COPY.searchAndFilters}
+        </button>
+        {activeSnippet ? <span className="mobile-chrome-snippet">{activeSnippet}</span> : null}
+      </div>
+      <SideSheet
+        open={sheetOpen}
+        title={CATALOG_COPY.searchAndFilters}
+        closeLabel={CATALOG_COPY.closeSidePanel}
+        onClose={() => setSheetOpen(false)}
+      >
+        {filterPanel}
+      </SideSheet>
+    </>
   )
 }

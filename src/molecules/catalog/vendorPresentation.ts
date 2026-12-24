@@ -28,6 +28,7 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Camp Costume': 'Camp Tailor',
   'Camp Equipment': 'Camp Outfitter',
   'Greymane Equipment Shop': 'Greymane Castle Equipment Shop',
+  'Housing Equipment': 'Greymane Castle Equipment Shop',
   'Housing Costume': "Greymane Castle Tailor's Shop",
   'Greymane Barber': "Greymane Castle Tailor's Shop",
   'Pai Costume': "Pailune Tailor's Shop",
@@ -145,6 +146,7 @@ export function sanitizeShopDisplayName(shop: string): string {
 export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   const trimmed = sanitizeShopDisplayName(shortLabel)
   if (!trimmed) return trimmed
+  if (SHOP_LABEL_EXPANSIONS[trimmed]) return SHOP_LABEL_EXPANSIONS[trimmed]
   if (fullHint && fullHint.length > trimmed.length && /shop|equipment|vendor/i.test(fullHint)) {
     return fullHint
   }
@@ -161,7 +163,7 @@ export function expandShopLabel(shortLabel: string, fullHint?: string): string {
   if (/^Tavern$/i.test(trimmed) && fullHint?.trim() && !/^tavern\b/i.test(fullHint.trim())) {
     return `Tavern (${fullHint.trim()})`
   }
-  return SHOP_LABEL_EXPANSIONS[trimmed] ?? trimmed
+  return trimmed
 }
 
 function looksLikeShopToken(token: string): boolean {
@@ -619,6 +621,20 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 1
       continue
     }
+    const barePriceText = String(token ?? '').trim()
+    if (isBarePrice(barePriceText)) {
+      const prior = String(tokens[index - 1] ?? '').trim()
+      let requirement: string | undefined
+      if (prior && isProseToken(prior)) requirement = prior
+      const lastVendor = vendors[vendors.length - 1]
+      if (lastVendor && !lastVendor.priceText) {
+        lastVendor.priceText = barePriceText
+        lastVendor.priceLabel = 'Buy from vendor'
+        if (requirement && !lastVendor.requirement) lastVendor.requirement = requirement
+        index += 1
+        continue
+      }
+    }
     if (isProseToken(token) || token === ',' || /^[a-z]/.test(token)) {
       lines.push(token)
       index += 1
@@ -730,7 +746,13 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 2
       continue
     }
-    if (looksLikeSellerToken(token) && next && !looksLikeShopToken(next) && !isBarePrice(next)) {
+    if (
+      looksLikeSellerToken(token) &&
+      next &&
+      !looksLikeShopToken(next) &&
+      !isBarePrice(next) &&
+      !isProseToken(next)
+    ) {
       const shop = expandShopLabel(next, next)
       vendors.push({
         seller: token,
