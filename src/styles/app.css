@@ -711,6 +711,11 @@
   word-break: normal;
 }
 
+.compare-card .craft-ingredient-table td:first-child {
+  min-width: 11em;
+  white-space: nowrap;
+}
+
 .craft-ingredient-table th {
   color: var(--muted, #a89f92);
   font-weight: 600;

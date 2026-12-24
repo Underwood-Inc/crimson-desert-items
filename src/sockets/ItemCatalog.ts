@@ -40,4 +40,5 @@ export interface ItemCatalog {
   queryList(query: ItemQuery): ListItem[]
   getItemDetail(itemId: string): ItemRecord | null
   getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[]
+  getSellerReadableShops(): ReadonlyMap<string, string>
 }

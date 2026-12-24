@@ -41,6 +41,7 @@ interface CatalogDetailProps {
   materialIcon?: (name: string) => string | null
   assetBaseUrl: string
   scrapedVendorQuotes?: ScrapedPriceQuote[]
+  sellerReadableShops?: ReadonlyMap<string, string>
 }
 
 export function CatalogDetail({
@@ -54,13 +55,15 @@ export function CatalogDetail({
   materialIcon,
   assetBaseUrl,
   scrapedVendorQuotes = [],
+  sellerReadableShops,
 }: CatalogDetailProps) {
   const priceContext = useMemo(
     () => ({
       scrapedQuotes: scrapedVendorQuotes,
       knownSellCopper: knownSellCopperFromQuotes(scrapedVendorQuotes, item.sellPrice),
+      sellerReadableShops,
     }),
-    [item.sellPrice, scrapedVendorQuotes],
+    [item.sellPrice, scrapedVendorQuotes, sellerReadableShops],
   )
   const recoverableContext = useMemo(
     () => ({
@@ -414,6 +417,13 @@ export function CatalogDetail({
       (token) => token.trim(),
     ),
   )
+  const acquisitionLocationTokens = new Set(
+    item.acquisition.flatMap((entry) =>
+      entry.type === 'world_location'
+        ? (entry.locations ?? []).map((location) => location.trim()).filter(Boolean)
+        : [],
+    ),
+  )
 
   const seenStats = new Set<string>()
   for (let section of mergedSections) {
@@ -423,8 +433,17 @@ export function CatalogDetail({
     if (item.abyssGear && section.title.trim() === 'Sockets') continue
     const sectionTitle = section.title.trim()
     if (sectionTitle === 'Location' && sectionTitleSet.has('Locations')) continue
-    if (sectionTitle === 'Locations' && questRewardTokens.size > 0) {
-      const lineTokens = filterLocationTokens(section.lineTokens, questRewardTokens)
+    if (
+      sectionTitle === 'Locations' &&
+      (questRewardTokens.size > 0 || acquisitionLocationTokens.size > 0)
+    ) {
+      let lineTokens =
+        questRewardTokens.size > 0
+          ? filterLocationTokens(section.lineTokens, questRewardTokens)
+          : [...section.lineTokens]
+      if (acquisitionLocationTokens.size > 0) {
+        lineTokens = lineTokens.filter((token) => !acquisitionLocationTokens.has(token.trim()))
+      }
       if (lineTokens.length === 0) continue
       section = { ...section, lineTokens, lines: [] }
     }

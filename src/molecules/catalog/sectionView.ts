@@ -18,6 +18,7 @@ export interface SectionPresentContext {
   recoverable?: RecoverableItemContext
   scrapedQuotes?: ScrapedPriceQuote[]
   knownSellCopper?: number | null
+  sellerReadableShops?: ReadonlyMap<string, string>
 }
 
 export interface SectionChip {
@@ -188,6 +189,7 @@ function presentVendorSection(
     context?.scrapedQuotes ?? [],
     context?.knownSellCopper ?? null,
     extraLines,
+    context?.sellerReadableShops,
   )
 }
 
@@ -198,23 +200,24 @@ function presentRecoverableSection(
   const tokens = sectionTokens(section)
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
-  if (context != null) {
-    const sellToken = tokens.find((token) =>
-      recoverableSellLabelJustified(token.trim(), context.knownSellCopper),
-    )
-    if (sellToken) {
-      entries.push({
-        kind: 'vendor',
-        seller: '',
-        shop: '',
-        prices: [{ label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' }],
-      })
-    }
-  }
+  const sellToken =
+    context != null
+      ? tokens.find((token) =>
+          recoverableSellLabelJustified(token.trim(), context.knownSellCopper),
+        )
+      : undefined
   let index = 0
   while (index < tokens.length && isProse(tokens[index] ?? '')) {
     pushLine(storedLines, tokens[index] ?? '', entries)
     index += 1
+  }
+  if (sellToken) {
+    entries.push({
+      kind: 'vendor',
+      seller: '',
+      shop: '',
+      prices: [{ label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' }],
+    })
   }
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
@@ -761,6 +764,8 @@ export function presentTokenList(
       cleaned,
       context?.scrapedQuotes ?? [],
       context?.knownSellCopper ?? null,
+      [],
+      context?.sellerReadableShops,
     )
   }
   return presentTokens(cleaned, title)

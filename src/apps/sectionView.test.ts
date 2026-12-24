@@ -25,6 +25,16 @@ function section(id: string, title: string) {
   return found
 }
 
+function priceContextFor(itemId: string) {
+  const scrapedQuotes = catalog.getScrapedPriceQuotes(itemId)
+  const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, detail(itemId).sellPrice)
+  return {
+    scrapedQuotes,
+    knownSellCopper,
+    sellerReadableShops: catalog.getSellerReadableShops(),
+  }
+}
+
 function shownText(presented: {
   chips: Array<{ label: string; value: string; stored: string }>
   storedLines: string[]
@@ -272,10 +282,50 @@ describe('section view', () => {
     ])
   })
 
+  test('Fishing Rod Sold By resolves short General tokens via catalog seller index', () => {
+    const presented = presentSection(section('fishing-rod', 'Sold By'), priceContextFor('fishing-rod'))
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    const row = (seller: string, shop: string) =>
+      vendors.find((entry) => entry.kind === 'vendor' && entry.seller === seller && entry.shop === shop)
+    expect(row('Ronnard', "Pailune Provisioner's Shop")?.prices?.[0]?.priceText).toBe('15')
+    expect(row('Richart', "Pailune Beighen Provisioner's Shop")).toBeTruthy()
+    expect(row('Kiki', "Demeniss Provisioner's Shop")).toBeTruthy()
+    expect(vendors.some((entry) => /\b\w+ General$/i.test(entry.shop))).toBe(false)
+    const greymane = vendors.find(
+      (entry) => entry.kind === 'vendor' && entry.shop === 'Greymane Castle Consumables',
+    )
+    expect(greymane).toBeTruthy()
+    expect(greymane?.seller).toBe('')
+  })
+
+  test('Ancient Shield recoverable lists sell price after explanation prose', () => {
+    const item = detail('ancient-shield')
+    const quotes = catalog.getScrapedPriceQuotes('ancient-shield')
+    const presented = presentSection(section('ancient-shield', 'Recoverable Items'), {
+      recoverable: {
+        silverPriceBase: item.metrics.price?.base ?? null,
+        vendorQuotes: quotes,
+        knownSellCopper: knownSellCopperFromQuotes(quotes, item.sellPrice),
+      },
+    })
+    const kinds = presented.entries.map((entry) => entry.kind)
+    const proseIndex = kinds.indexOf('line')
+    const sellIndex = presented.entries.findIndex(
+      (entry) =>
+        entry.kind === 'vendor' &&
+        entry.seller === '' &&
+        entry.prices?.some((price) => price.label === 'Sell price'),
+    )
+    const shopIndex = presented.entries.findIndex(
+      (entry) => entry.kind === 'vendor' && entry.seller === 'Leore',
+    )
+    expect(proseIndex).toBeGreaterThanOrEqual(0)
+    expect(sellIndex).toBeGreaterThan(proseIndex)
+    expect(shopIndex).toBeGreaterThan(sellIndex)
+  })
+
   test('presents Sold By as seller at shop rows', () => {
-    const scrapedQuotes = catalog.getScrapedPriceQuotes('acria-sword')
-    const knownSellCopper = knownSellCopperFromQuotes(scrapedQuotes, detail('acria-sword').sellPrice)
-    const priceContext = { scrapedQuotes, knownSellCopper }
+    const priceContext = priceContextFor('acria-sword')
     const presented = presentSection(section('acria-sword', 'Sold By'), priceContext)
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
     expect(

@@ -18,6 +18,7 @@ import type {
 import { buildSearchClause } from './searchSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
+import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
 
 interface CatalogMeta {
   schemaVersion: string
@@ -177,6 +178,7 @@ export class SqliteItemCatalog implements ItemCatalog {
   private readonly db: SqlClient
   private metricKeys: Set<string> | null = null
   private metricsByItem: Map<string, Record<string, MetricValue>> | null = null
+  private sellerReadableShops: ReadonlyMap<string, string> | null = null
 
   constructor(db: SqlClient) {
     this.db = db
@@ -461,6 +463,13 @@ export class SqliteItemCatalog implements ItemCatalog {
     const listed = dedupeListedQuotes(quotes.filter((quote) => quote.kind === 'listed'))
     const rest = quotes.filter((quote) => quote.kind !== 'listed')
     return [...rest, ...listed]
+  }
+
+  getSellerReadableShops(): ReadonlyMap<string, string> {
+    if (this.sellerReadableShops == null) {
+      this.sellerReadableShops = buildSellerReadableShopIndex(this.db)
+    }
+    return this.sellerReadableShops
   }
 
   listCraftingCatalog(): CraftingCatalogInput {

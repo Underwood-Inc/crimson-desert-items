@@ -74,6 +74,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           materialIcon={(name) => catalog.iconForName(name)}
           assetBaseUrl={assetBaseUrl}
           scrapedVendorQuotes={catalog.getScrapedPriceQuotes(item.id)}
+          sellerReadableShops={catalog.getSellerReadableShops()}
         />
       )}
       renderCompare={(items, close) => (
@@ -87,6 +88,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           materialIcon={(name) => catalog.iconForName(name)}
           assetBaseUrl={assetBaseUrl}
           scrapedVendorQuotesForItem={(itemId) => catalog.getScrapedPriceQuotes(itemId)}
+          sellerReadableShops={catalog.getSellerReadableShops()}
           onClose={close}
         />
       )}

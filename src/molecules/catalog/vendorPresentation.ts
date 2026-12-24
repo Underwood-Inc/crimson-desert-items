@@ -131,6 +131,23 @@ export interface VendorListingRow {
 
 /** Seller name immediately followed by shop name and trailing copper/silver amount (no spaces). */
 /** e.g. Pollengarth Apiary Owner Pollengarth Apiary Owner 20, with optional Trust line before price. */
+export function parseSellerShopAfterRequirementLine(line: string): VendorListingRow[] {
+  const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
+  if (!trimmed) return []
+  const rows: VendorListingRow[] = []
+  const pattern =
+    /([A-Z][a-z]+)\s+((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables))\s+(?:After Enlightenment|Trust\s+\d+\s+with\s+[\w\s'’]+?)?\s*(\d+(?:\.\d+)?)/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(trimmed))) {
+    const seller = match[1]?.trim() ?? ''
+    const shop = match[2]?.trim() ?? ''
+    const priceText = match[3] ?? ''
+    if (!seller || !shop || !isBarePrice(priceText)) continue
+    rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
+  }
+  return rows
+}
+
 export function parseDuplicateSellerSoldByLine(line: string): VendorListingRow[] {
   const trimmed = line.replace(/\s*Show all\s+\d+\s+vendors?\s*$/i, '').trim()
   if (!trimmed) return []

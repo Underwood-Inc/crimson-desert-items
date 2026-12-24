@@ -215,6 +215,12 @@ await fishingTip.waitFor({ state: 'visible', timeout: 30_000 })
 const fishingText = await fishingTip.innerText()
 if (!/Buy from vendor/i.test(fishingText)) throw new Error('Fishing Rod tooltip missing Buy from vendor labels')
 if (/\bVendor price \(silver\)/i.test(fishingText)) throw new Error('Fishing Rod still shows Vendor price (silver)')
+if (/\bBei General\b|\bPai General\b|\bDem General\b/i.test(fishingText)) {
+  throw new Error('Fishing Rod Sold By still shows raw short General shop labels')
+}
+if (!/Ronnard[\s\S]*Pailune Provisioner'?s Shop/i.test(fishingText)) {
+  throw new Error('Fishing Rod Sold By missing Ronnard at Pailune Provisioner\'s Shop')
+}
 await snapPinnedTooltip(catalogPage, 'fishing-rod-sold-by-1280.png', 'Fishing Rod', 1280)
 
 await dismissTooltips(catalogPage)

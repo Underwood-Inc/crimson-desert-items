@@ -9,9 +9,11 @@ import {
   parseMashedSoldByToken,
   parseMashedDuplicateSoldByToken,
   parseDuplicateSellerSoldByLine,
+  parseSellerShopAfterRequirementLine,
   parseSpacedSoldByLine,
   type VendorListingRow,
 } from './vendorPresentation.ts'
+import { sellerForReadableShop } from './sellerReadableShopIndex.ts'
 
 function pricedRowsFromDuplicateTokens(tokens: string[]): VendorListingRow[] {
   const rows: VendorListingRow[] = []
@@ -245,6 +247,7 @@ export function collectSoldByRows(
   scrapedQuotes: ScrapedPriceQuote[],
   knownSellCopper: number | null,
   extraLines: string[] = [],
+  sellerReadableShops: ReadonlyMap<string, string> = new Map(),
 ): { proseLines: string[]; sellCopper: number | null; vendors: SoldByVendorRow[] } {
   const separated = expandStoredSeparators(tokens)
   const { lines, vendors: pairedStored } = pairVendorTokens(separated)
@@ -254,6 +257,7 @@ export function collectSoldByRows(
   const spacedPairs = extraLines.flatMap((line) => [
     ...parseSpacedSoldByLine(line),
     ...parseDuplicateSellerSoldByLine(line),
+    ...parseSellerShopAfterRequirementLine(line),
   ])
   const duplicateMashFromLines = extraLines
     .map((line) => parseMashedDuplicateSoldByToken(line.trim()))
@@ -297,11 +301,16 @@ export function collectSoldByRows(
 
   const vendorQuotes = scrapedQuotes.filter((quote) => quote.kind === 'vendor')
   const readableProvisionerShop = buildSellerReadableProvisionerShop(storedPairs)
+  const readableBySeller = new Map<string, string>(readableProvisionerShop)
+  for (const [seller, shop] of sellerReadableShops) {
+    const existing = readableBySeller.get(seller)
+    if (!existing || shop.length > existing.length) readableBySeller.set(seller, shop)
+  }
   const byShop = new Map<string, SoldByVendorRow>()
 
   const upsertVendorRow = (seller: string, shop: string, copper: number) => {
-    const displayShop = canonicalProvisionerShop(seller, shop, readableProvisionerShop)
-    const key = rowMergeKey(seller, shop, copper, readableProvisionerShop)
+    const displayShop = canonicalProvisionerShop(seller, shop, readableBySeller)
+    const key = rowMergeKey(seller, shop, copper, readableBySeller)
     const row = byShop.get(key) ?? { seller, shop: displayShop, prices: [] }
     if (seller && !row.seller) row.seller = seller
     row.shop = displayShop
@@ -327,18 +336,18 @@ export function collectSoldByRows(
     const shop = expandShopLabel(stored.shop, seller)
     const copper = stored.priceText ? bareStoredPriceToCopper(stored.priceText) : null
     const key =
-      copper != null ? rowMergeKey(seller, shop, copper, readableProvisionerShop) : normalizeVendorShop(shop)
+      copper != null ? rowMergeKey(seller, shop, copper, readableBySeller) : normalizeVendorShop(shop)
     if (byShop.has(key)) continue
     if (stored.priceText) {
       const pricedCopper = bareStoredPriceToCopper(stored.priceText)
       if (pricedCopper == null) continue
-      if (isShortGeneralShop(shop) && seller && readableProvisionerShop.has(seller)) continue
+      if (isShortGeneralShop(shop) && seller && readableBySeller.has(seller)) continue
       upsertVendorRow(seller, shop, pricedCopper)
       continue
     }
     if (vendorQuotes.length > 0) continue
     if (!seller && !stored.priceText) continue
-    byShop.set(key, { seller, shop: canonicalProvisionerShop(seller, shop, readableProvisionerShop), prices: [] })
+    byShop.set(key, { seller, shop: canonicalProvisionerShop(seller, shop, readableBySeller), prices: [] })
   }
 
   if (vendorQuotes.length === 0 && orphanPriceCoppers.length > 0) {
@@ -359,7 +368,7 @@ export function collectSoldByRows(
     for (const row of vendors) {
       const copper = row.prices[0]?.copper ?? null
       const shopKey = normalizeVendorShop(
-        canonicalProvisionerShop(row.seller, row.shop, readableProvisionerShop),
+        canonicalProvisionerShop(row.seller, row.shop, readableBySeller),
       )
       const mergeKey = `${shopKey}|${copper ?? 'noprice'}`
       const existing = merged.get(mergeKey)
@@ -380,7 +389,7 @@ export function collectSoldByRows(
     const shop = canonicalProvisionerShop(
       seller,
       expandShopLabel(stored.shop, seller),
-      readableProvisionerShop,
+      readableBySeller,
     )
     const key = normalizeVendorShop(shop)
     const copper = stored.priceText ? bareStoredPriceToCopper(stored.priceText) : null
@@ -398,6 +407,10 @@ export function collectSoldByRows(
     const copper = row.prices[0]?.copper ?? null
     const seller = sellerForShop(row.shop, storedPairs, copper)
     if (seller) row.seller = seller
+    else {
+      const fromIndex = sellerForReadableShop(row.shop, sellerReadableShops)
+      if (fromIndex) row.seller = fromIndex
+    }
   }
 
   const provisionerQuote = vendorQuotes.find((quote) => /Provisioner'?s Shop/i.test(quote.label))
@@ -406,29 +419,27 @@ export function collectSoldByRows(
   for (const stored of pairedStored) {
     const seller = stored.seller.trim()
     if (!seller || stored.priceText) continue
-    const shop = stored.shop.trim()
-    if (!isShortGeneralShop(shop)) continue
-    if (readableProvisionerShop.has(seller)) continue
-    if (vendors.some((row) => row.seller.trim() === seller)) continue
+    if (!isShortGeneralShop(stored.shop.trim())) continue
+    const readable = readableBySeller.get(seller)
+    if (!readable) continue
+    const existing = vendors.find((row) => row.seller.trim() === seller)
+    if (existing) {
+      if (isShortGeneralShop(existing.shop)) existing.shop = readable
+      continue
+    }
     if (provisionerCopper == null) continue
-    upsertVendorRow(seller, expandShopLabel(shop, seller), provisionerCopper)
+    upsertVendorRow(seller, readable, provisionerCopper)
   }
   vendors = [...byShop.values()]
   mergeDuplicateShops()
 
-  const hasUnmappedGeneralSeller = pairedStored.some(
-    (stored) =>
-      stored.seller.trim() &&
-      isShortGeneralShop(stored.shop) &&
-      !readableProvisionerShop.has(stored.seller.trim()),
-  )
-  if (hasUnmappedGeneralSeller && provisionerCopper != null) {
-    vendors = vendors.filter((row) => {
-      if (row.seller.trim()) return true
-      if (!/Provisioner'?s Shop$/i.test(row.shop.trim())) return true
-      return !row.prices.some((price) => price.copper === provisionerCopper)
-    })
+  for (const row of vendors) {
+    if (row.seller.trim()) continue
+    const fromIndex = sellerForReadableShop(row.shop, sellerReadableShops)
+    if (fromIndex) row.seller = fromIndex
   }
+
+  vendors = vendors.filter((row) => !isShortGeneralShop(row.shop))
 
   for (const row of vendors) {
     const req =
@@ -534,12 +545,14 @@ export function presentSoldBySection(
   scrapedQuotes: ScrapedPriceQuote[],
   knownSellCopper: number | null,
   extraLines: string[] = [],
+  sellerReadableShops: ReadonlyMap<string, string> = new Map(),
 ): SectionPresentation {
   const { proseLines, sellCopper, vendors } = collectSoldByRows(
     tokens,
     scrapedQuotes,
     knownSellCopper,
     extraLines,
+    sellerReadableShops,
   )
   const entries: SectionEntry[] = []
   for (const line of proseLines) entries.push({ kind: 'line', text: line })

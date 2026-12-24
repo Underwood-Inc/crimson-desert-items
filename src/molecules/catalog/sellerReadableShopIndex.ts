@@ -1,0 +1,101 @@
+import type { SqlClient } from '../../plugs/sqlite/sqlClient.ts'
+import { normalizeVendorShop } from './vendorPresentation.ts'
+import {
+  pairVendorTokens,
+  parseDuplicateSellerSoldByLine,
+  parseMashedDuplicateSoldByToken,
+  parseMashedSoldByToken,
+  parseSellerShopAfterRequirementLine,
+  parseSpacedSoldByLine,
+} from './vendorPresentation.ts'
+
+const READABLE_SHOP_SUFFIX =
+  /(?:Provisioner'?s Shop|Equipment Shop|Consumables|Smuggler|Fishing Dock Vendor|Dock Vendor)$/
+
+const MASHED_SELLER_SHOP_RE =
+  /^([A-Z][a-z]+)((?:[A-Z][\w\s'’]+?)(?:Shop|Smuggler|Vendor|Consumables))(?:After Enlightenment|Trust\s+\d+\s+with\s+.+?)?(\d+(?:\.\d+)?)$/
+
+function isShortGeneralShop(shop: string): boolean {
+  return /\bGeneral$/i.test(shop.trim())
+}
+
+function isReadableCatalogShop(shop: string): boolean {
+  const text = shop.trim()
+  if (!text || isShortGeneralShop(text)) return false
+  return READABLE_SHOP_SUFFIX.test(text)
+}
+
+function rememberSellerShop(map: Map<string, string>, seller: string, shop: string) {
+  const sellerText = seller.trim()
+  const shopText = shop.trim()
+  if (!sellerText || !shopText || !isReadableCatalogShop(shopText)) return
+  if (sellerText === shopText && /Apiary Owner$/i.test(sellerText)) return
+  const existing = map.get(sellerText)
+  if (!existing || shopText.length > existing.length) map.set(sellerText, shopText)
+}
+
+export function sellerShopPairsFromSoldByLine(line: string): Array<{ seller: string; shop: string }> {
+  const pairs: Array<{ seller: string; shop: string }> = []
+  for (const row of [
+    ...parseSpacedSoldByLine(line),
+    ...parseDuplicateSellerSoldByLine(line),
+    ...parseSellerShopAfterRequirementLine(line),
+  ]) {
+    pairs.push({ seller: row.seller, shop: row.shop })
+  }
+  const trimmed = line.trim()
+  const mashedDup = parseMashedDuplicateSoldByToken(trimmed)
+  if (mashedDup) pairs.push({ seller: mashedDup.seller, shop: mashedDup.shop })
+  const mashed = parseMashedSoldByToken(trimmed)
+  if (mashed) pairs.push({ seller: mashed.seller, shop: mashed.shop })
+  const mashedGate = trimmed.match(MASHED_SELLER_SHOP_RE)
+  if (mashedGate?.[1] && mashedGate[2]) {
+    pairs.push({ seller: mashedGate[1].trim(), shop: mashedGate[2].trim() })
+  }
+  return pairs
+}
+
+export function buildSellerReadableShopIndex(db: SqlClient): ReadonlyMap<string, string> {
+  const map = new Map<string, string>()
+  const rows = db.all<{ lines_json: string | null }>(
+    `SELECT lines_json FROM item_sections WHERE title = 'Sold By'
+     UNION ALL
+     SELECT lines_json FROM item_vendors_full`,
+  )
+  for (const row of rows) {
+    let lines: unknown[] = []
+    try {
+      lines = JSON.parse(row.lines_json ?? '[]') as unknown[]
+    } catch {
+      continue
+    }
+    const stringEntries = lines.filter((entry): entry is string => typeof entry === 'string')
+    if (stringEntries.length === lines.length && stringEntries.length > 0) {
+      for (const vendor of pairVendorTokens(stringEntries).vendors) {
+        rememberSellerShop(map, vendor.seller, vendor.shop)
+      }
+      const joined = stringEntries.join(' ')
+      for (const pair of sellerShopPairsFromSoldByLine(joined)) {
+        rememberSellerShop(map, pair.seller, pair.shop)
+      }
+    }
+    for (const entry of stringEntries) {
+      if (!entry.trim()) continue
+      for (const pair of sellerShopPairsFromSoldByLine(entry)) {
+        rememberSellerShop(map, pair.seller, pair.shop)
+      }
+    }
+  }
+  return map
+}
+
+export function sellerForReadableShop(
+  shop: string,
+  sellerReadableShops: ReadonlyMap<string, string>,
+): string {
+  const target = normalizeVendorShop(shop)
+  for (const [seller, readable] of sellerReadableShops) {
+    if (normalizeVendorShop(readable) === target) return seller
+  }
+  return ''
+}
