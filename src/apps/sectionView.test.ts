@@ -5,6 +5,7 @@ import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
 import { knownSellCopperFromQuotes } from '../molecules/catalog/knownSellCopper.ts'
 import { presentSection, presentTokenList } from '../molecules/catalog/sectionView.ts'
 import { mergeItemSections } from '../molecules/catalog/sectionMerge.ts'
+import { locationSectionHasContent } from '../molecules/catalog/locationPresentation.ts'
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
@@ -280,6 +281,55 @@ describe('section view', () => {
         ],
       }),
     ])
+  })
+
+  test('Grilled Meat Sold By ignores catalog_2 sell amounts when scraped vendor quotes exist', () => {
+    const item = detail('grilled-meat')
+    const merged = mergeItemSections(item.sections).find((entry) => entry.title === 'Sold By')
+    expect(merged).toBeTruthy()
+    const presented = presentSection(merged!, priceContextFor('grilled-meat'))
+    const vendors = presented.entries.filter((entry) => entry.kind === 'vendor')
+    expect(
+      vendors.filter(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.prices?.some(
+            (price) => price.label === 'Buy from vendor' && price.priceText === '14',
+          ),
+      ),
+    ).toHaveLength(0)
+    expect(vendors.some((entry) => entry.kind === 'vendor' && entry.seller === 'Street')).toBe(
+      false,
+    )
+    expect(
+      vendors.filter(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === 'Solan' &&
+          entry.prices?.some((price) => price.label === 'Buy from vendor'),
+      ),
+    ).toHaveLength(2)
+    expect(
+      presented.entries.some(
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.seller === '' &&
+          entry.prices?.some((price) => price.label === 'Sell price' && price.priceText === '14'),
+      ),
+    ).toBe(true)
+  })
+
+  test('Ancient Shield Locations section omitted when only acquisition duplicates remain', () => {
+    const item = detail('ancient-shield')
+    const loc = item.sections.find((entry) => entry.title === 'Locations')
+    expect(loc).toBeTruthy()
+    const acquisitionTokens = new Set(
+      item.acquisition.flatMap((entry) =>
+        entry.type === 'world_location' ? (entry.locations ?? []) : [],
+      ),
+    )
+    const filtered = loc!.lineTokens.filter((token) => !acquisitionTokens.has(token.trim()))
+    expect(locationSectionHasContent(filtered)).toBe(false)
   })
 
   test('Fishing Rod Sold By resolves short General tokens via catalog seller index', () => {

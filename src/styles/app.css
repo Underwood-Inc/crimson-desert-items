@@ -714,6 +714,11 @@
 .compare-card .craft-ingredient-table td:first-child {
   min-width: 11em;
   white-space: nowrap;
+  padding-right: 1.35rem;
+}
+
+.compare-card .craft-ingredient-table td:nth-child(2) {
+  padding-left: 0.35rem;
 }
 
 .craft-ingredient-table th {

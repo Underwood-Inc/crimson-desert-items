@@ -202,6 +202,12 @@ if (!/Sell price/i.test(meatText) || !/Buy from vendor/i.test(meatText)) {
   throw new Error('Grilled Meat missing labeled sell/vendor prices')
 }
 if (/Vendor price \(silver\)/i.test(meatText)) throw new Error('Grilled Meat still mislabels vendor price')
+if (/Buy from vendor\s*14/i.test(meatText)) {
+  throw new Error('Grilled Meat Sold By must not show scraped sell price 14 as Buy from vendor')
+}
+if (/\bStreet\b[\s\S]*Southern Street Vendor/i.test(meatText) && /Buy from vendor\s*14/i.test(meatText)) {
+  throw new Error('Grilled Meat Sold By still shows broken Street vendor row at 14')
+}
 await snapPinnedTooltip(catalogPage, 'grilled-meat-sold-by-1280.png', 'Grilled Meat', 1280)
 
 await dismissTooltips(catalogPage)
@@ -249,23 +255,26 @@ await compare.getByText('Pinned comparison').waitFor({ timeout: 30_000 })
 await compare.getByRole('button', { name: 'Full cards' }).click({ force: true })
 await compare.getByText('Buyback price', { exact: false }).first().waitFor({ timeout: 30_000 })
 await compare.locator('.compare-card').first().waitFor({ state: 'visible', timeout: 30_000 })
-const ancientCard = compare.locator('.compare-card').filter({
-  has: compare.getByRole('heading', { name: 'Ancient Shield', exact: true }),
-})
-const compareScroll = ancientCard.locator('.tooltip-scroll')
-if ((await compareScroll.count()) > 0) {
-  for (const title of ['Sold By', 'Recoverable Items']) {
-    await compareScroll.evaluate((element, sectionTitle) => {
-      const heading = [...element.querySelectorAll('h3')].find((h) => h.textContent?.trim() === sectionTitle)
-      heading?.scrollIntoView({ block: 'start' })
-    }, title)
-    await compare.waitForTimeout(300)
-  }
-  await ancientCard.screenshot({ path: `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png` })
-  console.log('wrote', `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png`)
-} else {
-  await snap(compare, 'shield-compare-soldby-recoverable-1280.png', 1280)
+const ancientCard = compare
+  .locator('.compare-card')
+  .filter({ hasText: /^Ancient Shield\b/m })
+  .first()
+async function scrollAncientCompareSection(sectionTitle) {
+  await ancientCard.evaluate((card, title) => {
+    const heading = [...card.querySelectorAll('h3')].find((h) => h.textContent?.trim() === title)
+    heading?.scrollIntoView({ block: 'start' })
+  }, sectionTitle)
+  await compare.waitForTimeout(350)
 }
+
+await ancientCard.waitFor({ state: 'visible', timeout: 30_000 })
+await scrollAncientCompareSection('Crafting Recipes')
+await ancientCard.screenshot({ path: `${ARTIFACTS}/shield-compare-crafting-1280.png` })
+console.log('wrote', `${ARTIFACTS}/shield-compare-crafting-1280.png`)
+await scrollAncientCompareSection('Sold By')
+await scrollAncientCompareSection('Recoverable Items')
+await ancientCard.screenshot({ path: `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png` })
+console.log('wrote', `${ARTIFACTS}/shield-compare-soldby-recoverable-1280.png`)
 const buybackText = await compare.locator('.compare-layout').innerText()
 if (!/Buyback price/i.test(buybackText)) {
   console.warn('Warning: comparison text may not include Buyback price in extracted text')

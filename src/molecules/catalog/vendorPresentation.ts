@@ -143,6 +143,8 @@ export function parseSellerShopAfterRequirementLine(line: string): VendorListing
     const shop = match[2]?.trim() ?? ''
     const priceText = match[3] ?? ''
     if (!seller || !shop || !isBarePrice(priceText)) continue
+    if (/^(Street|Northern|Southern|Desert|Vendor|Shop)$/i.test(seller)) continue
+    if (/^Vendor\s+/i.test(shop)) continue
     rows.push({ seller, shop, priceText, priceLabel: 'Buy from vendor' })
   }
   return rows

@@ -66,6 +66,19 @@ function isBarePriceToken(token: string): boolean {
   return bareStoredPriceToCopper(token) != null
 }
 
+function storedPriceIsSellLeak(
+  copper: number,
+  sellCopper: number | null,
+  vendorQuotes: ScrapedPriceQuote[],
+): boolean {
+  if (sellCopper == null || copper !== sellCopper) return false
+  if (vendorQuotes.length === 0) return false
+  const vendorCoppers = new Set(
+    vendorQuotes.map((quote) => toCopper(quote.value, quote.currency)),
+  )
+  return !vendorCoppers.has(copper)
+}
+
 function expandStoredSeparators(tokens: string[]): string[] {
   return tokens.flatMap((token) => {
     if (!token.includes(' · ')) return [token]
@@ -309,6 +322,7 @@ export function collectSoldByRows(
   const byShop = new Map<string, SoldByVendorRow>()
 
   const upsertVendorRow = (seller: string, shop: string, copper: number) => {
+    if (storedPriceIsSellLeak(copper, sellCopper, vendorQuotes)) return
     const displayShop = canonicalProvisionerShop(seller, shop, readableBySeller)
     const key = rowMergeKey(seller, shop, copper, readableBySeller)
     const row = byShop.get(key) ?? { seller, shop: displayShop, prices: [] }

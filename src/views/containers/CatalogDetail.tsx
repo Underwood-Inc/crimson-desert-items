@@ -12,7 +12,10 @@ import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
 import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
-import { filterLocationTokens } from '../../molecules/catalog/locationPresentation.ts'
+import {
+  filterLocationTokens,
+  locationSectionHasContent,
+} from '../../molecules/catalog/locationPresentation.ts'
 import { presentSection, presentTokenList } from '../../molecules/catalog/sectionView.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import {
@@ -444,7 +447,7 @@ export function CatalogDetail({
       if (acquisitionLocationTokens.size > 0) {
         lineTokens = lineTokens.filter((token) => !acquisitionLocationTokens.has(token.trim()))
       }
-      if (lineTokens.length === 0) continue
+      if (lineTokens.length === 0 || !locationSectionHasContent(lineTokens)) continue
       section = { ...section, lineTokens, lines: [] }
     }
     if (
