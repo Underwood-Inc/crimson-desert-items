@@ -69,10 +69,16 @@ export function CraftingSearch({
   }
 
   const searchField = (
-    <div className="craft-search-field-wrap">
+    <div className="craft-search-field-wrap compact-field search-field">
       <label className="craft-search-label" htmlFor="crafting-search">
         {CATALOG_COPY.searchLabel}
       </label>
+      <details className="search-syntax-disclosure">
+        <summary>Search syntax</summary>
+        <p className="search-syntax">
+          {CATALOG_COPY.searchSyntax} {CATALOG_COPY.searchHint}
+        </p>
+      </details>
       <SearchField
         value={search}
         onChange={onSearchChange}

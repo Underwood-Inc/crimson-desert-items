@@ -555,7 +555,13 @@
 .craft-search-field-wrap {
   display: grid;
   gap: 6px;
+  width: 100%;
   max-width: 36rem;
+}
+
+.craft-search-field-wrap.search-field {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .craft-search-label {
@@ -836,8 +842,19 @@
   width: 100%;
   min-width: 0;
   text-align: left;
-  align-items: center;
   padding: 6px 12px;
+}
+
+.craft-list-head {
+  align-items: center;
+}
+
+.craft-row {
+  align-items: start;
+}
+
+.craft-row > * {
+  min-width: 0;
 }
 
 /* Amount + coin share one flex line; coin height follows this line’s line-height. */
@@ -916,35 +933,26 @@
   justify-content: flex-end;
 }
 
+.craft-row > .craft-row-item {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .craft-row-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   min-width: 0;
 }
 
 .craft-row-item span {
+  display: block;
+  flex: 1 1 0;
   min-width: 0;
-}
-
-@media (min-width: 721px) {
-  .craft-row-item span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    overflow-wrap: normal;
-  }
-}
-
-@media (max-width: 720px) {
-  .craft-row-item span {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    line-height: 1.25;
-  }
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
 }
 
 .craft-icon,
