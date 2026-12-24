@@ -8,13 +8,18 @@ import {
   formatEffectLine,
   textHasNoRawInternalCode,
 } from '../molecules/catalog/internalCodeLabel.ts'
-import { presentationCopyHasQualityIssue } from '../molecules/catalog/presentationCopy.ts'
+import {
+  presentationCopyHasQualityIssue,
+  PRESENTATION_QUALITY_ISSUES,
+} from '../molecules/catalog/presentationCopy.ts'
+import { buildRefinementView } from '../molecules/catalog/refinementView.ts'
 import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
 import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
 
 const catalog = new SqliteItemCatalog(
   openNodeSqlite(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname),
 )
+const metricsByKey = new Map(catalog.listMetrics().map((metric) => [metric.key, metric]))
 
 function collectPresentationStrings(presented: SectionPresentation, out: string[]): void {
   const push = (text: string | undefined | null) => {
@@ -146,4 +151,31 @@ describe('rendered UI text avoids raw internal codes', () => {
     },
     300_000,
   )
+
+  test('refinement readout has no raw statText or snake_case stat labels', () => {
+    const offenders: string[] = []
+    for (const row of catalog.queryList(DEFAULT_QUERY)) {
+      const item = catalog.getItemDetail(row.id)
+      if (!item) continue
+      const refinement = buildRefinementView(item, metricsByKey, () => null)
+      for (const level of refinement.levels) {
+        for (const text of level.statText) {
+          try {
+            assertPolished(text, `${row.id} refinement statText`)
+          } catch (error) {
+            offenders.push(error instanceof Error ? error.message : String(error))
+          }
+        }
+        for (const stat of level.stats) {
+          for (const part of [stat.label, stat.value, ...stat.stored]) {
+            if (!part?.trim()) continue
+            if (PRESENTATION_QUALITY_ISSUES.levelShip.test(part)) {
+              offenders.push(`${row.id} refinement stat: ${part}`)
+            }
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  }, 300_000)
 })

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
 import {
+  formatSkillCooldownStored,
   formatUserFacingCopy,
   humanizeMerchantStoreName,
   humanizeStoredStatLabel,
@@ -41,5 +42,12 @@ describe('presentationCopy', () => {
     expect(line).toContain('Abyss Gear')
     expect(line).toContain('Phantom Stab')
     expect(presentationCopyHasQualityIssue(line)).toBe(false)
+  })
+
+  test('formats stored skill cooldown triples as seconds', () => {
+    expect(formatSkillCooldownStored('0,0,0s')).toBe('0 s')
+    expect(formatSkillCooldownStored('5000,5000,5000s')).toBe('5 s')
+    expect(formatSkillCooldownStored('1800000,1800000,1800000s')).toBe('1,800 s')
+    expect(presentationCopyHasQualityIssue('5000,5000,5000s')).toBe(true)
   })
 })

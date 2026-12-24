@@ -100,6 +100,14 @@ export function normalizeVendorShop(shop: string): string {
   return expandShopLabel(shop, shop).trim().toLowerCase().replace(/\s+/g, ' ')
 }
 
+/** Normalized shop name match; blocks tiny substrings (e.g. "aris" inside "lapidarist"). */
+export function vendorShopNamesMatch(normA: string, normB: string): boolean {
+  if (normA === normB) return true
+  const [short, long] = normA.length <= normB.length ? [normA, normB] : [normB, normA]
+  if (short.length < 6) return false
+  return long.includes(short)
+}
+
 export function expandCraftStation(station: string | null): string | null {
   if (!station) return station
   const trimmed = station.trim()
@@ -165,13 +173,16 @@ export const SOLD_BY_CONTEXT_TAGS = new Set([
   'Housing Furniture',
   'Housing General',
   'Housing Equipment',
+  'Housing Accessory',
   'FlowerPot Artwork',
   'Housing Consumables',
   'Housing Cooking',
   'Airship',
+  'Pet Costume',
+  'PetCostume',
 ])
 
-function looksLikeSellerToken(token: string): boolean {
+export function looksLikeSellerToken(token: string): boolean {
   const text = token.trim()
   if (!text || isBarePrice(text) || isProseToken(text)) return false
   if (isOwnerShorthandToken(text)) return false
@@ -606,6 +617,19 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
         priceLabel: 'Buy from vendor',
       })
       index += 3
+      continue
+    }
+    const nextContextTag = next.trim()
+    if (
+      /^[A-Z]/.test(token.trim()) &&
+      SOLD_BY_CONTEXT_TAGS.has(nextContextTag) &&
+      /(?:Jeweler|Craftsman|Cook|Tavern|Accessory)$/i.test(token.trim())
+    ) {
+      vendors.push({
+        seller: token.trim(),
+        shop: expandShopLabel(nextContextTag, token.trim()),
+      })
+      index += 2
       continue
     }
     if (looksLikeSellerToken(token) && token === next && isBarePrice(tokens[index + 2] ?? '')) {

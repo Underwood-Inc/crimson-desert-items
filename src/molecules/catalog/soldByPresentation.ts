@@ -7,6 +7,7 @@ import {
   expandShopLabel,
   sanitizeShopDisplayName,
   normalizeVendorShop,
+  vendorShopNamesMatch,
   pairVendorTokens,
   parseMashedSoldByToken,
   parseMashedDuplicateSoldByToken,
@@ -23,6 +24,7 @@ import {
   isNamedFarmOrApiaryOwner,
   isOwnerShorthandToken,
   isRegionShortGeneralToken,
+  looksLikeSellerToken,
   SOLD_BY_CONTEXT_TAGS,
   type VendorListingRow,
 } from './vendorPresentation.ts'
@@ -105,7 +107,7 @@ function scrapedShopMatchesLabel(
   if (shopNorm === labelNorm) return true
   if (labelNorm === 'smuggler' && shopNorm !== 'smuggler') return false
   if (shopNorm === 'smuggler' && labelNorm !== 'smuggler') return false
-  return shopNorm.includes(labelNorm) || labelNorm.includes(shopNorm)
+  return vendorShopNamesMatch(shopNorm, labelNorm)
 }
 
 function storedPriceIsSellLeak(
@@ -192,15 +194,14 @@ function sellerAdjacentToShopInTokens(
     const seller = (tokens[i] ?? '').trim()
     const shopTok = (tokens[i + 1] ?? '').trim()
     if (!seller || !shopTok || isBarePriceToken(seller) || isBarePriceToken(shopTok)) continue
-    if (!/^[A-Z]/.test(seller) || seller.length > 40) continue
+    if (!looksLikeSellerToken(seller) || seller.length > 40) continue
     const expanded = normalizeVendorShop(
       expandShopWithAliases(expandShopLabel(shopTok, seller), vendorShopAliases),
     )
     if (
       expanded === target ||
       smugglerNormKey(expanded) === targetSmuggler ||
-      target.includes(expanded) ||
-      expanded.includes(target) ||
+      vendorShopNamesMatch(expanded, target) ||
       scrapedShopMatchesLabel(expanded, scrapedShop, vendorShopAliases)
     ) {
       return seller
@@ -376,7 +377,6 @@ function normalizeSellerShop(seller: string, shop: string): { seller: string; sh
   if (!sh) return { seller: s, shop: '' }
   if (!s) return { seller: '', shop: sh }
   if (s.toLowerCase() === sh.toLowerCase()) return { seller: s, shop: '' }
-  if (normalizeVendorShop(s) === normalizeVendorShop(sh)) return { seller: s, shop: '' }
   return { seller: s, shop: sh }
 }
 
@@ -407,7 +407,7 @@ function shopsMatchForStoredRequirement(storedShop: string, rowShop: string): bo
   const stored = normalizeVendorShop(storedShop)
   const row = normalizeVendorShop(rowShop)
   if (!stored || !row) return false
-  if (stored === row || stored.includes(row) || row.includes(stored)) return true
+  if (stored === row || vendorShopNamesMatch(stored, row)) return true
   if (/street vendor #?\d*$/i.test(stored) && /street vendor #?\d*$/i.test(row)) {
     const storedRegion = stored.match(/^(southern|northern|desert)/)?.[1]
     const rowRegion = row.match(/^(southern|northern|desert)/)?.[1]

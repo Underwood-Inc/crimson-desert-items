@@ -1,12 +1,8 @@
 import { priceDisplayFromCopper } from './currency.ts'
-
-function refinementCellText(cell: string | number | undefined): string {
-  if (cell == null) return ''
-  return typeof cell === 'number' ? String(cell) : cell.trim()
-}
 import { formatMetricValue } from './metricFormat.ts'
 import {
   LEVEL_TOKEN,
+  QUANTITY_TOKEN,
   resolveIcon,
   compact,
   uniquePush,
@@ -29,7 +25,18 @@ import {
   materialSignature,
   chipSignature,
   rememberMaterialSet,
+  humanizeRefinementStatLine,
 } from './refinementHelpers.ts'
+
+function refinementCellText(cell: string | number | undefined): string {
+  if (cell == null) return ''
+  const raw = typeof cell === 'number' ? String(cell) : cell.trim()
+  if (!raw || LEVEL_TOKEN.test(raw) || QUANTITY_TOKEN.test(raw)) return raw
+  if (/level_ship/i.test(raw) || /^.+Level_Ship\d+$/i.test(raw)) {
+    return humanizeRefinementStatLine(raw)
+  }
+  return raw
+}
 import type { LevelDraft, RefinementCurve, RefinementLevelView, RefinementViewModel } from './refinementTypes.ts'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'

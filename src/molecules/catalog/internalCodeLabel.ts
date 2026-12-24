@@ -97,7 +97,13 @@ export function resolvedSectionTitle(section: RestoredSection): string {
 export function formatEffectLine(name: string, category: string | null | undefined): string {
   const trimmedCategory = category?.trim()
   if (!trimmedCategory) return name
-  return `${name} (${effectCategoryLabel(trimmedCategory)})`
+  const categoryLabel = effectCategoryLabel(trimmedCategory)
+  const suffix = `(${categoryLabel})`
+  if (name.trim().endsWith(suffix)) return name
+  if (new RegExp(`\\(${categoryLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)\\s*$`, 'i').test(name)) {
+    return name
+  }
+  return `${name} (${categoryLabel})`
 }
 
 /** True when text is safe to show in UI (no raw internal codes). */

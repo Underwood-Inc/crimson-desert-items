@@ -1,4 +1,5 @@
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
+import { trimNumber } from './metricFormat.ts'
 import { formatUserFacingCopy, humanizeStoredStatLabel } from './presentationCopy.ts'
 import type {
   LevelDraft,
@@ -441,6 +442,27 @@ export function materialTextCovered(text: string, view: Pick<RefinementLevelView
   return altChips.length > 0 && altChips.every((chip) => view.alternatives.some((alternative) => chipVisible(alternative.chips, chip)) || chipVisible(view.materials, chip))
 }
 
+function formatRefinementStatValue(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return trimmed
+  const numeric = parseNumeric(trimmed)
+  if (numeric != null && /^-?[\d,]+(?:\.\d+)?$/.test(trimmed.replace(/\s/g, ''))) {
+    return trimNumber(numeric)
+  }
+  return formatUserFacingCopy(trimmed)
+}
+
+export function humanizeRefinementStatLine(text: string): string {
+  const trimmed = text.trim()
+  if (!trimmed) return trimmed
+  const shipWithLevel = trimmed.match(/^(.+Level_Ship)(\d+)$/i)
+  if (shipWithLevel?.[1] && shipWithLevel[2]) {
+    return `${humanizeStoredStatLabel(shipWithLevel[1])} ${shipWithLevel[2]}`
+  }
+  if (/level_ship/i.test(trimmed)) return formatUserFacingCopy(humanizeStoredStatLabel(trimmed))
+  return formatUserFacingCopy(trimmed)
+}
+
 export function statTextCovered(text: string, stats: RefinementStatView[], _labels: string[]): boolean {
   let rest = factKey(text.replace(/^refinement\b/i, ''))
   const phrases = stats.flatMap((stat) => [stat.label + stat.value, stat.value + stat.label, stat.label, stat.value].filter(Boolean))
@@ -476,8 +498,8 @@ export function presentLevel(view: RefinementLevelView, labels: string[], iconFo
   const stats = view.stats.map((stat) => ({
     ...stat,
     label: humanizeStoredStatLabel(stat.label),
-    value: formatUserFacingCopy(stat.value),
-    stored: stat.stored.map((entry) => formatUserFacingCopy(entry)),
+    value: formatRefinementStatValue(stat.value),
+    stored: stat.stored.map((entry) => formatRefinementStatValue(entry)),
   }))
   const materials = view.materials.map((chip) => ({ ...chip }))
   const alternatives = view.alternatives.map((alternative) => ({
@@ -495,7 +517,10 @@ export function presentLevel(view: RefinementLevelView, labels: string[], iconFo
     for (const chip of parseLooseMaterials(altSplit[0] ?? text)) ensureChip(chip)
   }
 
-  const statText = view.statText.filter((text) => !statTextCovered(text, stats, labels))
+  const statText = view.statText
+    .map((text) => humanizeRefinementStatLine(text))
+    .filter((text, index, list) => list.indexOf(text) === index)
+    .filter((text) => !statTextCovered(text, stats, labels))
   const materialText = view.materialText.filter((text) => !materialTextCovered(text, { materials, alternatives }))
   const materialSets = view.materialSets.map((entry) => ({
     chips: entry.chips,

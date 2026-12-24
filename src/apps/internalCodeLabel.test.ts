@@ -23,6 +23,7 @@ describe('internal code labels', () => {
       'Silver acquired increased by 30% (Progression economy)',
     )
     expect(textHasNoRawInternalCode(formatEffectLine('x', 'progression_economy'))).toBe(true)
+    expect(formatEffectLine('Ancient Wrath (Skill)', 'skill')).toBe('Ancient Wrath (Skill)')
   })
 
   test('store seller ids become readable shop names', () => {

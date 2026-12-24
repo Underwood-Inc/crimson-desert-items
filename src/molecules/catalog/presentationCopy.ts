@@ -1,5 +1,6 @@
 import { titleCase } from './categoryLabels.ts'
 import { displayUserFacingLabel } from './internalCodeLabel.ts'
+import { trimNumber } from './metricFormat.ts'
 import { expandCraftStation, expandShopLabel } from './vendorPresentation.ts'
 
 /** Integer counts in UI copy (non-price). */
@@ -52,6 +53,28 @@ function humanizeInternalCamelTokens(text: string): string {
     if (word.length < 5) return word
     return titleCase(splitCamelCaseWords(word))
   })
+}
+
+const SKILL_COOLDOWN_TRIPLE =
+  /^([\d,]+),([\d,]+),([\d,]+)s$/i
+
+/**
+ * Skill sections store cooldown as three identical comma-separated integers plus a trailing s.
+ * Values are milliseconds (e.g. 5000 → 5 s, 1800000 → 1,800 s); 0,0,0s means no cooldown.
+ */
+export function formatSkillCooldownStored(text: string): string {
+  const trimmed = text.trim()
+  const match = trimmed.match(SKILL_COOLDOWN_TRIPLE)
+  if (!match?.[1] || !match[2] || !match[3]) return trimmed
+  const parts = [match[1], match[2], match[3]].map((part) =>
+    Number(part.replaceAll(',', '')),
+  )
+  if (parts.some((value) => !Number.isFinite(value))) return trimmed
+  if (parts[0] !== parts[1] || parts[1] !== parts[2]) return trimmed
+  const milliseconds = parts[0]!
+  if (milliseconds === 0) return '0 s'
+  if (milliseconds % 1000 !== 0) return `${trimNumber(milliseconds)} ms`
+  return `${trimNumber(milliseconds / 1000)} s`
 }
 
 /** Strip thousands commas from coin price amount text only (1,510 → 1510). */
@@ -189,6 +212,14 @@ export function humanizeCraftStationLabel(station: string): string {
   return text
 }
 
+/** Seller column: keep shop-role NPC labels (Jeweler, Craftsman) instead of expanding to the castle shop name. */
+export function humanizeVendorSellerToken(raw: string): string {
+  const text = raw.trim()
+  if (!text) return text
+  if (/^(?:Greymane|Camp)\s+(?:Jeweler|Craftsman|Cook)$/i.test(text)) return text
+  return humanizeVendorDisplayToken(text)
+}
+
 export function humanizeVendorDisplayToken(raw: string): string {
   const text = raw.trim()
   if (!text) return text
@@ -277,11 +308,21 @@ export const PRESENTATION_QUALITY_ISSUES = {
   levelShip: /Level_Ship/i,
   camelGluedToken: /[a-z][A-Z][a-zA-Z]/,
   mashedVendorNoSpace: /^[A-Z][a-z]+[A-Z][A-Za-z'’]+?\d+(?:\.\d+)?$/,
+  skillCooldownTriple: /^\d[\d,]*,\d[\d,]*,\d[\d,]*s$/i,
 } as const
+
+/** Effect rows that repeat the same category suffix twice, e.g. "Ancient Wrath (Skill) (Skill)". */
+export function effectLineHasDuplicateCategorySuffix(text: string): boolean {
+  const match = text.trim().match(/\(([^)]+)\)\s*\(([^)]+)\)\s*$/)
+  if (!match?.[1] || !match[2]) return false
+  return match[1].trim().toLowerCase() === match[2].trim().toLowerCase()
+}
 
 export function presentationCopyHasQualityIssue(text: string): boolean {
   const trimmed = text.trim()
   if (!trimmed) return false
+  if (PRESENTATION_QUALITY_ISSUES.skillCooldownTriple.test(trimmed)) return true
+  if (effectLineHasDuplicateCategorySuffix(trimmed)) return true
   if (PRESENTATION_QUALITY_ISSUES.snakeOrCatalog.test(trimmed)) return true
   if (PRESENTATION_QUALITY_ISSUES.levelShip.test(trimmed)) return true
   if (PRESENTATION_QUALITY_ISSUES.mashedVendorNoSpace.test(trimmed)) return true
