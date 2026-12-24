@@ -1437,6 +1437,27 @@ export function collectSoldByRows(
     }
   }
 
+  const listedSellers = new Set(
+    vendors.map((row) => row.seller.trim().toLowerCase()).filter(Boolean),
+  )
+  for (const stored of pairedStored) {
+    const seller = stored.seller.trim()
+    if (!seller || stored.priceText || listedSellers.has(seller.toLowerCase())) continue
+    vendors.push({
+      seller,
+      shop: canonicalProvisionerShop(
+        seller,
+        expandShopLabel(stored.shop, seller),
+        readableBySeller,
+        vendorShopAliases,
+        storedPairs,
+      ),
+      prices: [],
+      requirement: stored.requirement,
+    })
+    listedSellers.add(seller.toLowerCase())
+  }
+
   const collapsed = new Map<string, SoldByVendorRow>()
   for (const row of vendors) {
     const shop = canonicalProvisionerShop(
@@ -1452,11 +1473,17 @@ export function collectSoldByRows(
         price.label !== 'Sell price' &&
         !storedPriceIsSellLeak(price.copper, sellCopper, vendorQuotes, shop, vendorShopAliases),
     )
+    const storedListingOnlySeller =
+      keptPrices.length === 0 &&
+      !row.shop.trim() &&
+      row.seller.trim() &&
+      (isOwnerShorthandToken(row.seller) || isNamedFarmOrApiaryOwner(row.seller))
     if (
       keptPrices.length === 0 &&
       row.seller.trim() &&
       vendorQuotes.length > 0 &&
-      !row.requirement?.trim()
+      !row.requirement?.trim() &&
+      !storedListingOnlySeller
     ) {
       continue
     }

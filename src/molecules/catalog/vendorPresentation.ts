@@ -73,7 +73,10 @@ const OWNER_SHORTHAND_RE =
   /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|BeeFarm|Housing|Greymane)\s+(?:\d+\s+)?Owner$/i
 
 export function isOwnerShorthandToken(token: string): boolean {
-  return OWNER_SHORTHAND_RE.test(token.trim())
+  const text = token.trim()
+  if (OWNER_SHORTHAND_RE.test(text)) return true
+  if (isNamedFarmOrApiaryOwner(text)) return false
+  return /^\S+(?:\s+\S+)*\s+\d+\s+Owner$/i.test(text)
 }
 
 export function isNamedFarmOrApiaryOwner(token: string): boolean {
@@ -81,9 +84,7 @@ export function isNamedFarmOrApiaryOwner(token: string): boolean {
 }
 
 export function isRegionShortGeneralToken(token: string): boolean {
-  return /^(?:Her|Dem|Cal|Pai|Del|Odeck|Bei|Var|Skog|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane)\s+General$/i.test(
-    token.trim(),
-  )
+  return /^\S+(?:\s+\S+)?\s+General$/i.test(token.trim())
 }
 
 export function isGenericVendorRoleSeller(token: string): boolean {
@@ -548,9 +549,14 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
         }
       }
     }
-    if (isNamedFarmOrApiaryOwner(token) && isOwnerShorthandToken(next)) {
+    if (isNamedFarmOrApiaryOwner(token)) {
       vendors.push({ seller: token.trim(), shop: '' })
-      index += 2
+      index += 1
+      continue
+    }
+    if (isOwnerShorthandToken(token.trim())) {
+      vendors.push({ seller: token.trim(), shop: '' })
+      index += 1
       continue
     }
     if (isProseToken(token) || token === ',' || /^[a-z]/.test(token)) {
@@ -584,7 +590,14 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
       index += 3
       continue
     }
-    if (looksLikeSellerToken(token) && looksLikeShopToken(next)) {
+    if (
+      looksLikeSellerToken(token) &&
+      looksLikeShopToken(next) &&
+      !isNamedFarmOrApiaryOwner(token) &&
+      !isNamedFarmOrApiaryOwner(next) &&
+      !isOwnerShorthandToken(token) &&
+      !isOwnerShorthandToken(next)
+    ) {
       let priceIndex = index + 2
       if (!isBarePrice(tokens[priceIndex] ?? '')) {
         const scanned = priceIndexAfterOptionalRequirements(tokens, index + 2)
@@ -625,11 +638,6 @@ export function pairVendorTokens(tokens: string[]): { lines: string[]; vendors: 
         shop: /^.+\s+Owner$/i.test(next) && /Owner$/i.test(shop) ? token : shop,
       })
       index += 2
-      continue
-    }
-    if (isOwnerShorthandToken(token.trim())) {
-      vendors.push({ seller: token.trim(), shop: '' })
-      index += 1
       continue
     }
     if (looksLikeSellerToken(token)) {

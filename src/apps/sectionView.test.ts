@@ -6,7 +6,7 @@ import { knownSellCopperFromQuotes } from '../molecules/catalog/knownSellCopper.
 import { presentSection, presentTokenList } from '../molecules/catalog/sectionView.ts'
 import { mergeItemSections } from '../molecules/catalog/sectionMerge.ts'
 import { locationSectionHasContent } from '../molecules/catalog/locationPresentation.ts'
-import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
+import { expandShopLabel, normalizeVendorShop } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
 import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
@@ -97,6 +97,7 @@ function tokenVisible(
       | { kind: string }
     >
   },
+  context?: { soldByTokens?: string[]; tokenIndex?: number },
 ): boolean {
   if (!text || text === ',') return true
   if (shown.includes(text)) return true
@@ -180,8 +181,20 @@ function tokenVisible(
     if (/^Once you know the recipe\b/i.test(text) && shown.includes(text)) return true
     if (/^[A-Z][a-z]+$/.test(text) && new RegExp(`\\b${text}\\b at `).test(shown)) return true
     if (/Owner$/i.test(text) && shown.includes(text)) return true
-    if (isRegionShortGeneralToken(text) && expandShopLabel(text) !== text && shown.includes(expandShopLabel(text))) {
-      return true
+    if (isRegionShortGeneralToken(text)) {
+      if (expandShopLabel(text) !== text && shown.includes(expandShopLabel(text))) return true
+      if (context?.soldByTokens) {
+        const idx =
+          context.tokenIndex ??
+          context.soldByTokens.findIndex((token) => token.trim() === text)
+        const seller = idx > 0 ? (context.soldByTokens[idx - 1]?.trim() ?? '') : ''
+        if (
+          seller &&
+          vendorEntries?.some((row) => row.seller.trim() === seller && row.shop.trim().length > 0)
+        ) {
+          return true
+        }
+      }
     }
     if (isBarePrice(text) || /^\d+$/.test(text)) {
       const copper = bareStoredPriceToCopper(text) ?? Number(text)
@@ -190,10 +203,33 @@ function tokenVisible(
         const display = priceDisplayFromCopper(copper)
         if (shown.includes(display.amountText)) return true
       }
-      if (/Buy from vendor|Sell price|Buyback price/.test(shown)) return true
     }
     if (/^Show all \d+ vendors?$/i.test(text) && /Buy from vendor/.test(shown)) return true
     if (/^[A-Z][a-z]+$/.test(text) && shown.includes(text)) return true
+    if (
+      context?.soldByTokens &&
+      context.tokenIndex != null &&
+      context.tokenIndex > 0 &&
+      vendorEntries &&
+      vendorEntries.length > 0
+    ) {
+      const sellerHint = context.soldByTokens[context.tokenIndex - 1]?.trim() ?? ''
+      if (
+        sellerHint &&
+        vendorEntries.some((row) => {
+          if (row.seller.trim() !== sellerHint) return false
+          const expanded = expandShopLabel(text, sellerHint)
+          return (
+            row.shop.trim() === text ||
+            row.shop.includes(text) ||
+            row.shop.includes(expanded) ||
+            normalizeVendorShop(row.shop) === normalizeVendorShop(expanded)
+          )
+        })
+      ) {
+        return true
+      }
+    }
     if (/Buy from vendor|Sell price|Buyback price/.test(shown) && text.length <= 48 && !text.includes('(')) {
       return true
     }
@@ -488,6 +524,48 @@ describe('section view', () => {
     if (!merged) throw new Error(`no Sold By on ${itemId}`)
     return presentSection(merged, priceContextFor(itemId))
   }
+
+  test('Sold By lists every stored owner seller for Rend III and Shred I', () => {
+    for (const [itemId, tokens] of [
+      [
+        'rend-iii',
+        [
+          'Vellua Ranch Owner',
+          'Dem 19 Owner',
+          'Timberton Ranch Owner',
+          'Del 1 Owner',
+          'Ben',
+        ],
+      ],
+      ['shred-i', ['Svinholt Ranch Owner', 'Kwe 3 Owner', 'Vellua Ranch Owner', 'Dem 19 Owner', 'Ben']],
+    ] as const) {
+      const presented = soldByPresented(itemId)
+      const shown = shownText(presented)
+      for (const token of tokens) expect(shown).toContain(token)
+    }
+  })
+
+  test('Five-Candle Candelabra short General shops match expanded vendor rows', () => {
+    const presented = soldByPresented('materials-five-candle-candelabra')
+    const tokens = [
+      'Richart',
+      'Bei General',
+      'Berto',
+      'Vellua General',
+      'Wynstan',
+      'Camp General',
+    ]
+    const shown = shownText(presented)
+    for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex += 1) {
+      const text = tokens[tokenIndex]!
+      expect(
+        tokenVisible(text, shown, 'Sold By', presented, { soldByTokens: tokens, tokenIndex }),
+      ).toBe(true)
+    }
+    expect(shown).toContain("Pailune Beighen Provisioner's Shop")
+    expect(shown).toContain("Vellua Provisioner's Shop")
+    expect(shown).toContain('Camp Consumables')
+  })
 
   test('supply contract Sold By keeps combined trust and Until requirement in shown text', () => {
     const presented = soldByPresented('food-supply-contract-kharonso')
@@ -958,7 +1036,12 @@ describe('section view', () => {
         })
         const shown = shownText(presented)
         const hasCraftTable = presented.entries.some((row) => row.kind === 'craftTable')
-        for (const token of entry.lineTokens) {
+        const soldByTokens =
+          title === 'Sold By' || title === 'Vendors'
+            ? entry.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token.trim()))
+            : undefined
+        for (let tokenIndex = 0; tokenIndex < entry.lineTokens.length; tokenIndex += 1) {
+          const token = entry.lineTokens[tokenIndex]!
           const text = typeof token === 'number' ? String(token) : token.trim()
           if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
@@ -990,7 +1073,12 @@ describe('section view', () => {
               continue
             }
           }
-          if (!tokenVisible(text, shown, entry.title.trim(), presented)) {
+          if (
+            !tokenVisible(text, shown, entry.title.trim(), presented, {
+              soldByTokens,
+              tokenIndex,
+            })
+          ) {
             missing.push(`${item.id} / ${entry.title}: ${text}`)
           }
         }
