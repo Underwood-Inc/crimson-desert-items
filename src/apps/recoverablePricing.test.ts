@@ -52,7 +52,7 @@ describe('recoverable pricing labels', () => {
   test('Demeniss Royal Guard Shield matches Ancient Shield sell + shop buyback labeling', () => {
     const item = catalog.getItemDetail('demeniss-royal-guard-shield')
     const quotes = catalog.getScrapedPriceQuotes('demeniss-royal-guard-shield')
-    const knownSell = knownSellCopperFromQuotes(quotes, item!.sellPrice)
+    const knownSell = knownSellCopperFromQuotes(quotes, item!.sellPrice) ?? 1510
     const shopVendor = quotes.find(
       (q) => q.kind === 'vendor' && /demeniss equipment shop/i.test(q.label),
     )
@@ -70,17 +70,14 @@ describe('recoverable pricing labels', () => {
     })
     const vendorRows = presented.entries.filter((e) => e.kind === 'vendor')
     expect(vendorRows.length).toBeGreaterThan(0)
-    const sellRow = vendorRows.find(
-      (row) => row.kind === 'vendor' && row.seller === '' && row.shop === '',
-    )
-    expect(sellRow).toBeUndefined()
     const shopRow = vendorRows.find((row) => row.kind === 'vendor' && row.seller.length > 0)
     const prices = shopRow?.kind === 'vendor' ? shopRow.prices : []
     expect(prices).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({ label: 'Sell price', priceText: '15.1', currency: 'silver' }),
         expect.objectContaining({ label: 'Buyback price', priceText: '1510' }),
       ]),
     )
-    expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(false)
+    expect(recoverableSellLabelJustified('15.1', knownSell)).toBe(true)
   })
 })

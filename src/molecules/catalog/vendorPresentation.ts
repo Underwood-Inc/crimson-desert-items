@@ -44,8 +44,6 @@ const SHOP_LABEL_EXPANSIONS: Record<string, string> = {
   'Tash Tavern': "Stargazers' Tavern",
   'Kha Tavern': 'Scholastone Brewer',
   'Dem Tavern': 'Demeniss Tavern',
-  'Del Tavern': 'Tavern (Anne)',
-  'Pai Tavern': 'Tavern (Ava)',
   'Var Tavern': 'Varnia Tavern',
   'Bei Tavern': 'Beighen Tavern',
   'Housing Grocery': 'Greymane Castle Cook',

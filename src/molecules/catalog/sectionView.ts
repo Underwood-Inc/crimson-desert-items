@@ -10,6 +10,7 @@ import {
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { presentSoldBySection } from './soldByPresentation.ts'
+import { sellPriceSectionEntryFromSilverToken } from './sellPricePresentation.ts'
 import { presentStatsSection } from './statsView.ts'
 import type { RestoredSection } from '../../atoms/restoredTypes.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
@@ -222,7 +223,7 @@ function presentRecoverableSection(
   const tokens = sectionTokens(section)
   const entries: SectionEntry[] = []
   const storedLines: string[] = []
-  const sellToken =
+  let sellToken =
     context != null
       ? tokens.find((token) =>
           recoverableSellLabelJustified(token.trim(), context.knownSellCopper),
@@ -233,9 +234,7 @@ function presentRecoverableSection(
     pushLine(storedLines, tokens[index] ?? '', entries)
     index += 1
   }
-  if (sellToken) {
-    entries.push({ kind: 'line', text: `Sell price ${sellToken.trim()}` })
-  }
+  let sellAttached = false
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
     const next = tokens[index + 1] ?? ''
@@ -246,7 +245,15 @@ function presentRecoverableSection(
         context != null
           ? labeledRecoverablePrices(shop, after, context)
           : [{ label: 'Buyback price', priceText: after, currency: 'silver' as const }]
-      pushVendor(entries, token, shop, undefined, undefined, prices)
+      const withSell =
+        sellToken && !sellAttached
+          ? [
+              { label: 'Sell price', priceText: sellToken.trim(), currency: 'silver' as const },
+              ...prices,
+            ]
+          : prices
+      if (sellToken && !sellAttached) sellAttached = true
+      pushVendor(entries, token, shop, undefined, undefined, withSell)
       index += 3
       continue
     }
@@ -271,6 +278,9 @@ function presentRecoverableSection(
           ? [{ label: 'Sell price', priceText: parsed.priceText, currency: 'silver' as const }]
           : []
     pushVendor(entries, parsed.seller, shop, undefined, undefined, prices)
+  }
+  if (sellToken && !sellAttached) {
+    entries.push(sellPriceSectionEntryFromSilverToken(sellToken))
   }
   return presentation([], storedLines, [], entries)
 }

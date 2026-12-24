@@ -251,7 +251,9 @@ describe('section view', () => {
     )
     expect(
       presented.entries.some(
-        (entry) => entry.kind === 'line' && entry.text === 'Sell price 11.7',
+        (entry) =>
+          entry.kind === 'vendor' &&
+          entry.prices?.some((p) => p.label === 'Sell price' && p.priceText === '11.7'),
       ),
     ).toBe(true)
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
@@ -313,11 +315,12 @@ describe('section view', () => {
           entry.prices?.some((price) => price.label === 'Buy from vendor'),
       ),
     ).toHaveLength(2)
-    expect(
-      presented.entries.some(
-        (entry) => entry.kind === 'line' && entry.text === 'Sell price 14',
-      ),
-    ).toBe(true)
+    const sellIndex = presented.entries.findIndex(
+      (entry) =>
+        entry.kind === 'vendor' &&
+        entry.prices?.some((p) => p.label === 'Sell price' && p.priceText === '14'),
+    )
+    expect(sellIndex).toBeGreaterThanOrEqual(0)
   })
 
   test('Ancient Shield Locations section omitted when only acquisition duplicates remain', () => {
@@ -466,17 +469,21 @@ describe('section view', () => {
     const presented = soldByPresented('bread')
     expect(presented.entries.some((e) => e.kind === 'line' && e.text === 'Housing Grocery')).toBe(false)
     const vendors = presented.entries.filter((e) => e.kind === 'vendor')
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Tavern (Anne)')).toBe(
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Anne' && e.shop === 'Del Tavern')).toBe(
       true,
     )
-    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Tavern (Ava)')).toBe(
+    expect(vendors.some((e) => e.kind === 'vendor' && e.seller === 'Ava' && e.shop === 'Pai Tavern')).toBe(
       true,
     )
-    expect(vendors.some((e) => e.kind === 'vendor' && /Delesyia Tavern|Pailune Tavern/i.test(e.shop ?? ''))).toBe(
-      false,
-    )
-    expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Del Tavern')).toBe(false)
-    expect(vendors.some((e) => e.kind === 'vendor' && e.shop === 'Pai Tavern')).toBe(false)
+    expect(
+      vendors.some((e) => e.kind === 'vendor' && /Delesyia Tavern|Pailune Tavern|Tavern \(Anne\)|Tavern \(Ava\)/i.test(e.shop ?? '')),
+    ).toBe(false)
+    expect(
+      vendors.some((e) => e.kind === 'vendor' && !e.seller?.trim() && e.shop === 'Del Tavern'),
+    ).toBe(false)
+    expect(
+      vendors.some((e) => e.kind === 'vendor' && !e.seller?.trim() && e.shop === 'Pai Tavern'),
+    ).toBe(false)
   })
 
   test('Tariv Cloth Cloak Sold By uses Tariv Tailor shop and separates Once you know requirement', () => {
@@ -657,14 +664,18 @@ describe('section view', () => {
     const kinds = presented.entries.map((entry) => entry.kind)
     const proseIndex = kinds.indexOf('line')
     const sellIndex = presented.entries.findIndex(
-      (entry) => entry.kind === 'line' && /^Sell price\b/.test(entry.text),
+      (entry) =>
+        entry.kind === 'vendor' && entry.prices?.some((p) => p.label === 'Sell price'),
     )
     const shopIndex = presented.entries.findIndex(
       (entry) => entry.kind === 'vendor' && entry.seller === 'Leore',
     )
     expect(proseIndex).toBeGreaterThanOrEqual(0)
-    expect(sellIndex).toBeGreaterThan(proseIndex)
-    expect(shopIndex).toBeGreaterThan(sellIndex)
+    expect(shopIndex).toBeGreaterThan(proseIndex)
+    const shopRow = presented.entries[shopIndex]
+    expect(shopRow?.kind === 'vendor' ? shopRow.prices?.some((p) => p.label === 'Sell price') : false).toBe(
+      true,
+    )
   })
 
   test('presents Sold By as seller at shop rows', () => {
@@ -673,7 +684,8 @@ describe('section view', () => {
     const vendorEntries = presented.entries.filter((entry) => entry.kind === 'vendor')
     expect(
       presented.entries.some(
-        (entry) => entry.kind === 'line' && /^Sell price\b/.test(entry.text),
+        (entry) =>
+          entry.kind === 'vendor' && entry.prices?.some((p) => p.label === 'Sell price'),
       ),
     ).toBe(true)
     expect(
