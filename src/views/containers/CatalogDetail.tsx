@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MetricPrice, PriceCopy } from '../components/Price.tsx'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
-import { StatsBlock } from '../components/StatsBlock.tsx'
+import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
@@ -177,25 +177,51 @@ export function CatalogDetail({
     }
   }
 
-  const restoredDetails = [
-    item.flags.cannotSell ? CATALOG_COPY.cannotSell : null,
-    item.flags.destroyedOnBreak ? CATALOG_COPY.destroyedOnBreak : null,
-    item.flags.hasDlcChip ? CATALOG_COPY.dlcChip : null,
-    item.flags.isNewInDlc ? CATALOG_COPY.newInDlc : null,
-    item.buyPrice ? `${CATALOG_COPY.buyPrice} ${item.buyPrice}` : null,
-    item.sellPrice ? `${CATALOG_COPY.sellPrice} ${item.sellPrice}` : null,
-    item.sourceLabel ? `${CATALOG_COPY.sourceLabel} ${item.sourceLabel}` : null,
-    item.variantOf ? `${CATALOG_COPY.variantOf} ${item.variantOf}` : null,
-  ].filter((line): line is string => Boolean(line))
+  const restoredDetailEntries: StatsBlockEntry[] = [
+    item.flags.cannotSell ? ({ kind: 'line' as const, text: CATALOG_COPY.cannotSell }) : null,
+    item.flags.destroyedOnBreak
+      ? ({ kind: 'line' as const, text: CATALOG_COPY.destroyedOnBreak })
+      : null,
+    item.flags.hasDlcChip ? ({ kind: 'line' as const, text: CATALOG_COPY.dlcChip }) : null,
+    item.flags.isNewInDlc ? ({ kind: 'line' as const, text: CATALOG_COPY.newInDlc }) : null,
+    item.buyPrice
+      ? ({
+          kind: 'chip' as const,
+          chip: {
+            label: CATALOG_COPY.buyPrice,
+            value: '',
+            valueCopper: item.buyPrice,
+            valueKind: 'price' as const,
+          },
+        })
+      : null,
+    item.sellPrice
+      ? ({
+          kind: 'chip' as const,
+          chip: {
+            label: CATALOG_COPY.sellPrice,
+            value: '',
+            valueCopper: item.sellPrice,
+            valueKind: 'price' as const,
+          },
+        })
+      : null,
+    item.sourceLabel
+      ? ({ kind: 'line' as const, text: `${CATALOG_COPY.sourceLabel} ${item.sourceLabel}` })
+      : null,
+    item.variantOf
+      ? ({ kind: 'line' as const, text: `${CATALOG_COPY.variantOf} ${item.variantOf}` })
+      : null,
+  ].filter((entry) => entry != null) as StatsBlockEntry[]
 
-  if (restoredDetails.length > 0) {
+  if (restoredDetailEntries.length > 0) {
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.restoredDetails,
       node: (
         <>
           <h3>{CATALOG_COPY.restoredDetails}</h3>
-          <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={restoredDetails} />
+          <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />
         </>
       ),
     })

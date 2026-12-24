@@ -9,9 +9,17 @@ function shopsFromLinesJson(linesJson: string | null): Array<{ seller: string; s
   } catch {
     return []
   }
-  const stringEntries = lines.filter((entry): entry is string => typeof entry === 'string')
-  if (stringEntries.length === 0) return []
-  return pairVendorTokens(stringEntries).vendors.map((row) => ({
+  const tokens = lines
+    .map((entry) =>
+      typeof entry === 'number' && Number.isFinite(entry)
+        ? String(entry)
+        : typeof entry === 'string'
+          ? entry
+          : '',
+    )
+    .filter((entry) => entry.length > 0)
+  if (tokens.length === 0) return []
+  return pairVendorTokens(tokens).vendors.map((row) => ({
     seller: row.seller.trim(),
     shop: row.shop.trim(),
   }))

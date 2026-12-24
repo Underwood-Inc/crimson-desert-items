@@ -9,6 +9,8 @@ import {
   soldBySectionTokenToCopper,
 } from '../src/molecules/catalog/priceCopper.ts'
 
+const sectionsOnly = process.argv.includes('--sections-only')
+
 const dbPath = new URL('../public/data/crimson-desert-items.sqlite', import.meta.url).pathname
 const db = new DatabaseSync(dbPath)
 
@@ -58,10 +60,25 @@ function isQuantityToken(token, prev) {
   return false
 }
 
+const MOUNT_PET_STAT_LABELS =
+  /^(?:Health|Stamina|Attack|Movement Speed|Acceleration|Handling|Jump Power|Combat|Mobility|Stats|Battle|Wild|Animal|Elite)$/
+
+function isMountOrPetCatalogStat(tokens, index) {
+  const hasMobility = tokens.some((t) => String(t).trim() === 'Mobility')
+  const hasHealth = tokens.some((t) => String(t).trim() === 'Health')
+  if (!hasMobility || !hasHealth) return false
+  const prev = String(tokens[index - 1] ?? '').trim()
+  const label = String(tokens[index] ?? '').trim()
+  if (MOUNT_PET_STAT_LABELS.test(prev)) return true
+  if (MOUNT_PET_STAT_LABELS.test(label) && index + 1 < tokens.length) return true
+  return false
+}
+
 function isNonPriceNumeric(token, tokens, index, title) {
   const t = String(token).trim()
   const prev = tokens[index - 1]
   const next = tokens[index + 1]
+  if (isMountOrPetCatalogStat(tokens, index)) return true
   if (isCampFundsQuantity(t, prev)) return true
   if (isCooldownToken(t)) return true
   if (isQuantityToken(t, prev)) return true
@@ -86,6 +103,24 @@ function priceLabelBefore(tokens, index) {
   return null
 }
 
+/** Recoverable bare tokens: integer silver scale (5 → 500 copper); decimals → silver text; large ints already copper. */
+function recoverableBareTokenToCopper(token, sellCopper) {
+  if (typeof token === 'number' && Number.isFinite(token)) {
+    const n = Math.round(token)
+    if (n >= 100) return n
+    if (sellCopper != null && n * COPPER_PER_SILVER === sellCopper) return sellCopper
+    return n * COPPER_PER_SILVER
+  }
+  const text = String(token).trim()
+  if (!isBarePriceString(text)) return null
+  if (text.includes('.')) return catalogSilverTextToCopper(text)
+  const intVal = parseCommaInteger(text)
+  if (intVal == null) return null
+  if (intVal >= 100) return Math.round(intVal)
+  if (sellCopper != null && Math.round(intVal) * COPPER_PER_SILVER === sellCopper) return sellCopper
+  return Math.round(intVal) * COPPER_PER_SILVER
+}
+
 function refinementPriceValuesForItem(itemId) {
   const rows = db.prepare('SELECT price FROM refinement_levels WHERE item_id = ? AND price IS NOT NULL').all(
     itemId,
@@ -94,7 +129,23 @@ function refinementPriceValuesForItem(itemId) {
 }
 
 function convertLineToken(token, ctx) {
-  if (typeof token === 'number') return { value: Math.round(token), kind: 'already_numeric' }
+  if (typeof token === 'number' && Number.isFinite(token)) {
+    if (ctx.title === 'Recoverable Items') {
+      const copper = recoverableBareTokenToCopper(token, ctx.sellCopper)
+      if (copper != null) return { value: copper, kind: 'recoverable_numeric' }
+    }
+    if (
+      ctx.title === 'Sold By' ||
+      ctx.title === 'Vendors' ||
+      ctx.title === 'Rebuy from Merchant'
+    ) {
+      const copper = soldBySectionTokenToCopper(String(Math.round(token)), ctx.sellCopper)
+      if (copper == null) return { error: 'sold_by_numeric' }
+      return { value: copper, kind: 'sold_by_numeric' }
+    }
+    if (ctx.title === 'How to Obtain') return null
+    return { value: Math.round(token), kind: 'already_numeric' }
+  }
   if (!isBarePriceString(token)) return null
   if (isNonPriceNumeric(token, ctx.tokens, ctx.index, ctx.title)) return null
   if (/^Stats$/i.test(ctx.title) || /^Skill$/i.test(ctx.title) || /^Blueprint/i.test(ctx.title)) return null
@@ -104,6 +155,12 @@ function convertLineToken(token, ctx) {
     const copper = catalogSilverTextToCopper(token)
     if (copper == null) return { error: 'item_stats_silver_parse_failed' }
     return { value: copper, kind: 'item_stats_silver_text' }
+  }
+
+  if (ctx.title === 'How to Obtain' && String(token).includes('.')) {
+    const copper = catalogSilverTextToCopper(token)
+    if (copper == null) return { error: 'obtain_decimal' }
+    return { value: copper, kind: 'obtain_decimal_silver' }
   }
 
   if (ctx.title === 'Refinement') {
@@ -120,12 +177,13 @@ function convertLineToken(token, ctx) {
     return null
   }
 
-  if (
-    ctx.title === 'Sold By' ||
-    ctx.title === 'Vendors' ||
-    ctx.title === 'Recoverable Items' ||
-    ctx.title === 'Rebuy from Merchant'
-  ) {
+  if (ctx.title === 'Recoverable Items') {
+    const copper = recoverableBareTokenToCopper(token, ctx.sellCopper)
+    if (copper == null) return { error: 'recoverable_token' }
+    return { value: copper, kind: 'recoverable_bare_token' }
+  }
+
+  if (ctx.title === 'Sold By' || ctx.title === 'Vendors' || ctx.title === 'Rebuy from Merchant') {
     const copper = soldBySectionTokenToCopper(token, ctx.sellCopper)
     if (copper == null) return { error: 'sold_by_token' }
     return { value: copper, kind: 'sold_by_bare_token' }
@@ -241,16 +299,15 @@ function silverTextToCopper(text) {
   return catalogSilverTextToCopper(text)
 }
 
-// --- items table rebuild ---
-const itemsBefore = db.prepare('SELECT COUNT(*) AS n FROM items').get().n
-const sampleBuySell = db
-  .prepare("SELECT id, buy_price, sell_price FROM items WHERE id = 'crossroads-necklace'")
-  .get()
-
 db.exec('PRAGMA foreign_keys = OFF')
 db.exec('BEGIN')
 
-db.exec(`CREATE TABLE items_new (
+let itemsBefore = db.prepare('SELECT COUNT(*) AS n FROM items').get().n
+const sampleBuySell = sectionsOnly
+  ? null
+  : db.prepare("SELECT id, buy_price, sell_price FROM items WHERE id = 'crossroads-necklace'").get()
+
+if (!sectionsOnly) db.exec(`CREATE TABLE items_new (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   category TEXT NOT NULL REFERENCES categories(key),
@@ -273,86 +330,88 @@ db.exec(`CREATE TABLE items_new (
   variant_of TEXT
 )`)
 
-const itemRows = db.prepare('SELECT * FROM items').all()
 let itemsBuyConverted = 0
 let itemsSellConverted = 0
-let fractionalRefinement = 0
+if (!sectionsOnly) {
+  const itemRows = db.prepare('SELECT * FROM items').all()
+  for (const row of itemRows) {
+    db.prepare(
+      `INSERT INTO items_new (
+        id, name, category, subcategory, rarity, tier, summary, icon,
+        is_dlc, is_quest_reward, abyss_sockets, description, cannot_sell,
+        destroyed_on_break, has_dlc_chip, is_new_in_dlc,
+        buy_price, sell_price, source_label, variant_of
+      ) VALUES (
+        @id, @name, @category, @subcategory, @rarity, @tier, @summary, @icon,
+        @is_dlc, @is_quest_reward, @abyss_sockets, @description, @cannot_sell,
+        @destroyed_on_break, @has_dlc_chip, @is_new_in_dlc,
+        @buy_price, @sell_price, @source_label, @variant_of
+      )`,
+    ).run({
+      ...row,
+      buy_price: silverTextToCopper(row.buy_price),
+      sell_price: silverTextToCopper(row.sell_price),
+    })
+    if (row.buy_price) itemsBuyConverted++
+    if (row.sell_price) itemsSellConverted++
+  }
 
-for (const row of itemRows) {
-  db.prepare(
-    `INSERT INTO items_new (
-      id, name, category, subcategory, rarity, tier, summary, icon,
-      is_dlc, is_quest_reward, abyss_sockets, description, cannot_sell,
-      destroyed_on_break, has_dlc_chip, is_new_in_dlc,
-      buy_price, sell_price, source_label, variant_of
-    ) VALUES (
-      @id, @name, @category, @subcategory, @rarity, @tier, @summary, @icon,
-      @is_dlc, @is_quest_reward, @abyss_sockets, @description, @cannot_sell,
-      @destroyed_on_break, @has_dlc_chip, @is_new_in_dlc,
-      @buy_price, @sell_price, @source_label, @variant_of
-    )`,
-  ).run({
-    ...row,
-    buy_price: silverTextToCopper(row.buy_price),
-    sell_price: silverTextToCopper(row.sell_price),
+  db.exec('DROP TABLE items')
+  db.exec('ALTER TABLE items_new RENAME TO items')
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_category ON items(category, subcategory)')
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_name ON items(name)')
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_rarity ON items(rarity)')
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_tier ON items(tier)')
+  db.exec('CREATE INDEX IF NOT EXISTS idx_items_subcategory ON items(subcategory)')
+
+  report.sources.push({
+    table: 'items.buy_price',
+    beforeUnit: 'silver text (comma decimals); evidence crossroads-necklace 3,200.00 → scraped vendor 320000 copper',
+    afterUnit: 'integer copper',
+    rowsConverted: { buy: itemsBuyConverted, sell: itemsSellConverted },
+    sampleBefore: sampleBuySell,
+    sampleAfter: db
+      .prepare("SELECT id, buy_price, sell_price FROM items WHERE id = 'crossroads-necklace'")
+      .get(),
   })
-  if (row.buy_price) itemsBuyConverted++
-  if (row.sell_price) itemsSellConverted++
+
+  const refFractional = db
+    .prepare('SELECT COUNT(*) AS n FROM refinement_levels WHERE price IS NOT NULL AND price != ROUND(price)')
+    .get().n
+  db.exec('UPDATE refinement_levels SET price = ROUND(price) WHERE price IS NOT NULL')
+  report.sources.push({
+    table: 'refinement_levels.price',
+    beforeUnit: 'REAL copper (evidence ancient-shield level 0 price 1510 matches metric base 1510)',
+    afterUnit: 'integer copper (ROUND)',
+    fractionalRowsRounded: refFractional,
+    sampleAfter: db
+      .prepare("SELECT level, price FROM refinement_levels WHERE item_id='ancient-shield' ORDER BY level LIMIT 3")
+      .all(),
+  })
+
+  const scrapedUpdated = db.prepare(
+    `UPDATE scraped_prices SET
+      amount = ROUND(amount),
+      amount_text = CAST(ROUND(amount) AS TEXT),
+      currency = 'copper'`,
+  ).run()
+  report.sources.push({
+    table: 'scraped_prices.amount',
+    beforeUnit: 'REAL copper, amount_text mixed',
+    afterUnit: 'integer copper REAL + amount_text digits only',
+    rows: scrapedUpdated.changes,
+    sampleAfter: db.prepare('SELECT amount, amount_text, currency FROM scraped_prices LIMIT 3').all(),
+  })
+
+  db.exec(
+    `UPDATE item_metrics SET base_value = ROUND(base_value), max_value = ROUND(max_value) WHERE metric_key = 'price'`,
+  )
+} else {
+  report.sources.push({
+    table: 'sections-only-pass',
+    note: 'Skipped items/scraped/refinement rebuild; re-migrated section JSON only',
+  })
 }
-
-db.exec('DROP TABLE items')
-db.exec('ALTER TABLE items_new RENAME TO items')
-db.exec('CREATE INDEX IF NOT EXISTS idx_items_category ON items(category, subcategory)')
-db.exec('CREATE INDEX IF NOT EXISTS idx_items_name ON items(name)')
-db.exec('CREATE INDEX IF NOT EXISTS idx_items_rarity ON items(rarity)')
-db.exec('CREATE INDEX IF NOT EXISTS idx_items_tier ON items(tier)')
-db.exec('CREATE INDEX IF NOT EXISTS idx_items_subcategory ON items(subcategory)')
-
-report.sources.push({
-  table: 'items.buy_price',
-  beforeUnit: 'silver text (comma decimals); evidence crossroads-necklace 3,200.00 → scraped vendor 320000 copper',
-  afterUnit: 'integer copper',
-  rowsConverted: { buy: itemsBuyConverted, sell: itemsSellConverted },
-  sampleBefore: sampleBuySell,
-  sampleAfter: db
-    .prepare("SELECT id, buy_price, sell_price FROM items WHERE id = 'crossroads-necklace'")
-    .get(),
-})
-
-// refinement_levels
-const refFractional = db
-  .prepare('SELECT COUNT(*) AS n FROM refinement_levels WHERE price IS NOT NULL AND price != ROUND(price)')
-  .get().n
-fractionalRefinement = refFractional
-db.exec('UPDATE refinement_levels SET price = ROUND(price) WHERE price IS NOT NULL')
-report.sources.push({
-  table: 'refinement_levels.price',
-  beforeUnit: 'REAL copper (evidence ancient-shield level 0 price 1510 matches metric base 1510)',
-  afterUnit: 'integer copper (ROUND)',
-  fractionalRowsRounded: refFractional,
-  sampleAfter: db
-    .prepare("SELECT level, price FROM refinement_levels WHERE item_id='ancient-shield' ORDER BY level LIMIT 3")
-    .all(),
-})
-
-// scraped_prices
-const scrapedUpdated = db.prepare(
-  `UPDATE scraped_prices SET
-    amount = ROUND(amount),
-    amount_text = CAST(ROUND(amount) AS TEXT),
-    currency = 'copper'`,
-).run()
-report.sources.push({
-  table: 'scraped_prices.amount',
-  beforeUnit: 'REAL copper, amount_text mixed',
-  afterUnit: 'integer copper REAL + amount_text digits only',
-  rows: scrapedUpdated.changes,
-  sampleAfter: db
-    .prepare("SELECT amount, amount_text, currency FROM scraped_prices LIMIT 3").all(),
-})
-
-// item_metrics price
-db.exec(`UPDATE item_metrics SET base_value = ROUND(base_value), max_value = ROUND(max_value) WHERE metric_key = 'price'`)
 
 // JSON sections
 const sectionTables = ['item_sections', 'item_vendors_full', 'item_quest_rewards_full']

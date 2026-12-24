@@ -25,10 +25,14 @@ export type StatsBlockEntry =
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
+/** Coins only for explicit prices — never because the value looks numeric (mount/pet stats, levels, etc.). */
 function chipValueIsPrice(chip: StatsBlockChip): boolean {
-  if (chip.valueKind === 'price' || chip.valueCopper != null) return true
   if (chip.valueKind === 'text') return false
-  return PRICE_CHIP_LABELS.has(chip.label) || /^sell\b/i.test(chip.label)
+  if (chip.valueCopper != null && Number.isFinite(chip.valueCopper)) return true
+  if (chip.valueKind === 'price' && (PRICE_CHIP_LABELS.has(chip.label) || /^sell\b/i.test(chip.label))) {
+    return bareStoredPriceToCopper(chip.value) != null
+  }
+  return false
 }
 
 function PriceAmount({
@@ -61,8 +65,7 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
           <span className="refine-stat-value">
             {showPrice ? (
               <PriceAmount
-                copper={chip.valueCopper}
-                amountText={chip.value}
+                copper={chip.valueCopper ?? bareStoredPriceToCopper(chip.value)}
                 assetBaseUrl={assetBaseUrl}
               />
             ) : (

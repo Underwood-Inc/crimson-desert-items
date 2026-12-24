@@ -1,5 +1,6 @@
 import { dedupeListedQuotes } from './dedupeListedQuotes.ts'
 import { toCopper } from './currency.ts'
+import { soldBySectionTokenToCopper } from './priceCopper.ts'
 
 import type {
   CraftingAlternativeSource,
@@ -216,7 +217,9 @@ export function soldByCatalogTokenToCopper(
   text: string | number | null | undefined,
   sellCopper: number | null,
 ): number | null {
-  if (typeof text === 'number' && Number.isFinite(text)) return Math.round(text)
+  if (typeof text === 'number' && Number.isFinite(text)) {
+    return soldBySectionTokenToCopper(String(Math.round(text)), sellCopper)
+  }
   if (typeof text !== 'string') return null
   return soldByCatalogTokenToCopperFromText(text, sellCopper)
 }

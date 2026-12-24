@@ -98,17 +98,26 @@ export function buildSellerReadableShopIndex(db: SqlClient): ReadonlyMap<string,
     } catch {
       continue
     }
+    const tokens = lines
+      .map((entry) =>
+        typeof entry === 'number' && Number.isFinite(entry)
+          ? String(entry)
+          : typeof entry === 'string'
+            ? entry
+            : '',
+      )
+      .filter((entry) => entry.length > 0)
     const stringEntries = lines.filter((entry): entry is string => typeof entry === 'string')
-    if (stringEntries.length === lines.length && stringEntries.length > 0) {
-      for (const vendor of pairVendorTokens(stringEntries).vendors) {
+    if (tokens.length > 0) {
+      for (const vendor of pairVendorTokens(tokens).vendors) {
         rememberSellerShop(map, vendor.seller, vendor.shop)
       }
-      if (stringEntries.length <= 12) {
-        const joined = stringEntries.join(' ')
-        if (joined.length <= 160) {
-          for (const pair of sellerShopPairsFromSoldByLine(joined)) {
-            rememberSellerShop(map, pair.seller, pair.shop)
-          }
+    }
+    if (stringEntries.length === lines.length && stringEntries.length > 0 && stringEntries.length <= 12) {
+      const joined = stringEntries.join(' ')
+      if (joined.length <= 160) {
+        for (const pair of sellerShopPairsFromSoldByLine(joined)) {
+          rememberSellerShop(map, pair.seller, pair.shop)
         }
       }
     }

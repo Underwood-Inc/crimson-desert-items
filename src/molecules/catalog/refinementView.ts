@@ -74,7 +74,7 @@ export function buildRefinementView(
       const definition = metricsByKey.get(key)
       addStat(draft, definition?.label ?? key, formatMetricValue(value, definition?.unit ?? 'flat'), value)
     }
-    if (entry.price != null) uniquePush(draft.prices, entry.price.toLocaleString('en-US'))
+    if (entry.price != null) uniquePush(draft.prices, String(Math.round(entry.price)))
     const structured = entry.materials.map((material) => ({
       quantity: `${material.quantity}×`,
       name: material.name,

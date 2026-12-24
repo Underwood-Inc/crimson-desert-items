@@ -240,9 +240,12 @@ function presentRecoverableSection(
   const storedLines: string[] = []
   let sellToken =
     context != null
-      ? tokens.find((token) =>
-          recoverableSellLabelJustified(token.trim(), context.knownSellCopper),
-        )
+      ? section.lineTokens.find((token) => {
+          if (typeof token === 'number') {
+            return context.knownSellCopper != null && Math.round(token) === context.knownSellCopper
+          }
+          return recoverableSellLabelJustified(token.trim(), context.knownSellCopper)
+        })
       : undefined
   let index = 0
   while (index < tokens.length && isProse(tokens[index] ?? '')) {
@@ -505,12 +508,12 @@ function presentMountStats(tokens: string[]): SectionPresentation {
   while (index < tokens.length) {
     const token = tokens[index] ?? ''
     const next = tokens[index + 1] ?? ''
-    if (isName(token) && /^\d+(?:\.\d+)?$/.test(next)) {
-      pushChip(chips, token, next, `${token} ${next}`, entries)
+    if (isName(token) && /^\d+(?:\.\d+)?$/.test(String(next))) {
+      pushChip(chips, token, String(next), `${token} ${next}`, entries, 'text')
       index += 2
       continue
     }
-    pushChip(chips, token, '', token, entries)
+    pushChip(chips, token, '', token, entries, 'text')
     index += 1
   }
   return presentation(chips, [], [], entries)
@@ -679,6 +682,16 @@ function presentTokens(rawTokens: string[], title = ''): SectionPresentation {
 
     flush()
 
+    if (title === 'How to Obtain' && isStoredPriceToken(token)) {
+      const copper = bareStoredPriceToCopper(token)
+      if (copper != null) {
+        const display = priceDisplayFromCopper(copper)
+        pushChip(chips, 'Price', display.amountText, String(copper), entries, 'price', copper)
+        index += 1
+        continue
+      }
+    }
+
     if (VENDOR_PRICE_SECTIONS.has(title) && isStoredPriceToken(token)) {
       if (attachBareVendorPrice(chips, entries, token)) {
         const last = chips[chips.length - 1]
@@ -760,8 +773,18 @@ function withExtras(section: RestoredSection, presented: SectionPresentation): S
   const unsplittable = [...presented.unsplittable]
   const storedLines = [...presented.storedLines]
   const entries = [...presented.entries]
+  const recoverableHasPricedVendor = presented.entries.some(
+    (entry) => entry.kind === 'vendor' && (entry.prices?.length ?? 0) > 0,
+  )
   for (const extra of extraTexts(section)) {
     if (coveredByTokens(extra, tokens)) continue
+    if (
+      section.title.trim() === 'Recoverable Items' &&
+      recoverableHasPricedVendor &&
+      parseMashedRecoverableLink(extra)
+    ) {
+      continue
+    }
     pushLine(storedLines, extra, entries)
     if (!extra.includes(' ')) unsplittable.push(extra)
   }

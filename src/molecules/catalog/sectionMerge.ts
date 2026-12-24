@@ -78,7 +78,7 @@ export function mergeItemSections(sections: RestoredSection[]): RestoredSection[
       continue
     }
     for (const token of section.lineTokens) {
-      if (!existing.lineTokens.includes(token)) existing.lineTokens.push(token)
+      existing.lineTokens.push(token)
     }
     for (const line of section.lines) {
       if (!existing.lines.includes(line)) existing.lines.push(line)

@@ -9,6 +9,7 @@ import { locationSectionHasContent } from '../molecules/catalog/locationPresenta
 import { expandShopLabel } from '../molecules/catalog/vendorPresentation.ts'
 import { isRefinementStatsSection } from '../molecules/catalog/statsView.ts'
 import { isBarePrice, bareStoredPriceToCopper } from '../molecules/catalog/craftingCost.ts'
+import { priceDisplayFromCopper } from '../molecules/catalog/currency.ts'
 import { isOwnerShorthandToken, isRegionShortGeneralToken } from '../molecules/catalog/vendorPresentation.ts'
 
 const catalog = new SqliteItemCatalog(
@@ -150,6 +151,13 @@ function tokenVisible(text: string, shown: string, sectionTitle: string): boolea
     if (isBarePrice(text) || /^\d+$/.test(text)) {
       const copper = bareStoredPriceToCopper(text) ?? Number(text)
       if (!Number.isNaN(copper) && shown.includes(String(copper))) return true
+      if (
+        !Number.isNaN(copper) &&
+        (sectionTitle === 'Item Stats' || sectionTitle === 'Rebuy from Merchant')
+      ) {
+        const display = priceDisplayFromCopper(copper)
+        if (shown.includes(display.amountText)) return true
+      }
       if (/Buy from vendor|Sell price|Buyback price/.test(shown)) return true
     }
     if (/^Show all \d+ vendors?$/i.test(text) && /Buy from vendor/.test(shown)) return true
@@ -403,7 +411,7 @@ describe('section view', () => {
           entry.prices?.some(
             (price) =>
               price.label === 'Buy from vendor' &&
-              price.copper === 45,
+              price.copper === 4500,
           ),
       ),
     ).toBe(true)
@@ -915,13 +923,20 @@ describe('section view', () => {
           if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
           }
-          if (title === 'Sold By' || title === 'Vendors' || title === 'Recoverable Items') {
+          if (
+            title === 'Sold By' ||
+            title === 'Vendors' ||
+            title === 'Recoverable Items' ||
+            title === 'Item Stats' ||
+            title === 'Rebuy from Merchant'
+          ) {
             if (typeof token === 'number') continue
           }
           if (title === 'Sold By' || title === 'Vendors') {
             if (
               /BlackMarket$/i.test(text) ||
-              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane)\s+General$/i.test(text) ||
+              /^(?:Her|Dem|Cal|Pai|Del|Bei|Var|Skog|Odeck|Camp|Crim|Tar|Kha|Str|Vel|Housing|Greymane|Vellua|Timberton|Kwe)\s+General$/i.test(text) ||
+              /^(?:Timberton Ranch|Kwe \d+) Owner$/i.test(text) ||
               (/(?:Smuggler|BlackMarket)$/i.test(text) && !/\bat\b/i.test(text)) ||
               isOwnerShorthandToken(text) ||
               (isBarePrice(text) &&
