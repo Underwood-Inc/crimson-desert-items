@@ -11,6 +11,7 @@ import type { MetricDefinition } from '../atoms/metricDefinition.ts'
 import {
   buildListRows,
   buildResultSummary,
+  buildResultSummaryHeadline,
   drillLevel,
   scopeItems,
   summarizeGroups,
@@ -41,6 +42,7 @@ export interface CatalogListing {
   groups: GroupSummary[]
   rows: ListRow[]
   selectedMetric: MetricDefinition | undefined
+  summaryHeadline: string
   summaryLines: string[]
   visibleCount: number
 }
@@ -84,6 +86,17 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
     groups,
     rows,
     selectedMetric,
+    summaryHeadline: buildResultSummaryHeadline({
+      catalogCount: input.meta.itemCount,
+      matchedFilters: filteredItems.length,
+      listed: visibleCount,
+      withMetric,
+      metricLabel: selectedMetric?.label ?? null,
+      valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
+      bestInSlot: input.query.bestInSlot,
+      groupBySlot: input.query.groupBySlot,
+      slotGroupCount,
+    }),
     summaryLines: buildResultSummary({
       catalogCount: input.meta.itemCount,
       matchedFilters: filteredItems.length,

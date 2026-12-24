@@ -167,6 +167,17 @@ export interface ResultSummaryInput {
   slotGroupCount: number
 }
 
+export function buildResultSummaryHeadline(input: ResultSummaryInput): string {
+  const label = 'Filter summary'
+  if (input.listed < input.matchedFilters) {
+    return `${label} · ${formatIntegerForDisplay(input.listed)} of ${formatIntegerForDisplay(input.matchedFilters)} shown`
+  }
+  if (input.matchedFilters < input.catalogCount) {
+    return `${label} · ${formatIntegerForDisplay(input.matchedFilters)} of ${formatIntegerForDisplay(input.catalogCount)} shown`
+  }
+  return label
+}
+
 export function buildResultSummary(input: ResultSummaryInput): string[] {
   if (input.matchedFilters === 0 || input.listed === 0) return []
 

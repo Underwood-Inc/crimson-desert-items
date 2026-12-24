@@ -138,7 +138,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           <CatalogCrafting catalog={catalog} search={query.search} assetBaseUrl={assetBaseUrl} />
         ) : (
           <>
-        <SummaryPanel lines={listing.summaryLines} />
+        <SummaryPanel headline={listing.summaryHeadline} lines={listing.summaryLines} />
         {listing.level === 'items' ? (
           <>
             <DrillBar
