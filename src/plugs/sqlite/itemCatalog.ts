@@ -477,6 +477,30 @@ export class SqliteItemCatalog implements ItemCatalog {
     return scales
   }
 
+  listCategoryMetricCounts(): Record<string, Record<string, number>> {
+    const counts: Record<string, Record<string, number>> = {}
+    const rows = this.db.all<{
+      category: string
+      metric_key: string
+      item_count: number
+    }>(
+      `SELECT
+         i.category,
+         im.metric_key,
+         COUNT(*) AS item_count
+       FROM item_metrics im
+       JOIN items i ON i.id = im.item_id
+       WHERE im.base_value IS NOT NULL OR im.max_value IS NOT NULL
+       GROUP BY i.category, im.metric_key`,
+    )
+    for (const row of rows) {
+      const bucket = counts[row.category] ?? {}
+      bucket[row.metric_key] = row.item_count
+      counts[row.category] = bucket
+    }
+    return counts
+  }
+
   getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[] {
     const table = this.db.get<{ name: string }>(
       `SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scraped_prices'`,

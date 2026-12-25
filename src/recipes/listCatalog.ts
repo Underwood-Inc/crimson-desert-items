@@ -18,6 +18,8 @@ import {
 } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly, type AtFacet } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
+import { resolveEffectiveCatalogQuery } from '../molecules/catalog/categoryMetricQuery.ts'
+import type { CategoryMetricCounts } from '../molecules/catalog/categoryMetricQuery.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
 export interface CatalogListingInput {
@@ -31,6 +33,7 @@ export interface CatalogListingInput {
   rarities: string[]
   tiers: string[]
   characters: string[]
+  categoryMetricCounts: CategoryMetricCounts
 }
 
 export interface CatalogListing {
@@ -63,9 +66,14 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       facetMatchesExactly(atFacets, token),
     ),
   }
-  const filteredItems = input.catalog.queryList({ ...catalogQuery, bestInSlot: false })
-  const listedItems = catalogQuery.bestInSlot
-    ? input.catalog.queryList(catalogQuery)
+  const { query: effectiveQuery, bestInSlotSuspended } = resolveEffectiveCatalogQuery(
+    catalogQuery,
+    input.metrics,
+    input.categoryMetricCounts,
+  )
+  const filteredItems = input.catalog.queryList({ ...effectiveQuery, bestInSlot: false })
+  const listedItems = effectiveQuery.bestInSlot
+    ? input.catalog.queryList(effectiveQuery)
     : scopeItems(filteredItems, input.drill)
   const level = input.query.bestInSlot ? 'items' : drillLevel(input.drill)
   const groups = level === 'items' ? [] : summarizeGroups(listedItems, level)
@@ -94,6 +102,7 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       metricLabel: selectedMetric?.label ?? null,
       valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
       bestInSlot: input.query.bestInSlot,
+      bestInSlotSuspended,
       groupBySlot: input.query.groupBySlot,
       slotGroupCount,
     }),
@@ -105,6 +114,7 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       metricLabel: selectedMetric?.label ?? null,
       valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
       bestInSlot: input.query.bestInSlot,
+      bestInSlotSuspended,
       groupBySlot: input.query.groupBySlot,
       slotGroupCount,
     }),
