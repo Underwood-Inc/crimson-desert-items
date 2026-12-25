@@ -24,9 +24,7 @@ export function virtualAtTokenSql(token: string): SqlFragment | null {
         return {
           sql: `(
             i.category = 'consumables'
-            AND (
-              i.subcategory IS NULL OR i.subcategory = '' OR i.subcategory = 'NEW'
-            )
+            AND (i.subcategory IS NULL OR TRIM(i.subcategory) = '')
           )`,
           params: [],
         }

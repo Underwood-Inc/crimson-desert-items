@@ -3,7 +3,8 @@ import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import { RARITY_ORDER, type CharacterFilter, type DlcFilter, type QuestFilter } from '../../atoms/catalogQuery.ts'
 import { acquisitionStatusLabel } from './internalCodeLabel.ts'
 import { CATALOG_COPY, metricMenuOptions, sortSelectOptions } from './catalogCopy.ts'
-import { categoryLabel } from './categoryLabels.ts'
+import { NO_SLOT_SUBCATEGORY } from './catalogNavigationState.ts'
+import { categoryLabel, slotGroupLabel } from './categoryLabels.ts'
 export interface FacetSelectOption {
   value: string
   label: string
@@ -19,6 +20,7 @@ function countAt(map: ReadonlyMap<string, number>, key: string): number {
 export interface NarrowedFacetLists {
   categories: string[]
   subcategories: string[]
+  noSlotCount: number
   rarities: string[]
   metrics: MetricDefinition[]
   characters: CharacterFilter[]
@@ -38,6 +40,7 @@ export function narrowFacetLists(
 ): NarrowedFacetLists {
   const categories = all.categories.filter((key) => countAt(snapshot.counts.category, key) > 0)
   const subcategories = all.subcategories.filter((key) => countAt(snapshot.counts.subcategory, key) > 0)
+  const noSlotCount = snapshot.counts.subcategory.get('') ?? 0
   const rarities = RARITY_ORDER.filter((rarity) => countAt(snapshot.counts.rarity, rarity) > 0)
   const metrics = all.metrics.filter((metric) => countAt(snapshot.counts.metric, metric.key) > 0)
   const characters = all.characters.filter(
@@ -52,7 +55,17 @@ export function narrowFacetLists(
   const acquisitionStatuses = (['specific_source', 'generic_taming_only', 'unknown'] as const).filter(
     (status) => countAt(snapshot.counts.acquisitionStatus, status) > 0,
   )
-  return { categories, subcategories, rarities, metrics, characters, dlc, quest, acquisitionStatuses }
+  return {
+    categories,
+    subcategories,
+    noSlotCount,
+    rarities,
+    metrics,
+    characters,
+    dlc,
+    quest,
+    acquisitionStatuses,
+  }
 }
 
 export function buildNarrowedFilterSelects(input: {
@@ -81,6 +94,14 @@ export function buildNarrowedFilterSelects(input: {
     ],
     subcategory: [
       { value: 'all', label: 'All subcategories' },
+      ...(lists.noSlotCount > 0
+        ? [
+            {
+              value: NO_SLOT_SUBCATEGORY,
+              label: withCount(slotGroupLabel(null), lists.noSlotCount),
+            },
+          ]
+        : []),
       ...lists.subcategories.map((subcategory) => ({
         value: subcategory,
         label: withCount(subcategory, countAt(snapshot.counts.subcategory, subcategory)),

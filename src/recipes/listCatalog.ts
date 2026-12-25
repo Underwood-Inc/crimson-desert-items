@@ -80,11 +80,10 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
     searchOpts,
   )
   const level = resolveCatalogListLevel(catalogQuery, input.drill)
+  const scopedItems = scopeItems(filteredItems, input.drill, catalogQuery)
   const listedItems = effectiveQuery.bestInSlot
     ? input.catalog.queryList(effectiveQuery, searchOpts)
-    : level === 'items'
-      ? filteredItems
-      : scopeItems(filteredItems, input.drill)
+    : scopedItems
   const groups = level === 'items' ? [] : summarizeGroups(listedItems, level)
   const rows = level === 'items' ? buildListRows(listedItems, effectiveQuery) : []
   const selectedMetric = input.query.metricKey ? metricsByKey.get(input.query.metricKey) : undefined

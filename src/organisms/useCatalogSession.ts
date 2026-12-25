@@ -27,6 +27,10 @@ import {
   snapshotFromHistoryState,
   type CatalogRestoreSnapshot,
 } from '../molecules/catalog/catalogUrlState.ts'
+import {
+  normalizeDrillPath,
+  queryPatchFromDrill,
+} from '../molecules/catalog/catalogNavigationState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
@@ -60,11 +64,20 @@ export function useCatalogSession(
     })
   }, [])
 
+  const applyDrill = useCallback((next: DrillPath) => {
+    const normalized = normalizeDrillPath(next)
+    setDrill(normalized)
+    const patch = queryPatchFromDrill(normalized)
+    startTransition(() => {
+      setQuery((current) => ({ ...current, ...patch }))
+    })
+  }, [])
+
   const applyRestoreSnapshot = useCallback((snapshot: CatalogRestoreSnapshot) => {
     startTransition(() => {
       setQuery(snapshot.query)
     })
-    setDrill(snapshot.drill)
+    setDrill(normalizeDrillPath(snapshot.drill))
     pendingScrollRestore.current = snapshot.scrollY
     setSearchSyncToken((token) => token + 1)
   }, [])
@@ -338,7 +351,7 @@ export function useCatalogSession(
     applySearch,
     searchSyncToken,
     drill,
-    setDrill,
+    setDrill: applyDrill,
     installAvailable,
     craftingOpen,
     setCraftingOpen,

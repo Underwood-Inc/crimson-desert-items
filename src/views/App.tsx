@@ -18,6 +18,7 @@ import {
   catalogStats,
   showingCount,
 } from '../molecules/catalog/catalogCopy.ts'
+import { effectiveNavigationDrill } from '../molecules/catalog/catalogNavigationState.ts'
 import { categoryLabel, slotGroupLabel } from '../molecules/catalog/categoryLabels.ts'
 import { iconUrl } from '../molecules/catalog/publicAssets.ts'
 import { useCatalogSession } from '../organisms/useCatalogSession.ts'
@@ -50,6 +51,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
   }
 
   const { bootstrap, listing, query, drill } = session
+  const navigationDrill = effectiveNavigationDrill(query, drill)
   const { catalog, meta, metrics, categories, allSubcategories, rarities, tiers, characters } = bootstrap
   const { categoryImages, slotImages, itemTypeImages, metricScales } = bootstrap
   const countText = showingCount(
@@ -233,34 +235,41 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
                   label: CATALOG_COPY.allCategories,
                   onClick: () => session.setDrill({ category: null, slot: null, itemType: null }),
                 },
-                ...(drill.category
+                ...(navigationDrill.category
                   ? [
                       {
-                        label: categoryLabel(drill.category),
-                        imageUrl: iconUrl(categoryImages[drill.category] ?? null, assetBaseUrl),
-                        missingImageText: categoryImages[drill.category]
-                          ? undefined
-                          : CATALOG_COPY.noCategoryImage,
-                        onClick: () =>
-                          session.setDrill({ category: drill.category, slot: null, itemType: null }),
-                      },
-                    ]
-                  : []),
-                ...(drill.category && drill.slot !== null
-                  ? [
-                      {
-                        label: slotGroupLabel(drill.slot || null),
-                        imageUrl: iconUrl(
-                          slotImages[slotImageKey(drill.category, drill.slot || null)] ?? null,
-                          assetBaseUrl,
-                        ),
-                        missingImageText: slotImages[slotImageKey(drill.category, drill.slot || null)]
+                        label: categoryLabel(navigationDrill.category),
+                        imageUrl: iconUrl(categoryImages[navigationDrill.category] ?? null, assetBaseUrl),
+                        missingImageText: categoryImages[navigationDrill.category]
                           ? undefined
                           : CATALOG_COPY.noCategoryImage,
                         onClick: () =>
                           session.setDrill({
-                            category: drill.category,
-                            slot: drill.slot,
+                            category: navigationDrill.category,
+                            slot: null,
+                            itemType: null,
+                          }),
+                      },
+                    ]
+                  : []),
+                ...(navigationDrill.category && navigationDrill.slot !== null
+                  ? [
+                      {
+                        label: slotGroupLabel(navigationDrill.slot || null),
+                        imageUrl: iconUrl(
+                          slotImages[slotImageKey(navigationDrill.category, navigationDrill.slot || null)] ??
+                            null,
+                          assetBaseUrl,
+                        ),
+                        missingImageText: slotImages[
+                          slotImageKey(navigationDrill.category, navigationDrill.slot || null)
+                        ]
+                          ? undefined
+                          : CATALOG_COPY.noCategoryImage,
+                        onClick: () =>
+                          session.setDrill({
+                            category: navigationDrill.category,
+                            slot: navigationDrill.slot,
                             itemType: null,
                           }),
                       },

@@ -1,5 +1,12 @@
 import type { DrillPath } from '../../atoms/catalogList.ts'
 import type { ItemQuery } from '../../atoms/catalogQuery.ts'
+import {
+  NO_SLOT_SUBCATEGORY,
+  NO_SLOT_URL_TOKEN,
+  parseDrillSlotFromUrl,
+  queryPatchFromDrill,
+  serializeDrillSlotForUrl,
+} from './catalogNavigationState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from './queryItems.ts'
 
 export interface CatalogRestoreSnapshot {
@@ -67,7 +74,8 @@ export function buildCatalogLocationHash(snapshot: CatalogRestoreSnapshot): stri
   if (q.bestInSlot) params.set('bestInSlot', '1')
   if (!q.groupBySlot) params.set('groupBySlot', '0')
   if (snapshot.drill.category) params.set('drillCategory', snapshot.drill.category)
-  if (snapshot.drill.slot) params.set('drillSlot', snapshot.drill.slot)
+  const drillSlot = serializeDrillSlotForUrl(snapshot.drill.slot)
+  if (drillSlot !== null) params.set('drillSlot', drillSlot)
   if (snapshot.drill.itemType) params.set('drillItemType', snapshot.drill.itemType)
   if (snapshot.scrollY > 0) params.set('scrollY', String(Math.round(snapshot.scrollY)))
   const encoded = params.toString()
@@ -105,10 +113,23 @@ export function parseCatalogRestoreFromLocation(hash: string): CatalogRestoreSna
   if (params.has('bestInSlot')) query.bestInSlot = readFlag(params.get('bestInSlot'))
   if (params.has('groupBySlot')) query.groupBySlot = params.get('groupBySlot') !== '0'
 
+  const drillSlotRaw = params.get('drillSlot')
   const drill: DrillPath = {
     category: params.get('drillCategory'),
-    slot: params.get('drillSlot'),
+    slot: drillSlotRaw != null ? parseDrillSlotFromUrl(drillSlotRaw) : null,
     itemType: params.get('drillItemType'),
+  }
+  if (drill.category) {
+    const patch = queryPatchFromDrill(drill)
+    if (query.category === 'all' && patch.category) {
+      query.category = patch.category
+    }
+    if (drill.slot !== null && patch.subcategory && patch.subcategory !== 'all') {
+      query.subcategory = patch.subcategory
+    }
+  }
+  if (query.subcategory === NO_SLOT_SUBCATEGORY || query.subcategory === NO_SLOT_URL_TOKEN) {
+    query.subcategory = NO_SLOT_SUBCATEGORY
   }
   const scrollY = Number(params.get('scrollY') ?? '0')
   return {
