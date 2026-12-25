@@ -1,3 +1,5 @@
+@use 'tokens' as tokens;
+
 /* Global inset for catalog / compare floating detail cards (not CSS-module scoped). */
 article.floating-detail-card {
   box-sizing: border-box;
@@ -21,8 +23,8 @@ article.floating-detail-card > .floating-detail-body {
   flex: 1;
   min-height: 0;
   min-width: 0;
-  overflow: auto;
   padding: 0 14px 14px;
+  @include tokens.floating-tooltip-scroll;
 }
 
 /* Reinforce when nested in floating panels (scroll wrapper keeps padding: 0). */
@@ -35,4 +37,13 @@ article.floating-detail-card > .floating-detail-body {
 [class*='tooltip-layer'] [class*='tooltip-scroll'] > article.floating-detail-card > header.floating-detail-header {
   padding-left: 14px;
   padding-right: 14px;
+}
+
+/* Non–detail-card tooltip bodies (loading placeholders, etc.). */
+[class*='tooltip-layer'] [class*='tooltip-scroll'] > :not(article) {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  @include tokens.floating-tooltip-scroll;
 }
