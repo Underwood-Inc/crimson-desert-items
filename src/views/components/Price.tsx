@@ -65,6 +65,25 @@ export function PriceCoin({
   )
 }
 
+/** Signed copper delta with coin glyph before amount; no visible unit words. */
+export function PriceDelta({
+  copper,
+  assetBaseUrl,
+  className,
+}: {
+  copper: number
+  assetBaseUrl: string
+  className?: string
+}) {
+  if (!Number.isFinite(copper) || copper === 0) return null
+  return (
+    <bdi className={className}>
+      {copper > 0 ? '+' : null}
+      <Price copper={copper} assetBaseUrl={assetBaseUrl} />
+    </bdi>
+  )
+}
+
 /** Renders one monetary amount from integer copper. Coin precedes value; no visible unit words. */
 export function Price({
   copper,

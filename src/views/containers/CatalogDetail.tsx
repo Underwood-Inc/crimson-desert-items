@@ -61,6 +61,8 @@ interface CatalogDetailProps {
   scrapedVendorQuotes?: ScrapedPriceQuote[]
   sellerReadableShops?: ReadonlyMap<string, string>
   vendorShopAliases?: ReadonlyMap<string, string>
+  surface?: 'float' | 'embedded'
+  compareCompact?: boolean
 }
 
 export function CatalogDetail({
@@ -78,6 +80,8 @@ export function CatalogDetail({
   scrapedVendorQuotes = [],
   sellerReadableShops,
   vendorShopAliases,
+  surface = 'float',
+  compareCompact = false,
 }: CatalogDetailProps) {
   const priceContext = useMemo(
     () => ({
@@ -697,6 +701,8 @@ export function CatalogDetail({
       imageFallback={CATALOG_COPY.noIcon}
       sections={sections}
       className={rarityClass(item.rarity)}
+      surface={surface}
+      compareCompact={compareCompact}
     />
   )
 }

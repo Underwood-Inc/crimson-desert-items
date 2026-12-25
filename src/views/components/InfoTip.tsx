@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom'
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { placeAboveAnchor, placeBesideAnchor } from '../../molecules/tooltip/placeTooltip.ts'
+import { cls, joinClasses } from '../cls.ts'
+import styles from './InfoTip.module.scss'
 
 /**
  * Compact tip using the same glass/border language as item tooltips,
@@ -88,7 +90,7 @@ export function InfoTip({
               ref={tipRef}
               id={tipId}
               role="tooltip"
-              className={['info-tip-layer', tipClassName].filter(Boolean).join(' ')}
+              className={joinClasses(cls(styles, 'info-tip-layer'), tipClassName)}
               style={{ top: pos.top, left: pos.left }}
             >
               {tip}

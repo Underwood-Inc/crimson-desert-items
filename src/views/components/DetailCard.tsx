@@ -57,6 +57,10 @@ export interface DetailCardProps {
   imageFallback: string
   sections: DetailSection[]
   className?: string
+  /** Pinned/hover floating panels need interior padding and a split scroll layout. */
+  surface?: 'float' | 'embedded'
+  /** Compact header/metrics when embedded inside compare cards. */
+  compareCompact?: boolean
 }
 
 export function DetailCard({
@@ -67,9 +71,17 @@ export function DetailCard({
   imageFallback,
   sections,
   className,
+  surface = 'float',
+  compareCompact = false,
 }: DetailCardProps) {
   return (
-    <article className={clsAllowGlobal(appStyles, styles, className)}>
+    <article
+      className={joinClasses(
+        clsAllowGlobal(appStyles, styles, className, surface === 'float' && 'surface-float'),
+        surface === 'float' ? 'detail-surface-float' : null,
+        compareCompact ? 'is-compare-compact' : null,
+      )}
+    >
       <header className={cls(styles, 'tooltip-header')}>
         {imageUrl ? (
           <IconImage

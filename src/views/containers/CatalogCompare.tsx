@@ -151,6 +151,8 @@ export function CatalogCompare({
                     scrapedVendorQuotes={scrapedVendorQuotesForItem?.(item.id) ?? []}
                     sellerReadableShops={sellerReadableShops}
                     vendorShopAliases={vendorShopAliases}
+                    surface="embedded"
+                    compareCompact
                   />
                 </article>
               )

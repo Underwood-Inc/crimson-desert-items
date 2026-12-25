@@ -35,25 +35,26 @@ export interface FilterToggle {
 }
 
 export interface FilterPanelProps {
-  searchValue: string
+  committedSearchValue: string
+  onSearchDebouncedChange: (value: string) => void
+  onSearchImmediateChange: (value: string) => void
+  onSearchDraftChange?: (value: string) => void
+  suggestionsForDraft?: (draft: string) => SearchSuggestion[]
   searchLabel: string
   searchPlaceholder: string
   searchSyntax: string
   searchHint: string
-  onSearchChange: (value: string) => void
   recentSearches?: string[]
-  searchSuggestions?: SearchSuggestion[]
   recentLabel?: string
   clearRecentLabel?: string
   removeRecentLabel?: string
   suggestionLabel?: string
-  showRecentSearches?: boolean
-  showSearchSuggestions?: boolean
   onPickRecentSearch?: (value: string) => void
   onRemoveRecentSearch?: (value: string) => void
   onClearRecentSearches?: () => void
   onPickSearchSuggestion?: (suggestion: SearchSuggestion) => void
   onSearchCommit?: (value: string) => void
+  searchSyncToken?: number
   primarySelects: FilterSelect[]
   overflowLabel: string
   overflowSelects: FilterSelect[]
@@ -82,25 +83,26 @@ function CompactSelect({ field }: { field: FilterSelect }) {
 }
 
 export function FilterPanel({
-  searchValue,
+  committedSearchValue,
+  onSearchDebouncedChange,
+  onSearchImmediateChange,
+  onSearchDraftChange,
+  suggestionsForDraft,
   searchLabel,
   searchPlaceholder,
   searchSyntax,
   searchHint,
-  onSearchChange,
   recentSearches,
-  searchSuggestions,
   recentLabel,
   clearRecentLabel,
   removeRecentLabel,
   suggestionLabel,
-  showRecentSearches,
-  showSearchSuggestions,
   onPickRecentSearch,
   onRemoveRecentSearch,
   onClearRecentSearches,
   onPickSearchSuggestion,
   onSearchCommit,
+  searchSyncToken,
   primarySelects,
   overflowLabel,
   overflowSelects,
@@ -123,24 +125,25 @@ export function FilterPanel({
             </p>
           </details>
           <SearchField
-            value={searchValue}
-            onChange={onSearchChange}
+            committedValue={committedSearchValue}
+            onDebouncedChange={onSearchDebouncedChange}
+            onImmediateChange={onSearchImmediateChange}
+            onDraftChange={onSearchDraftChange}
+            suggestionsForDraft={suggestionsForDraft}
             placeholder={searchPlaceholder}
             inputId="catalog-search"
             hint={undefined}
             recentSearches={recentSearches}
-            suggestions={searchSuggestions}
             recentLabel={recentLabel}
             clearRecentLabel={clearRecentLabel}
             removeRecentLabel={removeRecentLabel}
             suggestionLabel={suggestionLabel}
-            showRecent={showRecentSearches}
-            showSuggestions={showSearchSuggestions}
             onPickRecent={onPickRecentSearch}
             onRemoveRecent={onRemoveRecentSearch}
             onClearRecent={onClearRecentSearches}
             onPickSuggestion={onPickSearchSuggestion}
             onCommit={onSearchCommit}
+            syncToken={searchSyncToken}
           />
         </div>
         {primarySelects.map((field) => (

@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import type { DrillPath } from '../atoms/catalogList.ts'
 import type { ItemQuery, SortKey } from '../atoms/catalogQuery.ts'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
@@ -11,14 +19,6 @@ import {
   applyMetricChange,
   catalogQueriesEqual,
 } from '../molecules/catalog/catalogFilterState.ts'
-import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
-import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
-import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
-import { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
-import { listCatalog } from '../recipes/listCatalog.ts'
-import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
-import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
-import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 import {
   buildCatalogLocationHash,
   buildItemLocationHash,
@@ -27,10 +27,14 @@ import {
   snapshotFromHistoryState,
   type CatalogRestoreSnapshot,
 } from '../molecules/catalog/catalogUrlState.ts'
-import {
-  DEFAULT_SEARCH_DEBOUNCE_MS,
-  useDebouncedState,
-} from '../views/hooks/useDebouncedState.ts'
+import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
+import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
+import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
+import { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
+import { listCatalog } from '../recipes/listCatalog.ts'
+import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
+import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
+import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
 export function useCatalogSession(
   openCatalog: () => Promise<ItemCatalog>,
@@ -39,33 +43,38 @@ export function useCatalogSession(
   const [bootstrap, setBootstrap] = useState<CatalogBootstrap | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState<ItemQuery>(DEFAULT_QUERY)
-  const [searchDraft, committedSearch, setSearchDraft] = useDebouncedState(
-    '',
-    DEFAULT_SEARCH_DEBOUNCE_MS,
-  )
-  const priorCommittedSearch = useRef(committedSearch)
   const [drill, setDrill] = useState<DrillPath>(EMPTY_DRILL)
   const [installAvailable, setInstallAvailable] = useState(false)
   const [craftingOpen, setCraftingOpen] = useState(false)
   const [detailItemId, setDetailItemId] = useState<string | null>(() =>
     parseItemIdFromLocation(window.location.hash, window.location.search),
   )
+  const [searchSyncToken, setSearchSyncToken] = useState(0)
+  const priorSearch = useRef(query.search)
   const pendingScrollRestore = useRef<number | null>(null)
   const navigatedToItem = useRef(false)
 
-  const applyRestoreSnapshot = (snapshot: CatalogRestoreSnapshot) => {
-    setSearchDraft(snapshot.searchDraft, { immediate: true })
-    setQuery(snapshot.query)
+  const applySearch = useCallback((search: string) => {
+    startTransition(() => {
+      setQuery((current) => (current.search === search ? current : { ...current, search }))
+    })
+  }, [])
+
+  const applyRestoreSnapshot = useCallback((snapshot: CatalogRestoreSnapshot) => {
+    startTransition(() => {
+      setQuery(snapshot.query)
+    })
     setDrill(snapshot.drill)
     pendingScrollRestore.current = snapshot.scrollY
-  }
+    setSearchSyncToken((token) => token + 1)
+  }, [])
 
   useEffect(() => {
     const initialItem = parseItemIdFromLocation(window.location.hash, window.location.search)
     const catalogFromHash = parseCatalogRestoreFromLocation(window.location.hash)
     if (catalogFromHash) applyRestoreSnapshot(catalogFromHash)
     if (initialItem) setDetailItemId(initialItem)
-  }, [])
+  }, [applyRestoreSnapshot])
 
   useEffect(() => {
     const onNavigate = () => {
@@ -83,7 +92,7 @@ export function useCatalogSession(
       window.removeEventListener('popstate', onNavigate)
       window.removeEventListener('hashchange', onNavigate)
     }
-  }, [])
+  }, [applyRestoreSnapshot])
 
   useEffect(() => {
     const sync = () => setInstallAvailable(installPrompt.canPrompt())
@@ -112,12 +121,14 @@ export function useCatalogSession(
   }, [bootstrap])
 
   useEffect(() => {
-    setQuery((current) =>
-      current.search === committedSearch ? current : { ...current, search: committedSearch },
-    )
-  }, [committedSearch])
+    if (priorSearch.current === query.search) return
+    priorSearch.current = query.search
+    setDrill(EMPTY_DRILL)
+  }, [query.search])
 
-  const searchText = useMemo(() => {
+  const deferredSearch = useDeferredValue(query.search)
+
+  const facetSearchText = useMemo(() => {
     if (!bootstrap) return ''
     const atFacets = buildAtFacets({
       categories: bootstrap.categories,
@@ -127,17 +138,22 @@ export function useCatalogSession(
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
     })
-    return dropIncompleteAtToken(query.search, (token) =>
+    return dropIncompleteAtToken(deferredSearch, (token) =>
       facetMatchesExactly(atFacets, token),
     )
-  }, [bootstrap, query.search])
+  }, [bootstrap, deferredSearch])
+
+  const facetQuery = useMemo(
+    () => ({ ...query, search: deferredSearch }),
+    [query, deferredSearch],
+  )
 
   const facetBundle = useMemo(() => {
     if (!bootstrap) return null
     return buildCatalogFacetContext({
       catalog: bootstrap.catalog,
-      query,
-      searchText,
+      query: facetQuery,
+      searchText: facetSearchText,
       categories: bootstrap.categories,
       subcategories: bootstrap.catalog.listSubcategories(query.category),
       allSubcategories: bootstrap.allSubcategories,
@@ -146,7 +162,7 @@ export function useCatalogSession(
       categoryImages: bootstrap.categoryImages,
       categoryImageUrl: () => null,
     })
-  }, [bootstrap, query, searchText])
+  }, [bootstrap, facetQuery, facetSearchText])
 
   useEffect(() => {
     if (!facetBundle) return
@@ -195,15 +211,9 @@ export function useCatalogSession(
     return () => window.cancelAnimationFrame(frame)
   }, [detailItemId, listing])
 
-  useEffect(() => {
-    if (priorCommittedSearch.current === committedSearch) return
-    priorCommittedSearch.current = committedSearch
-    setDrill(EMPTY_DRILL)
-  }, [committedSearch])
-
   const updateQuery = (patch: Partial<ItemQuery>) => {
     if (patch.search !== undefined) {
-      setSearchDraft(patch.search, { immediate: true })
+      applySearch(patch.search)
     }
     const { search: _searchPatch, ...filterPatch } = patch
     if (Object.keys(filterPatch).length === 0) {
@@ -229,7 +239,7 @@ export function useCatalogSession(
           tiers: bootstrap.tiers,
           characters: bootstrap.characters,
         })
-        const normalizedSearch = dropIncompleteAtToken(committedSearch, (token) =>
+        const normalizedSearch = dropIncompleteAtToken(next.search, (token) =>
           facetMatchesExactly(atFacets, token),
         )
         const filtered = bootstrap.catalog.queryList(
@@ -260,14 +270,6 @@ export function useCatalogSession(
     }
   }
 
-  const setCatalogSearch = (search: string) => {
-    setSearchDraft(search, search === '' ? { immediate: true } : undefined)
-  }
-
-  const setCatalogSearchImmediate = (search: string) => {
-    setSearchDraft(search, { immediate: true })
-  }
-
   const sortBy = (sortKey: SortKey) => {
     setQuery((current) => {
       const same = current.sortKey === sortKey
@@ -283,16 +285,18 @@ export function useCatalogSession(
   }
 
   const clearFilters = () => {
-    setSearchDraft('', { immediate: true })
-    setQuery(DEFAULT_QUERY)
+    startTransition(() => {
+      setQuery(DEFAULT_QUERY)
+    })
     setDrill(EMPTY_DRILL)
+    setSearchSyncToken((token) => token + 1)
   }
 
   const catalogRestoreSnapshot = (): CatalogRestoreSnapshot => ({
     query: resolvedQuery,
     drill,
     scrollY: window.scrollY,
-    searchDraft: committedSearch,
+    searchDraft: resolvedQuery.search,
   })
 
   const openDetailItem = (itemId: string) => {
@@ -319,7 +323,11 @@ export function useCatalogSession(
     if (detailItemId) return
     const hash = buildCatalogLocationHash(catalogRestoreSnapshot())
     if (hash !== window.location.hash) {
-      history.replaceState({ catalogRestore: catalogRestoreSnapshot() }, '', hash || window.location.pathname + window.location.search)
+      history.replaceState(
+        { catalogRestore: catalogRestoreSnapshot() },
+        '',
+        hash || window.location.pathname + window.location.search,
+      )
     }
   }
 
@@ -327,9 +335,8 @@ export function useCatalogSession(
     bootstrap,
     error,
     query: resolvedQuery,
-    searchDraft,
-    setCatalogSearch,
-    setCatalogSearchImmediate,
+    applySearch,
+    searchSyncToken,
     drill,
     setDrill,
     installAvailable,

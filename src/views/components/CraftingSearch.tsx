@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cls } from '../cls.ts'
 import styles from './CraftingSearch.module.scss'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
@@ -16,7 +16,7 @@ import { SideSheet } from './SideSheet.tsx'
 const MOBILE_LAYOUT_QUERY = '(max-width: 767px)'
 
 export interface CraftingSearchProps {
-  search: string
+  committedSearch: string
   matchCount: number
   categories: string[]
   subcategories: string[]
@@ -25,12 +25,13 @@ export interface CraftingSearchProps {
   tiers: string[]
   characters: string[]
   recentSearchStore: RecentSearchStore
-  onSearchChange: (search: string) => void
-  onSearchChangeImmediate: (search: string) => void
+  onSearchDebounced: (search: string) => void
+  onSearchImmediate: (search: string) => void
+  searchSyncToken: number
 }
 
 export function CraftingSearch({
-  search,
+  committedSearch,
   matchCount,
   categories,
   subcategories,
@@ -39,12 +40,14 @@ export function CraftingSearch({
   tiers,
   characters,
   recentSearchStore,
-  onSearchChange,
-  onSearchChangeImmediate,
+  onSearchDebounced,
+  onSearchImmediate,
+  searchSyncToken,
 }: CraftingSearchProps) {
   const mobileLayout = useMediaQuery(MOBILE_LAYOUT_QUERY)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [searchDraftSnippet, setSearchDraftSnippet] = useState(committedSearch)
 
   const facets = useMemo(
     () =>
@@ -58,15 +61,27 @@ export function CraftingSearch({
       }),
     [categories, subcategories, metrics, rarities, tiers, characters],
   )
-  const activeAt = readActiveAtToken(search)
-  const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
-  const trimmed = search.trim()
+  const suggestionsForDraft = useCallback(
+    (draft: string) => {
+      const activeAt = readActiveAtToken(draft)
+      if (!activeAt) return []
+      return suggestAtFacets(facets, activeAt.text)
+    },
+    [facets],
+  )
+  const trimmedCommitted = committedSearch.trim()
   const matchHint =
-    trimmed.length > 0 ? CATALOG_COPY.craftingSearchMatches(matchCount, trimmed) : null
+    trimmedCommitted.length > 0
+      ? CATALOG_COPY.craftingSearchMatches(matchCount, trimmedCommitted)
+      : null
 
   useEffect(() => {
     setRecentSearches(recentSearchStore.read())
   }, [recentSearchStore])
+
+  useEffect(() => {
+    setSearchDraftSnippet(committedSearch)
+  }, [committedSearch])
 
   const commitSearch = (value: string) => {
     setRecentSearches(recentSearchStore.remember(value))
@@ -84,25 +99,26 @@ export function CraftingSearch({
         </p>
       </details>
       <SearchField
-        value={search}
-        onChange={onSearchChange}
+        committedValue={committedSearch}
+        onDebouncedChange={onSearchDebounced}
+        onImmediateChange={onSearchImmediate}
+        onDraftChange={setSearchDraftSnippet}
+        suggestionsForDraft={suggestionsForDraft}
         placeholder={CATALOG_COPY.craftingSearchPlaceholder}
         inputId="crafting-search"
         recentSearches={recentSearches}
-        suggestions={searchSuggestions}
         recentLabel={CATALOG_COPY.recentSearches}
         clearRecentLabel={CATALOG_COPY.clearRecentSearches}
         removeRecentLabel={CATALOG_COPY.removeRecentSearch}
         suggestionLabel={CATALOG_COPY.searchFilters}
-        showRecent={!trimmed}
-        showSuggestions={Boolean(activeAt)}
-        onPickRecent={onSearchChangeImmediate}
+        onPickRecent={(value) => onSearchImmediate(value)}
         onRemoveRecent={(value) => setRecentSearches(recentSearchStore.remove(value))}
         onClearRecent={() => setRecentSearches(recentSearchStore.clear())}
         onPickSuggestion={(suggestion) =>
-          onSearchChangeImmediate(replaceActiveAtToken(search, suggestion.insertText))
+          onSearchImmediate(replaceActiveAtToken(searchDraftSnippet, suggestion.insertText))
         }
         onCommit={commitSearch}
+        syncToken={searchSyncToken}
       />
       {matchHint ? <p className={cls(styles, 'craft-search-match-hint')}>{matchHint}</p> : null}
     </div>
@@ -112,9 +128,10 @@ export function CraftingSearch({
     return <div className={cls(styles, 'craft-search-bar')}>{searchField}</div>
   }
 
+  const trimmedSnippet = searchDraftSnippet.trim()
   const activeSnippet =
-    trimmed.length > 0
-      ? `${trimmed.slice(0, 42)}${trimmed.length > 42 ? '…' : ''}`
+    trimmedSnippet.length > 0
+      ? `${trimmedSnippet.slice(0, 42)}${trimmedSnippet.length > 42 ? '…' : ''}`
       : null
 
   return (
@@ -124,12 +141,12 @@ export function CraftingSearch({
           {CATALOG_COPY.craftingSearchPanel}
         </button>
         {activeSnippet ? <span className={cls(styles, 'craft-search-mobile-snippet')}>{activeSnippet}</span> : null}
-        {trimmed.length > 0 ? (
+        {trimmedSnippet.length > 0 ? (
           <button
             type="button"
             className={cls(styles, 'craft-search-mobile-clear')}
             aria-label="Clear search"
-            onClick={() => onSearchChangeImmediate('')}
+            onClick={() => onSearchImmediate('')}
           >
             ×
           </button>

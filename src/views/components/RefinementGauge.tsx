@@ -146,6 +146,7 @@ export function RefinementGauge({
       <div
         ref={trackRef}
         className={cls(styles, interactive ? 'refine-track' : 'refine-track is-locked')}
+        style={{ '--refine-thumb-ratio': selectedRatio } as React.CSSProperties}
         role="slider"
         tabIndex={interactive ? 0 : -1}
         aria-labelledby={labelId}
@@ -176,7 +177,7 @@ export function RefinementGauge({
             )
           })}
         </div>
-        <div className={cls(styles, 'refine-thumb')} style={{ left: `calc(${selectedRatio * 100}% - 9px)` }} />
+        <div className={cls(styles, 'refine-thumb')} aria-hidden="true" />
       </div>
       <div className={cls(styles, 'refine-ends')}>
         <span>{minLabel}</span>

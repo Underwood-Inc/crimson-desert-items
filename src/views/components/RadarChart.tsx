@@ -46,7 +46,7 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
           <InfoTip
             tip={scaleHelpTip}
             className={cls(styles, 'radar-scale-tip')}
-            tipClassName={cls(styles, 'info-tip-layer radar-scale-tip-layer')}
+            tipClassName={cls(styles, 'radar-scale-tip-layer')}
             placement="above"
           >
             <span className={cls(styles, 'info-icon')} aria-label="How radar axes are scaled">
