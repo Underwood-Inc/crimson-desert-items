@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { cls, clsAllowGlobal, joinClasses } from '../cls.ts'
+import { partitionEmbeddedDetailSections } from '../../molecules/catalog/embeddedDetailColumns.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import iconStyles from './IconImage.module.scss'
 import appStyles from '../App.module.scss'
 import styles from './DetailCard.module.scss'
@@ -79,6 +81,77 @@ export function DetailCard({
   surface = 'float',
   compareCompact = false,
 }: DetailCardProps) {
+  const embeddedPageLayout = surface === 'embedded' && !compareCompact
+  const desktopTwoColumn = useMediaQuery('(min-width: 960px)')
+  const columnPlan = useMemo(
+    () => (embeddedPageLayout ? partitionEmbeddedDetailSections(sections) : null),
+    [embeddedPageLayout, sections],
+  )
+  const useTwoColumnEmbedded = embeddedPageLayout && desktopTwoColumn && columnPlan?.twoColumn === true
+
+  function renderSection(section: DetailSection, sectionIndex: number) {
+    return (
+      <section className={cls(styles, 'tooltip-section')} key={`${section.title}-${sectionIndex}`}>
+        {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
+        {section.kind === 'text' ? <p>{section.text}</p> : null}
+        {section.kind === 'list' ? (
+          <div className={cls(styles, 'tooltip-notes')}>
+            {section.items.map((item, index) => (
+              <p
+                className={cls(styles, /^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note')}
+                key={`${section.title}-${index}`}
+              >
+                {item}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        {section.kind === 'table' ? (
+          <ResizableHtmlTable
+            tableId={`detail-metric-${section.title}`}
+            layoutKey={`cols-${section.columns.length}`}
+            className={cls(styles, section.tableClassName ?? 'metric-table')}
+            columns={detailMetricTableSpecs(section.columns)}
+            renderHead={({ resizeHandleProps }) => (
+              <tr>
+                {section.columns.map((column, columnIndex) => (
+                  <ResizableHtmlTh key={column} resizeHandle={resizeHandleProps(columnIndex)}>
+                    {column}
+                  </ResizableHtmlTh>
+                ))}
+              </tr>
+            )}
+            renderBody={() =>
+              section.rows.map((row, rowIndex) => (
+                <tr key={`${section.title}-${rowIndex}`}>
+                  {row.map((cell, index) => {
+                    const model = typeof cell === 'string' ? { text: cell } : cell
+                    return (
+                      <td
+                        key={`${section.title}-${rowIndex}-${index}`}
+                        className={cls(styles, 'metric-cue', model.tone && `is-${model.tone}`)}
+                      >
+                        {model.mark ? <span className={cls(styles, 'metric-mark')}>{model.mark}</span> : null}
+                        {model.node ?? model.text}
+                      </td>
+                    )
+                  })}
+                </tr>
+              ))
+            }
+          />
+        ) : null}
+      </section>
+    )
+  }
+
+  const embeddedLayoutAttr =
+    embeddedPageLayout && columnPlan
+      ? columnPlan.twoColumn
+        ? 'two'
+        : 'single'
+      : undefined
+
   return (
     <article
       className={joinClasses(
@@ -86,7 +159,9 @@ export function DetailCard({
         surface === 'float' ? 'detail-surface-float' : null,
         surface === 'float' ? FLOATING_DETAIL_CARD_CLASS : null,
         compareCompact ? 'is-compare-compact' : null,
+        useTwoColumnEmbedded ? cls(styles, 'is-embedded-two-column') : null,
       )}
+      data-embedded-layout={embeddedLayoutAttr}
     >
       <header
         className={joinClasses(
@@ -136,59 +211,20 @@ export function DetailCard({
           surface === 'float' ? FLOATING_DETAIL_BODY_CLASS : null,
         )}
       >
-        {sections.map((section, sectionIndex) => (
-          <section className={cls(styles, 'tooltip-section')} key={`${section.title}-${sectionIndex}`}>
-            {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
-            {section.kind === 'text' ? <p>{section.text}</p> : null}
-            {section.kind === 'list' ? (
-              <div className={cls(styles, 'tooltip-notes')}>
-                {section.items.map((item, index) => (
-                  <p
-                    className={cls(styles, /^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note')}
-                    key={`${section.title}-${index}`}
-                  >
-                    {item}
-                  </p>
-                ))}
-              </div>
-            ) : null}
-            {section.kind === 'table' ? (
-              <ResizableHtmlTable
-                tableId={`detail-metric-${section.title}`}
-                layoutKey={`cols-${section.columns.length}`}
-                className={cls(styles, section.tableClassName ?? 'metric-table')}
-                columns={detailMetricTableSpecs(section.columns)}
-                renderHead={({ resizeHandleProps }) => (
-                  <tr>
-                    {section.columns.map((column, columnIndex) => (
-                      <ResizableHtmlTh key={column} resizeHandle={resizeHandleProps(columnIndex)}>
-                        {column}
-                      </ResizableHtmlTh>
-                    ))}
-                  </tr>
-                )}
-                renderBody={() =>
-                  section.rows.map((row, rowIndex) => (
-                    <tr key={`${section.title}-${rowIndex}`}>
-                      {row.map((cell, index) => {
-                        const model = typeof cell === 'string' ? { text: cell } : cell
-                        return (
-                          <td
-                            key={`${section.title}-${rowIndex}-${index}`}
-                            className={cls(styles, 'metric-cue', model.tone && `is-${model.tone}`)}
-                          >
-                            {model.mark ? <span className={cls(styles, 'metric-mark')}>{model.mark}</span> : null}
-                            {model.node ?? model.text}
-                          </td>
-                        )
-                      })}
-                    </tr>
-                  ))
-                }
-              />
-            ) : null}
-          </section>
-        ))}
+        {useTwoColumnEmbedded && columnPlan ? (
+          <div className={cls(styles, 'tooltip-body-columns')}>
+            <div className={cls(styles, 'tooltip-body-column')} data-embedded-detail-column="left">
+              {columnPlan.left.map((section, sectionIndex) => renderSection(section, sectionIndex))}
+            </div>
+            <div className={cls(styles, 'tooltip-body-column')} data-embedded-detail-column="right">
+              {columnPlan.right.map((section, sectionIndex) =>
+                renderSection(section, columnPlan.left.length + sectionIndex),
+              )}
+            </div>
+          </div>
+        ) : (
+          sections.map((section, sectionIndex) => renderSection(section, sectionIndex))
+        )}
       </div>
     </article>
   )
