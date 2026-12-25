@@ -263,6 +263,12 @@ describe('SQLite item catalog', () => {
     expect(Math.max(...rows.map((row) => row.metrics.staminaSiphon?.max ?? 0))).toBe(2)
   })
 
+  test('loads Magic Scythe with a bundled icon asset', () => {
+    const item = catalog.getItemDetail('magic-scythe')
+    expect(item?.name).toBe('Magic Scythe')
+    expect(item?.icon).toBe('icons/c13b9d84c086.webp')
+  })
+
   test('loads tooltip details from related SQLite tables', () => {
     const item = catalog.getItemDetail('bekker-axe')
     expect(item?.name).toBe('Bekker Axe')
