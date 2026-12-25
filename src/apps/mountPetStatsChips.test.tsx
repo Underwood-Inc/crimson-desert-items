@@ -18,6 +18,7 @@ describe('mount stat StatsBlock rendering', () => {
       />,
     )
     expect(container.querySelectorAll('.price-coin')).toHaveLength(0)
+    expect(container.querySelectorAll('.item-stat-row').length).toBeGreaterThan(0)
     expect(container.textContent).toContain('200')
     expect(container.textContent).toContain('Movement Speed')
   })

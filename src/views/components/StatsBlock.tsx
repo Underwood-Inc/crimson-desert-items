@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { bareStoredPriceToCopper } from '../../molecules/catalog/craftingCost.ts'
+import { chipLooksLikeNumericStat, presentStatChips } from '../../molecules/item/statPresentation.ts'
 import { craftIngredientTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
+import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
@@ -200,11 +202,21 @@ export function StatsBlock({
     <div className="refine-stats-block">
       {groups.map((group, index) => {
         if (group.kind === 'chips') {
+          const statChips = group.chips.filter(chipLooksLikeNumericStat)
+          const otherChips = group.chips.filter((chip) => !chipLooksLikeNumericStat(chip))
+          const statGroups = presentStatChips(statChips)
           return (
-            <div className="refine-stat-row" key={`chips-${index}`}>
-              {group.chips.map((chip) => (
-                <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
-              ))}
+            <div key={`chips-${index}`}>
+              {statGroups.length > 0 ? (
+                <ItemStatsDisplay groups={statGroups} assetBaseUrl={assetBaseUrl} className="stats-block-metrics" />
+              ) : null}
+              {otherChips.length > 0 ? (
+                <div className="refine-stat-row">
+                  {otherChips.map((chip) => (
+                    <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
+                  ))}
+                </div>
+              ) : null}
             </div>
           )
         }
