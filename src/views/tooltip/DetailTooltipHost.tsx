@@ -10,8 +10,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { cls } from '../cls.ts'
-import styles from './DetailTooltipHost.module.scss'
 import { createPortal } from 'react-dom'
 import { FloatingPanel } from '../components/FloatingPanel.tsx'
 import {
@@ -21,6 +19,8 @@ import {
   type RectLike,
 } from '../../molecules/tooltip/placeTooltip.ts'
 import { isNestedRichTooltipId } from '../../atoms/tooltipTarget.ts'
+import { useTransientNotice } from '../../molecules/ui/useTransientNotice.ts'
+import { TransientNotice } from '../components/TransientNotice.tsx'
 
 interface HoverTarget<T> {
   id: string
@@ -153,7 +153,7 @@ export function DetailTooltipHost<T>({
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)
   const [pinned, setPinned] = useState<PinnedTarget<T>[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
-  const [pinNotice, setPinNotice] = useState<string | null>(null)
+  const pinNotice = useTransientNotice()
   const [hoverCoords, setHoverCoords] = useState({ top: 8, left: 8, ready: false })
   const [altFrozen, setAltFrozen] = useState(false)
   const hoverRef = useRef<HTMLDivElement>(null)
@@ -187,7 +187,15 @@ export function DetailTooltipHost<T>({
     setCompareOpen(false)
     setHover(null)
     hoverIdRef.current = null
-  }, [dismissPinnedWhen])
+    pinNotice.dismiss()
+  }, [dismissPinnedWhen, pinNotice.dismiss])
+
+  useEffect(() => {
+    if (maxPins == null) return
+    if (pinned.length < maxPins) {
+      pinNotice.dismiss()
+    }
+  }, [maxPins, pinned.length, pinNotice.dismiss])
 
   const pointerTravelingToTooltip = () => {
     const rect = hoverRef.current?.getBoundingClientRect()
@@ -303,10 +311,10 @@ export function DetailTooltipHost<T>({
       return
     }
     if (blockedByPinLimit(pinned)) {
-      setPinNotice(pinLimitText ?? 'Unpin one item before pinning another.')
+      pinNotice.show(pinLimitText ?? 'Unpin one item before pinning another.')
       return
     }
-    setPinNotice(null)
+    pinNotice.dismiss()
     pinCount.current += 1
     const rect = hoverRef.current?.getBoundingClientRect()
     const width = rect?.width ?? 380
@@ -335,7 +343,7 @@ export function DetailTooltipHost<T>({
     hoverIdRef.current = null
     hoveringTooltip.current = false
     setHover(null)
-  }, [hover, hoverCoords.left, hoverCoords.top, maxPins, pinLimitText, pinned])
+  }, [hover, hoverCoords.left, hoverCoords.top, maxPins, pinLimitText, pinNotice, pinned])
 
   const value = useMemo<DetailTooltipContextValue>(
     () => ({
@@ -387,7 +395,7 @@ export function DetailTooltipHost<T>({
         scheduleHide()
       },
       togglePinned: (id, element) => {
-        setPinNotice(null)
+        pinNotice.dismiss()
         if (pinned.some((entry) => entry.id === id)) {
           setPinned((existing) => existing.filter((entry) => entry.id !== id))
           hoverIdRef.current = null
@@ -396,7 +404,7 @@ export function DetailTooltipHost<T>({
         }
         if (blockedByPinLimit(pinned)) {
           openHover(id, element, false)
-          setPinNotice(pinLimitText ?? 'Unpin one item before pinning another.')
+          pinNotice.show(pinLimitText ?? 'Unpin one item before pinning another.')
           return
         }
         openHover(id, element, false)
@@ -441,7 +449,7 @@ export function DetailTooltipHost<T>({
         scheduleHide()
       },
     }),
-    [commitPendingSwitch, maxPins, openHover, pinLimitText, pinned, resolveDetail, scheduleHide],
+    [commitPendingSwitch, maxPins, openHover, pinLimitText, pinNotice, pinned, resolveDetail, scheduleHide],
   )
 
   useEffect(() => {
@@ -505,7 +513,7 @@ export function DetailTooltipHost<T>({
         hoverIdRef.current = null
         setHover(null)
         setCompareOpen(false)
-        setPinNotice(null)
+        pinNotice.dismiss()
         return
       }
       if (event.key !== 'Alt' && event.code !== 'AltLeft' && event.code !== 'AltRight') return
@@ -674,11 +682,7 @@ export function DetailTooltipHost<T>({
       }}
     >
       {children}
-      {pinNotice ? (
-        <div className={cls(styles, 'pin-limit-notice')} role="status">
-          {pinNotice}
-        </div>
-      ) : null}
+      <TransientNotice message={pinNotice.message} onDismiss={pinNotice.dismiss} />
       {pinned.map((entry, index) => {
         const compareCandidates = pinned.filter((row) => row.detail != null && canCompareDetail(row.detail))
         const canCompare = Boolean(renderCompare) && compareCandidates.length > 0
@@ -702,6 +706,7 @@ export function DetailTooltipHost<T>({
             onPointerEnter={() => undefined}
             onPointerLeave={() => undefined}
             onPinToggle={() => {
+              pinNotice.dismiss()
               setPinned((existing) => existing.filter((item) => item.key !== entry.key))
             }}
             onCompareToggle={() => setCompareOpen((open) => !open)}
