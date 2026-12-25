@@ -51,16 +51,6 @@ export function RichTooltipTrigger({
       }}
       onFocus={(event) => tooltip.showFromFocus(tooltipId, event.currentTarget)}
       onBlur={() => tooltip.hideFromFocus()}
-      onClick={(event) => {
-        stopIfNeeded(event)
-        tooltip.togglePinned(tooltipId, event.currentTarget)
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          tooltip.togglePinned(tooltipId, event.currentTarget)
-        }
-      }}
     >
       {children}
     </span>

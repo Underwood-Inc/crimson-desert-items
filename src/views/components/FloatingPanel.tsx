@@ -16,6 +16,9 @@ export interface FloatingPanelProps {
   compareActive?: boolean
   compareLabel?: string
   exitCompareLabel?: string
+  showOpenDetails?: boolean
+  openDetailsLabel?: string
+  onOpenDetails?: () => void
   zIndex: number
   children: ReactNode
   onPointerEnter: () => void
@@ -39,6 +42,9 @@ export function FloatingPanel({
   compareActive = false,
   compareLabel = 'Compare',
   exitCompareLabel = 'Exit compare',
+  showOpenDetails = false,
+  openDetailsLabel = 'Open full details',
+  onOpenDetails,
   zIndex,
   children,
   onPointerEnter,
@@ -81,6 +87,16 @@ export function FloatingPanel({
           <span />
         )}
         <div className={cls(styles, 'tooltip-actions')}>
+          {showOpenDetails ? (
+            <button
+              type="button"
+              className={cls(styles, 'tooltip-open-details')}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => onOpenDetails?.()}
+            >
+              {openDetailsLabel}
+            </button>
+          ) : null}
           {showCompare ? (
             <button
               type="button"

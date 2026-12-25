@@ -20,6 +20,14 @@ import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 import {
+  buildCatalogLocationHash,
+  buildItemLocationHash,
+  parseCatalogRestoreFromLocation,
+  parseItemIdFromLocation,
+  snapshotFromHistoryState,
+  type CatalogRestoreSnapshot,
+} from '../molecules/catalog/catalogUrlState.ts'
+import {
   DEFAULT_SEARCH_DEBOUNCE_MS,
   useDebouncedState,
 } from '../views/hooks/useDebouncedState.ts'
@@ -39,6 +47,43 @@ export function useCatalogSession(
   const [drill, setDrill] = useState<DrillPath>(EMPTY_DRILL)
   const [installAvailable, setInstallAvailable] = useState(false)
   const [craftingOpen, setCraftingOpen] = useState(false)
+  const [detailItemId, setDetailItemId] = useState<string | null>(() =>
+    parseItemIdFromLocation(window.location.hash, window.location.search),
+  )
+  const pendingScrollRestore = useRef<number | null>(null)
+  const navigatedToItem = useRef(false)
+
+  const applyRestoreSnapshot = (snapshot: CatalogRestoreSnapshot) => {
+    setSearchDraft(snapshot.searchDraft, { immediate: true })
+    setQuery(snapshot.query)
+    setDrill(snapshot.drill)
+    pendingScrollRestore.current = snapshot.scrollY
+  }
+
+  useEffect(() => {
+    const initialItem = parseItemIdFromLocation(window.location.hash, window.location.search)
+    const catalogFromHash = parseCatalogRestoreFromLocation(window.location.hash)
+    if (catalogFromHash) applyRestoreSnapshot(catalogFromHash)
+    if (initialItem) setDetailItemId(initialItem)
+  }, [])
+
+  useEffect(() => {
+    const onNavigate = () => {
+      const itemId = parseItemIdFromLocation(window.location.hash, window.location.search)
+      setDetailItemId(itemId)
+      if (itemId) return
+      const fromState = snapshotFromHistoryState(history.state)
+      const fromHash = parseCatalogRestoreFromLocation(window.location.hash)
+      const restore = fromState ?? fromHash
+      if (restore) applyRestoreSnapshot(restore)
+    }
+    window.addEventListener('popstate', onNavigate)
+    window.addEventListener('hashchange', onNavigate)
+    return () => {
+      window.removeEventListener('popstate', onNavigate)
+      window.removeEventListener('hashchange', onNavigate)
+    }
+  }, [])
 
   useEffect(() => {
     const sync = () => setInstallAvailable(installPrompt.canPrompt())
@@ -141,6 +186,16 @@ export function useCatalogSession(
   }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
 
   useEffect(() => {
+    if (pendingScrollRestore.current == null) return
+    const target = pendingScrollRestore.current
+    pendingScrollRestore.current = null
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: target, behavior: 'auto' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [detailItemId, listing])
+
+  useEffect(() => {
     if (priorCommittedSearch.current === committedSearch) return
     priorCommittedSearch.current = committedSearch
     setDrill(EMPTY_DRILL)
@@ -233,6 +288,41 @@ export function useCatalogSession(
     setDrill(EMPTY_DRILL)
   }
 
+  const catalogRestoreSnapshot = (): CatalogRestoreSnapshot => ({
+    query: resolvedQuery,
+    drill,
+    scrollY: window.scrollY,
+    searchDraft: committedSearch,
+  })
+
+  const openDetailItem = (itemId: string) => {
+    if (!itemId.trim()) return
+    const snapshot = catalogRestoreSnapshot()
+    navigatedToItem.current = true
+    history.pushState({ catalogRestore: snapshot }, '', buildItemLocationHash(itemId))
+    setDetailItemId(itemId)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
+  const closeDetailItem = () => {
+    if (navigatedToItem.current) {
+      history.back()
+      return
+    }
+    const snapshot = snapshotFromHistoryState(history.state) ?? catalogRestoreSnapshot()
+    history.replaceState(null, '', buildCatalogLocationHash(snapshot))
+    setDetailItemId(null)
+    applyRestoreSnapshot(snapshot)
+  }
+
+  const replaceCatalogLocation = () => {
+    if (detailItemId) return
+    const hash = buildCatalogLocationHash(catalogRestoreSnapshot())
+    if (hash !== window.location.hash) {
+      history.replaceState({ catalogRestore: catalogRestoreSnapshot() }, '', hash || window.location.pathname + window.location.search)
+    }
+  }
+
   return {
     bootstrap,
     error,
@@ -251,5 +341,9 @@ export function useCatalogSession(
     updateQuery,
     sortBy,
     clearFilters,
+    detailItemId,
+    openDetailItem,
+    closeDetailItem,
+    replaceCatalogLocation,
   }
 }

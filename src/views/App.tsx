@@ -11,6 +11,7 @@ import { CatalogDetail } from './containers/CatalogDetail.tsx'
 import { CatalogFilters } from './containers/CatalogFilters.tsx'
 import { CatalogGroups, slotImageKey } from './containers/CatalogGroups.tsx'
 import { CatalogTable } from './containers/CatalogTable.tsx'
+import { ItemDetailsPage } from './containers/ItemDetailsPage.tsx'
 import {
   bestInSlotSuffix,
   CATALOG_COPY,
@@ -59,6 +60,12 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       : '',
   )
 
+  const detailItem =
+    session.detailItemId && bootstrap
+      ? bootstrap.catalog.getItemDetail(session.detailItemId)
+      : null
+  const detailMissing = session.detailItemId != null && bootstrap != null && detailItem == null
+
   return (
     <DetailTooltipHost<TooltipDetail>
       loadingText={CATALOG_COPY.loadingDetail}
@@ -67,6 +74,8 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       dragLabel={CATALOG_COPY.dragTooltip}
       compareLabel={CATALOG_COPY.compareTooltip}
       exitCompareLabel={CATALOG_COPY.exitCompare}
+      openDetailsLabel={CATALOG_COPY.openFullDetails}
+      onOpenItemDetails={(id) => session.openDetailItem(id)}
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
       dismissPinnedWhen={session.craftingOpen}
@@ -151,7 +160,24 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             </>
           }
         />
-        {!session.craftingOpen ? (
+        {detailMissing ? (
+          <StatusMessage text={`${CATALOG_COPY.emptyHeading}: unknown item “${session.detailItemId}”.`} />
+        ) : null}
+        {detailItem ? (
+          <ItemDetailsPage
+            item={detailItem}
+            metricsByKey={session.metricsByKey}
+            categoryImages={categoryImages}
+            assetBaseUrl={assetBaseUrl}
+            scrapedVendorQuotes={catalog.getScrapedPriceQuotes(detailItem.id)}
+            sellerReadableShops={catalog.getSellerReadableShops()}
+            vendorShopAliases={catalog.getVendorShopAliases()}
+            materialIcon={(name) => catalog.iconForName(name)}
+            materialItemId={(name) => catalog.itemIdForMaterialName(name)}
+            onBack={() => session.closeDetailItem()}
+          />
+        ) : null}
+        {!session.craftingOpen && !detailItem ? (
           <CatalogFilters
             query={query}
             searchDraft={session.searchDraft}
@@ -172,7 +198,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             onChange={session.updateQuery}
           />
         ) : null}
-        {session.craftingOpen ? (
+        {session.craftingOpen && !detailItem ? (
           <CatalogCrafting
             catalog={catalog}
             search={session.searchDraft}
@@ -188,7 +214,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             onSearchChange={session.setCatalogSearch}
             onSearchChangeImmediate={session.setCatalogSearchImmediate}
           />
-        ) : (
+        ) : !detailItem ? (
           <>
         <SummaryPanel headline={listing.summaryHeadline} lines={listing.summaryLines} />
         {listing.level === 'items' ? (
@@ -236,6 +262,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
               ]}
             />
             <CatalogTable
+              onOpenItem={session.openDetailItem}
               rows={listing.rows}
               metric={listing.selectedMetric}
               valueSource={query.valueSource}
@@ -271,7 +298,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
           />
         )}
           </>
-        )}
+        ) : null}
       </div>
     </DetailTooltipHost>
   )

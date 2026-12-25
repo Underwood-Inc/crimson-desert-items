@@ -46,6 +46,7 @@ interface DetailTooltipContextValue {
   togglePinned: (id: string, element: HTMLElement) => void
   showFromFocus: (id: string, element: HTMLElement) => void
   hideFromFocus: () => void
+  openItemDetails?: (id: string) => void
 }
 
 const DetailTooltipContext = createContext<DetailTooltipContextValue | null>(null)
@@ -78,6 +79,8 @@ interface DetailTooltipHostProps<T> {
   dismissPinnedWhen?: boolean
   /** When false, hide compare on pinned panels and exclude from compare mode. */
   canCompareDetail?: (detail: T) => boolean
+  onOpenItemDetails?: (id: string) => void
+  openDetailsLabel?: string
   children: ReactNode
 }
 
@@ -148,6 +151,8 @@ export function DetailTooltipHost<T>({
   pinLimitText,
   dismissPinnedWhen = false,
   canCompareDetail = () => true,
+  onOpenItemDetails,
+  openDetailsLabel = 'Open full details',
   children,
 }: DetailTooltipHostProps<T>) {
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)
@@ -448,8 +453,9 @@ export function DetailTooltipHost<T>({
         }
         scheduleHide()
       },
+      openItemDetails: onOpenItemDetails,
     }),
-    [commitPendingSwitch, maxPins, openHover, pinLimitText, pinNotice, pinned, resolveDetail, scheduleHide],
+    [commitPendingSwitch, maxPins, onOpenItemDetails, openHover, pinLimitText, pinNotice, pinned, resolveDetail, scheduleHide],
   )
 
   useEffect(() => {
@@ -741,6 +747,17 @@ export function DetailTooltipHost<T>({
               dragLabel={dragLabel}
               compareLabel={compareLabel}
               exitCompareLabel={exitCompareLabel}
+              openDetailsLabel={openDetailsLabel}
+              showOpenDetails={Boolean(onOpenItemDetails && hover.detail != null && canCompareDetail(hover.detail))}
+              onOpenDetails={
+                onOpenItemDetails && hover
+                  ? () => {
+                      onOpenItemDetails(hover.id)
+                      hoverIdRef.current = null
+                      setHover(null)
+                    }
+                  : undefined
+              }
               zIndex={100050 + pinned.length}
               onPointerEnter={() => {
                 hoveringTooltip.current = true

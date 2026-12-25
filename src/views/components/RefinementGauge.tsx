@@ -1,10 +1,10 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
 import { cls } from '../cls.ts'
 import styles from './RefinementGauge.module.scss'
-import type { RefinementChip } from '../../molecules/catalog/refinementTypes.ts'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
-import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
-import { IconImage } from './IconImage.tsx'
+import { buildLevelPaths } from '../../molecules/catalog/refinementPathPresentation.ts'
+import type { RefinementPathCopy } from '../../molecules/catalog/refinementPathPresentation.ts'
+import { RefinementPathOptions } from './RefinementPathOptions.tsx'
 import { presentRefinementStats } from '../../molecules/item/statPresentation.ts'
 import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
@@ -27,44 +27,14 @@ export interface RefinementGaugeProps {
   statsLabel: string
   materialsLabel: string
   orLabel: string
+  alternativesHeading: string
+  pathCopy: RefinementPathCopy
   reachedFromLabel: string
   altMarkerLabel: string
   artifactMarkerLabel: string
   onLevelChange?: (level: number) => void
   materialItemId?: (name: string) => string | null
   assetBaseUrl: string
-}
-
-function RefinementMaterialChip({
-  chip,
-  materialItemId,
-}: {
-  chip: RefinementChip
-  materialItemId?: (name: string) => string | null
-}) {
-  const body = (
-    <>
-      {chip.icon ? <IconImage src={chip.icon} alt="" loading="lazy" /> : null}
-      <b>{chip.quantity}</b> {chip.name}
-    </>
-  )
-  if (!materialItemId) {
-    return (
-      <span className={cls(styles, 'refine-chip')} key={`${chip.quantity}-${chip.name}`}>
-        {body}
-      </span>
-    )
-  }
-  return (
-    <MaterialTooltipTrigger
-      key={`${chip.quantity}-${chip.name}`}
-      name={chip.name}
-      materialItemId={materialItemId}
-      className={cls(styles, 'refine-chip')}
-    >
-      {body}
-    </MaterialTooltipTrigger>
-  )
 }
 
 function curveLayout(values: Array<number | null>, width: number, height: number) {
@@ -103,7 +73,9 @@ export function RefinementGauge({
   leftoverNotes,
   statsLabel,
   materialsLabel,
-  orLabel,
+  orLabel: _orLabel,
+  alternativesHeading,
+  pathCopy,
   reachedFromLabel,
   altMarkerLabel,
   artifactMarkerLabel,
@@ -121,6 +93,11 @@ export function RefinementGauge({
     if (!interactive) return
     onLevelChange?.(Math.min(maxLevel, Math.max(minLevel, next)))
   }
+
+  const levelPaths = buildLevelPaths(readout, pathCopy)
+  const filteredLeftover = (leftoverNotes ?? leftover.map((text) => ({ label: '', text }))).filter(
+    (note) => !/^fusion$/i.test(note.text.trim()),
+  )
 
   const onPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (!interactive || !trackRef.current) return
@@ -277,55 +254,22 @@ export function RefinementGauge({
             />
           </>
         ) : null}
-        {readout.materials.length > 0 || readout.materialText.length > 0 || readout.materialSets.length > 0 ? (
+        {levelPaths.primary ||
+        levelPaths.alternateMaterialSets.length > 0 ||
+        levelPaths.duplicateGearOptions.length > 0 ||
+        levelPaths.otherOptions.length > 0 ? (
           <>
             <div className={cls(styles, 'refine-label')}>{materialsLabel}</div>
-            <div className={cls(styles, 'refine-chips')}>
-              {(readout.materialSets[0]?.chips ?? readout.materials).map((chip) => (
-                <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
-              ))}
-            </div>
-            {readout.materialSets.length > 1
-              ? readout.materialSets.slice(1).map((entry) => (
-                  <div key={entry.stored.join('|') || entry.chips.map((chip) => chip.name).join('|')}>
-                    <div className={cls(styles, 'refine-chips')}>
-                      {entry.chips.map((chip) => (
-                        <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
-                      ))}
-                    </div>
-                    {entry.stored.map((text) => (
-                      <div className={cls(styles, 'refine-note')} key={text}>
-                        <span>{materialsLabel}</span>
-                        <span>{text}</span>
-                      </div>
-                    ))}
-                  </div>
-                ))
-              : null}
-            {readout.materialText.map((text) => (
-              <div className={cls(styles, 'refine-note')} key={text}>
-                <span>{materialsLabel}</span>
-                <span>{text}</span>
-              </div>
-            ))}
+            <RefinementPathOptions
+              primary={levelPaths.primary}
+              alternateMaterialSets={levelPaths.alternateMaterialSets}
+              duplicateGearOptions={levelPaths.duplicateGearOptions}
+              otherOptions={levelPaths.otherOptions}
+              alternativesHeading={alternativesHeading}
+              materialItemId={materialItemId}
+            />
           </>
         ) : null}
-        {readout.alternatives.map((alternative) => (
-          <div key={`${alternative.label}-${alternative.stored.join('|')}`}>
-            <div className={cls(styles, 'refine-or')}>{orLabel}</div>
-            <div className={cls(styles, 'refine-chips is-alt')}>
-              {alternative.label ? <span className={cls(styles, 'refine-alt-label')}>{alternative.label}</span> : null}
-              {alternative.chips.map((chip) => (
-                <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
-              ))}
-              {alternative.stored.map((text) => (
-                <span className={cls(styles, 'refine-stat is-stored')} key={text}>
-                  {text}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
         {readout.priceSilver != null || readout.price ? (
           <div className={cls(styles, 'refine-price')}>
             <span>{readout.priceLabel}</span>
@@ -344,7 +288,7 @@ export function RefinementGauge({
             <span>{note.text}</span>
           </div>
         ))}
-        {(leftoverNotes ?? leftover.map((text) => ({ label: '', text }))).map((note) => (
+        {filteredLeftover.map((note) => (
           <div className={cls(styles, 'refine-note')} key={`leftover-${note.text}`}>
             {note.label ? <span>{note.label}</span> : null}
             <span>{note.text}</span>

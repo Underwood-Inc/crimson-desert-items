@@ -107,6 +107,25 @@
   border-color: var(--rarity-border-strong);
 }
 
+.tooltip-open-details {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  height: 28px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  max-width: 9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tooltip-open-details:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .tooltip-compare {
   border: 1px solid var(--border);
   background: var(--bg);
