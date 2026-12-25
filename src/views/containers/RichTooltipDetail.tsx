@@ -11,15 +11,15 @@ import {
   type RichTooltipContext,
 } from '../../molecules/catalog/richTooltipSections.tsx'
 import type { DetailSection } from '../components/DetailCard.tsx'
-import { CurrencyConversionSection } from '../components/CurrencyConversionSection.tsx'
+import { CurrencyRawCopperValue } from '../components/CurrencyRawCopperValue.tsx'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { TooltipPresentation } from '../../atoms/tooltipTarget.ts'
 
-function currencyConversionSection(assetBaseUrl: string): DetailSection {
+function silverRawCopperSection(assetBaseUrl: string, copper: number): DetailSection {
   return {
     kind: 'node',
-    title: CATALOG_COPY.currencyConversion,
-    node: <CurrencyConversionSection assetBaseUrl={assetBaseUrl} />,
+    title: CATALOG_COPY.currencyRawCopper,
+    node: <CurrencyRawCopperValue copper={copper} assetBaseUrl={assetBaseUrl} />,
   }
 }
 
@@ -27,6 +27,7 @@ interface RichTooltipDetailProps extends RichTooltipContext {
   presentation: TooltipPresentation
   item: ItemRecord | null
   currencyUnit?: StatedCurrency
+  priceCopper?: number
   categoryImageUrl: string | null
 }
 
@@ -44,11 +45,15 @@ export function RichTooltipDetail({
   presentation,
   item,
   currencyUnit,
+  priceCopper,
   categoryImageUrl,
   ...context
 }: RichTooltipDetailProps) {
   if (presentation === 'currency' && currencyUnit) {
-    const leading: DetailSection[] = [currencyConversionSection(context.assetBaseUrl)]
+    const leading: DetailSection[] =
+      currencyUnit === 'silver' && priceCopper != null && Number.isFinite(priceCopper)
+        ? [silverRawCopperSection(context.assetBaseUrl, priceCopper)]
+        : []
     const sections =
       item != null
         ? buildRichTooltipSections(item, context, {

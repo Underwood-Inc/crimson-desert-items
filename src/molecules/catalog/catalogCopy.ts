@@ -119,6 +119,8 @@ export const CATALOG_COPY = {
   materialAcquisitionUnknown: 'No acquisition sources are stored for this material.',
   copperCoin: 'Copper coin',
   silverCoin: 'Silver coin',
+  currencyDetails: 'Currency details',
+  currencyRawCopper: 'Copper',
   currencyConversion: 'Currency conversion',
   currencyConversionRule: '100 copper = 1 silver',
   metrics: 'Metrics',
