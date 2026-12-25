@@ -79,6 +79,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       maxPins={3}
       pinLimitText={CATALOG_COPY.pinLimit}
       dismissPinnedWhen={session.craftingOpen}
+      activeDetailItemId={session.detailItemId}
       canCompareDetail={(detail) => detail.presentation === 'catalog' && detail.item != null}
       loadDetail={(tooltipId) => loadTooltipDetail(catalog, tooltipId)}
       renderDetail={(detail, view) => {

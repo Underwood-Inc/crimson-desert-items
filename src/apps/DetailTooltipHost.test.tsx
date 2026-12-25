@@ -139,6 +139,45 @@ describe('DetailTooltipHost pinned instances', () => {
   })
 })
 
+describe('DetailTooltipHost item details navigation', () => {
+  test('dismisses hover when activeDetailItemId is set', () => {
+    const { rerender } = render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        activeDetailItemId={null}
+      >
+        <Trigger id="sword" label="Sword" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Sword' }))
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+
+    rerender(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        activeDetailItemId="sword"
+      >
+        <Trigger id="sword" label="Sword" />
+      </DetailTooltipHost>,
+    )
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+})
+
 describe('DetailTooltipHost Alt freeze', () => {
   test('shows the tooltip from hover and does not show it from Alt alone', () => {
     renderHost()

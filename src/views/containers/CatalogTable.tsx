@@ -158,7 +158,10 @@ function CatalogItemRow({
       onPointerLeave={() => tooltip.hideFromPointer()}
       onFocus={(element) => tooltip.showFromFocus(item.id, element)}
       onBlur={() => tooltip.hideFromFocus()}
-      onOpen={() => onOpenItem(item.id)}
+      onOpen={() => {
+        if (tooltip.openItemDetails) tooltip.openItemDetails(item.id)
+        else onOpenItem(item.id)
+      }}
       onPin={(element) => tooltip.togglePinned(item.id, element)}
     />
   )
