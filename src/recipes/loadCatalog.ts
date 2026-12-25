@@ -15,6 +15,7 @@ export interface CatalogBootstrap {
   slotImages: Record<string, string | null>
   itemTypeImages: Record<string, string | null>
   metricScales: Record<string, MetricScale>
+  categoryMetricCounts: Record<string, Record<string, number>>
 }
 
 export function loadCatalog(catalog: ItemCatalog): CatalogBootstrap {
@@ -31,5 +32,6 @@ export function loadCatalog(catalog: ItemCatalog): CatalogBootstrap {
     slotImages: catalog.listSlotIcons(),
     itemTypeImages: catalog.listItemTypeIcons(),
     metricScales: catalog.listMetricScales(),
+    categoryMetricCounts: catalog.listCategoryMetricCounts(),
   }
 }

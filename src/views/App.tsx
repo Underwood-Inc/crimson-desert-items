@@ -158,6 +158,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             characters={characters}
             categoryImages={categoryImages}
             metrics={metrics}
+            categoryMetricCounts={bootstrap.categoryMetricCounts}
             recentSearchStore={recentSearches}
             assetBaseUrl={assetBaseUrl}
             onChange={session.updateQuery}

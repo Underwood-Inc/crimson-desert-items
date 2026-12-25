@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import type { DrillPath } from '../atoms/catalogList.ts'
 import type { ItemQuery, SortKey } from '../atoms/catalogQuery.ts'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
+import {
+  defaultBestInSlotMetricKey,
+  mergeCategoryMetricPatch,
+} from '../molecules/catalog/categoryMetricQuery.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { listCatalog } from '../recipes/listCatalog.ts'
 import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
@@ -58,11 +62,26 @@ export function useCatalogSession(
       rarities: bootstrap.rarities,
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
+      categoryMetricCounts: bootstrap.categoryMetricCounts,
     })
   }, [bootstrap, query, drill])
 
   const updateQuery = (patch: Partial<ItemQuery>) => {
-    setQuery((current) => ({ ...current, ...patch }))
+    setQuery((current) => {
+      const metrics = bootstrap?.metrics ?? []
+      const counts = bootstrap?.categoryMetricCounts ?? {}
+      const categoryPatch = mergeCategoryMetricPatch(current, patch, metrics, counts)
+      const merged = { ...current, ...categoryPatch }
+      if (patch.bestInSlot === true && !merged.metricKey) {
+        const metricKey = defaultBestInSlotMetricKey(metrics, counts, merged.category)
+        if (metrics.some((metric) => metric.key === metricKey)) {
+          merged.metricKey = metricKey
+          merged.sortKey = metricKey
+          merged.sortDirection = 'desc'
+        }
+      }
+      return merged
+    })
     if (
       patch.search !== undefined ||
       patch.category !== undefined ||

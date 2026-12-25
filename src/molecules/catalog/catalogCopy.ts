@@ -131,6 +131,9 @@ export const CATALOG_COPY = {
   itemWord: 'item',
   metricsWord: 'metrics',
   defaultBestInSlotMetric: 'attack',
+  noMetricsForCategory: 'No metrics for this category',
+  bestInSlotSuspendedNoMetrics:
+    'Best in slot is on, but this category has no sortable metrics in the database. Showing all matching items without metric ranking.',
   detailTriggerSelector: '[data-detail-trigger]',
 } as const
 

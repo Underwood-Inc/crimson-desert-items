@@ -1,4 +1,5 @@
 import { categoryLabel, itemTypeLabel, slotGroupKey, slotGroupLabel } from './categoryLabels.ts'
+import { CATALOG_COPY } from './catalogCopy.ts'
 import { formatIntegerForDisplay } from './presentationCopy.ts'
 import type { DrillPath, GroupLevel, GroupSummary, ListItem, ListRow, RarityBreakdown } from '../../atoms/catalogList.ts'
 import type { ItemQuery } from '../../atoms/catalogQuery.ts'
@@ -163,6 +164,7 @@ export interface ResultSummaryInput {
   metricLabel: string | null
   valueSourceLabel: string
   bestInSlot: boolean
+  bestInSlotSuspended: boolean
   groupBySlot: boolean
   slotGroupCount: number
 }
@@ -196,20 +198,24 @@ export function buildResultSummary(input: ResultSummaryInput): string[] {
     )
   }
 
-  if (input.bestInSlot && input.metricLabel) {
+  if (input.bestInSlotSuspended) {
+    lines.push(CATALOG_COPY.bestInSlotSuspendedNoMetrics)
+  }
+
+  if (input.bestInSlot && !input.bestInSlotSuspended && input.metricLabel) {
     const excluded = input.matchedFilters - input.listed
     lines.push(
       `Best in slot lists only items that have ${input.metricLabel}, ranked by ${input.valueSourceLabel}. ${formatIntegerForDisplay(excluded)} ${excluded === 1 ? 'item was' : 'items were'} excluded because they do not have that metric.`,
     )
   }
 
-  if (input.bestInSlot && input.groupBySlot) {
+  if (input.bestInSlot && !input.bestInSlotSuspended && input.groupBySlot) {
     lines.push(
       `Group by slot places the ${formatIntegerForDisplay(input.listed)} listed ${input.listed === 1 ? 'item' : 'items'} into ${formatIntegerForDisplay(input.slotGroupCount)} slot ${input.slotGroupCount === 1 ? 'group' : 'groups'}. Grouping does not remove items.`,
     )
   }
 
-  if (input.bestInSlot) {
+  if (input.bestInSlot && !input.bestInSlotSuspended) {
     lines.push(
       'To broaden the results, turn off Best in slot, choose a metric that more items have, or clear the search and filters.',
     )

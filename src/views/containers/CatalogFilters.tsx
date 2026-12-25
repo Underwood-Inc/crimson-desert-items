@@ -7,6 +7,12 @@ import {
   metricMenuOptions,
   sortSelectOptions,
 } from '../../molecules/catalog/catalogCopy.ts'
+import {
+  categoryHasSortableMetrics,
+  defaultBestInSlotMetricKey,
+  metricsAvailableForCategory,
+} from '../../molecules/catalog/categoryMetricQuery.ts'
+import type { CategoryMetricCounts } from '../../molecules/catalog/categoryMetricQuery.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { AcquisitionStatusFilter, CharacterFilter, ColumnSortKey, DlcFilter, ItemQuery, QuestFilter } from '../../atoms/catalogQuery.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
@@ -31,6 +37,7 @@ interface CatalogFiltersProps {
   characters: string[]
   categoryImages: Record<string, string | null>
   metrics: MetricDefinition[]
+  categoryMetricCounts: CategoryMetricCounts
   recentSearchStore: RecentSearchStore
   assetBaseUrl: string
   onChange: (patch: Partial<ItemQuery>) => void
@@ -46,6 +53,7 @@ export function CatalogFilters({
   characters,
   categoryImages,
   metrics,
+  categoryMetricCounts,
   recentSearchStore,
   assetBaseUrl,
   onChange,
@@ -73,6 +81,11 @@ export function CatalogFilters({
   )
   const activeAt = readActiveAtToken(query.search)
   const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
+  const categoryMetrics = metricsAvailableForCategory(metrics, categoryMetricCounts, query.category)
+  const hasCategoryMetrics = categoryHasSortableMetrics(metrics, categoryMetricCounts, query.category)
+  const metricSelectOptions = hasCategoryMetrics
+    ? metricMenuOptions(categoryMetrics)
+    : [{ value: '', label: CATALOG_COPY.noMetricsForCategory }]
 
   useEffect(() => {
     setRecentSearches(recentSearchStore.read())
@@ -126,9 +139,10 @@ export function CatalogFilters({
         {
           id: 'metric',
           label: CATALOG_COPY.metric,
-          value: query.metricKey,
-          options: metricMenuOptions(metrics),
-          searchable: true,
+          value: hasCategoryMetrics ? query.metricKey : '',
+          disabled: !hasCategoryMetrics,
+          options: metricSelectOptions,
+          searchable: hasCategoryMetrics,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           assetBaseUrl,
           onChange: (metricKey) =>
@@ -195,7 +209,7 @@ export function CatalogFilters({
             metrics.some((metric) => metric.key === query.sortKey)
               ? query.sortKey
               : 'name',
-          options: sortSelectOptions(metrics),
+          options: sortSelectOptions(hasCategoryMetrics ? categoryMetrics : metrics),
           searchable: true,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           onChange: (sortKey) => {
@@ -221,18 +235,21 @@ export function CatalogFilters({
           id: 'best-in-slot',
           label: CATALOG_COPY.bestInSlot,
           checked: query.bestInSlot,
-          onChange: (bestInSlot) =>
+          onChange: (bestInSlot) => {
+            const defaultMetric = defaultBestInSlotMetricKey(
+              metrics,
+              categoryMetricCounts,
+              query.category,
+            )
+            const metricKey =
+              bestInSlot && !query.metricKey && hasCategoryMetrics ? defaultMetric : query.metricKey
             onChange({
               bestInSlot,
-              metricKey:
-                bestInSlot && !query.metricKey
-                  ? CATALOG_COPY.defaultBestInSlotMetric
-                  : query.metricKey,
-              sortKey: bestInSlot
-                ? query.metricKey || CATALOG_COPY.defaultBestInSlotMetric
-                : query.sortKey,
-              sortDirection: bestInSlot ? 'desc' : query.sortDirection,
-            }),
+              metricKey,
+              sortKey: bestInSlot && metricKey ? metricKey : query.sortKey,
+              sortDirection: bestInSlot && metricKey ? 'desc' : query.sortDirection,
+            })
+          },
         },
         {
           id: 'group-by-slot',
