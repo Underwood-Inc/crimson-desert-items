@@ -15,8 +15,9 @@ import type {
   ScrapedPriceQuote,
   VendorPriceQuote,
 } from '../../atoms/craftingCatalog.ts'
-import type { CatalogFacetSnapshot, FacetDimension } from '../../atoms/catalogFacets.ts'
-import { buildCatalogFilterSql, catalogFilterFromSql } from './catalogFilterSql.ts'
+import type { CatalogFacetSnapshot } from '../../atoms/catalogFacets.ts'
+import { buildCatalogFilterSql } from './catalogFilterSql.ts'
+import { queryFacetSnapshotAggregated } from './facetSnapshotAggregate.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
 import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
@@ -690,96 +691,7 @@ export class SqliteItemCatalog implements ItemCatalog {
   }
 
   queryFacetSnapshot(query: ItemQuery, searchText = query.search): CatalogFacetSnapshot {
-    const countGrouped = (dimension: FacetDimension, sqlBody: string, extraParams: SqlValue[] = []) => {
-      const filter = buildCatalogFilterSql(query, { exclude: [dimension], searchText })
-      const from = catalogFilterFromSql(filter)
-      const rows = this.db.all<{ value: string | null; count: number }>(
-        `SELECT ${sqlBody} AS value, COUNT(DISTINCT i.id) AS count ${from} GROUP BY value HAVING count > 0`,
-        [...filter.params, ...extraParams],
-      )
-      return new Map(
-        rows.map((row) => [row.value == null ? '' : String(row.value), Number(row.count)]),
-      )
-    }
-
-    const totalFilter = buildCatalogFilterSql(query, { searchText })
-    const totalRow = this.db.get<{ count: number }>(
-      `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(totalFilter)}`,
-      totalFilter.params,
-    )
-
-    const characterMap = new Map<string, number>()
-    for (const character of ['Kliff', 'Damiane', 'Oongka'] as const) {
-      const filter = buildCatalogFilterSql(
-        { ...query, character },
-        { exclude: ['character'], searchText },
-      )
-      const row = this.db.get<{ count: number }>(
-        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
-        filter.params,
-      )
-      if ((row?.count ?? 0) > 0) characterMap.set(character, row?.count ?? 0)
-    }
-    const unrestrictedFilter = buildCatalogFilterSql(
-      { ...query, character: 'unrestricted' },
-      { exclude: ['character'], searchText },
-    )
-    const unrestrictedRow = this.db.get<{ count: number }>(
-      `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(unrestrictedFilter)}`,
-      unrestrictedFilter.params,
-    )
-    if ((unrestrictedRow?.count ?? 0) > 0) {
-      characterMap.set('__unrestricted__', unrestrictedRow?.count ?? 0)
-    }
-
-    const dlcMap = new Map<'dlc' | 'base', number>()
-    for (const mode of ['dlc', 'base'] as const) {
-      const filter = buildCatalogFilterSql({ ...query, dlc: mode }, { exclude: ['dlc'], searchText })
-      const row = this.db.get<{ count: number }>(
-        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
-        filter.params,
-      )
-      if ((row?.count ?? 0) > 0) dlcMap.set(mode, row?.count ?? 0)
-    }
-
-    const questMap = new Map<'quest' | 'other', number>()
-    for (const mode of ['quest', 'other'] as const) {
-      const filter = buildCatalogFilterSql({ ...query, quest: mode }, { exclude: ['quest'], searchText })
-      const row = this.db.get<{ count: number }>(
-        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
-        filter.params,
-      )
-      if ((row?.count ?? 0) > 0) questMap.set(mode, row?.count ?? 0)
-    }
-
-    const metricFilter = buildCatalogFilterSql(query, { exclude: ['metric'], searchText })
-    const metricRows = this.db.all<{ value: string; count: number }>(
-      `SELECT im.metric_key AS value, COUNT(DISTINCT i.id) AS count
-       FROM items i
-       LEFT JOIN pet_mount_acquisition p ON p.item_id = i.id
-       INNER JOIN item_metrics im ON im.item_id = i.id
-       ${metricFilter.whereSql ? `WHERE ${metricFilter.whereSql}` : ''}
-       GROUP BY im.metric_key
-       HAVING count > 0`,
-      metricFilter.params,
-    )
-
-    return {
-      counts: {
-        category: countGrouped('category', 'i.category'),
-        subcategory: countGrouped('subcategory', 'i.subcategory'),
-        rarity: countGrouped(
-          'rarity',
-          `CASE WHEN i.rarity IS NULL OR i.rarity = '' THEN '' ELSE i.rarity END`,
-        ),
-        metric: new Map(metricRows.map((row) => [row.value, Number(row.count)])),
-        character: characterMap,
-        dlc: dlcMap,
-        quest: questMap,
-        acquisitionStatus: countGrouped('acquisitionStatus', 'p.acquisition_status'),
-      },
-      totalMatching: totalRow?.count ?? 0,
-    }
+    return queryFacetSnapshotAggregated(this.db, query, searchText)
   }
 
   queryList(query: ItemQuery, options: { searchText?: string } = {}): ListItem[] {

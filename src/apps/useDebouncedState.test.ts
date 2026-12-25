@@ -10,14 +10,14 @@ describe('useDebouncedState', () => {
 
   test('commits draft after the debounce window', () => {
     vi.useFakeTimers()
-    const { result } = renderHook(() => useDebouncedState('', 180))
+    const { result } = renderHook(() => useDebouncedState('', 300))
     act(() => {
       result.current[2]('magic')
     })
     expect(result.current[0]).toBe('magic')
     expect(result.current[1]).toBe('')
     act(() => {
-      vi.advanceTimersByTime(179)
+      vi.advanceTimersByTime(299)
     })
     expect(result.current[1]).toBe('')
     act(() => {
@@ -28,7 +28,7 @@ describe('useDebouncedState', () => {
 
   test('immediate option skips debounce', () => {
     vi.useFakeTimers()
-    const { result } = renderHook(() => useDebouncedState('', 180))
+    const { result } = renderHook(() => useDebouncedState('', 300))
     act(() => {
       result.current[2]('shield', { immediate: true })
     })

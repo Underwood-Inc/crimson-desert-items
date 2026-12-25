@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { cls } from '../cls.ts'
 import styles from './CatalogFilters.module.scss'
 import { FilterPanel } from '../components/FilterPanel.tsx'
@@ -31,9 +31,9 @@ const MOBILE_LAYOUT_QUERY = '(max-width: 767px)'
 
 interface CatalogFiltersProps {
   query: ItemQuery
-  searchDraft: string
-  onSearchChange: (search: string) => void
-  onSearchChangeImmediate: (search: string) => void
+  onSearchDebounced: (search: string) => void
+  onSearchImmediate: (search: string) => void
+  searchSyncToken: number
   categories: string[]
   subcategories: string[]
   allSubcategories: string[]
@@ -51,9 +51,9 @@ interface CatalogFiltersProps {
 
 export function CatalogFilters({
   query,
-  searchDraft,
-  onSearchChange,
-  onSearchChangeImmediate,
+  onSearchDebounced,
+  onSearchImmediate,
+  searchSyncToken,
   categories,
   subcategories,
   allSubcategories,
@@ -71,6 +71,7 @@ export function CatalogFilters({
   const mobileLayout = useMediaQuery(MOBILE_LAYOUT_QUERY)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [searchDraftSnippet, setSearchDraftSnippet] = useState(query.search)
   const fallbackOptions = filterSelects({
     categories,
     subcategories,
@@ -102,8 +103,14 @@ export function CatalogFilters({
       }),
     [categories, allSubcategories, metrics, rarities, tiers, characters],
   )
-  const activeAt = readActiveAtToken(searchDraft)
-  const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
+  const suggestionsForDraft = useCallback(
+    (draft: string) => {
+      const activeAt = readActiveAtToken(draft)
+      if (!activeAt) return []
+      return suggestAtFacets(facets, activeAt.text)
+    },
+    [facets],
+  )
   const categoryMetrics = metricsAvailableForCategory(metrics, categoryMetricCounts, query.category)
   const hasCategoryMetrics = categoryHasSortableMetrics(metrics, categoryMetricCounts, query.category)
   const facetMetricOptions = facetContext?.metricOptions
@@ -124,6 +131,10 @@ export function CatalogFilters({
     setRecentSearches(recentSearchStore.read())
   }, [])
 
+  useEffect(() => {
+    setSearchDraftSnippet(query.search)
+  }, [query.search])
+
   const commitSearch = (value: string) => {
     setRecentSearches(recentSearchStore.remember(value))
   }
@@ -131,27 +142,29 @@ export function CatalogFilters({
   const filterPanel = (
     <FilterPanel
       layout={mobileLayout ? 'drawer' : 'toolbar'}
-      searchValue={searchDraft}
+      committedSearchValue={query.search}
+      onSearchDebouncedChange={onSearchDebounced}
+      onSearchImmediateChange={onSearchImmediate}
+      onSearchDraftChange={setSearchDraftSnippet}
+      suggestionsForDraft={suggestionsForDraft}
       searchLabel={CATALOG_COPY.searchLabel}
       searchPlaceholder={CATALOG_COPY.searchPlaceholder}
       searchSyntax={CATALOG_COPY.searchSyntax}
       searchHint={CATALOG_COPY.searchHint}
-      onSearchChange={onSearchChange}
       recentSearches={recentSearches}
-      searchSuggestions={searchSuggestions}
       recentLabel={CATALOG_COPY.recentSearches}
       clearRecentLabel={CATALOG_COPY.clearRecentSearches}
       removeRecentLabel={CATALOG_COPY.removeRecentSearch}
       suggestionLabel={CATALOG_COPY.searchFilters}
-      showRecentSearches={!searchDraft.trim()}
-      showSearchSuggestions={Boolean(activeAt)}
-      onPickRecentSearch={onSearchChangeImmediate}
+      onPickRecentSearch={(search) => onSearchImmediate(search)}
       onRemoveRecentSearch={(search) => setRecentSearches(recentSearchStore.remove(search))}
       onClearRecentSearches={() => setRecentSearches(recentSearchStore.clear())}
-      onPickSearchSuggestion={(suggestion) =>
-        onSearchChangeImmediate(replaceActiveAtToken(searchDraft, suggestion.insertText))
-      }
+      onPickSearchSuggestion={(suggestion) => {
+        const next = replaceActiveAtToken(searchDraftSnippet, suggestion.insertText)
+        onSearchImmediate(next)
+      }}
       onSearchCommit={commitSearch}
+      searchSyncToken={searchSyncToken}
       primarySelects={[
         {
           id: 'category',
@@ -284,7 +297,7 @@ export function CatalogFilters({
     return filterPanel
   }
 
-  const searchSnippet = searchDraft.trim()
+  const searchSnippet = searchDraftSnippet.trim()
   const activeSnippet =
     searchSnippet.length > 0
       ? `${searchSnippet.slice(0, 42)}${searchSnippet.length > 42 ? '…' : ''}`

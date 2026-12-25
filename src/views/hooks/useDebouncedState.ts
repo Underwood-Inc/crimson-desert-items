@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export const DEFAULT_SEARCH_DEBOUNCE_MS = 180
+export { DEFAULT_SEARCH_DEBOUNCE_MS } from './useLocalSearchDraft.ts'
 
+import { DEFAULT_SEARCH_DEBOUNCE_MS } from './useLocalSearchDraft.ts'
+
+/** @deprecated Prefer local draft inside SearchField; kept for unit tests of debounce timing. */
 export function useDebouncedState(
   initial: string,
-  delayMs: number,
+  delayMs: number = DEFAULT_SEARCH_DEBOUNCE_MS,
 ): [
   draft: string,
   committed: string,

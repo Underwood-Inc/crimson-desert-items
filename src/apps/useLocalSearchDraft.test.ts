@@ -1,0 +1,94 @@
+/** @vitest-environment jsdom */
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { act, renderHook } from '@testing-library/react'
+import {
+  DEFAULT_SEARCH_DEBOUNCE_MS,
+  useLocalSearchDraft,
+} from '../views/hooks/useLocalSearchDraft.ts'
+
+describe('useLocalSearchDraft', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('debounces commits to parent', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result } = renderHook(
+      ({ committed }) => useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+      { initialProps: { committed: '' } },
+    )
+
+    act(() => {
+      result.current[1]('magic')
+    })
+    expect(result.current[0]).toBe('magic')
+    expect(onDebounced).not.toHaveBeenCalled()
+
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS - 1)
+    })
+    expect(onDebounced).not.toHaveBeenCalled()
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(onDebounced).toHaveBeenCalledWith('magic')
+  })
+
+  test('syncs draft when committed value changes externally', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ committed }) => useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+      { initialProps: { committed: 'alpha' } },
+    )
+
+    act(() => {
+      result.current[1]('typing')
+    })
+    expect(result.current[0]).toBe('typing')
+
+    rerender({ committed: 'beta' })
+    expect(result.current[0]).toBe('beta')
+  })
+
+  test('sync token resets draft while committed stays empty', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ committed, syncToken }) =>
+        useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS, syncToken),
+      { initialProps: { committed: '', syncToken: 0 } },
+    )
+
+    act(() => {
+      result.current[1]('typing')
+    })
+    expect(result.current[0]).toBe('typing')
+
+    rerender({ committed: '', syncToken: 1 })
+    expect(result.current[0]).toBe('')
+  })
+
+  test('immediate option and empty string skip debounce', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result } = renderHook(() => useLocalSearchDraft('', onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS))
+
+    act(() => {
+      result.current[1]('shield', { immediate: true })
+    })
+    expect(onDebounced).toHaveBeenCalledWith('shield')
+
+    onDebounced.mockClear()
+    act(() => {
+      result.current[1]('x')
+    })
+    expect(onDebounced).not.toHaveBeenCalled()
+    act(() => {
+      result.current[1]('')
+    })
+    expect(onDebounced).toHaveBeenCalledWith('')
+  })
+})

@@ -1,5 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { cls } from '../cls.ts'
+import {
+  DEFAULT_SEARCH_DEBOUNCE_MS,
+  useLocalSearchDraft,
+} from '../hooks/useLocalSearchDraft.ts'
 import styles from './SearchField.module.scss'
 
 export interface SearchSuggestion {
@@ -10,60 +14,78 @@ export interface SearchSuggestion {
 }
 
 export interface SearchFieldProps {
-  value: string
-  onChange: (value: string) => void
+  committedValue: string
+  onDebouncedChange: (value: string) => void
+  onImmediateChange: (value: string) => void
+  onDraftChange?: (value: string) => void
+  debounceMs?: number
   placeholder?: string
   hint?: string
   clearLabel?: string
   inputId?: string
   recentSearches?: string[]
-  suggestions?: SearchSuggestion[]
+  suggestionsForDraft?: (draft: string) => SearchSuggestion[]
   recentLabel?: string
   clearRecentLabel?: string
   removeRecentLabel?: string
   suggestionLabel?: string
-  showRecent?: boolean
-  showSuggestions?: boolean
   onPickRecent?: (value: string) => void
   onRemoveRecent?: (value: string) => void
   onClearRecent?: () => void
   onPickSuggestion?: (suggestion: SearchSuggestion) => void
   onCommit?: (value: string) => void
+  /** Increment to force local draft to match committed value (e.g. Clear filters). */
+  syncToken?: number
 }
 
 export function SearchField({
-  value,
-  onChange,
+  committedValue,
+  onDebouncedChange,
+  onImmediateChange,
+  onDraftChange,
+  debounceMs = DEFAULT_SEARCH_DEBOUNCE_MS,
   placeholder = 'Search...',
   hint,
   clearLabel = 'Clear search',
   inputId,
   recentSearches = [],
-  suggestions = [],
+  suggestionsForDraft,
   recentLabel = 'Recent searches',
   clearRecentLabel = 'Clear recent searches',
   removeRecentLabel = 'Remove recent search',
   suggestionLabel = 'Search filters',
-  showRecent = false,
-  showSuggestions = false,
   onPickRecent,
   onRemoveRecent,
   onClearRecent,
   onPickSuggestion,
   onCommit,
+  syncToken = 0,
 }: SearchFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const generatedId = useId()
   const id = inputId ?? generatedId
   const [focused, setFocused] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
-  const recentOpen = focused && showRecent && recentSearches.length > 0
-  const suggestionOpen = focused && showSuggestions && suggestions.length > 0
+  const [draft, setDraftValue] = useLocalSearchDraft(
+    committedValue,
+    onDebouncedChange,
+    debounceMs,
+    syncToken,
+  )
+  const suggestions = suggestionsForDraft?.(draft) ?? []
+  const showRecent = focused && !draft.trim() && recentSearches.length > 0
+  const showSuggestions = focused && suggestions.length > 0
+  const recentOpen = showRecent
+  const suggestionOpen = showSuggestions
   const menuOpen = recentOpen || suggestionOpen
 
   useEffect(() => {
+    onDraftChange?.(draft)
+  }, [draft, onDraftChange])
+
+  useEffect(() => {
     setActiveIndex(0)
-  }, [value, showRecent, showSuggestions, suggestions.length, recentSearches.length])
+  }, [draft, showRecent, showSuggestions, suggestions.length, recentSearches.length])
 
   const commit = (next: string) => {
     onCommit?.(next)
@@ -96,13 +118,13 @@ export function SearchField({
           type="text"
           inputMode="search"
           enterKeyHint="search"
-          value={value}
+          value={draft}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => setDraftValue(event.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => {
             window.setTimeout(() => setFocused(false), 120)
-            if (value.trim()) commit(value)
+            if (draft.trim()) commit(draft)
           }}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
@@ -110,7 +132,7 @@ export function SearchField({
               return
             }
             if (!menuOpen) {
-              if (event.key === 'Enter' && value.trim()) commit(value)
+              if (event.key === 'Enter' && draft.trim()) commit(draft)
               return
             }
             const count = suggestionOpen ? suggestions.length : recentSearches.length
@@ -142,14 +164,15 @@ export function SearchField({
           aria-expanded={menuOpen}
           aria-controls={menuOpen ? `${id}-menu` : undefined}
         />
-        {value.trim() ? (
+        {draft.trim() ? (
           <button
             className={cls(styles, 'search-clear')}
             type="button"
             aria-label={clearLabel}
             title={clearLabel}
             onClick={() => {
-              onChange('')
+              setDraftValue('')
+              onImmediateChange('')
               inputRef.current?.focus()
             }}
           >
