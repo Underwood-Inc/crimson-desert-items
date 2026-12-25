@@ -23,6 +23,8 @@ function mergeKey(title: string): string | null {
   if (CRAFTING_TITLES.has(trimmed)) return 'Crafting Recipes'
   if (/^Sockets?(\s*\(\d+\))?$/i.test(trimmed) || trimmed === 'Sockets') return 'Socket Stats'
   if (/^NPC Trust\b/i.test(trimmed)) return trimmed.replace(/\s+\d+$/, '').trim()
+  if (/^Dispatch Operations\b/i.test(trimmed)) return 'Dispatch Operations'
+  if (trimmed === 'Dispatch') return 'Dispatch Operations'
   if (MERGE_TITLES.has(trimmed)) return trimmed
   if (MERGE_KEEP_FIRST_ONLY.has(trimmed)) return trimmed
   return null

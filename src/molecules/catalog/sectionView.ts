@@ -33,6 +33,16 @@ export type {
 } from './sectionPresentationTypes.ts'
 
 import type { SectionChip, SectionEntry, SectionPresentation, SectionPresentContext } from './sectionPresentationTypes.ts'
+import {
+  isCompactPairListSectionTitle,
+  isNpcTrustSectionTitle,
+  presentCompactPairListSection,
+  presentNpcTrustRewardSection,
+} from './compactListPresentation.ts'
+import {
+  isDispatchSectionTitle,
+  presentDispatchOperationsSection,
+} from './dispatchOperationsPresentation.ts'
 
 const PET_SLOTS = new Set(['Helm', 'Armor', 'Accessory'])
 const PAIR_LABELS = new Set([
@@ -443,6 +453,15 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   }
   if (CRAFTING_TITLES.has(title) || title === 'Crafting Recipe') {
     return finishSection(section, presentCraftingSection(tokens, title))
+  }
+  if (isNpcTrustSectionTitle(title)) {
+    return polishSectionPresentation(presentNpcTrustRewardSection(tokens))
+  }
+  if (isDispatchSectionTitle(title)) {
+    return polishSectionPresentation(presentDispatchOperationsSection(tokens))
+  }
+  if (isCompactPairListSectionTitle(title)) {
+    return polishSectionPresentation(presentCompactPairListSection(tokens, title))
   }
   if (title === 'Locations' || title === 'Map Points') {
     return finishSection(section, presentLocationList(tokens))

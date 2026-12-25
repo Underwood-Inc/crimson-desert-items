@@ -83,9 +83,14 @@ display: flex;
 margin: 0;
 }
 
-.refine-gauge-head span {
-color: var(--text-muted);
+.refine-gauge-range {
+  color: var(--text-muted);
   font-size: 0.68rem;
+}
+
+.refine-gauge-head--no-title {
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 .refine-track-bar {
