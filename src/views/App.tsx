@@ -160,6 +160,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             metrics={metrics}
             recentSearchStore={recentSearches}
             assetBaseUrl={assetBaseUrl}
+            facetContext={session.facetContext}
             onChange={session.updateQuery}
           />
         ) : null}

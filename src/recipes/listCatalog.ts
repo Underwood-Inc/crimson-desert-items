@@ -12,10 +12,10 @@ import {
   buildListRows,
   buildResultSummary,
   buildResultSummaryHeadline,
-  drillLevel,
   scopeItems,
   summarizeGroups,
 } from '../molecules/catalog/queryItems.ts'
+import { resolveCatalogListLevel } from '../molecules/catalog/catalogFilterState.ts'
 import { buildAtFacets, facetMatchesExactly, type AtFacet } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
@@ -31,6 +31,7 @@ export interface CatalogListingInput {
   rarities: string[]
   tiers: string[]
   characters: string[]
+  adjustmentNotes?: string[]
 }
 
 export interface CatalogListing {
@@ -63,11 +64,17 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       facetMatchesExactly(atFacets, token),
     ),
   }
-  const filteredItems = input.catalog.queryList({ ...catalogQuery, bestInSlot: false })
+  const searchOpts = { searchText: catalogQuery.search }
+  const filteredItems = input.catalog.queryList(
+    { ...catalogQuery, bestInSlot: false },
+    searchOpts,
+  )
+  const level = resolveCatalogListLevel(catalogQuery, input.drill)
   const listedItems = catalogQuery.bestInSlot
-    ? input.catalog.queryList(catalogQuery)
-    : scopeItems(filteredItems, input.drill)
-  const level = input.query.bestInSlot ? 'items' : drillLevel(input.drill)
+    ? input.catalog.queryList(catalogQuery, searchOpts)
+    : level === 'items'
+      ? filteredItems
+      : scopeItems(filteredItems, input.drill)
   const groups = level === 'items' ? [] : summarizeGroups(listedItems, level)
   const rows = level === 'items' ? buildListRows(listedItems, input.query) : []
   const selectedMetric = input.query.metricKey ? metricsByKey.get(input.query.metricKey) : undefined
@@ -97,17 +104,20 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       groupBySlot: input.query.groupBySlot,
       slotGroupCount,
     }),
-    summaryLines: buildResultSummary({
-      catalogCount: input.meta.itemCount,
-      matchedFilters: filteredItems.length,
-      listed: visibleCount,
-      withMetric,
-      metricLabel: selectedMetric?.label ?? null,
-      valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
-      bestInSlot: input.query.bestInSlot,
-      groupBySlot: input.query.groupBySlot,
-      slotGroupCount,
-    }),
+    summaryLines: [
+      ...(input.adjustmentNotes ?? []),
+      ...buildResultSummary({
+        catalogCount: input.meta.itemCount,
+        matchedFilters: filteredItems.length,
+        listed: visibleCount,
+        withMetric,
+        metricLabel: selectedMetric?.label ?? null,
+        valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
+        bestInSlot: input.query.bestInSlot,
+        groupBySlot: input.query.groupBySlot,
+        slotGroupCount,
+      }),
+    ],
     visibleCount,
   }
 }

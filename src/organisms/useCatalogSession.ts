@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react'
 import type { DrillPath } from '../atoms/catalogList.ts'
 import type { ItemQuery, SortKey } from '../atoms/catalogQuery.ts'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
+import {
+  applyBestInSlotToggle,
+  applyMetricChange,
+  catalogQueriesEqual,
+} from '../molecules/catalog/catalogFilterState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
+import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
+import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
+import { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
 import { listCatalog } from '../recipes/listCatalog.ts'
 import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
@@ -45,11 +53,50 @@ export function useCatalogSession(
     return new Map((bootstrap?.metrics ?? []).map((metric) => [metric.key, metric]))
   }, [bootstrap])
 
+  const searchText = useMemo(() => {
+    if (!bootstrap) return ''
+    const atFacets = buildAtFacets({
+      categories: bootstrap.categories,
+      subcategories: bootstrap.allSubcategories,
+      metrics: bootstrap.metrics,
+      rarities: bootstrap.rarities,
+      tiers: bootstrap.tiers,
+      characters: bootstrap.characters,
+    })
+    return dropIncompleteAtToken(query.search, (token) => facetMatchesExactly(atFacets, token))
+  }, [bootstrap, query.search])
+
+  const facetBundle = useMemo(() => {
+    if (!bootstrap) return null
+    return buildCatalogFacetContext({
+      catalog: bootstrap.catalog,
+      query,
+      searchText,
+      categories: bootstrap.categories,
+      subcategories: bootstrap.catalog.listSubcategories(query.category),
+      allSubcategories: bootstrap.allSubcategories,
+      metrics: bootstrap.metrics,
+      characters: bootstrap.characters,
+      categoryImages: bootstrap.categoryImages,
+      categoryImageUrl: () => null,
+    })
+  }, [bootstrap, query, searchText])
+
+  useEffect(() => {
+    if (!facetBundle) return
+    if (!catalogQueriesEqual(facetBundle.query, query)) {
+      setQuery(facetBundle.query)
+    }
+  }, [facetBundle, query])
+
+  const resolvedQuery = facetBundle?.query ?? query
+  const facetContext = facetBundle?.context ?? null
+
   const listing = useMemo(() => {
     if (!bootstrap) return null
     return listCatalog({
       catalog: bootstrap.catalog,
-      query,
+      query: resolvedQuery,
       drill,
       metrics: bootstrap.metrics,
       meta: bootstrap.meta,
@@ -58,11 +105,41 @@ export function useCatalogSession(
       rarities: bootstrap.rarities,
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
+      adjustmentNotes: facetContext?.adjustmentNotes,
     })
-  }, [bootstrap, query, drill])
+  }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
 
   const updateQuery = (patch: Partial<ItemQuery>) => {
-    setQuery((current) => ({ ...current, ...patch }))
+    setQuery((current) => {
+      let next: ItemQuery = { ...current, ...patch }
+      if (!bootstrap) return next
+
+      if (patch.metricKey !== undefined) {
+        next = { ...next, ...applyMetricChange(patch.metricKey, next) }
+      }
+      if (patch.bestInSlot !== undefined) {
+        const atFacets = buildAtFacets({
+          categories: bootstrap.categories,
+          subcategories: bootstrap.allSubcategories,
+          metrics: bootstrap.metrics,
+          rarities: bootstrap.rarities,
+          tiers: bootstrap.tiers,
+          characters: bootstrap.characters,
+        })
+        const normalizedSearch = dropIncompleteAtToken(next.search, (token) =>
+          facetMatchesExactly(atFacets, token),
+        )
+        const filtered = bootstrap.catalog.queryList(
+          { ...next, bestInSlot: false },
+          { searchText: normalizedSearch },
+        )
+        next = {
+          ...next,
+          ...applyBestInSlotToggle(next, patch.bestInSlot, filtered, bootstrap.metrics),
+        }
+      }
+      return next
+    })
     if (
       patch.search !== undefined ||
       patch.category !== undefined ||
@@ -99,7 +176,7 @@ export function useCatalogSession(
   return {
     bootstrap,
     error,
-    query,
+    query: resolvedQuery,
     drill,
     setDrill,
     installAvailable,
@@ -107,6 +184,7 @@ export function useCatalogSession(
     setCraftingOpen,
     metricsByKey,
     listing,
+    facetContext,
     updateQuery,
     sortBy,
     clearFilters,
