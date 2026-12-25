@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import {
   buildGridTemplateColumns,
@@ -41,6 +41,14 @@ export interface ResizableColumnsResult {
   resizableColGroup: Array<{ key: string; widthPx: number }>
 }
 
+function columnStructureKey(specs: ColumnResizeSpec[]): string {
+  return specs.map((spec) => spec.id).join('|')
+}
+
+function columnDefaultsKey(specs: ColumnResizeSpec[]): string {
+  return specs.map((spec) => `${spec.id}:${spec.defaultWidthPx}`).join('|')
+}
+
 export function useResizableColumns({
   tableId,
   layoutKey,
@@ -49,14 +57,13 @@ export function useResizableColumns({
   gapPx = 8,
   horizontalPaddingPx = 0,
 }: UseResizableColumnsOptions): ResizableColumnsResult {
-  const specs = columns
-  const defaultsKey = useMemo(
-    () => specs.map((spec) => `${spec.id}:${spec.defaultWidthPx}`).join('|'),
-    [specs],
-  )
+  const specsRef = useRef(columns)
+  specsRef.current = columns
+  const structureKey = columnStructureKey(columns)
+  const defaultsKey = columnDefaultsKey(columns)
 
   const [widths, setWidths] = useState<number[]>(() =>
-    readColumnWidthsFromStorage(tableId, layoutKey, specs),
+    readColumnWidthsFromStorage(tableId, layoutKey, columns),
   )
   const widthsRef = useRef(widths)
   widthsRef.current = widths
@@ -64,8 +71,9 @@ export function useResizableColumns({
   const dragRef = useRef<ActiveDrag | null>(null)
 
   useEffect(() => {
-    setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specs))
-  }, [tableId, layoutKey, defaultsKey, specs])
+    if (dragRef.current) return
+    setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specsRef.current))
+  }, [tableId, layoutKey, structureKey, defaultsKey])
 
   const persistWidths = useCallback(
     (next: number[]) => {
@@ -87,6 +95,7 @@ export function useResizableColumns({
 
   const adjustColumn = useCallback(
     (index: number, deltaPx: number) => {
+      const specs = specsRef.current
       const spec = specs[index]
       if (!spec) return
       commitWidths((current) => {
@@ -95,7 +104,7 @@ export function useResizableColumns({
         return next
       })
     },
-    [commitWidths, specs],
+    [commitWidths],
   )
 
   const endDrag = useCallback(() => {
@@ -108,10 +117,10 @@ export function useResizableColumns({
 
   const resizeHandleProps = useCallback(
     (columnIndex: number) => {
+      const specs = specsRef.current
       const spec = specs[columnIndex]
       const columnLabel = spec?.label ?? `Column ${columnIndex + 1}`
-      const active =
-        isDragging && dragRef.current?.index === columnIndex
+      const active = isDragging && dragRef.current?.index === columnIndex
 
       return {
         columnLabel,
@@ -119,12 +128,13 @@ export function useResizableColumns({
         onPointerDown: (event: ReactPointerEvent<HTMLSpanElement>) => {
           if (!spec) return
           event.preventDefault()
+          event.stopPropagation()
           event.currentTarget.setPointerCapture(event.pointerId)
           dragRef.current = {
             index: columnIndex,
             pointerId: event.pointerId,
             startX: event.clientX,
-            startWidth: widths[columnIndex] ?? spec.defaultWidthPx,
+            startWidth: widthsRef.current[columnIndex] ?? spec.defaultWidthPx,
           }
           setIsDragging(true)
           document.body.classList.add('is-column-resizing')
@@ -132,8 +142,9 @@ export function useResizableColumns({
         onPointerMove: (event: ReactPointerEvent<HTMLSpanElement>) => {
           const drag = dragRef.current
           if (!drag || drag.index !== columnIndex || drag.pointerId !== event.pointerId) return
+          event.preventDefault()
           const delta = event.clientX - drag.startX
-          const columnSpec = specs[columnIndex]
+          const columnSpec = specsRef.current[columnIndex]
           if (!columnSpec) return
           const nextWidth = resizeColumnByDelta(drag.startWidth, delta, columnSpec)
           setWidths((current) => {
@@ -145,6 +156,8 @@ export function useResizableColumns({
         onPointerUp: (event: ReactPointerEvent<HTMLSpanElement>) => {
           const drag = dragRef.current
           if (!drag || drag.index !== columnIndex) return
+          event.preventDefault()
+          event.stopPropagation()
           if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId)
           }
@@ -155,11 +168,11 @@ export function useResizableColumns({
           if (event.currentTarget.hasPointerCapture(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId)
           }
-          setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specs))
+          setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specsRef.current))
           endDrag()
         },
         onDoubleClick: () => {
-          commitWidths((current) => resetColumnAtIndex(current, columnIndex, specs))
+          commitWidths((current) => resetColumnAtIndex(current, columnIndex, specsRef.current))
         },
         onKeyDown: (event: React.KeyboardEvent<HTMLSpanElement>) => {
           if (event.key === 'ArrowLeft') {
@@ -172,7 +185,7 @@ export function useResizableColumns({
         },
       }
     },
-    [adjustColumn, commitWidths, endDrag, isDragging, layoutKey, persistWidths, specs, tableId, widths],
+    [adjustColumn, commitWidths, endDrag, isDragging, layoutKey, persistWidths, tableId],
   )
 
   useEffect(() => {
@@ -187,6 +200,7 @@ export function useResizableColumns({
     return () => window.removeEventListener('pointerup', onPointerUpGlobal)
   }, [endDrag, isDragging, persistWidths])
 
+  const specs = specsRef.current
   const gridTemplateColumns =
     specs.length > 0 ? buildGridTemplateColumns(leadingFixedPx, widths) : undefined
 
