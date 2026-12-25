@@ -19,6 +19,11 @@
   color: var(--text-secondary);
 }
 
+:global(.detail-surface-float) .item-stat-group-label,
+:global(.is-compare-compact) .item-stat-group-label {
+  font-size: 0.58rem;
+}
+
 .item-stat-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
