@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { CompareDialog } from '../components/CompareDialog.tsx'
-import { CompareTable } from '../components/CompareTable.tsx'
-import { MetricPrice } from '../components/Price.tsx'
+import { CompareMetricsBoard } from '../components/CompareMetricsBoard.tsx'
 import { RadarChart } from '../components/RadarChart.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { buildMetricComparison } from '../../molecules/catalog/compareItems.ts'
 import { buildRadarComparison, seriesColor } from '../../molecules/catalog/compareRadar.ts'
+import {
+  buildRadarScaleTooltipCopy,
+  directionToCue,
+  presentCompareMetricBoard,
+} from '../../molecules/item/statPresentation.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
@@ -47,17 +51,43 @@ export function CatalogCompare({
   const [refinementLevel, setRefinementLevel] = useState(10)
   const model = buildMetricComparison(items, metricsByKey, activeId)
   const radar = buildRadarComparison(items, metricsByKey, metricScales)
-  const scaleText =
-    radar.axes.length > 0
-      ? `${CATALOG_COPY.radarScale} ${radar.axes
-          .map((axis) => `${axis.label} ${axis.max.toLocaleString('en-US')}`)
-          .join('; ')}.`
+  const radarScaleHelp =
+    radar.axes.length > 0 || radar.omitted.length > 0
+      ? buildRadarScaleTooltipCopy(radar.axes, radar.omitted, CATALOG_COPY.radarScale, CATALOG_COPY.radarOmitted)
       : undefined
-  const omittedText =
-    radar.omitted.length > 0
-      ? `${CATALOG_COPY.radarOmitted} ${radar.omitted.map((entry) => entry.label).join(', ')}.`
-      : undefined
-  const radarNote = [scaleText, omittedText].filter(Boolean).join(' ') || undefined
+
+  const cuesByItemAndKey = Object.fromEntries(
+    items.map((item, index) => [
+      item.id,
+      Object.fromEntries(
+        model.rows
+          .filter((row) => !row.key.startsWith('effect-'))
+          .flatMap((row) => {
+            const cell = row.cells[index]
+            if (!cell?.mark) return []
+            const cue = directionToCue(cell.direction, cell.mark)
+            return cue ? [[row.key, cue]] : []
+          }),
+      ),
+    ]),
+  )
+
+  const compareMetricGroups = presentCompareMetricBoard(
+    items.map((item) => ({ itemId: item.id, metrics: item.metrics })),
+    metricsByKey,
+    cuesByItemAndKey,
+  )
+
+  const traitRows = model.rows
+    .filter((row) => row.key.startsWith('effect-'))
+    .map((row) => ({
+      key: row.key,
+      label: row.label,
+      cells: items.map((item, index) => ({
+        itemId: item.id,
+        text: row.cells[index]?.text ?? '—',
+      })),
+    }))
 
   return (
     <CompareDialog
@@ -85,7 +115,7 @@ export function CatalogCompare({
             color: seriesColor(index),
           }))}
           emptyText={CATALOG_COPY.radarEmpty}
-          note={radarNote}
+          scaleHelpTip={radarScaleHelp}
         />
         {mode === 'cards' ? (
           <div className="compare-cards">
@@ -121,22 +151,13 @@ export function CatalogCompare({
             })}
           </div>
         ) : (
-          <CompareTable
+          <CompareMetricsBoard
             title={CATALOG_COPY.compareDiff}
-            metricLabel={CATALOG_COPY.metric}
             columns={model.columns}
-            rows={model.rows.map((row) => ({
-              ...row,
-              cells: row.cells.map((cell) => ({
-                ...cell,
-                node:
-                  cell.unit === 'silver' && cell.value != null ? (
-                    <MetricPrice value={cell.value} unit="silver" assetBaseUrl={assetBaseUrl} />
-                  ) : undefined,
-              })),
-            }))}
-            emptyText={CATALOG_COPY.compareEmpty}
+            groups={compareMetricGroups}
+            traits={traitRows}
             assetBaseUrl={assetBaseUrl}
+            emptyText={CATALOG_COPY.compareEmpty}
           />
         )}
       </div>
