@@ -198,6 +198,9 @@ export function CatalogTable({
       columns={tableColumns(metricSortKey, metric?.label, showAcquisition)}
       layoutClassName={showAcquisition ? 'has-acquisition' : undefined}
       itemRowHeight={showAcquisition ? 112 : 52}
+      showAcquisition={showAcquisition}
+      metricSortKey={metricSortKey}
+      metricLabel={metric?.label}
       sortKey={sortKey}
       sortDirection={sortDirection}
       onSort={onSort}

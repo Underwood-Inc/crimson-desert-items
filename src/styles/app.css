@@ -3466,6 +3466,135 @@ body.is-dragging-tooltip {
   grid-template-columns: minmax(56px, 78px) minmax(48px, 1fr) max-content;
 }
 
+/* —— Resizable table columns (shared grid + HTML tables) —— */
+
+.resizable-header-cell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.resizable-header-cell > .sort-header,
+.list-panel.is-resizable-columns .resizable-header-cell > .sort-header {
+  flex: 1;
+  min-width: 0;
+}
+
+.column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 16px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 3;
+}
+
+.column-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  background: color-mix(in srgb, var(--border-light) 85%, transparent);
+  transition: background 0.12s ease, width 0.12s ease;
+}
+
+.column-resize-handle:hover::after,
+.column-resize-handle.is-active::after,
+.column-resize-handle:focus-visible::after {
+  width: 2px;
+  background: var(--accent);
+}
+
+.column-resize-handle:focus-visible {
+  outline: none;
+}
+
+.column-resize-handle:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@media (pointer: coarse) {
+  .column-resize-handle {
+    width: 24px;
+    right: -12px;
+  }
+}
+
+body.is-column-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+
+body.is-column-resizing * {
+  cursor: col-resize;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .item-row {
+  grid-template-columns: var(--resizable-grid-columns);
+}
+
+.list-panel.is-resizable-columns .list-scroll {
+  overflow-x: auto;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .list-virtual-body {
+  min-width: var(--resizable-table-min-width);
+}
+
+.list-panel.is-resizable-columns.has-acquisition .list-header,
+.list-panel.is-resizable-columns.has-acquisition .item-row {
+  grid-template-columns: var(--resizable-grid-columns);
+}
+
+.craft-list.is-resizable-columns .craft-list-head,
+.craft-list.is-resizable-columns .craft-row {
+  grid-template-columns: var(--resizable-grid-columns);
+  min-width: var(--resizable-table-min-width);
+}
+
+.craft-list.is-resizable-columns .craft-list-scroll {
+  overflow-x: auto;
+}
+
+.craft-list.is-resizable-columns .craft-list-virtual-body {
+  min-width: var(--resizable-table-min-width);
+}
+
+.resizable-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table.is-resizable-columns {
+  width: max-content;
+  max-width: none;
+}
+
+table.is-resizable-columns th.resizable-header-cell {
+  position: relative;
+  overflow: visible;
+}
+
+@media (max-width: 1100px) {
+  .list-panel.is-resizable-columns .list-header,
+  .list-panel.is-resizable-columns .item-row {
+    grid-template-columns: var(--resizable-grid-columns);
+  }
+
+  .list-panel.is-resizable-columns.has-acquisition .list-header,
+  .list-panel.is-resizable-columns.has-acquisition .item-row {
+    grid-template-columns: var(--resizable-grid-columns);
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
