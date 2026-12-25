@@ -67,6 +67,7 @@ export const CATALOG_COPY = {
   noMetric: 'No metric',
   chooseMetric: 'Choose a metric',
   searchMetrics: 'Search metrics...',
+  selectNoMatches: 'No matches',
   metric: 'Metric',
   category: 'Category',
   subcategory: 'Subcategory',

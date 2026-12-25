@@ -33,6 +33,8 @@ export interface SelectMenuProps {
   disabled?: boolean
   menuAlign?: 'start' | 'end'
   assetBaseUrl?: string
+  /** Shown when searchable filtering leaves zero options. */
+  emptySearchLabel?: string
 }
 
 export function SelectMenu({
@@ -46,6 +48,7 @@ export function SelectMenu({
   disabled = false,
   menuAlign = 'start',
   assetBaseUrl,
+  emptySearchLabel = 'No matches',
 }: SelectMenuProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -176,30 +179,35 @@ export function SelectMenu({
                 />
               ) : null}
               <div className={cls(styles, 'portal-select-options')} role="listbox" id={listId}>
-                {filtered.map((option, index) => (
-                  <button
-                    key={option.value || 'none'}
-                    type="button"
-                    role="option"
-                    aria-selected={option.value === value}
-                    className={[
-                      'portal-select-option',
-                      option.value === value ? 'is-selected' : '',
-                      index === highlight ? 'is-active' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onMouseEnter={() => setHighlight(index)}
-                    onClick={() => choose(option.value)}
-                  >
-                    <ThumbLabel
-                      text={option.group ? `${option.group} · ${option.label}` : option.label}
-                      imageUrl={option.imageUrl}
-                      missingImageText={option.missingImageText}
-                      assetBaseUrl={assetBaseUrl}
-                    />
-                  </button>
-                ))}
+                {filtered.length === 0 ? (
+                  <p className={cls(styles, 'portal-select-empty')} role="status">
+                    {emptySearchLabel}
+                  </p>
+                ) : (
+                  filtered.map((option, index) => (
+                    <button
+                      key={option.value || 'none'}
+                      type="button"
+                      role="option"
+                      aria-selected={option.value === value}
+                      className={cls(
+                        styles,
+                        'portal-select-option',
+                        option.value === value && 'is-selected',
+                        index === highlight && 'is-active',
+                      )}
+                      onMouseEnter={() => setHighlight(index)}
+                      onClick={() => choose(option.value)}
+                    >
+                      <ThumbLabel
+                        text={option.group ? `${option.group} · ${option.label}` : option.label}
+                        imageUrl={option.imageUrl}
+                        missingImageText={option.missingImageText}
+                        assetBaseUrl={assetBaseUrl}
+                      />
+                    </button>
+                  ))
+                )}
               </div>
             </div>,
             document.body,
