@@ -30,6 +30,7 @@ export interface DetailTableCell {
 interface DetailSectionBase {
   title: string
   entryCount?: number
+  accordionBadge?: string | null
 }
 
 export interface DetailTableSection extends DetailSectionBase {
@@ -173,7 +174,7 @@ export function DetailCard({
         <DetailAccordionSection
           key={key}
           title={section.title}
-          badge={detailSectionBadgeForSection(section)}
+          badge={section.accordionBadge ?? detailSectionBadgeForSection(section)}
           defaultExpanded={embeddedDetailSectionDefaultExpanded(section.title)}
           resetKey={detailAccordionResetKey}
           isFirst={isFirstInColumn}

@@ -1,5 +1,5 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
-import { cls } from '../cls.ts'
+import { cls, joinClasses } from '../cls.ts'
 import styles from './RefinementGauge.module.scss'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
 import { buildLevelPaths } from '../../molecules/catalog/refinementPathPresentation.ts'
@@ -13,6 +13,8 @@ import { Price } from './Price.tsx'
 export interface RefinementGaugeProps {
   title: string
   interactive: boolean
+  /** When true, omit the section h3 (outer accordion supplies the title). */
+  suppressSectionTitle?: boolean
   compact?: boolean
   minLevel: number
   maxLevel: number
@@ -47,6 +49,7 @@ function levelFromClientX(clientX: number, rect: DOMRect, minLevel: number, maxL
 export function RefinementGauge({
   title,
   interactive,
+  suppressSectionTitle = false,
   compact = false,
   minLevel,
   maxLevel,
@@ -119,9 +122,17 @@ export function RefinementGauge({
 
   return (
     <div className={cls(styles, compact ? 'refine-gauge is-compact' : 'refine-gauge')}>
-      <div className={cls(styles, 'refine-gauge-head')}>
-        <h3 id={labelId}>{title}</h3>
-        <span>
+      <div
+        className={joinClasses(
+          cls(styles, 'refine-gauge-head'),
+          suppressSectionTitle ? cls(styles, 'refine-gauge-head--no-title') : null,
+        )}
+      >
+        {suppressSectionTitle ? null : <h3 id={labelId}>{title}</h3>}
+        <span
+          id={suppressSectionTitle ? labelId : undefined}
+          className={cls(styles, 'refine-gauge-range')}
+        >
           {minLabel} → {maxLabel}
         </span>
       </div>
@@ -281,6 +292,7 @@ export function RefinementSingle({
   priceSilver,
   priceText,
   assetBaseUrl,
+  suppressSectionTitle = false,
 }: {
   title: string
   label: string
@@ -289,12 +301,15 @@ export function RefinementSingle({
   priceSilver?: number | null
   priceText?: string | null
   assetBaseUrl?: string
+  suppressSectionTitle?: boolean
 }) {
   return (
     <div className={cls(styles, 'refine-gauge')}>
-      <div className={cls(styles, 'refine-gauge-head')}>
-        <h3>{title}</h3>
-      </div>
+      {suppressSectionTitle ? null : (
+        <div className={cls(styles, 'refine-gauge-head')}>
+          <h3>{title}</h3>
+        </div>
+      )}
       <div className={cls(styles, 'refine-readout')}>
         <div className={cls(styles, 'refine-readout-title')}>
           <b>{label}</b>

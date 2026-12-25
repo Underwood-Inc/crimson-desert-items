@@ -140,6 +140,11 @@ export const CATALOG_COPY = {
   dropSourceColumnDetails: 'Drop details',
   dropSourceExpandAll: (total: number) => `Show all ${formatIntegerForDisplay(total)} sources`,
   dropSourceShowFewer: 'Show fewer sources',
+  dispatchOperationsIntro:
+    'Camp dispatch operations that can reward this item. Send mercenaries from a camp you control.',
+  dispatchChanceLabel: (percent: string) => `${percent} chance`,
+  dispatchExpandAll: (total: number) => `Show all ${formatIntegerForDisplay(total)} operations`,
+  dispatchShowFewer: 'Show fewer operations',
   materialAcquisitionUnknown: 'No acquisition sources are stored for this material.',
   copperCoin: 'Copper coin',
   silverCoin: 'Silver coin',

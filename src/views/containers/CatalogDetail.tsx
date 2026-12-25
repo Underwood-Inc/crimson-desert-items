@@ -460,17 +460,23 @@ export function CatalogDetail({
       refinement.levels[refinement.levels.length - 1]
     if (readout) {
       const shown = readout
+      const minRefineLabel = refinement.levels[0]?.label ?? `+${refinement.minLevel}`
+      const maxRefineLabel =
+        refinement.levels[refinement.levels.length - 1]?.label ?? `+${refinement.maxLevel}`
       sections.push({
         kind: 'node',
         title: CATALOG_COPY.refinement,
+        accordionBadge: `${minRefineLabel} → ${maxRefineLabel}`,
+        providesOwnHeading: true,
         node: (
           <RefinementGauge
             title={CATALOG_COPY.refinement}
+            suppressSectionTitle
             interactive={refinementScrub}
             minLevel={refinement.minLevel}
             maxLevel={refinement.maxLevel}
-            minLabel={refinement.levels[0]?.label ?? `+${refinement.minLevel}`}
-            maxLabel={refinement.levels[refinement.levels.length - 1]?.label ?? `+${refinement.maxLevel}`}
+            minLabel={minRefineLabel}
+            maxLabel={maxRefineLabel}
             level={shown.level}
             readout={{
               ...shown,

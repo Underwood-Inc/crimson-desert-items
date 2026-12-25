@@ -10,6 +10,8 @@ import { RecipeIngredientList } from './RecipeIngredientList.tsx'
 import { DetailEntryTable } from './DetailEntryTable.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import type { NpcTrustRewardRow } from '../../molecules/catalog/compactListPresentation.ts'
+import type { DispatchOperationView } from '../../molecules/catalog/dispatchOperationsPresentation.ts'
+import { DetailDispatchOperationList } from './DetailDispatchOperationList.tsx'
 
 export interface StatsBlockChip {
   label: string
@@ -37,6 +39,12 @@ export type StatsBlockEntry =
       kind: 'entryTable'
       columns: Array<{ id: string; label: string; align?: 'left' | 'right' }>
       rows: string[][]
+    }
+  | {
+      kind: 'dispatchOperationList'
+      intro: string
+      operations: DispatchOperationView[]
+      declaredOperationCount?: number | null
     }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
@@ -191,6 +199,12 @@ export function StatsBlock({
         columns: Array<{ id: string; label: string; align?: 'left' | 'right' }>
         rows: string[][]
       }
+    | {
+      kind: 'dispatchOperationList'
+      intro: string
+      operations: DispatchOperationView[]
+      declaredOperationCount?: number | null
+    }
   > = []
 
   for (const entry of ordered) {
@@ -228,6 +242,15 @@ export function StatsBlock({
     }
     if (entry.kind === 'entryTable') {
       groups.push({ kind: 'entryTable', columns: entry.columns, rows: entry.rows })
+      continue
+    }
+    if (entry.kind === 'dispatchOperationList') {
+      groups.push({
+        kind: 'dispatchOperationList',
+        intro: entry.intro,
+        operations: entry.operations,
+        declaredOperationCount: entry.declaredOperationCount,
+      })
     }
   }
 
@@ -298,6 +321,15 @@ export function StatsBlock({
               ])}
               expandAllLabel={(_hidden, total) => CATALOG_COPY.npcTrustExpandAll(total)}
               collapseLabel={CATALOG_COPY.npcTrustShowFewer}
+            />
+          )
+        }
+        if (group.kind === 'dispatchOperationList') {
+          return (
+            <DetailDispatchOperationList
+              key={`dispatch-ops-${index}`}
+              intro={group.intro}
+              operations={group.operations}
             />
           )
         }

@@ -114,6 +114,9 @@ export function structuredListEntryCount(presentation: SectionPresentation): num
   for (const entry of presentation.entries) {
     if (entry.kind === 'npcTrustList') return entry.rows.length
     if (entry.kind === 'entryTable') return entry.rows.length
+    if (entry.kind === 'dispatchOperationList') {
+      return entry.declaredOperationCount ?? entry.operations.length
+    }
     if (entry.kind === 'compactRow') return presentation.entries.filter((e) => e.kind === 'compactRow').length
   }
   return 0

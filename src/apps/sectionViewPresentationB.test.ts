@@ -247,6 +247,30 @@ describe('section view presentation b', () => {
               continue
             }
           }
+          if (/^Dispatch Operations\b/i.test(title) || title === 'Dispatch') {
+            if (
+              /^Dispatch Operations?\b/i.test(text) ||
+              /^\d+$/.test(text) ||
+              /camp dispatch operations that can reward/i.test(text) ||
+              /^Show \d+ more$/i.test(text)
+            ) {
+              continue
+            }
+            const dispatchEntry = presented.entries.find((row) => row.kind === 'dispatchOperationList')
+            if (dispatchEntry?.kind === 'dispatchOperationList') {
+              if (text === 'Required Currency' || text === 'Requirements') continue
+              if (/^\d+(?:\.\d+)?%$/.test(text)) continue
+              const represented = dispatchEntry.operations.some(
+                (operation) =>
+                  operation.name === text ||
+                  operation.location === text ||
+                  operation.details.includes(text) ||
+                  operation.requirements.includes(text) ||
+                  operation.costs.some((cost) => cost.label === text || cost.amount === text),
+              )
+              if (represented) continue
+            }
+          }
           if (/^NPC Trust/i.test(title)) {
             if (
               /^NPC Trust/i.test(text) ||

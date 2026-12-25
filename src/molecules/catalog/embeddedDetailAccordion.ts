@@ -5,6 +5,7 @@ export interface DetailAccordionSectionModel {
   kind: 'table' | 'list' | 'text' | 'node'
   title: string
   entryCount?: number
+  accordionBadge?: string | null
   items?: readonly unknown[]
   rows?: readonly unknown[]
 }
@@ -41,7 +42,11 @@ const DEFAULT_COLLAPSED = new Set(
     'From Objects in the World',
     'How to Obtain',
     'NPC Trust Reward',
-    'Dropped By',
+    'Dispatch Operations',
+    'Dispatch',
+    'Can Be Crafted Into',
+    'From Items in Your Bag',
+    'From Objects in the World',
   ].map((title) => title.trim().toLowerCase()),
 )
 
@@ -82,10 +87,17 @@ export function detailSectionBadgeLabel(title: string, count: number): string | 
   if (lower === 'dropped by') {
     return `${count} source${count === 1 ? '' : 's'}`
   }
+  if (lower === 'dispatch operations' || lower === 'dispatch') {
+    return `${count} operation${count === 1 ? '' : 's'}`
+  }
+  if (lower === 'can be crafted into') {
+    return `${count} recipe${count === 1 ? '' : 's'}`
+  }
   return String(count)
 }
 
 export function detailSectionBadgeForSection(section: DetailAccordionSectionModel): string | null {
+  if (section.accordionBadge) return section.accordionBadge
   const count = detailSectionEntryCount(section)
   if (count == null) return null
   return detailSectionBadgeLabel(section.title, count)

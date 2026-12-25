@@ -20,6 +20,10 @@ describe('embedded detail accordion defaults', () => {
     expect(embeddedDetailSectionDefaultExpanded('Crafting Recipes')).toBe(false)
     expect(embeddedDetailSectionDefaultExpanded(CATALOG_COPY.refinementAlternatives)).toBe(false)
     expect(embeddedDetailSectionDefaultExpanded(CATALOG_COPY.abyssGear)).toBe(false)
+    expect(embeddedDetailSectionDefaultExpanded('Dispatch Operations')).toBe(false)
+    expect(embeddedDetailSectionDefaultExpanded('Can Be Crafted Into')).toBe(false)
+    expect(embeddedDetailSectionDefaultExpanded('From Items in Your Bag')).toBe(false)
+    expect(embeddedDetailSectionDefaultExpanded('From Objects in the World')).toBe(false)
   })
 
   test('formats contextual count badges', () => {
@@ -28,5 +32,6 @@ describe('embedded detail accordion defaults', () => {
     expect(detailSectionBadgeLabel('Locations', 12)).toBe('12')
     expect(detailSectionBadgeLabel('NPC Trust Reward', 133)).toBe('133 NPCs')
     expect(detailSectionBadgeLabel('Dropped By', 20)).toBe('20 sources')
+    expect(detailSectionBadgeLabel('Dispatch Operations', 8)).toBe('8 operations')
   })
 })

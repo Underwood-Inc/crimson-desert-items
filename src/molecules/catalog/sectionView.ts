@@ -39,6 +39,10 @@ import {
   presentCompactPairListSection,
   presentNpcTrustRewardSection,
 } from './compactListPresentation.ts'
+import {
+  isDispatchSectionTitle,
+  presentDispatchOperationsSection,
+} from './dispatchOperationsPresentation.ts'
 
 const PET_SLOTS = new Set(['Helm', 'Armor', 'Accessory'])
 const PAIR_LABELS = new Set([
@@ -452,6 +456,9 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   }
   if (isNpcTrustSectionTitle(title)) {
     return polishSectionPresentation(presentNpcTrustRewardSection(tokens))
+  }
+  if (isDispatchSectionTitle(title)) {
+    return polishSectionPresentation(presentDispatchOperationsSection(tokens))
   }
   if (isCompactPairListSectionTitle(title)) {
     return polishSectionPresentation(presentCompactPairListSection(tokens, title))

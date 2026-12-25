@@ -91,6 +91,7 @@ export function resolvedSectionTitle(section: RestoredSection): string {
   if (stored === collection || /^catalog_\d+$/i.test(stored)) {
     return collectionSectionLabel(stored)
   }
+  if (/^Dispatch Operations\b/i.test(stored)) return 'Dispatch Operations'
   return displayUserFacingLabel(stored)
 }
 

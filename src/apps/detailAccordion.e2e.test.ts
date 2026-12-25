@@ -13,6 +13,7 @@ const artifactsDir = '/opt/cursor/artifacts'
 const SORCERERS_STAFF_ID = 'sorcerers-staff'
 const IRON_ORE_ID = 'iron-ore'
 const NPC_TRUST_TITLE = 'NPC Trust Reward'
+const DISPATCH_TITLE = 'Dispatch Operations'
 
 let previewProc: ChildProcess | undefined
 let baseUrl = ''
@@ -109,6 +110,14 @@ describe('item details accordion sections (Playwright)', () => {
 
     await openItemDetails(page, SORCERERS_STAFF_ID)
     expect(await page.locator('[data-detail-accordion-section]').count()).toBeGreaterThan(4)
+    const refinementSection = page.locator(`[data-detail-accordion-section="${CATALOG_COPY.refinement}"]`)
+    await refinementSection.scrollIntoViewIfNeeded()
+    const refinementTrigger = refinementSection.locator('button').first()
+    if ((await refinementTrigger.getAttribute('aria-expanded')) === 'false') {
+      await refinementTrigger.click()
+    }
+    await refinementSection.locator('[class*="refine-track"]').first().waitFor({ state: 'visible', timeout: 30_000 })
+    expect(await refinementSection.locator('[class*="refine-gauge-head"] h3').count()).toBe(0)
     await page.screenshot({
       path: path.join(artifactsDir, 'details-accordion-sorcerers-staff-desktop-1280.png'),
       fullPage: true,
@@ -126,6 +135,16 @@ describe('item details accordion sections (Playwright)', () => {
       path: path.join(artifactsDir, 'details-accordion-iron-ore-npc-trust-collapsed-1280.png'),
       fullPage: true,
     })
+
+    const dispatchSection = page.locator(`[data-detail-accordion-section="${DISPATCH_TITLE}"]`)
+    await dispatchSection.scrollIntoViewIfNeeded()
+    const dispatchTrigger = accordionTrigger(page, DISPATCH_TITLE)
+    expect(await dispatchTrigger.getAttribute('aria-expanded')).toBe('false')
+    expect(await dispatchTrigger.innerText()).toMatch(/8\s*operations?/i)
+    await dispatchTrigger.click()
+    expect(await dispatchTrigger.getAttribute('aria-expanded')).toBe('true')
+    await page.locator('[class*="dispatch-operation-card__name"]').first().waitFor({ state: 'visible' })
+    await page.locator('[class*="dispatch-operation-card__chance"]').first().waitFor({ state: 'visible' })
 
     await npcTrigger.click()
     expect(await npcTrigger.getAttribute('aria-expanded')).toBe('true')
@@ -163,6 +182,18 @@ describe('item details accordion sections (Playwright)', () => {
     await floatNpc.waitFor({ state: 'visible', timeout: 30_000 })
     await floatNpc.locator('button').click()
     await floatNpc.locator('[class*="detail-entry-table__table"]').waitFor({ state: 'visible' })
+    await floatNpc.locator('[class*="detail-entry-table__chance-badge"]').first().waitFor({ state: 'visible' })
+    const floatTooltipBody = pinnedCard.locator('[class*="tooltip-body"]')
+    await floatNpc.locator('[class*="detail-entry-table__table"]').scrollIntoViewIfNeeded()
+    await floatTooltipBody.evaluate((body) => {
+      const table = body.querySelector('[class*="detail-entry-table__table"]')
+      if (!(table instanceof HTMLElement)) return
+      const bodyRect = body.getBoundingClientRect()
+      const tableRect = table.getBoundingClientRect()
+      body.scrollTop += tableRect.top - bodyRect.top - 12
+    })
+    await page.waitForTimeout(250)
+    await floatNpc.locator('[class*="detail-entry-table__row"]').first().waitFor({ state: 'visible' })
     await pinnedCard.screenshot({
       path: path.join(artifactsDir, 'details-accordion-floating-tooltip-1280.png'),
     })
