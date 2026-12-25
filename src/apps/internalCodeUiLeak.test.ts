@@ -48,9 +48,12 @@ function collectPresentationStrings(presented: SectionPresentation, out: string[
       for (const price of entry.prices ?? []) {
         push(price.label)
       }
-    } else if (entry.kind === 'craftTable') {
-      for (const header of entry.headers) push(header)
-      for (const row of entry.rows) for (const cell of row) push(cell)
+    } else if (entry.kind === 'craftRecipe') {
+      for (const row of entry.ingredients) {
+        push(row.name)
+        push(row.quantity)
+        for (const alt of row.alternatives ?? []) push(alt)
+      }
     }
   }
 }

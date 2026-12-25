@@ -103,7 +103,7 @@ function shownText(presented: {
         requirement?: string
         prices?: Array<{ label: string; copper: number }>
       }
-    | { kind: 'craftTable'; headers: string[]; rows: string[][] }
+    | { kind: 'craftRecipe'; ingredients: Array<{ name: string; quantity: string; alternatives?: string[] }> }
   >
 }) {
   const parts: string[] = []
@@ -112,8 +112,10 @@ function shownText(presented: {
       parts.push(entry.chip.label, entry.chip.value, entry.chip.stored)
     } else if (entry.kind === 'line') {
       parts.push(entry.text)
-    } else if (entry.kind === 'craftTable') {
-      parts.push(...entry.headers, ...entry.rows.flat())
+    } else if (entry.kind === 'craftRecipe') {
+      for (const row of entry.ingredients) {
+        parts.push(row.name, row.quantity, ...(row.alternatives ?? []))
+      }
     } else if (entry.kind === 'vendor') {
       parts.push(entry.seller, entry.shop, entry.requirement ?? '')
       for (const price of entry.prices ?? []) {
@@ -343,7 +345,7 @@ function tokenVisible(
   }
   if (
     sectionTitle === 'Crafting Recipes' &&
-    (shown.includes('Material') || shown.includes('craft-ingredient-table'))
+    presented?.entries.some((entry) => entry.kind === 'craftRecipe')
   ) {
     if (text === 'Qty' || text === 'Alternatives' || text === 'Meat' || /^x\d+$/i.test(text)) return true
     if (/^(Tough Meat|Lean Meat|Fine Meat)/.test(text)) return true
