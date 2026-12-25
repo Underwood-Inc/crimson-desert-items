@@ -21,9 +21,14 @@ describe('crafting recipe presentation', () => {
       links: [],
       tables: [],
     })
-    const table = presented.entries.find((entry) => entry.kind === 'craftTable')
-    expect(table).toBeDefined()
-    const flat = table && table.kind === 'craftTable' ? table.rows.flat().join(' ') : ''
+    const recipe = presented.entries.find((entry) => entry.kind === 'craftRecipe')
+    expect(recipe?.kind).toBe('craftRecipe')
+    const flat =
+      recipe && recipe.kind === 'craftRecipe'
+        ? recipe.ingredients
+            .flatMap((row) => [row.name, row.quantity, ...(row.alternatives ?? [])])
+            .join(' ')
+        : ''
     expect(flat).toContain('Kuku Pot Sealed Item')
     expect(flat).toContain('Power Core - Gate of Collapse')
     expect(flat).toContain('Power Core - Ore of Resipiscence')

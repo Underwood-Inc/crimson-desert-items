@@ -123,8 +123,8 @@ describe('section view presentation b', () => {
     const presented = presentSection(section('acria-sword', 'Crafting Recipes'))
     const lines = presented.entries.filter((entry) => entry.kind === 'line').map((entry) => entry.text)
     expect(lines.some((line) => line.startsWith('Crafted at'))).toBe(true)
-    const table = presented.entries.find((entry) => entry.kind === 'craftTable')
-    expect(table?.kind).toBe('craftTable')
+    const recipe = presented.entries.find((entry) => entry.kind === 'craftRecipe')
+    expect(recipe?.kind).toBe('craftRecipe')
     expect(shownText(presented)).toContain('Power Core - Gate of Collapse')
     expect(shownText(presented)).toContain('Power Core - Spire of Defiance')
   })
@@ -220,7 +220,7 @@ describe('section view presentation b', () => {
             : {}),
         })
         const shown = shownText(presented)
-        const hasCraftTable = presented.entries.some((row) => row.kind === 'craftTable')
+        const hasCraftRecipe = presented.entries.some((row) => row.kind === 'craftRecipe')
         const soldByTokens =
           title === 'Sold By' || title === 'Vendors'
             ? entry.lineTokens.map((token) => (typeof token === 'number' ? String(token) : token.trim()))
@@ -228,7 +228,7 @@ describe('section view presentation b', () => {
         for (let tokenIndex = 0; tokenIndex < entry.lineTokens.length; tokenIndex += 1) {
           const token = entry.lineTokens[tokenIndex]!
           const text = typeof token === 'number' ? String(token) : token.trim()
-          if (title === 'Crafting Recipes' && (hasCraftTable || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
+          if (title === 'Crafting Recipes' && (hasCraftRecipe || presented.entries.some((row) => row.kind === 'line' && row.text.startsWith('Crafted at')))) {
             continue
           }
           if (title === 'How to Obtain') {

@@ -9,6 +9,7 @@ import {
   presentCraftingGuideView,
   presentCraftingTableView,
 } from './vendorCraftingPresentation.ts'
+import { recipeIngredientRowsFromView } from './recipeIngredientRows.ts'
 import { labeledRecoverablePrices, type RecoverableItemContext } from './recoverablePricing.ts'
 import { recoverableSellLabelJustified } from './recoverableTokenScale.ts'
 import { sellPriceSectionEntryFromStoredToken } from './sellPricePresentation.ts'
@@ -143,32 +144,11 @@ export function presentCraftingSection(tokens: string[], title: string): Section
   for (const line of intro) pushLine(storedLines, line, entries)
   const stationLabel = view.station ? expandCraftStation(view.station) : null
   if (stationLabel) pushLine(storedLines, `Crafted at ${stationLabel}`, entries)
-  if (view.materials.length > 0 || view.alternativeGroups.length > 0) {
-    const tableRows: Array<{ material: string; qty: string; alts: string }> = []
-    for (const line of view.materials) {
-      const parts = line.match(/^(\d+)\s*×\s*(.+)$/)
-      tableRows.push({
-        material: parts?.[2] ?? line,
-        qty: parts?.[1] ?? '—',
-        alts: '—',
-      })
-    }
-    for (const group of view.alternativeGroups) {
-      tableRows.push({
-        material: group.groupName,
-        qty: group.quantityText,
-        alts: group.optionNames.join(', '),
-      })
-    }
-    if (tableRows.length > 0) {
-      entries.push({
-        kind: 'craftTable',
-        headers: ['Material', 'Qty', 'Alternatives'],
-        rows: tableRows.map((row) => [row.material, row.qty, row.alts]),
-      })
-    } else {
-      for (const line of view.materials) pushLine(storedLines, line, entries)
-    }
+  const ingredients = recipeIngredientRowsFromView(view)
+  if (ingredients.length > 0) {
+    entries.push({ kind: 'craftRecipe', ingredients })
+  } else {
+    for (const line of view.materials) pushLine(storedLines, line, entries)
   }
   return presentation([], storedLines, [], entries)
 }

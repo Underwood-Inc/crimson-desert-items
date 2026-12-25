@@ -156,11 +156,14 @@ function polishEntries(entries: SectionEntry[]): SectionEntry[] {
       out.push({ kind: 'line', text: polishPresentationLine(entry.text) })
       continue
     }
-    if (entry.kind === 'craftTable') {
+    if (entry.kind === 'craftRecipe') {
       out.push({
-        kind: 'craftTable',
-        headers: entry.headers.map((header) => formatUserFacingCopy(header)),
-        rows: entry.rows.map((row) => row.map((cell) => formatUserFacingCopy(cell))),
+        kind: 'craftRecipe',
+        ingredients: entry.ingredients.map((row) => ({
+          name: formatUserFacingCopy(row.name),
+          quantity: row.quantity,
+          alternatives: row.alternatives?.map((name) => formatUserFacingCopy(name)),
+        })),
       })
       continue
     }

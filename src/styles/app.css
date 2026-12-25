@@ -1303,7 +1303,90 @@
   gap: 0.35em;
 }
 
-.craft-material,
+.craft-material {
+  width: 100%;
+  margin: 0.35rem 0 0.65rem;
+  font-size: 0.92em;
+}
+
+.recipe-ingredient-list {
+  list-style: none;
+  margin: 0.35rem 0 0.65rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.92em;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.recipe-ingredient-item {
+  min-width: 0;
+}
+
+.recipe-ingredient-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.recipe-ingredient-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.recipe-ingredient-qty {
+  flex: 0 0 auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.recipe-ingredient-alts {
+  margin: 0.25rem 0 0;
+  min-width: 0;
+}
+
+.recipe-ingredient-alts summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.82em;
+  list-style: none;
+}
+
+.recipe-ingredient-alts summary::-webkit-details-marker {
+  display: none;
+}
+
+.recipe-ingredient-alts summary::before {
+  content: '▸ ';
+  display: inline-block;
+  transition: transform 0.12s ease;
+}
+
+.recipe-ingredient-alts[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.recipe-alternative-list {
+  margin: 0.35rem 0 0;
+  padding: 0 0 0 1.1rem;
+  list-style: disc;
+  min-width: 0;
+}
+
+.recipe-alternative-list li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 0.1rem 0;
+}
+
 .craft-ingredient-table {
   width: 100%;
   border-collapse: collapse;
