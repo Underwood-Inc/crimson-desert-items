@@ -2,12 +2,14 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { placeSelectMenu } from '../../molecules/ui/placeSelectMenu.ts'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface SelectMenuOption {
@@ -28,7 +30,6 @@ export interface SelectMenuProps {
   ariaLabel: string
   disabled?: boolean
   menuAlign?: 'start' | 'end'
-  avoidSelector?: string
   assetBaseUrl?: string
 }
 
@@ -42,7 +43,6 @@ export function SelectMenu({
   ariaLabel,
   disabled = false,
   menuAlign = 'start',
-  avoidSelector,
   assetBaseUrl,
 }: SelectMenuProps) {
   const [open, setOpen] = useState(false)
@@ -63,45 +63,34 @@ export function SelectMenu({
   const updatePosition = useCallback(() => {
     const rect = triggerRef.current?.getBoundingClientRect()
     if (!rect) return
-    const width = Math.max(rect.width, 240)
-    const margin = 8
-    const preferredLeft = menuAlign === 'end' ? rect.right - width : rect.left
-    const left = Math.min(Math.max(margin, preferredLeft), window.innerWidth - width - margin)
-    const spaceBelow = window.innerHeight - rect.bottom - margin
-    const spaceAbove = rect.top - margin
-    const openUp = spaceBelow < 240 && spaceAbove > spaceBelow
-    const maxHeight = Math.max(180, Math.min(520, openUp ? spaceAbove - 4 : spaceBelow - 4))
-    const top = openUp ? Math.max(margin, rect.top - maxHeight - 4) : rect.bottom + 4
-    let nextLeft = left
-    if (avoidSelector) {
-      const menuBox = { left: nextLeft, right: nextLeft + width, top, bottom: top + maxHeight }
-      const blockers = [...document.querySelectorAll(avoidSelector)]
-        .map((element) => element.getBoundingClientRect())
-        .filter(
-          (box) =>
-            !(
-              menuBox.right <= box.left ||
-              menuBox.left >= box.right ||
-              menuBox.bottom <= box.top ||
-              menuBox.top >= box.bottom
-            ),
-        )
-      if (blockers.length > 0) {
-        const clearLeft = Math.min(...blockers.map((box) => box.left)) - width - margin
-        if (clearLeft >= margin) nextLeft = clearLeft
-      }
-    }
-    setPosition({
-      x: nextLeft,
-      y: top,
-      width,
-      maxHeight,
+    const placed = placeSelectMenu({
+      trigger: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+      },
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      menuAlign,
     })
-  }, [avoidSelector, menuAlign])
+    setPosition({
+      x: placed.left,
+      y: placed.top,
+      width: placed.width,
+      maxHeight: placed.maxHeight,
+    })
+  }, [menuAlign])
+
+  useLayoutEffect(() => {
+    if (!open) return
+    updatePosition()
+  }, [open, updatePosition])
 
   useEffect(() => {
     if (!open) return
-    updatePosition()
     const onPointer = (event: MouseEvent) => {
       const target = event.target as Node
       if (triggerRef.current?.contains(target) || dropdownRef.current?.contains(target)) {

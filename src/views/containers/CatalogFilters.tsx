@@ -125,8 +125,6 @@ export function CatalogFilters({
           label: CATALOG_COPY.category,
           value: query.category,
           options: options.category,
-          menuAlign: 'end',
-          avoidSelector: '.group-card',
           onChange: (category) => onChange({ category, subcategory: 'all' }),
         },
         {

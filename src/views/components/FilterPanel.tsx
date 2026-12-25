@@ -18,7 +18,6 @@ export interface FilterSelect {
   searchable?: boolean
   searchPlaceholder?: string
   menuAlign?: 'start' | 'end'
-  avoidSelector?: string
   assetBaseUrl?: string
   onChange: (value: string) => void
 }
@@ -71,7 +70,6 @@ function CompactSelect({ field }: { field: FilterSelect }) {
         searchable={field.searchable}
         searchPlaceholder={field.searchPlaceholder}
         menuAlign={field.menuAlign}
-        avoidSelector={field.avoidSelector}
         assetBaseUrl={field.assetBaseUrl}
         onChange={field.onChange}
       />
