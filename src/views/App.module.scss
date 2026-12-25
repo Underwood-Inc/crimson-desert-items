@@ -336,24 +336,6 @@ color: var(--text-secondary);
   --rarity-border-strong: var(--border-light);
 }
 
-.portal-select-option {
-width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-  padding: 8px 12px;
-}
-
-.portal-select-option.is-active,
-.portal-select-option:hover {
-background: var(--card-hover);
-}
-
-.portal-select-option.is-selected {
-color: var(--accent);
-}
-
 body.is-dragging-tooltip {
   user-select: none;
   cursor: grabbing;

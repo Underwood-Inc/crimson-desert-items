@@ -64,3 +64,33 @@ overflow: auto;
   min-height: 0;
   flex: 1;
 }
+
+.portal-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.portal-select-option:hover,
+.portal-select-option.is-active {
+  background: var(--card-hover);
+}
+
+.portal-select-option.is-selected {
+  color: var(--accent);
+}
+
+.portal-select-empty {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { cls } from '../cls.ts'
 import appStyles from '../App.module.scss'
 import styles from './FilterPanel.module.scss'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { SearchField, type SearchSuggestion } from './SearchField.tsx'
 import { SelectMenu } from './SelectMenu.tsx'
 
@@ -76,6 +77,7 @@ function CompactSelect({ field }: { field: FilterSelect }) {
         searchPlaceholder={field.searchPlaceholder}
         menuAlign={field.menuAlign}
         assetBaseUrl={field.assetBaseUrl}
+        emptySearchLabel={CATALOG_COPY.selectNoMatches}
         onChange={field.onChange}
       />
     </div>
