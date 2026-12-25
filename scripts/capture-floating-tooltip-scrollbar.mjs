@@ -10,7 +10,7 @@ await mkdir(outDir, { recursive: true })
 
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ serviceWorkers: 'block' })
-const page = await context.newPage({ viewport: { width: 1400, height: 900 } })
+const page = await context.newPage({ viewport: { width: 1280, height: 900 } })
 
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
 await page.getByRole('button', { name: 'Crafting helper', exact: true }).waitFor({ timeout: 180_000 })
@@ -45,6 +45,12 @@ const tip = page
   .filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) })
   .last()
 await tip.waitFor({ state: 'visible', timeout: 30_000 })
+await tip.evaluate((layer) => {
+  layer.style.top = '40px'
+  const left = Math.max(16, Math.min(320, Math.round((window.innerWidth - layer.offsetWidth) / 2)))
+  layer.style.left = `${left}px`
+})
+await page.waitForTimeout(200)
 const body = tip.locator(`.${BODY_CLASS}`)
 
 await body.evaluate((element) => {

@@ -92,6 +92,47 @@ async function readScrollBodyMetrics(body: Locator) {
   })
 }
 
+async function pinTooltipLayerForCapture(page: Page, tip: Locator) {
+  await tip.evaluate((layer) => {
+    layer.style.top = '40px'
+    const left = Math.max(16, Math.min(320, Math.round((window.innerWidth - layer.offsetWidth) / 2)))
+    layer.style.left = `${left}px`
+  })
+  await page.waitForTimeout(200)
+}
+
+async function screenshotBodyVerticalStrip(
+  page: Page,
+  body: Locator,
+  options: { edge: 'right-rail' | 'interior' },
+): Promise<Buffer> {
+  const box = await body.boundingBox()
+  expect(box).toBeTruthy()
+  const x =
+    options.edge === 'right-rail'
+      ? Math.floor(box!.x + box!.width - 9)
+      : Math.floor(box!.x + 18)
+  return page.screenshot({
+    type: 'png',
+    clip: {
+      x,
+      y: Math.floor(box!.y + 28),
+      width: 8,
+      height: Math.max(48, Math.floor(box!.height - 56)),
+    },
+  })
+}
+
+/** Chromium must use ::-webkit-scrollbar; `scrollbar-width: thin` disables it. */
+async function expectWebkitScrollbarRailVisible(page: Page, body: Locator) {
+  const rail = await screenshotBodyVerticalStrip(page, body, { edge: 'right-rail' })
+  const interior = await screenshotBodyVerticalStrip(page, body, { edge: 'interior' })
+  expect(
+    rail.equals(interior),
+    'scrollbar track/thumb on the right rail should differ from interior content pixels',
+  ).toBe(false)
+}
+
 beforeAll(async () => {
   if (!existsSync(path.join(repoRoot, 'dist/index.html'))) {
     const build = spawnSync('pnpm', ['build'], { cwd: repoRoot, stdio: 'inherit' })
@@ -142,7 +183,7 @@ describe('floating tooltip scrollbar (Playwright)', () => {
   test('pinned Sorcerer\'s Staff tooltip scrolls with visible scrollbar styling and inset padding', async () => {
     const browser = await chromium.launch()
     const context = await browser.newContext({ serviceWorkers: 'block' })
-    const page = await context.newPage({ viewport: { width: 1400, height: 900 } })
+    const page = await context.newPage({ viewport: { width: 1280, height: 900 } })
 
     await drillToItemRows(page)
     await searchSorcerersStaff(page)
@@ -160,14 +201,19 @@ describe('floating tooltip scrollbar (Playwright)', () => {
       .filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) })
       .last()
     await pinnedTip.waitFor({ state: 'visible', timeout: 30_000 })
+    await pinTooltipLayerForCapture(page, pinnedTip)
 
     const body = scrollBodyLocator(pinnedTip)
     await body.waitFor({ state: 'visible', timeout: 15_000 })
 
+    await body.evaluate((element) => {
+      element.scrollTop = 0
+    })
+
     const initial = await readScrollBodyMetrics(body)
     expect(initial.scrollHeight, 'tooltip body should overflow vertically').toBeGreaterThan(initial.clientHeight)
     expect(initial.overflowY).toBe('auto')
-    expect(initial.scrollbarWidth).toBe('thin')
+    await expectWebkitScrollbarRailVisible(page, body)
     expect(initial.paddingLeft).toBeGreaterThanOrEqual(FLOATING_DETAIL_INSET_PX)
     expect(initial.paddingRight).toBeGreaterThanOrEqual(FLOATING_DETAIL_INSET_PX)
     expect(initial.paddingBottom).toBeGreaterThanOrEqual(FLOATING_DETAIL_INSET_PX)
