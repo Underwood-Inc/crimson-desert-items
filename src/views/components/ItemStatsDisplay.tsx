@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cls } from '../cls.ts'
+import { cls, joinClasses } from '../cls.ts'
 import styles from './ItemStatsDisplay.module.scss'
 import type {
   PresentedStatGroup,
@@ -127,7 +127,7 @@ export function ItemStatsDisplay({
   if (groups.length === 0 && (!prose || prose.length === 0)) return null
 
   return (
-    <div className={cls(styles, 'item-stats-display', className)}>
+    <div className={joinClasses(cls(styles, 'item-stats-display'), className)}>
       {groups.map((group) => (
         <section className={cls(styles, 'item-stat-group')} key={group.key}>
           {group.label ? <h4 className={cls(styles, 'item-stat-group-label')}>{group.label}</h4> : null}

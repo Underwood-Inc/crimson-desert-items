@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DetailSection } from '../../views/components/DetailCard.tsx'
+import detailStyles from '../../views/components/DetailCard.module.scss'
+import { cls } from '../../views/cls.ts'
 import { StatsBlock } from '../../views/components/StatsBlock.tsx'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
@@ -136,9 +138,9 @@ function pushAcquisitionSections(
     node: (
       <>
         <h3>{CATALOG_COPY.acquisition}</h3>
-        <div className="tooltip-notes">
+        <div className={cls(detailStyles, 'tooltip-notes')}>
           {acquisitionItems.map((text) => (
-            <p className="tooltip-note" key={text}>
+            <p className={cls(detailStyles, 'tooltip-note')} key={text}>
               {text}
             </p>
           ))}
@@ -193,9 +195,9 @@ export function buildRichTooltipSections(
       node: (
         <>
           <h3>{CATALOG_COPY.description}</h3>
-          <div className="tooltip-notes">
+          <div className={cls(detailStyles, 'tooltip-notes')}>
             {descriptionTexts.map((text) => (
-              <p className="tooltip-note" key={text}>
+              <p className={cls(detailStyles, 'tooltip-note')} key={text}>
                 {text}
               </p>
             ))}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { cls, clsAllowGlobal } from '../cls.ts'
+import { cls, clsAllowGlobal, joinClasses } from '../cls.ts'
+import iconStyles from './IconImage.module.scss'
 import appStyles from '../App.module.scss'
 import styles from './DetailCard.module.scss'
 import { detailMetricTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
@@ -68,17 +69,23 @@ export function DetailCard({
   className,
 }: DetailCardProps) {
   return (
-    <article className={clsAllowGlobal(appStyles, className)}>
+    <article className={clsAllowGlobal(appStyles, styles, className)}>
       <header className={cls(styles, 'tooltip-header')}>
         {imageUrl ? (
           <IconImage
             className={cls(styles, 'tooltip-icon')}
             src={imageUrl}
             loading="eager"
-            fallback={<span className={cls(styles, 'icon-fallback tooltip-icon')}>{imageFallback}</span>}
+            fallback={
+              <span className={joinClasses(cls(iconStyles, 'icon-fallback'), cls(styles, 'tooltip-icon'))}>
+                {imageFallback}
+              </span>
+            }
           />
         ) : (
-          <span className={cls(styles, 'icon-fallback tooltip-icon')}>{imageFallback}</span>
+          <span className={joinClasses(cls(iconStyles, 'icon-fallback'), cls(styles, 'tooltip-icon'))}>
+            {imageFallback}
+          </span>
         )}
         <div>
           <h2 className={clsAllowGlobal(appStyles, titleClassName)}>{title}</h2>

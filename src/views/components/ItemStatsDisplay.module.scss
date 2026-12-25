@@ -1,5 +1,33 @@
 @use '../../styles/tokens' as tokens;
 
+.item-stats-display {
+  display: grid;
+  gap: 10px;
+}
+
+.item-stat-group {
+  display: grid;
+  gap: 4px;
+}
+
+.item-stat-group-label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.item-stat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: baseline;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .item-stat-grid {
 display: grid;
   gap: 4px;
@@ -14,6 +42,10 @@ color: var(--text);
 color: var(--text-muted);
   min-width: 0;
   word-break: break-word;
+}
+
+.item-stat-figure {
+  font-variant-numeric: tabular-nums;
 }
 
 .item-stat-value {

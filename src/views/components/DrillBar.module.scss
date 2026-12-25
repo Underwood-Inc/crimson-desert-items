@@ -10,7 +10,7 @@ overflow-x: auto;
 }
 
 .drill-bar {
-display: flex;
+  display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
@@ -20,8 +20,8 @@ display: flex;
   font-size: 0.8rem;
 }
 
-.app-shell > .drill-bar {
-margin-left: 16px;
+.drill-bar--page {
+  margin-left: 16px;
   margin-right: 16px;
   border: 1px solid var(--border);
   border-bottom: 0;
@@ -29,10 +29,9 @@ margin-left: 16px;
   background: var(--card);
 }
 
-.app-shell > .drill-bar + .list-panel {
-margin-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+.drill-bar [class*='thumb-label-image'] {
+  width: 28px;
+  height: 28px;
 }
 
 .drill-bar button {

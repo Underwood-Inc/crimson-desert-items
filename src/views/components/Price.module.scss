@@ -1,5 +1,17 @@
 @use '../../styles/tokens' as tokens;
 
+/* Amount + coin share one flex line; coin height follows this line’s line-height. */
+.price {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-style: normal;
+  font-weight: inherit;
+  line-height: inherit;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+
 /* Inline copy keeps normal whitespace between words and coin glyphs. */
 .price-copy {
 display: inline;

@@ -5,8 +5,20 @@ position: relative;
 }
 
 .search-input {
-padding-left: 36px;
+  width: 100%;
+  padding: 8px 10px;
+  padding-left: 36px;
   padding-right: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
 }
 
 .search-icon,

@@ -1,7 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { cls, clsAllowGlobal } from '../cls.ts'
-import appStyles from '../App.module.scss'
-import styles from './SortableTable.module.scss'
+import { cls } from '../cls.ts'
+import catalogStyles from '../containers/CatalogTable.module.scss'
+import listStyles from './ListPanel.module.scss'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
 import { ResizableTableHeaderCell } from './ResizableTableHeaderCell.tsx'
@@ -94,16 +94,23 @@ export function SortableTable({
 
   return (
     <div
-      className={clsAllowGlobal(appStyles, styles, 'list-panel', 'is-resizable-columns', layoutClassName)}
+      className={cls(
+        listStyles,
+        'list-panel',
+        'list-panel--fill',
+        'list-panel--under-drill',
+        'is-resizable-columns',
+        layoutClassName,
+      )}
       style={panelStyle}
     >
-      <div className={cls(styles, 'list-title-bar')}>{hintText}</div>
-      <div className={cls(styles, 'list-header')} role="row">
-        <span className={cls(styles, 'list-header-icon-spacer')} aria-hidden="true" />
+      <div className={cls(listStyles, 'list-title-bar')}>{hintText}</div>
+      <div className={cls(listStyles, 'list-header')} role="row">
+        <span aria-hidden="true" />
         {visibleColumns.map((column, index) => (
           <ResizableTableHeaderCell
             key={column.key}
-            className={column.optional ? 'col-optional' : undefined}
+            className={column.optional ? cls(catalogStyles, 'col-optional') : undefined}
             resizeHandle={resizeHandleProps(index)}
           >
             <SortColumnHeader
@@ -112,17 +119,17 @@ export function SortableTable({
               activeKey={sortKey}
               direction={sortDirection}
               onSort={onSort}
-              className={column.optional ? 'col-optional' : undefined}
+              className={column.optional ? cls(catalogStyles, 'col-optional') : undefined}
             />
           </ResizableTableHeaderCell>
         ))}
       </div>
-      <div ref={parentRef} className={cls(styles, 'list-scroll')} role="list">
+      <div ref={parentRef} className={cls(listStyles, 'list-scroll')} role="list">
         {rows.length === 0 ? (
           <EmptyState {...emptyState} />
         ) : (
           <div
-            className={cls(styles, 'list-virtual-body')}
+            className={cls(listStyles, 'list-virtual-body')}
             style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
           >
             {virtualizer.getVirtualItems().map((virtualRow) => {
@@ -141,7 +148,7 @@ export function SortableTable({
                   }}
                 >
                   {row.kind === 'group' ? (
-                    <div className={cls(styles, 'group-row')}>
+                    <div className={cls(listStyles, 'group-row')}>
                       <span>{row.groupLabel}</span>
                       <span>{row.groupCountText}</span>
                     </div>
@@ -154,9 +161,9 @@ export function SortableTable({
           </div>
         )}
       </div>
-      <div className={cls(styles, 'list-footer')}>
+      <div className={cls(listStyles, 'list-footer')}>
         <span>{footerText}</span>
-        <span className={cls(styles, 'list-footer-hint')}>{hintText}</span>
+        <span className={cls(listStyles, 'list-footer-hint')}>{hintText}</span>
       </div>
     </div>
   )

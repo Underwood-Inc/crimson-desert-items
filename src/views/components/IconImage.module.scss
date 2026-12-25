@@ -1,5 +1,28 @@
 @use '../../styles/tokens' as tokens;
 
+.icon-image {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.is-loaded {
+  /* paired with .icon-image in JSX */
+}
+
+.is-loading {
+  /* paired with .icon-image in JSX */
+}
+
+.icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: var(--bg-dark);
+}
+
 .icon-image-img {
 display: block;
   width: 100%;
@@ -30,15 +53,21 @@ content: '';
   animation: icon-shimmer 1.15s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-.icon-image-img {
-transition: none;
+@keyframes icon-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-.icon-image-placeholder::after {
-animation: none;
+@media (prefers-reduced-motion: reduce) {
+  .icon-image-img {
+    transition: none;
+  }
+
+  .icon-image-placeholder::after {
+    animation: none;
     opacity: 0.35;
     transform: none;
     background: rgba(255, 255, 255, 0.06);
-}
+  }
 }

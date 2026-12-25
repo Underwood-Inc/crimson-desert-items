@@ -1,5 +1,9 @@
 @use '../../styles/tokens' as tokens;
 
+.is-currency-tooltip {
+  border-color: color-mix(in srgb, var(--text) 25%, transparent);
+}
+
 .tooltip-layer .tooltip-header {
 flex-shrink: 0;
   margin-bottom: 0;

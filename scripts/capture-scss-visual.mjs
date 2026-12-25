@@ -1,115 +1,116 @@
 import { chromium } from 'playwright'
 import { mkdir } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
-import { setTimeout as delay } from 'node:timers/promises'
 
-const PORT = 4173
-const base = process.env.PREVIEW_URL ?? `http://localhost:${PORT}/`
+const base =
+  process.env.PREVIEW_URL ?? process.env.APP_URL ?? 'http://127.0.0.1:5173/'
 const outDir = '/opt/cursor/artifacts'
+const ANCIENT_SHIELD = 'Ancient Shield'
 
-const useExisting = process.env.PREVIEW_URL != null
-const preview = useExisting
-  ? null
-  : spawn('pnpm', ['preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], {
-      cwd: new URL('..', import.meta.url).pathname,
-      stdio: 'ignore',
-    })
-
-async function waitForServer() {
-  for (let i = 0; i < 80; i++) {
-    try {
-      const res = await fetch(base)
-      if (res.ok) return
-    } catch {
-      /* retry */
-    }
-    await delay(500)
+async function waitCatalog(page, { expectSearch = false } = {}) {
+  await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+  await page.getByRole('heading', { name: 'Crimson Desert Items' }).waitFor({ timeout: 180_000 })
+  await page.getByRole('button', { name: 'Crafting helper', exact: true }).waitFor({ timeout: 180_000 })
+  if (expectSearch) {
+    await page.locator('#catalog-search, [class*="search-input"]').first().waitFor({ timeout: 120_000 })
   }
-  throw new Error('preview server did not start')
-}
-
-async function waitCatalog(page) {
-  await page.goto(base, { waitUntil: 'domcontentloaded' })
-  await page.getByLabel(/^search$/i).waitFor({ timeout: 300000 })
-  await page.waitForTimeout(3000)
-}
-
-async function searchItem(page, query) {
-  await page.getByLabel(/^search$/i).fill(query)
-  await page.waitForTimeout(1500)
+  await page.waitForTimeout(2500)
 }
 
 async function drillToItems(page) {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const row = page.locator('[data-detail-trigger]').first()
-    if ((await row.count()) > 0) return row
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    if ((await page.locator('[data-detail-trigger]').count()) > 0) return
     const card = page.locator('button').filter({ hasText: /items$/i }).first()
     if ((await card.count()) === 0) break
-    await card.click()
-    await page.waitForTimeout(800)
+    await card.click({ force: true })
+    await page.waitForTimeout(700)
   }
-  throw new Error('item row not found')
 }
 
-async function pinRow(page) {
-  const row = await drillToItems(page)
+async function applyAncientShieldSearch(page) {
+  let search = page.locator('#catalog-search, [class*="search-input"]').first()
+  if (!(await search.isVisible().catch(() => false))) {
+    await page.getByRole('button', { name: 'Search & filters' }).click()
+    await page.waitForTimeout(400)
+    search = page.locator('#catalog-search, [class*="search-input"]').first()
+  }
+  await search.fill('')
+  await page.waitForTimeout(300)
+  await search.fill(`"${ANCIENT_SHIELD}"`)
+  await page.waitForTimeout(2000)
+}
+
+async function openAncientShieldRow(page) {
+  await applyAncientShieldSearch(page)
+  for (let depth = 0; depth < 8; depth += 1) {
+    const row = page.locator('[class*="item-row"]').filter({ hasText: ANCIENT_SHIELD }).first()
+    if ((await row.count()) > 0) return row
+    const card = page.locator('[class*="group-card"]').first()
+    if ((await card.count()) === 0) break
+    await card.click({ force: true })
+    await page.waitForTimeout(700)
+  }
+  throw new Error(`Could not find row for ${ANCIENT_SHIELD}`)
+}
+
+function pinnedAncientShieldTooltip(page) {
+  return page
+    .locator('[class*="tooltip-layer"]')
+    .filter({ has: page.getByRole('heading', { name: ANCIENT_SHIELD, exact: true }) })
+    .filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) })
+    .last()
+}
+
+async function scrollCraftingIntoView(page, tip) {
+  const scroll = tip.locator('[class*="tooltip-scroll"]')
+  if ((await scroll.count()) === 0) return
+  await scroll.evaluate((element) => {
+    const heading = [...element.querySelectorAll('h3')].find(
+      (node) => node.textContent?.trim() === 'Crafting Recipes',
+    )
+    heading?.scrollIntoView({ block: 'start' })
+  })
+  await page.waitForTimeout(400)
+}
+
+async function pinAncientShieldForCompare(page) {
+  const row = await openAncientShieldRow(page)
   await row.scrollIntoViewIfNeeded()
   await row.click({ force: true })
-  await page.waitForTimeout(800)
+  await page.waitForTimeout(1200)
+  await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 30_000 })
+  const tip = pinnedAncientShieldTooltip(page)
+  await tip.waitFor({ state: 'visible', timeout: 30_000 })
+  await tip.locator('[class*="recipe-ingredient-list"]').waitFor({ timeout: 20_000 })
+  await scrollCraftingIntoView(page, tip)
 }
 
-async function openCompareDiff(page) {
-  const compare = page.getByRole('button', { name: 'Compare' }).first()
-  await compare.waitFor({ state: 'visible', timeout: 30000 })
-  await compare.click()
-  await page.waitForTimeout(500)
-  await page.getByRole('button', { name: 'Differences only' }).click()
-  await page.waitForTimeout(800)
-  await page.getByRole('dialog').waitFor({ state: 'visible', timeout: 30000 })
-}
+await mkdir(outDir, { recursive: true })
+const browser = await chromium.launch()
+const desktop = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 
-try {
-  await mkdir(outDir, { recursive: true })
-  if (!useExisting) await waitForServer()
-  const browser = await chromium.launch()
+await waitCatalog(desktop, { expectSearch: true })
+await desktop.locator('#catalog-search, [class*="search-input"]').first().fill('sword')
+await desktop.waitForTimeout(2000)
+await drillToItems(desktop)
+await desktop.waitForTimeout(1000)
+await desktop.screenshot({ path: `${outDir}/scss-desktop-catalog.png` })
 
-  const catalog = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  await waitCatalog(catalog)
-  await searchItem(catalog, 'sword')
-  await drillToItems(catalog)
-  await catalog.waitForTimeout(1000)
-  await catalog.screenshot({ path: `${outDir}/scss-desktop-catalog.png` })
+await desktop.reload({ waitUntil: 'domcontentloaded' })
+await waitCatalog(desktop, { expectSearch: true })
+await pinAncientShieldForCompare(desktop)
+await desktop.screenshot({ path: `${outDir}/scss-desktop-compare.png`, fullPage: false })
 
-  let compareSaved = false
-  try {
-    const comparePage = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-    await waitCatalog(comparePage)
-    await searchItem(comparePage, 'axe of the apocalypse')
-    await pinRow(comparePage)
-    await searchItem(comparePage, 'absolute justice')
-    await pinRow(comparePage)
-    await openCompareDiff(comparePage)
-    await comparePage.screenshot({ path: `${outDir}/scss-desktop-compare.png` })
-    compareSaved = true
-    await comparePage.close()
-  } catch (error) {
-    console.warn('compare capture skipped:', error.message)
-    const fallback = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-    await waitCatalog(fallback)
-    await searchItem(fallback, 'axe of the apocalypse')
-    await drillToItems(fallback)
-    await fallback.locator('[data-detail-trigger]').first().click({ force: true })
-    await fallback.waitForTimeout(1200)
-    await fallback.screenshot({ path: `${outDir}/scss-desktop-compare.png` })
-    await fallback.close()
-  }
+await desktop.keyboard.press('Escape').catch(() => {})
+await desktop.reload({ waitUntil: 'domcontentloaded' })
+await waitCatalog(desktop, { expectSearch: true })
+await desktop.getByRole('button', { name: 'Crafting helper', exact: true }).click()
+await desktop.locator('[class*="craft-list-head"]').waitFor({ timeout: 120_000 })
+await desktop.waitForTimeout(1500)
+await desktop.screenshot({ path: `${outDir}/scss-desktop-craft.png` })
 
-  const mobile = await browser.newPage({ viewport: { width: 393, height: 852 } })
-  await waitCatalog(mobile)
-  await mobile.screenshot({ path: `${outDir}/scss-mobile-393.png` })
+const mobile = await browser.newPage({ viewport: { width: 393, height: 852 } })
+await waitCatalog(mobile, { expectSearch: false })
+await mobile.screenshot({ path: `${outDir}/scss-mobile-393.png` })
 
-  await browser.close()
-  console.log('saved scss visual screenshots', { compareSaved })
-} finally {
-  preview?.kill('SIGTERM')
-}
+await browser.close()
+console.log('saved scss visual screenshots')

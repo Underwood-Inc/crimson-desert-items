@@ -1,33 +1,26 @@
 @use '../../styles/tokens' as tokens;
 
-.compact-field .portal-select,
-.compact-menu .portal-select,
-.compact-field .portal-select-trigger,
-.compact-menu .portal-select-trigger {
-width: 100%;
+.portal-select {
+  position: relative;
+  width: 100%;
   min-width: 132px;
 }
 
-.compact-field .portal-select-trigger,
-.compact-menu .portal-select-trigger {
-padding: 6px 8px;
-}
-
-.portal-select {
-position: relative;
-}
-
 .portal-select-trigger {
-display: flex;
+  display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  width: 100%;
   text-align: left;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text);
   min-height: 32px;
+  padding: 6px 8px;
+  font: inherit;
+  cursor: pointer;
 }
 
 .portal-select-trigger:hover,

@@ -1,5 +1,43 @@
 @use '../../styles/tokens' as tokens;
 
+.is-active {
+  /* state modifier on craft tabs / filters (paired rules below) */
+}
+
+.is-selected {
+  /* selected craft list row */
+}
+
+.is-pane-list,
+.is-pane-detail {
+  /* layout pane modifiers (paired with .craft-layout) */
+}
+
+.craft-recipe,
+.craft-recipe-block,
+.craft-price-kinds-item,
+.craft-vendor-prices-label,
+.craft-group-head {
+  /* structural hooks (layout carried by child rules) */
+}
+
+.craft-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.05fr);
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.craft-row {
+  align-items: start;
+}
+
+.craft-row > * {
+  min-width: 0;
+}
+
 .app-shell.is-crafting .craft-helper {
 margin: 0 12px 8px;
   flex: 1;
@@ -219,8 +257,21 @@ display: grid;
   padding: 6px 12px;
 }
 
+.craft-row {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
 .craft-list-head {
 align-items: center;
+}
+
+.craft-row.is-selected,
+.craft-row:hover {
+  background: var(--card-hover);
 }
 
 .craft-name.rich-tooltip-trigger {
@@ -669,6 +720,21 @@ border-left: 0;
     border-top: 0;
     max-height: none;
     min-height: 0;
+}
+
+.craft-layout {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  max-height: none;
+}
+
+.craft-layout.is-pane-list .craft-detail,
+.craft-layout.is-pane-detail .craft-list {
+  display: none;
+}
+
+.craft-layout.is-pane-detail .craft-list {
+  border-bottom: 0;
 }
 }
 

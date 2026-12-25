@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { cls } from '../cls.ts'
+import { cls, joinClasses } from '../cls.ts'
 import styles from './ResizableHtmlTable.module.scss'
 import type { ColumnResizeSpec } from '../../molecules/ui/columnResize.ts'
 import { useResizableColumns, type ResizableColumnsResult } from '../hooks/useResizableColumns.ts'
@@ -70,7 +70,7 @@ export function ResizableHtmlTh({
   children: ReactNode
 }) {
   return (
-    <th className={cls(styles, 'resizable-header-cell', className)}>
+    <th className={joinClasses(cls(styles, 'resizable-header-cell'), className)}>
       {children}
       <ColumnResizeHandle {...resizeHandle} />
     </th>

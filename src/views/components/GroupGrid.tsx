@@ -1,5 +1,7 @@
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
 import { cls } from '../cls.ts'
+import drillStyles from './DrillBar.module.scss'
+import listStyles from './ListPanel.module.scss'
 import styles from './GroupGrid.module.scss'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
@@ -38,8 +40,8 @@ export function GroupGrid({
   hintText,
 }: GroupGridProps) {
   return (
-    <div className={cls(styles, 'list-panel')}>
-      <nav className={cls(styles, 'drill-bar')} aria-label={navLabel}>
+    <div className={cls(listStyles, 'list-panel', 'list-panel--fill')}>
+      <nav className={cls(drillStyles, 'drill-bar')} aria-label={navLabel}>
         {crumbs.map((crumb) => (
           <button key={crumb.label} type="button" onClick={crumb.onClick}>
             <ThumbLabel
@@ -50,7 +52,7 @@ export function GroupGrid({
           </button>
         ))}
       </nav>
-      <div className={cls(styles, 'list-title-bar')}>{hintText}</div>
+      <div className={cls(listStyles, 'list-title-bar')}>{hintText}</div>
       <div className={cls(styles, cards.length === 0 ? 'group-scroll is-empty' : 'group-scroll')}>
         {cards.length === 0 ? (
           <EmptyState {...emptyState} />
@@ -70,9 +72,9 @@ export function GroupGrid({
           ))
         )}
       </div>
-      <div className={cls(styles, 'list-footer')}>
+      <div className={cls(listStyles, 'list-footer')}>
         <span>{footerText}</span>
-        <span className={cls(styles, 'list-footer-hint')}>{hintText}</span>
+        <span className={cls(listStyles, 'list-footer-hint')}>{hintText}</span>
       </div>
     </div>
   )

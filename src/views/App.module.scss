@@ -131,22 +131,6 @@ padding: 6px 12px;
   flex-shrink: 0;
 }
 
-.craft-layout {
-display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.05fr);
-  min-height: 0;
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-}
-
-.craft-row {
-align-items: start;
-}
-
-.craft-row > * {
-min-width: 0;
-}
 
 .is-currency-tooltip {
 border-color: color-mix(in srgb, var(--text) 25%, transparent);
@@ -172,11 +156,6 @@ border: 0;
   border-bottom: 1px solid var(--border);
   background: transparent;
   color: var(--text);
-}
-
-.craft-row.is-selected,
-.craft-row:hover {
-background: var(--card-hover);
 }
 
 .craft-prices {
@@ -278,13 +257,6 @@ width: 100%;
 background: #2a251c;
 }
 
-.icon-image {
-position: relative;
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: middle;
-}
-
 .item-name.rarity-common,
 h2.rarity-common,
 .col-optional.rarity-common {
@@ -357,14 +329,6 @@ color: var(--text-secondary);
   --rarity-border-strong: var(--border-light);
 }
 
-.thumb-label {
-display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  line-height: 1.2;
-}
-
 .portal-select-option {
 width: 100%;
   border: 0;
@@ -383,132 +347,51 @@ background: var(--card-hover);
 color: var(--accent);
 }
 
-.tooltip-layer {
---rarity-accent: var(--text-secondary);
-  --rarity-border: var(--border);
-  --rarity-border-strong: var(--border-light);
-  position: fixed;
-  z-index: 100002;
-  width: min(380px, calc(100vw - 16px));
-  max-height: min(72vh, 560px);
-  display: flex;
-  flex-direction: column;
-  background: var(--glass-bg-dark);
-  border: 1px solid var(--rarity-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  color: var(--text);
-  pointer-events: auto;
+body.is-dragging-tooltip {
+  user-select: none;
+  cursor: grabbing;
 }
 
-.tooltip-layer:has(.rarity-common),
 .compare-card.rarity-common,
 article.rarity-common {
---rarity-accent: #d0d0d0;
+  --rarity-accent: #d0d0d0;
   --rarity-border: #d0d0d0;
   --rarity-border-strong: #d0d0d0;
 }
 
-.tooltip-layer:has(.rarity-uncommon),
 .compare-card.rarity-uncommon,
 article.rarity-uncommon {
---rarity-accent: #5dcc6a;
+  --rarity-accent: #5dcc6a;
   --rarity-border: #5dcc6a;
   --rarity-border-strong: #5dcc6a;
 }
 
-.tooltip-layer:has(.rarity-rare),
 .compare-card.rarity-rare,
 article.rarity-rare {
---rarity-accent: #6ea8ff;
+  --rarity-accent: #6ea8ff;
   --rarity-border: #6ea8ff;
   --rarity-border-strong: #6ea8ff;
 }
 
-.tooltip-layer:has(.rarity-epic),
 .compare-card.rarity-epic,
 article.rarity-epic {
---rarity-accent: #c084fc;
+  --rarity-accent: #c084fc;
   --rarity-border: #c084fc;
   --rarity-border-strong: #c084fc;
 }
 
-.tooltip-layer:has(.rarity-legendary),
 .compare-card.rarity-legendary,
 article.rarity-legendary {
---rarity-accent: var(--accent);
+  --rarity-accent: var(--accent);
   --rarity-border: var(--accent-dark);
   --rarity-border-strong: var(--accent);
 }
 
-.tooltip-layer:has(.rarity-none),
 .compare-card.rarity-none,
 article.rarity-none {
---rarity-accent: var(--text-secondary);
+  --rarity-accent: var(--text-secondary);
   --rarity-border: var(--border);
   --rarity-border-strong: var(--border-light);
-}
-
-.tooltip-chrome {
-display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px 0;
-}
-
-.tooltip-chrome.is-draggable {
-cursor: grab;
-  user-select: none;
-}
-
-body.is-dragging-tooltip {
-user-select: none;
-  cursor: grabbing;
-}
-
-.tooltip-chrome.is-draggable:active {
-cursor: grabbing;
-}
-
-.tooltip-pin {
-border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-  border-radius: var(--radius-sm);
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  line-height: 1;
-}
-
-.tooltip-pin.is-pinned {
-border-color: var(--rarity-border-strong);
-  color: var(--rarity-accent);
-}
-
-.tooltip-layer.is-pinned {
-border-color: var(--rarity-border-strong);
-}
-
-.tooltip-compare {
-border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  height: 28px;
-  padding: 0 8px;
-  font-size: 0.72rem;
-}
-
-.tooltip-compare.is-active {
-border-color: var(--rarity-border-strong);
-  color: var(--rarity-accent);
-}
-
-.tooltip-layer.is-comparing {
-width: min(860px, calc(100vw - 16px));
-  max-height: min(84vh, 720px);
 }
 
 .compare-layout {
@@ -527,20 +410,6 @@ grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
 .metric-cue.is-same,
 .metric-cue.is-mixed {
 background: rgba(90, 84, 74, 0.35);
-}
-
-.item-stats-display {
-display: grid;
-  gap: 10px;
-}
-
-.item-stat-row {
-display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 12px;
-  align-items: baseline;
-  font-size: 0.78rem;
-  line-height: 1.35;
 }
 
 .tooltip-step {
@@ -704,21 +573,6 @@ padding: 0;
 }
 
 @media (max-width: 1100px) {
-.craft-layout {
-grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-    max-height: none;
-}
-
-.craft-layout.is-pane-list .craft-detail,
-  .craft-layout.is-pane-detail .craft-list {
-display: none;
-}
-
-.craft-layout.is-pane-detail .craft-list {
-border-bottom: 0;
-}
-
 .sort-row {
 grid-template-columns: 1fr 1fr;
 }

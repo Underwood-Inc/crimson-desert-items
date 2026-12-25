@@ -7,12 +7,12 @@ export interface ThumbLabelProps {
 }
 
 import { IconImage } from './IconImage.tsx'
-import { cls } from '../cls.ts'
+import { cls, clsAllowGlobal, joinClasses } from '../cls.ts'
 import styles from './ThumbLabel.module.scss'
 
 export function ThumbLabel({ text, imageUrl, missingImageText, className }: ThumbLabelProps) {
   return (
-    <span className={cls(styles, 'thumb-label', className)}>
+    <span className={joinClasses(cls(styles, 'thumb-label'), className && clsAllowGlobal(className))}>
       {imageUrl ? <IconImage className={cls(styles, 'thumb-label-image')} src={imageUrl} alt="" loading="lazy" /> : null}
       <span>{text}</span>
       {!imageUrl && missingImageText ? (

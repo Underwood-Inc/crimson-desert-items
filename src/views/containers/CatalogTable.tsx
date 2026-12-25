@@ -1,5 +1,8 @@
 import { SortableTable, type SortableTableRow } from '../components/SortableTable.tsx'
 import { TableRow } from '../components/TableRow.tsx'
+import { clsAllowGlobal } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import catalogStyles from './CatalogTable.module.scss'
 import {
   CATALOG_COPY,
   emptyResultsExplanation,
@@ -16,6 +19,10 @@ import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { MetricValueSource } from '../../atoms/metricValue.ts'
 import type { SortDirection, SortKey } from '../../atoms/catalogQuery.ts'
 import { useDetailTooltip } from '../tooltip/DetailTooltipHost.tsx'
+
+function cellClass(...tokens: Array<string | false | undefined>) {
+  return clsAllowGlobal(appStyles, catalogStyles, ...tokens)
+}
 
 interface CatalogTableProps {
   rows: ListRow[]
@@ -70,7 +77,7 @@ function CatalogItemRow({
               {
                 key: 'name',
                 text: `${rank !== null ? `${rank}. ` : ''}${item.name}`,
-                className: `item-name ${rarityClass(item.rarity)}`,
+                className: cellClass('item-name', rarityClass(item.rarity)),
               },
               {
                 key: 'acquisitionStatus',
@@ -78,48 +85,48 @@ function CatalogItemRow({
                   item.petMountAcquisition?.status != null
                     ? acquisitionStatusLabel(item.petMountAcquisition.status)
                     : CATALOG_COPY.emptyValue,
-                className: 'muted acquisition-cell acquisition-status',
+                className: cellClass('muted', 'acquisition-cell', 'acquisition-status'),
               },
               {
                 key: 'locationText',
                 text: item.petMountAcquisition?.locationText ?? CATALOG_COPY.emptyValue,
-                className: 'muted acquisition-cell',
+                className: cellClass('muted', 'acquisition-cell'),
               },
               {
                 key: 'acquisitionText',
                 text: item.petMountAcquisition?.acquisitionText ?? CATALOG_COPY.emptyValue,
-                className: 'muted acquisition-cell',
+                className: cellClass('muted', 'acquisition-cell'),
               },
               {
                 key: 'tamingMethod',
                 text: item.petMountAcquisition?.tamingMethod ?? CATALOG_COPY.emptyValue,
-                className: 'muted acquisition-cell',
+                className: cellClass('muted', 'acquisition-cell'),
               },
             ]
           : [
               {
                 key: 'name',
                 text: `${rank !== null ? `${rank}. ` : ''}${item.name}`,
-                className: `item-name ${rarityClass(item.rarity)}`,
+                className: cellClass('item-name', rarityClass(item.rarity)),
               },
               {
                 key: 'category',
                 text: item.categoryLabel,
-                className: 'muted col-optional',
+                className: cellClass('muted', 'col-optional'),
                 imageUrl: iconUrl(categoryIcon, assetBaseUrl),
                 missingImageText: categoryIcon ? undefined : CATALOG_COPY.noCategoryImage,
               },
-              { key: 'slot', text: item.slotLabel, className: 'muted' },
-              { key: 'itemType', text: item.itemTypeLabel, className: 'muted col-optional' },
+              { key: 'slot', text: item.slotLabel, className: cellClass('muted') },
+              { key: 'itemType', text: item.itemTypeLabel, className: cellClass('muted', 'col-optional') },
               {
                 key: 'rarity',
                 text: item.rarity ?? CATALOG_COPY.emptyValue,
-                className: `muted col-optional ${rarityClass(item.rarity)}`,
+                className: cellClass('muted', 'col-optional', rarityClass(item.rarity)),
               },
               {
                 key: 'usableBy',
                 text: item.usableBy.length > 0 ? item.usableBy.join(', ') : CATALOG_COPY.anyCharacter,
-                className: 'muted col-optional',
+                className: cellClass('muted', 'col-optional'),
               },
               {
                 key: 'metric',
@@ -131,7 +138,7 @@ function CatalogItemRow({
                   metric && metricValue != null ? (
                     <MetricPrice value={metricValue} unit={metric.unit} assetBaseUrl={assetBaseUrl} />
                   ) : undefined,
-                className: 'muted',
+                className: cellClass('muted'),
               },
               {
                 key: 'flags',
@@ -139,7 +146,7 @@ function CatalogItemRow({
                   [item.isDlc ? CATALOG_COPY.dlc : null, item.isQuestReward ? CATALOG_COPY.quest : null]
                     .filter(Boolean)
                     .join(' · ') || CATALOG_COPY.emptyValue,
-                className: 'muted col-optional',
+                className: cellClass('muted', 'col-optional'),
               },
             ]
       }

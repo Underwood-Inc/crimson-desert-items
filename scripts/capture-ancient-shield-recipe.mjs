@@ -10,13 +10,16 @@ await mkdir(ARTIFACTS, { recursive: true })
 const browser = await chromium.launch({ headless: true })
 
 async function ready(page) {
-  await page.goto(baseUrl, { waitUntil: 'networkidle', timeout: 180000 })
-  await page.locator('.search-input').first().waitFor({ timeout: 180000 })
-  await page.getByText(/\d[\d,]* items/).first().waitFor({ timeout: 180000 })
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+  await page.getByRole('heading', { name: 'Crimson Desert Items' }).waitFor({ timeout: 180_000 })
+  await page.locator('[class*="search-input"], input[type="search"], #catalog-search').first().waitFor({
+    timeout: 180_000,
+  })
+  await page.waitForTimeout(2500)
 }
 
 async function applyAncientShieldSearch(page) {
-  let search = page.locator('.search-input').first()
+  let search = page.locator('[class*="search-input"], input[type="search"]').first()
   if ((await search.count()) === 0) {
     await page.getByRole('button', { name: 'Search & filters' }).click()
     await page.waitForTimeout(400)
@@ -38,14 +41,14 @@ async function applyAncientShieldSearch(page) {
 async function openAncientShieldRow(page) {
   await applyAncientShieldSearch(page)
   for (let depth = 0; depth < 8; depth += 1) {
-    const row = page.locator('.item-row').filter({ hasText: ITEM_TITLE }).first()
+    const row = page.locator('[class*="item-row"]').filter({ hasText: ITEM_TITLE }).first()
     if ((await row.count()) > 0) return row
-    const card = page.locator('.group-card').first()
+    const card = page.locator('[class*="group-card"]').first()
     if ((await card.count()) === 0) break
     await card.click({ force: true })
     await page.waitForTimeout(800)
   }
-  return page.locator('.item-row').filter({ hasText: ITEM_TITLE }).first()
+  throw new Error(`Could not find row for ${ITEM_TITLE}`)
 }
 
 async function pinAncientShield(page) {
@@ -54,21 +57,19 @@ async function pinAncientShield(page) {
   await row.scrollIntoViewIfNeeded()
   await row.click()
   await page.waitForTimeout(1200)
-  const pin = page.getByRole('button', { name: 'Pin tooltip' }).last()
-  if ((await pin.count()) > 0) await pin.click()
-  await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 15000 })
+  await page.getByRole('button', { name: 'Unpin tooltip' }).last().waitFor({ timeout: 30_000 })
 }
 
 function pinnedTooltip(page) {
   return page
-    .locator('.tooltip-layer')
+    .locator('[class*="tooltip-layer"]')
     .filter({ has: page.getByRole('heading', { name: ITEM_TITLE, exact: true }) })
     .filter({ has: page.getByRole('button', { name: 'Unpin tooltip' }) })
     .last()
 }
 
 async function scrollCraftingIntoView(page, tip) {
-  const scroll = tip.locator('.tooltip-scroll')
+  const scroll = tip.locator('[class*="tooltip-scroll"]')
   if ((await scroll.count()) === 0) return
   await scroll.evaluate((element) => {
     const heading = [...element.querySelectorAll('h3')].find(
@@ -81,8 +82,11 @@ async function scrollCraftingIntoView(page, tip) {
 
 async function assertNoRecipeOverflow(tip) {
   const overflow = await tip.evaluate((el) => {
-    const list = el.querySelector('.recipe-ingredient-list')
-    const body = el.querySelector('.tooltip-scroll') ?? el.querySelector('.tooltip-body') ?? el
+    const list = el.querySelector('[class*="recipe-ingredient-list"]')
+    const body =
+      el.querySelector('[class*="tooltip-scroll"]') ??
+      el.querySelector('[class*="tooltip-body"]') ??
+      el
     return {
       listScrollWidth: list?.scrollWidth ?? 0,
       listClientWidth: list?.clientWidth ?? 0,
@@ -105,12 +109,12 @@ async function captureViewport(viewport, screenshotName, expandAlts) {
   await pinAncientShield(page)
   const tip = pinnedTooltip(page)
   await tip.waitFor({ state: 'visible', timeout: 30000 })
-  await tip.locator('.recipe-ingredient-list').waitFor({ timeout: 15000 })
+  await tip.locator('[class*="recipe-ingredient-list"]').waitFor({ timeout: 15000 })
   await tip.getByText('Abyss Cell').waitFor()
   await scrollCraftingIntoView(page, tip)
   if (expandAlts) {
-    await tip.locator('.recipe-ingredient-alts summary').first().click()
-    await tip.locator('.recipe-alternative-list li').first().waitFor({ timeout: 10000 })
+    await tip.locator('[class*="recipe-ingredient-alts"] summary').first().click()
+    await tip.locator('[class*="recipe-alternative-list"] li').first().waitFor({ timeout: 10000 })
   }
   await assertNoRecipeOverflow(tip)
   await page.waitForTimeout(400)

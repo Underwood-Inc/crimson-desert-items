@@ -1,5 +1,5 @@
 import styles from './SortColumnHeader.module.scss'
-import { cls } from '../cls.ts'
+import { cls, joinClasses } from '../cls.ts'
 export interface SortColumnHeaderProps {
   label: string
   sortKey: string
@@ -22,7 +22,7 @@ export function SortColumnHeader({
   return (
     <button
       type="button"
-      className={cls(styles, 'sort-header', active && 'is-active', className)}
+      className={joinClasses(cls(styles, 'sort-header', active && 'is-active'), className)}
       aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}
       onClick={() => onSort(sortKey)}
     >

@@ -16,7 +16,7 @@ export interface DrillBarProps {
 
 export function DrillBar({ crumbs, navLabel }: DrillBarProps) {
   return (
-    <nav className={cls(styles, 'drill-bar')} aria-label={navLabel}>
+    <nav className={cls(styles, 'drill-bar', 'drill-bar--page')} aria-label={navLabel}>
       {crumbs.map((crumb) => (
         <button key={crumb.label} type="button" onClick={crumb.onClick}>
           <ThumbLabel
