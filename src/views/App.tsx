@@ -82,6 +82,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
               presentation={detail.presentation}
               item={detail.item}
               currencyUnit={detail.currencyUnit}
+              priceCopper={detail.priceCopper}
               categoryImageUrl={
                 detail.item ? iconUrl(categoryImages[detail.item.category] ?? null, assetBaseUrl) : null
               }
