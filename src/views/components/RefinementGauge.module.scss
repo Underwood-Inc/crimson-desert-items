@@ -10,17 +10,35 @@
 
 .refine-track {
   position: relative;
-  margin: 6px 0 8px;
+  --refine-track-inset-x: 10px;
+  --refine-track-pad-y: 12px;
+  --refine-thumb-ratio: 0;
+  margin: 2px 0 0;
+  padding: var(--refine-track-pad-y) var(--refine-track-inset-x);
+  cursor: pointer;
+  touch-action: none;
 }
 
+.refine-track.is-locked {
+  cursor: default;
+}
+
+.refine-track.is-locked,
 .is-locked {
   pointer-events: none;
 }
 
+.refine-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .refine-lane {
   display: grid;
-  gap: 2px;
-  margin-top: 6px;
+  grid-template-columns: minmax(64px, 92px) minmax(48px, 1fr) max-content;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
 }
 
 .is-price {
@@ -71,10 +89,12 @@ color: var(--text-muted);
 }
 
 .refine-track-bar {
-display: flex;
+  display: flex;
   height: 8px;
   border-radius: 4px;
   overflow: visible;
+  position: relative;
+  z-index: 1;
 }
 
 .refine-track-bar i {
@@ -83,10 +103,10 @@ flex: 1;
 }
 
 .refine-track-bar i.has-alt::after {
-content: "";
+  content: "";
   position: absolute;
   left: 50%;
-  bottom: -7px;
+  top: calc(100% + 3px);
   width: 5px;
   height: 5px;
   margin-left: -2.5px;
@@ -105,24 +125,32 @@ content: "";
 }
 
 .refine-thumb {
-position: absolute;
-  top: 8px;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: calc(
+    var(--refine-track-inset-x) + var(--refine-thumb-ratio) * (100% - 2 * var(--refine-track-inset-x)) - 9px
+  );
+  transform: translateY(-50%);
   width: 18px;
-  height: 24px;
+  height: 22px;
   border: 2px solid var(--accent-light);
   border-radius: 4px;
   box-shadow: 0 0 0 2px #000, 0 0 10px #edae4988;
   pointer-events: none;
   background: #1a1611;
+  box-sizing: border-box;
 }
 
 .refine-ends {
-display: flex;
+  display: flex;
   justify-content: space-between;
   align-items: baseline;
   color: var(--text-muted);
   font-size: 0.68rem;
-  margin: 2px 0 6px;
+  margin: 4px 0 6px;
+  padding: 0 2px;
+  gap: 8px;
 }
 
 .refine-ends b {
@@ -159,14 +187,23 @@ display: inline-block;
 
 .refine-lane-name,
 .refine-lane-range {
-font-size: 0.72rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
+  min-width: 0;
+}
+
+.refine-lane svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
 }
 
 .refine-lane-range {
-text-align: right;
+  text-align: right;
   color: var(--text);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .refine-playhead {
