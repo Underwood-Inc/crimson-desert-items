@@ -131,6 +131,11 @@ color: var(--text-muted);
   font-size: 0.75rem;
 }
 
+.search-menu-recent {
+display: flex;
+  align-items: center;
+}
+
 .search-menu-recent .search-menu-option {
 flex: 1;
 }

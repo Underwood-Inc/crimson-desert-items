@@ -1,0 +1,821 @@
+{
+  "generatedAt": "2026-12-25T11:24:53.750Z",
+  "itemTotal": 7882,
+  "metricsDefined": 69,
+  "itemMetricsRows": 6015,
+  "mountCombatHealthMetricRows": 83,
+  "categories": [
+    {
+      "key": "abyss_gear",
+      "itemCount": 209
+    },
+    {
+      "key": "accessories",
+      "itemCount": 86
+    },
+    {
+      "key": "ammunition",
+      "itemCount": 48
+    },
+    {
+      "key": "armor",
+      "itemCount": 2287
+    },
+    {
+      "key": "consumables",
+      "itemCount": 867
+    },
+    {
+      "key": "materials",
+      "itemCount": 1807
+    },
+    {
+      "key": "miscellaneous",
+      "itemCount": 1411
+    },
+    {
+      "key": "mount_gear",
+      "itemCount": 277
+    },
+    {
+      "key": "mounts",
+      "itemCount": 86
+    },
+    {
+      "key": "pets",
+      "itemCount": 122
+    },
+    {
+      "key": "shields",
+      "itemCount": 100
+    },
+    {
+      "key": "tools",
+      "itemCount": 49
+    },
+    {
+      "key": "weapons",
+      "itemCount": 533
+    }
+  ],
+  "subcategoryRows": 124,
+  "subcategories": [
+    {
+      "category": "abyss_gear",
+      "subcategory": null,
+      "count": 190
+    },
+    {
+      "category": "abyss_gear",
+      "subcategory": "NEW",
+      "count": 19
+    },
+    {
+      "category": "accessories",
+      "subcategory": "Bracelet",
+      "count": 3
+    },
+    {
+      "category": "accessories",
+      "subcategory": "Earring",
+      "count": 24
+    },
+    {
+      "category": "accessories",
+      "subcategory": "Necklace",
+      "count": 31
+    },
+    {
+      "category": "accessories",
+      "subcategory": "Ring",
+      "count": 28
+    },
+    {
+      "category": "ammunition",
+      "subcategory": null,
+      "count": 47
+    },
+    {
+      "category": "ammunition",
+      "subcategory": "Cannot Sell",
+      "count": 1
+    },
+    {
+      "category": "armor",
+      "subcategory": "Armor",
+      "count": 57
+    },
+    {
+      "category": "armor",
+      "subcategory": "Backpack",
+      "count": 61
+    },
+    {
+      "category": "armor",
+      "subcategory": "Chest Armor",
+      "count": 901
+    },
+    {
+      "category": "armor",
+      "subcategory": "Cloak",
+      "count": 126
+    },
+    {
+      "category": "armor",
+      "subcategory": "Footwear",
+      "count": 351
+    },
+    {
+      "category": "armor",
+      "subcategory": "Glasses",
+      "count": 9
+    },
+    {
+      "category": "armor",
+      "subcategory": "Gloves",
+      "count": 364
+    },
+    {
+      "category": "armor",
+      "subcategory": "Headgear",
+      "count": 382
+    },
+    {
+      "category": "armor",
+      "subcategory": "Inventory",
+      "count": 34
+    },
+    {
+      "category": "armor",
+      "subcategory": "Mask",
+      "count": 2
+    },
+    {
+      "category": "consumables",
+      "subcategory": null,
+      "count": 750
+    },
+    {
+      "category": "consumables",
+      "subcategory": "Alchemy",
+      "count": 54
+    },
+    {
+      "category": "consumables",
+      "subcategory": "Fish",
+      "count": 45
+    },
+    {
+      "category": "consumables",
+      "subcategory": "NEW",
+      "count": 18
+    },
+    {
+      "category": "materials",
+      "subcategory": null,
+      "count": 1494
+    },
+    {
+      "category": "materials",
+      "subcategory": "Alchemy",
+      "count": 243
+    },
+    {
+      "category": "materials",
+      "subcategory": "Fish",
+      "count": 60
+    },
+    {
+      "category": "materials",
+      "subcategory": "NEW",
+      "count": 10
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": null,
+      "count": 1403
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": "Alchemy",
+      "count": 2
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": "Equipment Hidden from UI",
+      "count": 1
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": "Harpoon Gun",
+      "count": 1
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": "Mop",
+      "count": 1
+    },
+    {
+      "category": "miscellaneous",
+      "subcategory": "Sprayer Pack",
+      "count": 3
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Armor",
+      "count": 5
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Barding",
+      "count": 18
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Bow Cannon",
+      "count": 4
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Cannon",
+      "count": 7
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Cargo Hold",
+      "count": 8
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Champron",
+      "count": 15
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Dragon Armor",
+      "count": 1
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Driver's Seat",
+      "count": 9
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Figurehead",
+      "count": 13
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Footwear",
+      "count": 5
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Horseshoes",
+      "count": 9
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Inventory",
+      "count": 5
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Lantern",
+      "count": 1
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Pet Accessories",
+      "count": 3
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Pet Helm",
+      "count": 20
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Pet Outfit",
+      "count": 18
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Phantom Ship Bow Cannon",
+      "count": 1
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Saddle",
+      "count": 16
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Sail",
+      "count": 63
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Special Mount Armor",
+      "count": 17
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Stern",
+      "count": 11
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Stirrups",
+      "count": 18
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Transporter",
+      "count": 1
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Turtle Ship Bow Cannon",
+      "count": 2
+    },
+    {
+      "category": "mount_gear",
+      "subcategory": "Wheel",
+      "count": 7
+    },
+    {
+      "category": "mounts",
+      "subcategory": null,
+      "count": 3
+    },
+    {
+      "category": "mounts",
+      "subcategory": "Animal",
+      "count": 54
+    },
+    {
+      "category": "mounts",
+      "subcategory": "Elite",
+      "count": 16
+    },
+    {
+      "category": "mounts",
+      "subcategory": "Monster",
+      "count": 9
+    },
+    {
+      "category": "mounts",
+      "subcategory": "Mount",
+      "count": 4
+    },
+    {
+      "category": "pets",
+      "subcategory": "bird",
+      "count": 55
+    },
+    {
+      "category": "pets",
+      "subcategory": "cat",
+      "count": 15
+    },
+    {
+      "category": "pets",
+      "subcategory": "dog",
+      "count": 24
+    },
+    {
+      "category": "pets",
+      "subcategory": "other",
+      "count": 28
+    },
+    {
+      "category": "shields",
+      "subcategory": "Large Shield",
+      "count": 22
+    },
+    {
+      "category": "shields",
+      "subcategory": "Shield",
+      "count": 78
+    },
+    {
+      "category": "tools",
+      "subcategory": "Axe",
+      "count": 4
+    },
+    {
+      "category": "tools",
+      "subcategory": "Basket",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Broom",
+      "count": 2
+    },
+    {
+      "category": "tools",
+      "subcategory": "Crutch",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Drum",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Fishing Rod",
+      "count": 4
+    },
+    {
+      "category": "tools",
+      "subcategory": "Hammer",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Heavy Bucket",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Hoe",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Jar",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Lantern",
+      "count": 11
+    },
+    {
+      "category": "tools",
+      "subcategory": "Large Staff",
+      "count": 2
+    },
+    {
+      "category": "tools",
+      "subcategory": "Pickaxe",
+      "count": 3
+    },
+    {
+      "category": "tools",
+      "subcategory": "Pitchfork",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Rake",
+      "count": 3
+    },
+    {
+      "category": "tools",
+      "subcategory": "Saw",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Scythe",
+      "count": 3
+    },
+    {
+      "category": "tools",
+      "subcategory": "Shovel",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Staff",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Torch",
+      "count": 1
+    },
+    {
+      "category": "tools",
+      "subcategory": "Trumpet",
+      "count": 5
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Cannon",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Fist",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Flamespitter",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Laser",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Machine Gun",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Pincers",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "A.T.A.G. Welder",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Axe",
+      "count": 17
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Blowpipe",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Bow",
+      "count": 20
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Cannon",
+      "count": 17
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Crossbow",
+      "count": 2
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Dagger",
+      "count": 24
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Drill",
+      "count": 3
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Fan",
+      "count": 11
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Fist",
+      "count": 3
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Flamethrower",
+      "count": 2
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Gauntlets",
+      "count": 2
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Giant Longsword",
+      "count": 6
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Greataxe",
+      "count": 20
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Greathammer",
+      "count": 11
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Halberd",
+      "count": 13
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Icethrower",
+      "count": 2
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Lightningthrower",
+      "count": 2
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Longsword",
+      "count": 28
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Mace",
+      "count": 61
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Musket",
+      "count": 11
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Pike",
+      "count": 75
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Pistol",
+      "count": 7
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Rapier",
+      "count": 18
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Saw",
+      "count": 1
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Shotgun",
+      "count": 8
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Spear",
+      "count": 51
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Sword",
+      "count": 84
+    },
+    {
+      "category": "weapons",
+      "subcategory": "Warhammer",
+      "count": 26
+    }
+  ],
+  "itemTypesByTier": [
+    {
+      "tier": null,
+      "count": 5946
+    },
+    {
+      "tier": "T3",
+      "count": 478
+    },
+    {
+      "tier": "T1",
+      "count": 425
+    },
+    {
+      "tier": "T4",
+      "count": 362
+    },
+    {
+      "tier": "T2",
+      "count": 339
+    },
+    {
+      "tier": "T5",
+      "count": 209
+    },
+    {
+      "tier": "1",
+      "count": 89
+    },
+    {
+      "tier": "2",
+      "count": 23
+    },
+    {
+      "tier": "3",
+      "count": 9
+    },
+    {
+      "tier": "4",
+      "count": 2
+    }
+  ],
+  "materialsCategoryExists": true,
+  "atTags": {
+    "categoryAliases": {
+      "abyss": "abyss_gear",
+      "accessories": "accessories",
+      "ammo": "ammunition",
+      "armor": "armor",
+      "consumables": "consumables",
+      "materials": "materials",
+      "misc": "miscellaneous",
+      "mounts": "mounts",
+      "mountgear": "mount_gear",
+      "pets": "pets",
+      "shields": "shields",
+      "tools": "tools",
+      "weapons": "weapons"
+    },
+    "virtualTags": [
+      {
+        "tag": "@fish",
+        "resolvesTo": "subcategory = 'Fish'"
+      },
+      {
+        "tag": "@fishing",
+        "resolvesTo": "tools + Fishing Rod subcategory"
+      },
+      {
+        "tag": "@food",
+        "resolvesTo": "consumables excluding Alchemy subcategory"
+      },
+      {
+        "tag": "@potions",
+        "resolvesTo": "consumables + Alchemy subcategory"
+      },
+      {
+        "tag": "@recipes",
+        "resolvesTo": "name starts with 'Recipe:'"
+      },
+      {
+        "tag": "@blueprints",
+        "resolvesTo": "name starts with 'Blueprint:'"
+      },
+      {
+        "tag": "@quest",
+        "resolvesTo": "is_quest_reward = 1"
+      }
+    ],
+    "nativeFacets": [
+      "category keys and display labels",
+      "all subcategory strings (121+ pairs)",
+      "metrics (69)",
+      "rarity",
+      "tier / item type",
+      "usable character"
+    ]
+  },
+  "fish": {
+    "thglSourceMaterialNames": 60,
+    "thglSourceConsumableNames": 45,
+    "thglSourceUniqueNames": 105,
+    "dbFishSubcategoryCount": 105,
+    "missingFromDb": [],
+    "miscategorizedBeforeAuditNote": "Raw catches are materials per THGL; Fish subcategory adds discoverability without changing category.",
+    "byCategoryInDb": {
+      "materials": 60,
+      "consumables": 45
+    },
+    "sampleNames": [
+      "Abalone",
+      "Abalone Porridge",
+      "Anglerfish",
+      "Assorted Braised Fish",
+      "Assorted Meat and Fish Skewers",
+      "Assorted Parboiled Seafood",
+      "Barred Knifejaw",
+      "Bass",
+      "Battered Fish",
+      "Battered Meat and Fish",
+      "Battered Seafood",
+      "Bitter Jellyfish Bell",
+      "Blackhead Seabream",
+      "Blobfish",
+      "Blue Crab",
+      "Blue Lobster",
+      "Braised Fish",
+      "Braised Fish and Vegetables",
+      "Braised Meat and Fish",
+      "Burbot",
+      "Carp",
+      "Catfish",
+      "Clockwork Fish",
+      "Clownfish",
+      "Coelacanth"
+    ]
+  }
+}

@@ -124,13 +124,14 @@ export function SearchField({
               setActiveIndex((current) => (current - 1 + count) % count)
               return
             }
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' || event.key === 'Tab') {
               event.preventDefault()
               if (suggestionOpen) {
                 const suggestion = suggestions[activeIndex]
                 if (suggestion) pickSuggestion(suggestion)
                 return
               }
+              if (event.key === 'Tab') return
               const recent = recentSearches[activeIndex]
               if (recent) pickRecent(recent)
             }
@@ -166,9 +167,11 @@ export function SearchField({
                     type="button"
                     role="option"
                     aria-selected={index === activeIndex}
-                    className={
-                      index === activeIndex ? 'search-menu-option is-active' : 'search-menu-option'
-                    }
+                    className={cls(
+                      styles,
+                      'search-menu-option',
+                      index === activeIndex && 'is-active',
+                    )}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => pickSuggestion(suggestion)}
                   >
@@ -193,11 +196,11 @@ export function SearchField({
                 {recentSearches.map((recent, index) => (
                   <div
                     key={recent}
-                    className={
-                      index === activeIndex
-                        ? 'search-menu-recent is-active'
-                        : 'search-menu-recent'
-                    }
+                    className={cls(
+                      styles,
+                      'search-menu-recent',
+                      index === activeIndex && 'is-active',
+                    )}
                   >
                     <button
                       type="button"
