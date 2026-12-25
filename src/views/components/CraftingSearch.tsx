@@ -24,6 +24,7 @@ export interface CraftingSearchProps {
   characters: string[]
   recentSearchStore: RecentSearchStore
   onSearchChange: (search: string) => void
+  onSearchChangeImmediate: (search: string) => void
 }
 
 export function CraftingSearch({
@@ -37,6 +38,7 @@ export function CraftingSearch({
   characters,
   recentSearchStore,
   onSearchChange,
+  onSearchChangeImmediate,
 }: CraftingSearchProps) {
   const mobileLayout = useMediaQuery(MOBILE_LAYOUT_QUERY)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -92,11 +94,11 @@ export function CraftingSearch({
         suggestionLabel={CATALOG_COPY.searchFilters}
         showRecent={!trimmed}
         showSuggestions={Boolean(activeAt)}
-        onPickRecent={(value) => onSearchChange(value)}
+        onPickRecent={onSearchChangeImmediate}
         onRemoveRecent={(value) => setRecentSearches(recentSearchStore.remove(value))}
         onClearRecent={() => setRecentSearches(recentSearchStore.clear())}
         onPickSuggestion={(suggestion) =>
-          onSearchChange(replaceActiveAtToken(search, suggestion.insertText))
+          onSearchChangeImmediate(replaceActiveAtToken(search, suggestion.insertText))
         }
         onCommit={commitSearch}
       />
@@ -125,7 +127,7 @@ export function CraftingSearch({
             type="button"
             className="craft-search-mobile-clear"
             aria-label="Clear search"
-            onClick={() => onSearchChange('')}
+            onClick={() => onSearchChangeImmediate('')}
           >
             ×
           </button>
