@@ -1,10 +1,8 @@
 import { normalizeAtToken, parseSearchQuery } from '../../molecules/search/parseSearchQuery.ts'
-import type { SqlValue } from './sqlClient.ts'
+import { virtualAtTokenSql } from '../../molecules/search/virtualAtSearchSql.ts'
+import type { SqlFragment, SqlValue } from './sqlClient.ts'
 
-export interface SqlFragment {
-  sql: string
-  params: SqlValue[]
-}
+export type { SqlFragment } from './sqlClient.ts'
 
 const ITEM_TEXT = `lower(
   i.id || ' ' || i.name || ' ' || i.category || ' ' ||
@@ -115,6 +113,9 @@ function normalizedColumn(column: string): string {
 }
 
 function atTokenSql(token: string): SqlFragment {
+  const resolved = virtualAtTokenSql(token)
+  if (resolved) return resolved
+
   const normalized = normalizeAtToken(token)
   if (!normalized) {
     return { sql: '1 = 0', params: [] }

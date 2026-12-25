@@ -39,9 +39,9 @@ export const CATALOG_COPY = {
   closeSidePanel: 'Close',
   searchLabel: 'Search',
   searchPlaceholder: 'Search items...',
-  searchSyntax: '"exact phrase"   iron ore   axe | sword   bek*   @weapons',
+  searchSyntax: '"exact phrase"   iron ore   axe | sword   bek*   @fish   @materials',
   searchHint:
-    'Use quotes for exact phrases, space for AND, | for OR, trailing * for prefix, and @ for category, metric, subcategory, rarity, tier, or character.',
+    'Use quotes for exact phrases, space for AND, | for OR, trailing * for prefix, and @ for categories (e.g. @weapons, @mounts), subcategories, @fish, @food, @potions, @recipes, metrics, rarity, tier, or character.',
   recentSearches: 'Recent searches',
   clearRecentSearches: 'Clear',
   removeRecentSearch: 'Remove recent search',
