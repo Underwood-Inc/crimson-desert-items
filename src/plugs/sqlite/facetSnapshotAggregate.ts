@@ -1,6 +1,8 @@
 import type { CatalogFacetSnapshot } from '../../atoms/catalogFacets.ts'
 import type { FacetDimension } from '../../atoms/catalogFacets.ts'
 import type { CharacterFilter, ItemQuery } from '../../atoms/catalogQuery.ts'
+import { isNoSlotSubcategoryFilter } from '../../molecules/catalog/catalogNavigationState.ts'
+import { normalizeTaxonomySubcategory } from '../../molecules/catalog/taxonomyNormalization.ts'
 import {
   acquisitionMatches,
   buildCatalogFilterSql,
@@ -40,12 +42,13 @@ function rowMatches(
   if (exclude !== 'category' && query.category !== 'all' && row.category !== query.category) {
     return false
   }
-  if (
-    exclude !== 'subcategory' &&
-    query.subcategory !== 'all' &&
-    row.subcategory !== query.subcategory
-  ) {
-    return false
+  if (exclude !== 'subcategory' && query.subcategory !== 'all') {
+    const rowKey = normalizeTaxonomySubcategory(row.subcategory)
+    if (isNoSlotSubcategoryFilter(query.subcategory)) {
+      if (rowKey !== '') return false
+    } else if (rowKey !== query.subcategory) {
+      return false
+    }
   }
   if (exclude !== 'rarity') {
     if (query.rarity === 'unrated') {
@@ -179,7 +182,9 @@ export function queryFacetSnapshotAggregated(
     if (rowMatches(row, query, 'total')) totalMatching += 1
 
     if (rowMatches(row, query, 'category')) increment(category, row.category)
-    if (rowMatches(row, query, 'subcategory')) increment(subcategory, row.subcategory)
+    if (rowMatches(row, query, 'subcategory')) {
+      increment(subcategory, normalizeTaxonomySubcategory(row.subcategory))
+    }
     if (rowMatches(row, query, 'rarity')) increment(rarity, row.rarity)
     if (rowMatches(row, query, 'acquisitionStatus')) {
       const key = row.acquisitionStatus ?? ''

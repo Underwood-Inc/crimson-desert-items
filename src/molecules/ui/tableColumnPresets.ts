@@ -15,7 +15,7 @@ const catalogName: ColumnResizeSpec = {
 const catalogCategory: ColumnResizeSpec = {
   id: 'category',
   label: 'Category',
-  defaultWidthPx: 110,
+  defaultWidthPx: 132,
   minWidthPx: 64,
   maxWidthPx: 360,
 }

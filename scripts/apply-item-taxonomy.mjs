@@ -1,5 +1,6 @@
 /**
  * Apply catalog taxonomy fixes to public/data/crimson-desert-items.sqlite.
+ * - Strip scraped UI badge junk (NEW, HOT, …) mistaken for subcategory on th.gl listings.
  * - Assign subcategory "Fish" to THGL-sourced fish materials, fish consumables, and listed fish goods.
  * - Refresh categories.item_count and rebuild FTS (item_search).
  *
@@ -9,6 +10,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { allFishSubcategoryNames } from './lib/fishTaxonomy.mjs'
+import {
+  isAlchemyConsumableName,
+  isScrapedSubcategoryBadge,
+  SCRAPED_SUBCATEGORY_BADGES,
+} from './lib/taxonomyNormalization.mjs'
 
 const dbPath = fileURLToPath(new URL('../public/data/crimson-desert-items.sqlite', import.meta.url))
 const db = new DatabaseSync(dbPath)
@@ -32,7 +38,31 @@ const clearMountFish = db.prepare(
   `UPDATE items SET subcategory = NULL WHERE category = 'mounts' AND subcategory = 'Fish'`,
 )
 
+const badgePlaceholders = SCRAPED_SUBCATEGORY_BADGES.map(() => '?').join(', ')
+const badgeRows = db
+  .prepare(
+    `SELECT id, category, subcategory, name FROM items WHERE subcategory IN (${badgePlaceholders})`,
+  )
+  .all(...SCRAPED_SUBCATEGORY_BADGES)
+
+const setSubcategory = db.prepare(`UPDATE items SET subcategory = ? WHERE id = ?`)
+const clearSubcategory = db.prepare(`UPDATE items SET subcategory = NULL WHERE id = ?`)
+
 db.exec('BEGIN')
+let badgeNormalized = 0
+for (const row of badgeRows) {
+  if (!isScrapedSubcategoryBadge(row.subcategory)) continue
+  if (row.category === 'consumables' && isAlchemyConsumableName(row.name)) {
+    setSubcategory.run('Alchemy', row.id)
+  } else {
+    clearSubcategory.run(row.id)
+  }
+  badgeNormalized += 1
+}
+console.log(
+  `Normalized ${badgeNormalized} rows with scraped badge subcategories (${SCRAPED_SUBCATEGORY_BADGES.join(', ')}).`,
+)
+
 clearMountFish.run()
 let fishTagged = 0
 for (const name of fishNames) {

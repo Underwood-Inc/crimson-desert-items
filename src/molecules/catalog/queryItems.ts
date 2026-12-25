@@ -1,3 +1,4 @@
+import { itemSubcategoryMatchesFilter } from './catalogNavigationState.ts'
 import { categoryLabel, itemTypeLabel, slotGroupKey, slotGroupLabel } from './categoryLabels.ts'
 import { CATALOG_COPY } from './catalogCopy.ts'
 import { formatIntegerForDisplay } from './presentationCopy.ts'
@@ -88,11 +89,21 @@ export function drillLevel(drill: DrillPath): GroupLevel | 'items' {
   return 'items'
 }
 
-export function scopeItems(items: ListItem[], drill: DrillPath): ListItem[] {
+export function scopeItems(
+  items: ListItem[],
+  drill: DrillPath,
+  query?: Pick<ItemQuery, 'category' | 'subcategory'>,
+): ListItem[] {
   return items.filter((item) => {
     if (drill.category && item.category !== drill.category) return false
     if (drill.slot !== null && slotGroupKey(item.subcategory) !== drill.slot) return false
     if (drill.itemType !== null && (item.tier ?? '') !== drill.itemType) return false
+    if (query?.category && query.category !== 'all' && item.category !== query.category) {
+      return false
+    }
+    if (query?.subcategory && query.subcategory !== 'all') {
+      if (!itemSubcategoryMatchesFilter(item.subcategory, query.subcategory)) return false
+    }
     return true
   })
 }

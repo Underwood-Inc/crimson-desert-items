@@ -1,5 +1,7 @@
 import type { AcquisitionStatusFilter, CharacterFilter, DlcFilter, ItemQuery, QuestFilter } from '../../atoms/catalogQuery.ts'
 import type { FacetDimension } from '../../atoms/catalogFacets.ts'
+import { isNoSlotSubcategoryFilter } from '../../molecules/catalog/catalogNavigationState.ts'
+import { SCRAPED_SUBCATEGORY_BADGES } from '../../molecules/catalog/taxonomyNormalization.ts'
 import { buildSearchClause } from './searchSql.ts'
 import type { SqlValue } from './sqlClient.ts'
 
@@ -51,8 +53,17 @@ export function buildCatalogFilterSql(
     params.push(query.category)
   }
   if (!exclude.has('subcategory') && query.subcategory !== 'all') {
-    where.push('i.subcategory = ?')
-    params.push(query.subcategory)
+    if (isNoSlotSubcategoryFilter(query.subcategory)) {
+      const badges = [...SCRAPED_SUBCATEGORY_BADGES]
+      const badgePlaceholders = badges.map(() => '?').join(', ')
+      where.push(
+        `(i.subcategory IS NULL OR TRIM(i.subcategory) = '' OR i.subcategory IN (${badgePlaceholders}))`,
+      )
+      params.push(...badges)
+    } else {
+      where.push('i.subcategory = ?')
+      params.push(query.subcategory)
+    }
   }
   if (!exclude.has('rarity')) {
     pushRarityFilter(where, params, query.rarity)

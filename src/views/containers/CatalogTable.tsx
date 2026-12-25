@@ -115,7 +115,7 @@ function CatalogItemRow({
               {
                 key: 'category',
                 text: item.categoryLabel,
-                className: cellClass('muted', 'col-optional'),
+                className: cellClass('muted', 'col-optional', 'col-category'),
                 imageUrl: iconUrl(categoryIcon, assetBaseUrl),
                 missingImageText: categoryIcon ? undefined : CATALOG_COPY.noCategoryImage,
               },

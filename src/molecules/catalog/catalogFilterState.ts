@@ -3,18 +3,16 @@ import type { ItemQuery } from '../../atoms/catalogQuery.ts'
 import type { DrillPath, GroupLevel } from '../../atoms/catalogList.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { ListItem } from '../../atoms/catalogList.ts'
+import { isNoSlotSubcategoryFilter } from './catalogNavigationState.ts'
 import { CATALOG_COPY } from './catalogCopy.ts'
 import { categoryLabel } from './categoryLabels.ts'
-
 export function catalogQueriesEqual(left: ItemQuery, right: ItemQuery): boolean {
   return (Object.keys(left) as Array<keyof ItemQuery>).every((key) => left[key] === right[key])
 }
 
-export function hasActiveCatalogFilters(query: ItemQuery): boolean {
+export function hasNonNavigationCatalogFilters(query: ItemQuery): boolean {
   return (
     query.search.trim() !== '' ||
-    query.category !== 'all' ||
-    query.subcategory !== 'all' ||
     query.rarity !== 'all' ||
     query.character !== 'all' ||
     query.dlc !== 'all' ||
@@ -25,16 +23,27 @@ export function hasActiveCatalogFilters(query: ItemQuery): boolean {
   )
 }
 
+export function hasActiveCatalogFilters(query: ItemQuery): boolean {
+  return (
+    hasNonNavigationCatalogFilters(query) ||
+    query.category !== 'all' ||
+    query.subcategory !== 'all'
+  )
+}
+
 export function resolveCatalogListLevel(
   query: ItemQuery,
   drill: DrillPath,
 ): GroupLevel | 'items' {
-  if (query.bestInSlot || hasActiveCatalogFilters(query)) {
+  if (query.bestInSlot || hasNonNavigationCatalogFilters(query)) {
     return 'items'
   }
-  if (!drill.category) return 'category'
-  if (drill.slot === null) return 'slot'
-  if (drill.itemType === null) return 'itemType'
+  const navigated = drill.category != null
+  if (query.category !== 'all' && !navigated) {
+    return 'items'
+  }
+  if (!navigated) return 'category'
+  if (drill.slot === null && query.subcategory === 'all') return 'slot'
   return 'items'
 }
 
@@ -119,7 +128,11 @@ function facetHasValue(
     return value === 'all' || (snapshot.counts.category.get(value) ?? 0) > 0
   }
   if (dimension === 'subcategory') {
-    return value === 'all' || (snapshot.counts.subcategory.get(value) ?? 0) > 0
+    if (value === 'all') return true
+    if (isNoSlotSubcategoryFilter(value)) {
+      return (snapshot.counts.subcategory.get('') ?? 0) > 0
+    }
+    return (snapshot.counts.subcategory.get(value) ?? 0) > 0
   }
   if (dimension === 'rarity') {
     if (value === 'all') return true

@@ -88,7 +88,7 @@ describe('search @-tags against SQLite', () => {
     expect(potions.every((row) => row.category === 'consumables' && row.subcategory === 'Alchemy')).toBe(
       true,
     )
-    expect(potions.length).toBe(54)
+    expect(potions.length).toBe(72)
   })
 
   test('@recipes and @quest match naming and quest reward flags', () => {
