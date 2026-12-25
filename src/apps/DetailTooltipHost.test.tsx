@@ -31,7 +31,9 @@ function PinTrigger({ id, label }: { id: string; label: string }) {
   )
 }
 
-function renderHost() {
+const PIN_LIMIT = 'Three items are already pinned. Unpin one before pinning another.'
+
+function renderHost(extra?: { maxPins?: number }) {
   return render(
     <DetailTooltipHost
       loadDetail={(id) => ({ name: id })}
@@ -42,9 +44,33 @@ function renderHost() {
       dragLabel="Drag"
       compareLabel="Compare"
       exitCompareLabel="Exit compare"
+      maxPins={extra?.maxPins}
+      pinLimitText={extra?.maxPins != null ? PIN_LIMIT : undefined}
     >
       <Trigger id="sword" label="Sword" />
       <Trigger id="axe" label="Axe" />
+    </DetailTooltipHost>,
+  )
+}
+
+function renderPinLimitHost() {
+  return render(
+    <DetailTooltipHost
+      loadDetail={(id) => ({ name: id })}
+      renderDetail={(detail) => <p>{detail.name}</p>}
+      loadingText="Loading"
+      pinLabel="Pin tooltip"
+      unpinLabel="Unpin tooltip"
+      dragLabel="Drag"
+      compareLabel="Compare"
+      exitCompareLabel="Exit compare"
+      maxPins={3}
+      pinLimitText={PIN_LIMIT}
+    >
+      <PinTrigger id="one" label="Pin one" />
+      <PinTrigger id="two" label="Pin two" />
+      <PinTrigger id="three" label="Pin three" />
+      <PinTrigger id="four" label="Pin four" />
     </DetailTooltipHost>,
   )
 }
@@ -60,6 +86,33 @@ function panelPosition(panel: HTMLElement) {
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+})
+
+describe('DetailTooltipHost pin limit notice', () => {
+  test('clears the limit notice after unpinning from a pinned panel and allows another pin', async () => {
+    vi.useFakeTimers()
+    renderPinLimitHost()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pin one' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin two' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin three' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin four' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent(PIN_LIMIT)
+
+    const unpinButtons = screen.getAllByRole('button', { name: 'Unpin tooltip' })
+    fireEvent.click(unpinButtons[0]!)
+    expect(screen.queryByRole('status')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pin four' }))
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getAllByRole('button', { name: 'Unpin tooltip' })).toHaveLength(3)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000)
+    })
+    expect(screen.queryByRole('status')).toBeNull()
+  })
 })
 
 describe('DetailTooltipHost pinned instances', () => {
