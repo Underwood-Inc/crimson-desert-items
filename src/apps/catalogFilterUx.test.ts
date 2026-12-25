@@ -37,6 +37,7 @@ describe('catalog filter view mode', () => {
       rarities: bootstrap.rarities,
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
+      categoryMetricCounts: bootstrap.categoryMetricCounts,
     })
     expect(listing.level).toBe('items')
     expect(listing.groups).toEqual([])
@@ -57,6 +58,7 @@ describe('catalog filter view mode', () => {
       rarities: bootstrap.rarities,
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
+      categoryMetricCounts: bootstrap.categoryMetricCounts,
     })
     expect(listing.level).toBe('category')
     expect(listing.groups.length).toBeGreaterThan(5)

@@ -4,8 +4,14 @@ import { SideSheet } from '../components/SideSheet.tsx'
 import {
   CATALOG_COPY,
   filterSelects,
+  metricMenuOptions,
   sortSelectOptions,
 } from '../../molecules/catalog/catalogCopy.ts'
+import {
+  categoryHasSortableMetrics,
+  metricsAvailableForCategory,
+} from '../../molecules/catalog/categoryMetricQuery.ts'
+import type { CategoryMetricCounts } from '../../molecules/catalog/categoryMetricQuery.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
 import type { AcquisitionStatusFilter, CharacterFilter, ColumnSortKey, DlcFilter, ItemQuery, QuestFilter } from '../../atoms/catalogQuery.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
@@ -32,6 +38,7 @@ interface CatalogFiltersProps {
   categoryImages: Record<string, string | null>
   metrics: MetricDefinition[]
   facetContext: CatalogFacetContext | null
+  categoryMetricCounts: CategoryMetricCounts
   recentSearchStore: RecentSearchStore
   assetBaseUrl: string
   onChange: (patch: Partial<ItemQuery>) => void
@@ -48,6 +55,7 @@ export function CatalogFilters({
   categoryImages,
   metrics,
   facetContext,
+  categoryMetricCounts,
   recentSearchStore,
   assetBaseUrl,
   onChange,
@@ -88,7 +96,21 @@ export function CatalogFilters({
   )
   const activeAt = readActiveAtToken(query.search)
   const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
+  const categoryMetrics = metricsAvailableForCategory(metrics, categoryMetricCounts, query.category)
+  const hasCategoryMetrics = categoryHasSortableMetrics(metrics, categoryMetricCounts, query.category)
+  const facetMetricOptions = facetContext?.metricOptions
+  const metricHasValues =
+    (facetMetricOptions?.some((option) => option.value) ?? false) || hasCategoryMetrics
+  const metricSelectOptions = facetMetricOptions
+    ? facetMetricOptions
+    : hasCategoryMetrics
+      ? metricMenuOptions(categoryMetrics)
+      : [{ value: '', label: CATALOG_COPY.noMetricsForCategory }]
   const bisUi = facetContext?.bestInSlotUi
+  const bestInSlotDisabled = bisUi?.disabled ?? !metricHasValues
+  const bestInSlotTitle =
+    bisUi?.disabledReason ??
+    (!metricHasValues ? CATALOG_COPY.bestInSlotSuspendedNoMetrics : undefined)
 
   useEffect(() => {
     setRecentSearches(recentSearchStore.read())
@@ -129,7 +151,6 @@ export function CatalogFilters({
           value: query.category,
           options: options.category,
           menuAlign: 'end',
-          avoidSelector: '.group-card',
           onChange: (category) => onChange({ category, subcategory: 'all' }),
         },
         {
@@ -142,12 +163,10 @@ export function CatalogFilters({
         {
           id: 'metric',
           label: CATALOG_COPY.metric,
-          value: query.metricKey,
-          options: facetContext?.metricOptions ?? [
-            { value: '', label: CATALOG_COPY.noMetric },
-            ...metrics.map((metric) => ({ value: metric.key, label: metric.label })),
-          ],
-          searchable: true,
+          value: metricHasValues ? query.metricKey : '',
+          disabled: !metricHasValues,
+          options: metricSelectOptions,
+          searchable: metricHasValues,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           assetBaseUrl,
           onChange: (metricKey) => onChange({ metricKey }),
@@ -209,7 +228,9 @@ export function CatalogFilters({
             metrics.some((metric) => metric.key === query.sortKey)
               ? query.sortKey
               : 'name',
-          options: facetContext?.sortOptions ?? sortSelectOptions(metrics),
+          options:
+            facetContext?.sortOptions ??
+            sortSelectOptions(metricHasValues ? categoryMetrics : metrics),
           searchable: true,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           onChange: (sortKey) => {
@@ -235,8 +256,8 @@ export function CatalogFilters({
           id: 'best-in-slot',
           label: CATALOG_COPY.bestInSlot,
           checked: query.bestInSlot,
-          disabled: bisUi?.disabled ?? false,
-          title: bisUi?.disabled ? bisUi.disabledReason ?? undefined : undefined,
+          disabled: bestInSlotDisabled,
+          title: bestInSlotTitle,
           onChange: (bestInSlot) => onChange({ bestInSlot }),
         },
         {

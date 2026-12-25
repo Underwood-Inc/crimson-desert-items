@@ -18,6 +18,10 @@ import {
 import { resolveCatalogListLevel } from '../molecules/catalog/catalogFilterState.ts'
 import { buildAtFacets, facetMatchesExactly, type AtFacet } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
+import {
+  resolveEffectiveCatalogQuery,
+  type CategoryMetricCounts,
+} from '../molecules/catalog/categoryMetricQuery.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
 export interface CatalogListingInput {
@@ -31,6 +35,7 @@ export interface CatalogListingInput {
   rarities: string[]
   tiers: string[]
   characters: string[]
+  categoryMetricCounts: CategoryMetricCounts
   adjustmentNotes?: string[]
 }
 
@@ -64,26 +69,31 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       facetMatchesExactly(atFacets, token),
     ),
   }
+  const { query: effectiveQuery, bestInSlotSuspended } = resolveEffectiveCatalogQuery(
+    catalogQuery,
+    input.metrics,
+    input.categoryMetricCounts,
+  )
   const searchOpts = { searchText: catalogQuery.search }
   const filteredItems = input.catalog.queryList(
-    { ...catalogQuery, bestInSlot: false },
+    { ...effectiveQuery, bestInSlot: false },
     searchOpts,
   )
   const level = resolveCatalogListLevel(catalogQuery, input.drill)
-  const listedItems = catalogQuery.bestInSlot
-    ? input.catalog.queryList(catalogQuery, searchOpts)
+  const listedItems = effectiveQuery.bestInSlot
+    ? input.catalog.queryList(effectiveQuery, searchOpts)
     : level === 'items'
       ? filteredItems
       : scopeItems(filteredItems, input.drill)
   const groups = level === 'items' ? [] : summarizeGroups(listedItems, level)
-  const rows = level === 'items' ? buildListRows(listedItems, input.query) : []
+  const rows = level === 'items' ? buildListRows(listedItems, effectiveQuery) : []
   const selectedMetric = input.query.metricKey ? metricsByKey.get(input.query.metricKey) : undefined
   const withMetric = input.query.metricKey
     ? filteredItems.filter((item) => item.metrics[input.query.metricKey] != null).length
     : 0
   const slotGroupCount = new Set(listedItems.map((item) => item.slotLabel)).size
   const visibleCount =
-    input.query.bestInSlot || level === 'items' ? listedItems.length : filteredItems.length
+    effectiveQuery.bestInSlot || level === 'items' ? listedItems.length : filteredItems.length
   return {
     subcategories: input.catalog.listSubcategories(input.query.category),
     atFacets,
@@ -101,6 +111,7 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
       metricLabel: selectedMetric?.label ?? null,
       valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
       bestInSlot: input.query.bestInSlot,
+      bestInSlotSuspended,
       groupBySlot: input.query.groupBySlot,
       slotGroupCount,
     }),
@@ -114,6 +125,7 @@ export function listCatalog(input: CatalogListingInput): CatalogListing {
         metricLabel: selectedMetric?.label ?? null,
         valueSourceLabel: input.query.valueSource === 'max' ? 'max refined' : 'base',
         bestInSlot: input.query.bestInSlot,
+        bestInSlotSuspended,
         groupBySlot: input.query.groupBySlot,
         slotGroupCount,
       }),

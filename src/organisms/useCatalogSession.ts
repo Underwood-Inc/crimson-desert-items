@@ -3,6 +3,10 @@ import type { DrillPath } from '../atoms/catalogList.ts'
 import type { ItemQuery, SortKey } from '../atoms/catalogQuery.ts'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
 import {
+  defaultBestInSlotMetricKey,
+  mergeCategoryMetricPatch,
+} from '../molecules/catalog/categoryMetricQuery.ts'
+import {
   applyBestInSlotToggle,
   applyMetricChange,
   catalogQueriesEqual,
@@ -105,14 +109,19 @@ export function useCatalogSession(
       rarities: bootstrap.rarities,
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
+      categoryMetricCounts: bootstrap.categoryMetricCounts,
       adjustmentNotes: facetContext?.adjustmentNotes,
     })
   }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
 
   const updateQuery = (patch: Partial<ItemQuery>) => {
     setQuery((current) => {
-      let next: ItemQuery = { ...current, ...patch }
-      if (!bootstrap) return next
+      if (!bootstrap) return { ...current, ...patch }
+
+      const metrics = bootstrap.metrics
+      const counts = bootstrap.categoryMetricCounts
+      const categoryPatch = mergeCategoryMetricPatch(current, patch, metrics, counts)
+      let next: ItemQuery = { ...current, ...categoryPatch, ...patch }
 
       if (patch.metricKey !== undefined) {
         next = { ...next, ...applyMetricChange(patch.metricKey, next) }
@@ -121,7 +130,7 @@ export function useCatalogSession(
         const atFacets = buildAtFacets({
           categories: bootstrap.categories,
           subcategories: bootstrap.allSubcategories,
-          metrics: bootstrap.metrics,
+          metrics,
           rarities: bootstrap.rarities,
           tiers: bootstrap.tiers,
           characters: bootstrap.characters,
@@ -133,9 +142,13 @@ export function useCatalogSession(
           { ...next, bestInSlot: false },
           { searchText: normalizedSearch },
         )
-        next = {
-          ...next,
-          ...applyBestInSlotToggle(next, patch.bestInSlot, filtered, bootstrap.metrics),
+        const togglePatch = applyBestInSlotToggle(next, patch.bestInSlot, filtered, metrics)
+        next = { ...next, ...togglePatch }
+        if (patch.bestInSlot && !next.metricKey) {
+          const metricKey = defaultBestInSlotMetricKey(metrics, counts, next.category)
+          if (metrics.some((metric) => metric.key === metricKey)) {
+            next = { ...next, metricKey, sortKey: metricKey, sortDirection: 'desc', bestInSlot: true }
+          }
         }
       }
       return next

@@ -37,6 +37,7 @@ export interface ItemCatalog {
   listSubcategories(category: string): string[]
   listMetricScales(): Record<string, MetricScale>
   listCategoryMetricScales(): Record<string, Record<string, MetricScale>>
+  listCategoryMetricCounts(): Record<string, Record<string, number>>
   listCraftingCatalog(): CraftingCatalogInput
   listMetrics(): MetricDefinition[]
   queryList(query: ItemQuery, options?: { searchText?: string }): ListItem[]
