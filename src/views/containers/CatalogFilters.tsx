@@ -31,6 +31,9 @@ const MOBILE_LAYOUT_QUERY = '(max-width: 767px)'
 
 interface CatalogFiltersProps {
   query: ItemQuery
+  searchDraft: string
+  onSearchChange: (search: string) => void
+  onSearchChangeImmediate: (search: string) => void
   categories: string[]
   subcategories: string[]
   allSubcategories: string[]
@@ -48,6 +51,9 @@ interface CatalogFiltersProps {
 
 export function CatalogFilters({
   query,
+  searchDraft,
+  onSearchChange,
+  onSearchChangeImmediate,
   categories,
   subcategories,
   allSubcategories,
@@ -96,7 +102,7 @@ export function CatalogFilters({
       }),
     [categories, allSubcategories, metrics, rarities, tiers, characters],
   )
-  const activeAt = readActiveAtToken(query.search)
+  const activeAt = readActiveAtToken(searchDraft)
   const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
   const categoryMetrics = metricsAvailableForCategory(metrics, categoryMetricCounts, query.category)
   const hasCategoryMetrics = categoryHasSortableMetrics(metrics, categoryMetricCounts, query.category)
@@ -125,25 +131,25 @@ export function CatalogFilters({
   const filterPanel = (
     <FilterPanel
       layout={mobileLayout ? 'drawer' : 'toolbar'}
-      searchValue={query.search}
+      searchValue={searchDraft}
       searchLabel={CATALOG_COPY.searchLabel}
       searchPlaceholder={CATALOG_COPY.searchPlaceholder}
       searchSyntax={CATALOG_COPY.searchSyntax}
       searchHint={CATALOG_COPY.searchHint}
-      onSearchChange={(search) => onChange({ search })}
+      onSearchChange={onSearchChange}
       recentSearches={recentSearches}
       searchSuggestions={searchSuggestions}
       recentLabel={CATALOG_COPY.recentSearches}
       clearRecentLabel={CATALOG_COPY.clearRecentSearches}
       removeRecentLabel={CATALOG_COPY.removeRecentSearch}
       suggestionLabel={CATALOG_COPY.searchFilters}
-      showRecentSearches={!query.search.trim()}
+      showRecentSearches={!searchDraft.trim()}
       showSearchSuggestions={Boolean(activeAt)}
-      onPickRecentSearch={(search) => onChange({ search })}
+      onPickRecentSearch={onSearchChangeImmediate}
       onRemoveRecentSearch={(search) => setRecentSearches(recentSearchStore.remove(search))}
       onClearRecentSearches={() => setRecentSearches(recentSearchStore.clear())}
       onPickSearchSuggestion={(suggestion) =>
-        onChange({ search: replaceActiveAtToken(query.search, suggestion.insertText) })
+        onSearchChangeImmediate(replaceActiveAtToken(searchDraft, suggestion.insertText))
       }
       onSearchCommit={commitSearch}
       primarySelects={[
@@ -278,7 +284,7 @@ export function CatalogFilters({
     return filterPanel
   }
 
-  const searchSnippet = query.search.trim()
+  const searchSnippet = searchDraft.trim()
   const activeSnippet =
     searchSnippet.length > 0
       ? `${searchSnippet.slice(0, 42)}${searchSnippet.length > 42 ? '…' : ''}`

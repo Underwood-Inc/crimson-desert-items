@@ -1,5 +1,6 @@
 import type { ScrapedPriceQuote } from '../../atoms/craftingCatalog.ts'
 import type { RecoverableItemContext } from './recoverablePricing.ts'
+import type { RecipeIngredientRow } from './recipeIngredientRows.ts'
 
 export interface SectionPresentContext {
   recoverable?: RecoverableItemContext
@@ -32,7 +33,7 @@ export type SectionEntry =
       requirement?: string
       prices?: Array<{ label: string; copper: number }>
     }
-  | { kind: 'craftTable'; headers: string[]; rows: string[][] }
+  | { kind: 'craftRecipe'; ingredients: RecipeIngredientRow[] }
 
 export interface SectionPresentation {
   chips: SectionChip[]

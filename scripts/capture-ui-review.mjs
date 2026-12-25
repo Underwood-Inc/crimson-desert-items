@@ -69,8 +69,9 @@ await ancientCard.locator('.section-vendor-row').first().waitFor()
 await snap('vendor-section-sold-by.png')
 
 await ancientCard.getByRole('heading', { name: 'Crafting Recipes' }).scrollIntoViewIfNeeded()
-await ancientCard.getByText('20 × Abyss Cell', { exact: true }).waitFor()
-await ancientCard.getByText(/Any 3 of the following/).waitFor()
+await ancientCard.locator('.recipe-ingredient-list').waitFor()
+await ancientCard.getByText('Abyss Cell').waitFor()
+await ancientCard.locator('.recipe-ingredient-qty', { hasText: '×20' }).waitFor()
 await snap('crafting-recipe-ancient-shield.png')
 
 const recoverablePrice = ancientCard

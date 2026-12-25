@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DrillPath } from '../atoms/catalogList.ts'
 import type { ItemQuery, SortKey } from '../atoms/catalogQuery.ts'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
@@ -19,6 +19,10 @@ import { listCatalog } from '../recipes/listCatalog.ts'
 import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
+import {
+  DEFAULT_SEARCH_DEBOUNCE_MS,
+  useDebouncedState,
+} from '../views/hooks/useDebouncedState.ts'
 
 export function useCatalogSession(
   openCatalog: () => Promise<ItemCatalog>,
@@ -27,6 +31,11 @@ export function useCatalogSession(
   const [bootstrap, setBootstrap] = useState<CatalogBootstrap | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState<ItemQuery>(DEFAULT_QUERY)
+  const [searchDraft, committedSearch, setSearchDraft] = useDebouncedState(
+    '',
+    DEFAULT_SEARCH_DEBOUNCE_MS,
+  )
+  const priorCommittedSearch = useRef(committedSearch)
   const [drill, setDrill] = useState<DrillPath>(EMPTY_DRILL)
   const [installAvailable, setInstallAvailable] = useState(false)
   const [craftingOpen, setCraftingOpen] = useState(false)
@@ -57,6 +66,12 @@ export function useCatalogSession(
     return new Map((bootstrap?.metrics ?? []).map((metric) => [metric.key, metric]))
   }, [bootstrap])
 
+  useEffect(() => {
+    setQuery((current) =>
+      current.search === committedSearch ? current : { ...current, search: committedSearch },
+    )
+  }, [committedSearch])
+
   const searchText = useMemo(() => {
     if (!bootstrap) return ''
     const atFacets = buildAtFacets({
@@ -67,7 +82,9 @@ export function useCatalogSession(
       tiers: bootstrap.tiers,
       characters: bootstrap.characters,
     })
-    return dropIncompleteAtToken(query.search, (token) => facetMatchesExactly(atFacets, token))
+    return dropIncompleteAtToken(query.search, (token) =>
+      facetMatchesExactly(atFacets, token),
+    )
   }, [bootstrap, query.search])
 
   const facetBundle = useMemo(() => {
@@ -88,10 +105,19 @@ export function useCatalogSession(
 
   useEffect(() => {
     if (!facetBundle) return
-    if (!catalogQueriesEqual(facetBundle.query, query)) {
-      setQuery(facetBundle.query)
-    }
-  }, [facetBundle, query])
+    const reconciled = facetBundle.query
+    setQuery((current) => {
+      const currentView = { ...current, search: reconciled.search }
+      if (catalogQueriesEqual(reconciled, currentView)) {
+        return current
+      }
+      const { search: _ignored, ...filterPatch } = reconciled
+      const next = { ...current, ...filterPatch }
+      return (Object.keys(next) as Array<keyof ItemQuery>).every((key) => next[key] === current[key])
+        ? current
+        : next
+    })
+  }, [facetBundle])
 
   const resolvedQuery = facetBundle?.query ?? query
   const facetContext = facetBundle?.context ?? null
@@ -114,14 +140,27 @@ export function useCatalogSession(
     })
   }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
 
+  useEffect(() => {
+    if (priorCommittedSearch.current === committedSearch) return
+    priorCommittedSearch.current = committedSearch
+    setDrill(EMPTY_DRILL)
+  }, [committedSearch])
+
   const updateQuery = (patch: Partial<ItemQuery>) => {
+    if (patch.search !== undefined) {
+      setSearchDraft(patch.search, { immediate: true })
+    }
+    const { search: _searchPatch, ...filterPatch } = patch
+    if (Object.keys(filterPatch).length === 0) {
+      return
+    }
     setQuery((current) => {
-      if (!bootstrap) return { ...current, ...patch }
+      if (!bootstrap) return { ...current, ...filterPatch }
 
       const metrics = bootstrap.metrics
       const counts = bootstrap.categoryMetricCounts
-      const categoryPatch = mergeCategoryMetricPatch(current, patch, metrics, counts)
-      let next: ItemQuery = { ...current, ...categoryPatch, ...patch }
+      const categoryPatch = mergeCategoryMetricPatch(current, filterPatch, metrics, counts)
+      let next: ItemQuery = { ...current, ...categoryPatch, ...filterPatch }
 
       if (patch.metricKey !== undefined) {
         next = { ...next, ...applyMetricChange(patch.metricKey, next) }
@@ -135,7 +174,7 @@ export function useCatalogSession(
           tiers: bootstrap.tiers,
           characters: bootstrap.characters,
         })
-        const normalizedSearch = dropIncompleteAtToken(next.search, (token) =>
+        const normalizedSearch = dropIncompleteAtToken(committedSearch, (token) =>
           facetMatchesExactly(atFacets, token),
         )
         const filtered = bootstrap.catalog.queryList(
@@ -154,17 +193,24 @@ export function useCatalogSession(
       return next
     })
     if (
-      patch.search !== undefined ||
-      patch.category !== undefined ||
-      patch.subcategory !== undefined ||
-      patch.rarity !== undefined ||
-      patch.character !== undefined ||
-      patch.dlc !== undefined ||
-      patch.quest !== undefined ||
-      patch.acquisitionStatus !== undefined
+      filterPatch.category !== undefined ||
+      filterPatch.subcategory !== undefined ||
+      filterPatch.rarity !== undefined ||
+      filterPatch.character !== undefined ||
+      filterPatch.dlc !== undefined ||
+      filterPatch.quest !== undefined ||
+      filterPatch.acquisitionStatus !== undefined
     ) {
       setDrill(EMPTY_DRILL)
     }
+  }
+
+  const setCatalogSearch = (search: string) => {
+    setSearchDraft(search, search === '' ? { immediate: true } : undefined)
+  }
+
+  const setCatalogSearchImmediate = (search: string) => {
+    setSearchDraft(search, { immediate: true })
   }
 
   const sortBy = (sortKey: SortKey) => {
@@ -182,6 +228,7 @@ export function useCatalogSession(
   }
 
   const clearFilters = () => {
+    setSearchDraft('', { immediate: true })
     setQuery(DEFAULT_QUERY)
     setDrill(EMPTY_DRILL)
   }
@@ -190,6 +237,9 @@ export function useCatalogSession(
     bootstrap,
     error,
     query: resolvedQuery,
+    searchDraft,
+    setCatalogSearch,
+    setCatalogSearchImmediate,
     drill,
     setDrill,
     installAvailable,
