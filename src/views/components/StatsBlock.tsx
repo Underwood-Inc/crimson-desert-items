@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { bareStoredPriceToCopper } from '../../molecules/catalog/craftingCost.ts'
+import { craftIngredientTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { Price } from './Price.tsx'
+import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
 export interface StatsBlockChip {
   label: string
@@ -235,24 +237,32 @@ export function StatsBlock({
           )
         }
         return (
-          <table key={`craft-${index}`} className="craft-ingredient-table">
-            <thead>
+          <ResizableHtmlTable
+            key={`craft-${index}`}
+            tableId={`stats-craft-ingredient-${index}`}
+            layoutKey={`cols-${group.table.headers.length}`}
+            className="craft-ingredient-table"
+            columns={craftIngredientTableSpecs(group.table.headers)}
+            scrollClassName="resizable-table-scroll"
+            renderHead={({ resizeHandleProps }) => (
               <tr>
-                {group.table.headers.map((header) => (
-                  <th key={header}>{header}</th>
+                {group.table.headers.map((header, headerIndex) => (
+                  <ResizableHtmlTh key={header} resizeHandle={resizeHandleProps(headerIndex)}>
+                    {header}
+                  </ResizableHtmlTh>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {group.table.rows.map((cells, rowIndex) => (
+            )}
+            renderBody={() =>
+              group.table.rows.map((cells, rowIndex) => (
                 <tr key={rowIndex}>
                   {cells.map((cell, cellIndex) => (
                     <td key={cellIndex}>{cell}</td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              ))
+            }
+          />
         )
       })}
     </div>

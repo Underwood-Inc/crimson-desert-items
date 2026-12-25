@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
+import {
+  buildGridTemplateColumns,
+  buildTableLayoutWidthPx,
+  COLUMN_RESIZE_KEYBOARD_STEP_PX,
+  type ColumnResizeSpec,
+  readColumnWidthsFromStorage,
+  resizeColumnByDelta,
+  resetColumnAtIndex,
+  sumGridTableMinWidthPx,
+  writeColumnWidthsToStorage,
+} from '../../molecules/ui/columnResize.ts'
+import type { ColumnResizeHandleProps } from '../components/ColumnResizeHandle.tsx'
+
+export interface UseResizableColumnsOptions {
+  tableId: string
+  layoutKey: string
+  columns: ColumnResizeSpec[]
+  leadingFixedPx?: number
+  gapPx?: number
+  horizontalPaddingPx?: number
+}
+
+interface ActiveDrag {
+  index: number
+  pointerId: number
+  startX: number
+  startWidth: number
+}
+
+export interface ResizableColumnsResult {
+  columnWidths: number[]
+  gridTemplateColumns: string | undefined
+  tableMinWidthPx: number
+  isDragging: boolean
+  resizeHandleProps: (columnIndex: number) => Omit<ColumnResizeHandleProps, 'columnLabel'> & {
+    columnLabel: string
+  }
+  resizableTableStyle: { minWidth: string; width: string }
+  resizableColGroup: Array<{ key: string; widthPx: number }>
+}
+
+export function useResizableColumns({
+  tableId,
+  layoutKey,
+  columns,
+  leadingFixedPx = 0,
+  gapPx = 8,
+  horizontalPaddingPx = 0,
+}: UseResizableColumnsOptions): ResizableColumnsResult {
+  const specs = columns
+  const defaultsKey = useMemo(
+    () => specs.map((spec) => `${spec.id}:${spec.defaultWidthPx}`).join('|'),
+    [specs],
+  )
+
+  const [widths, setWidths] = useState<number[]>(() =>
+    readColumnWidthsFromStorage(tableId, layoutKey, specs),
+  )
+  const widthsRef = useRef(widths)
+  widthsRef.current = widths
+  const [isDragging, setIsDragging] = useState(false)
+  const dragRef = useRef<ActiveDrag | null>(null)
+
+  useEffect(() => {
+    setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specs))
+  }, [tableId, layoutKey, defaultsKey, specs])
+
+  const persistWidths = useCallback(
+    (next: number[]) => {
+      writeColumnWidthsToStorage(tableId, layoutKey, next)
+    },
+    [tableId, layoutKey],
+  )
+
+  const commitWidths = useCallback(
+    (updater: (current: number[]) => number[]) => {
+      setWidths((current) => {
+        const next = updater(current)
+        persistWidths(next)
+        return next
+      })
+    },
+    [persistWidths],
+  )
+
+  const adjustColumn = useCallback(
+    (index: number, deltaPx: number) => {
+      const spec = specs[index]
+      if (!spec) return
+      commitWidths((current) => {
+        const next = [...current]
+        next[index] = resizeColumnByDelta(current[index] ?? spec.defaultWidthPx, deltaPx, spec)
+        return next
+      })
+    },
+    [commitWidths, specs],
+  )
+
+  const endDrag = useCallback(() => {
+    dragRef.current = null
+    setIsDragging(false)
+    if (typeof document !== 'undefined') {
+      document.body.classList.remove('is-column-resizing')
+    }
+  }, [])
+
+  const resizeHandleProps = useCallback(
+    (columnIndex: number) => {
+      const spec = specs[columnIndex]
+      const columnLabel = spec?.label ?? `Column ${columnIndex + 1}`
+      const active =
+        isDragging && dragRef.current?.index === columnIndex
+
+      return {
+        columnLabel,
+        active,
+        onPointerDown: (event: ReactPointerEvent<HTMLSpanElement>) => {
+          if (!spec) return
+          event.preventDefault()
+          event.currentTarget.setPointerCapture(event.pointerId)
+          dragRef.current = {
+            index: columnIndex,
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startWidth: widths[columnIndex] ?? spec.defaultWidthPx,
+          }
+          setIsDragging(true)
+          document.body.classList.add('is-column-resizing')
+        },
+        onPointerMove: (event: ReactPointerEvent<HTMLSpanElement>) => {
+          const drag = dragRef.current
+          if (!drag || drag.index !== columnIndex || drag.pointerId !== event.pointerId) return
+          const delta = event.clientX - drag.startX
+          const columnSpec = specs[columnIndex]
+          if (!columnSpec) return
+          const nextWidth = resizeColumnByDelta(drag.startWidth, delta, columnSpec)
+          setWidths((current) => {
+            const next = [...current]
+            next[columnIndex] = nextWidth
+            return next
+          })
+        },
+        onPointerUp: (event: ReactPointerEvent<HTMLSpanElement>) => {
+          const drag = dragRef.current
+          if (!drag || drag.index !== columnIndex) return
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId)
+          }
+          persistWidths(widthsRef.current)
+          endDrag()
+        },
+        onPointerCancel: (event: ReactPointerEvent<HTMLSpanElement>) => {
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId)
+          }
+          setWidths(readColumnWidthsFromStorage(tableId, layoutKey, specs))
+          endDrag()
+        },
+        onDoubleClick: () => {
+          commitWidths((current) => resetColumnAtIndex(current, columnIndex, specs))
+        },
+        onKeyDown: (event: React.KeyboardEvent<HTMLSpanElement>) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            adjustColumn(columnIndex, -COLUMN_RESIZE_KEYBOARD_STEP_PX)
+          } else if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            adjustColumn(columnIndex, COLUMN_RESIZE_KEYBOARD_STEP_PX)
+          }
+        },
+      }
+    },
+    [adjustColumn, commitWidths, endDrag, isDragging, layoutKey, persistWidths, specs, tableId, widths],
+  )
+
+  useEffect(() => {
+    if (!isDragging) return
+    const onPointerUpGlobal = () => {
+      if (dragRef.current) {
+        persistWidths(widthsRef.current)
+      }
+      endDrag()
+    }
+    window.addEventListener('pointerup', onPointerUpGlobal)
+    return () => window.removeEventListener('pointerup', onPointerUpGlobal)
+  }, [endDrag, isDragging, persistWidths])
+
+  const gridTemplateColumns =
+    specs.length > 0 ? buildGridTemplateColumns(leadingFixedPx, widths) : undefined
+
+  const tableMinWidthPx =
+    leadingFixedPx > 0
+      ? sumGridTableMinWidthPx(leadingFixedPx, gapPx, widths, horizontalPaddingPx)
+      : buildTableLayoutWidthPx(widths, horizontalPaddingPx)
+
+  const resizableTableStyle = {
+    minWidth: `${tableMinWidthPx}px`,
+    width: `${tableMinWidthPx}px`,
+  }
+
+  const resizableColGroup = specs.map((spec, index) => ({
+    key: spec.id,
+    widthPx: widths[index] ?? spec.defaultWidthPx,
+  }))
+
+  return {
+    columnWidths: widths,
+    gridTemplateColumns,
+    tableMinWidthPx,
+    isDragging,
+    resizeHandleProps,
+    resizableTableStyle,
+    resizableColGroup,
+  }
+}

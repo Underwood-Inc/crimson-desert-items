@@ -7,6 +7,8 @@ export interface CompareTableColumn {
 }
 
 import type { ReactNode } from 'react'
+import { compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
+import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
 export interface CompareTableCell {
   text: string
@@ -38,42 +40,52 @@ export function CompareTable({
   rows,
   emptyText,
 }: CompareTableProps) {
+  const columnIds = columns.map((column) => column.id)
+  const resizeSpecs = compareTableSpecs(columnIds, metricLabel)
+
   return (
     <section className="compare-panel">
       <h2>{title}</h2>
       {rows.length === 0 ? (
         <p>{emptyText}</p>
       ) : (
-        <div className="compare-scroll">
-          <table className="compare-table">
-            <thead>
-              <tr>
-                <th>{metricLabel}</th>
-                {columns.map((column) => (
-                  <th key={column.id} className={column.active ? 'is-active' : undefined}>
-                    {column.label}
-                  </th>
+        <ResizableHtmlTable
+          tableId="compare-metrics"
+          layoutKey={`cols-${columns.length}`}
+          className="compare-table"
+          columns={resizeSpecs}
+          scrollClassName="compare-scroll"
+          renderHead={({ resizeHandleProps }) => (
+            <tr>
+              <ResizableHtmlTh resizeHandle={resizeHandleProps(0)}>{metricLabel}</ResizableHtmlTh>
+              {columns.map((column, index) => (
+                <ResizableHtmlTh
+                  key={column.id}
+                  className={column.active ? 'is-active' : undefined}
+                  resizeHandle={resizeHandleProps(index + 1)}
+                >
+                  {column.label}
+                </ResizableHtmlTh>
+              ))}
+            </tr>
+          )}
+          renderBody={() =>
+            rows.map((row) => (
+              <tr key={row.key}>
+                <th>{row.label}</th>
+                {row.cells.map((cell, index) => (
+                  <td
+                    key={`${row.key}-${columns[index]?.id ?? index}`}
+                    className={`compare-${cell.direction && cell.direction !== 'none' ? cell.direction : cell.tone}${columns[index]?.active ? ' is-active' : ''}`}
+                  >
+                    {cell.mark ? <span className="metric-mark">{cell.mark}</span> : null}
+                    {cell.node ?? cell.text}
+                  </td>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.key}>
-                  <th>{row.label}</th>
-                  {row.cells.map((cell, index) => (
-                    <td
-                      key={`${row.key}-${columns[index]?.id ?? index}`}
-                      className={`compare-${cell.direction && cell.direction !== 'none' ? cell.direction : cell.tone}${columns[index]?.active ? ' is-active' : ''}`}
-                    >
-                      {cell.mark ? <span className="metric-mark">{cell.mark}</span> : null}
-                      {cell.node ?? cell.text}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))
+          }
+        />
       )}
     </section>
   )
