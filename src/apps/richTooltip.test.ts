@@ -25,6 +25,12 @@ describe('tooltip target ids', () => {
       presentation: 'currency',
       currencyUnit: 'silver',
     })
+    expect(parseTooltipTargetId(currencyTooltipId('silver', 1510))).toEqual({
+      itemId: '',
+      presentation: 'currency',
+      currencyUnit: 'silver',
+      priceCopper: 1510,
+    })
   })
 })
 
@@ -36,6 +42,16 @@ describe('itemIdForMaterialName', () => {
 })
 
 describe('copper currency sections', () => {
+  test('stored copper item sections exclude generic conversion rule text', () => {
+    const item = catalog.getItemDetail('copper')!
+    const sections = buildRichTooltipSections(item, {
+      assetBaseUrl: '/',
+      scrapedVendorQuotes: [],
+    })
+    const blob = sections.map((s) => (s.kind === 'text' ? s.text : s.title)).join('\n')
+    expect(blob).not.toContain(CATALOG_COPY.currencyConversionRule)
+  })
+
   test('includes stored description, conversion, and acquisition-related sections', () => {
     const item = catalog.getItemDetail('copper')!
     const sections = buildRichTooltipSections(
@@ -70,6 +86,10 @@ describe('loadTooltipDetail', () => {
     const silver = loadTooltipDetail(catalog, currencyTooltipId('silver'))
     expect(silver?.presentation).toBe('currency')
     expect(silver?.item).toBeNull()
+    expect(silver?.priceCopper).toBeUndefined()
+
+    const silverPriced = loadTooltipDetail(catalog, currencyTooltipId('silver', 1510))
+    expect(silverPriced?.priceCopper).toBe(1510)
   })
 })
 

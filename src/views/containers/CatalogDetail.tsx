@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MetricPrice } from '../components/Price.tsx'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
 import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
@@ -7,7 +6,8 @@ import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
-import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
+import { presentCatalogMetrics } from '../../molecules/item/statPresentation.ts'
+import { ItemStatsDisplay } from '../components/ItemStatsDisplay.tsx'
 import {
   acquisitionStatusLabel,
   displayUserFacingLabel,
@@ -271,25 +271,20 @@ export function CatalogDetail({
   )
 
   if (metricEntries.length > 0) {
+    const metricGroups = presentCatalogMetrics({
+      metrics: Object.fromEntries(metricEntries),
+      metricsByKey,
+      metricCues,
+    })
     sections.push({
-      kind: 'table',
+      kind: 'node',
       title: CATALOG_COPY.metrics,
-      columns: [CATALOG_COPY.metric, CATALOG_COPY.base, CATALOG_COPY.max],
-      rows: metricEntries.map(([key, value]) => {
-        const definition = metricsByKey.get(key)
-        const cue = metricCues?.[key]
-        const unit = definition?.unit ?? 'flat'
-        const maxText = formatMetricValue(value.max, unit)
-        const baseText = formatMetricValue(value.base, unit)
-        const metricLabel = key === 'price' ? 'Silver Price' : (definition?.label ?? key)
-        return [
-          { text: metricLabel, node: metricLabel },
-          { text: baseText, node: <MetricPrice value={value.base} unit={unit} assetBaseUrl={assetBaseUrl} /> },
-          cue
-            ? { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} />, mark: cue.mark, tone: cue.tone }
-            : { text: maxText, node: <MetricPrice value={value.max} unit={unit} assetBaseUrl={assetBaseUrl} /> },
-        ]
-      }),
+      node: (
+        <>
+          <h3>{CATALOG_COPY.metrics}</h3>
+          <ItemStatsDisplay groups={metricGroups} assetBaseUrl={assetBaseUrl} />
+        </>
+      ),
     })
   }
 

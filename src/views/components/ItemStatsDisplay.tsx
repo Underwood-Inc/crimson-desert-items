@@ -1,0 +1,150 @@
+import type { ReactNode } from 'react'
+import type {
+  PresentedStatGroup,
+  PresentedStatRow,
+  PresentedStatValue,
+  StatCue,
+} from '../../molecules/item/statPresentation.ts'
+import { MetricPrice } from './Price.tsx'
+
+function StatCueMark({ cue }: { cue: StatCue }) {
+  return (
+    <span className={`item-stat-cue is-${cue.tone}`} aria-hidden="true">
+      {cue.mark}
+    </span>
+  )
+}
+
+function ValueFigure({
+  value,
+  assetBaseUrl,
+  part,
+}: {
+  value: PresentedStatValue
+  assetBaseUrl: string
+  part: 'single' | 'base' | 'max'
+}) {
+  const numeric =
+    part === 'base' ? value.baseNumeric : part === 'max' ? value.maxNumeric : value.maxNumeric ?? value.baseNumeric
+  const text =
+    part === 'single'
+      ? value.singleText
+      : part === 'base'
+        ? value.baseText
+        : value.maxText
+
+  if (numeric != null && value.unit === 'silver') {
+    return <MetricPrice value={numeric} unit="silver" assetBaseUrl={assetBaseUrl} />
+  }
+  return <span className="item-stat-figure">{text}</span>
+}
+
+export function ItemStatValue({
+  value,
+  assetBaseUrl,
+  refinementDelta,
+  cue,
+}: {
+  value: PresentedStatValue
+  assetBaseUrl: string
+  refinementDelta?: string | null
+  cue?: StatCue
+}) {
+  const range = value.display === 'range' && value.baseText !== value.maxText
+
+  return (
+    <span className="item-stat-value-wrap">
+      {cue ? <StatCueMark cue={cue} /> : null}
+      {range ? (
+        <>
+          <span className="item-stat-range" aria-label={`${value.baseText} to ${value.maxText}`}>
+            <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="base" />
+            <span className="item-stat-arrow" aria-hidden="true">
+              →
+            </span>
+            <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="max" />
+          </span>
+          {value.deltaText ? (
+            <span className="item-stat-delta" aria-label={`Increase ${value.deltaText}`}>
+              {value.deltaText}
+            </span>
+          ) : null}
+          {value.fillRatio != null ? (
+            <span className="item-stat-scale" aria-hidden="true">
+              <span className="item-stat-scale-fill" style={{ width: `${Math.round(value.fillRatio * 100)}%` }} />
+            </span>
+          ) : null}
+        </>
+      ) : (
+        <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="single" />
+      )}
+      {refinementDelta ? <span className="item-stat-refine-delta">{refinementDelta}</span> : null}
+    </span>
+  )
+}
+
+function StatRow({
+  row,
+  assetBaseUrl,
+  valueSlot,
+}: {
+  row: PresentedStatRow
+  assetBaseUrl: string
+  valueSlot?: ReactNode
+}) {
+  return (
+    <div
+      className={['item-stat-row', row.isPrimary ? 'is-primary' : '', row.kind === 'trait' ? 'is-trait' : '']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <span className="item-stat-label">{row.label}</span>
+      <span className="item-stat-value">
+        {valueSlot ?? (
+          <ItemStatValue
+            value={row.value}
+            assetBaseUrl={assetBaseUrl}
+            refinementDelta={row.refinementDelta}
+            cue={row.cue}
+          />
+        )}
+      </span>
+    </div>
+  )
+}
+
+export function ItemStatsDisplay({
+  groups,
+  assetBaseUrl,
+  className,
+  prose,
+}: {
+  groups: PresentedStatGroup[]
+  assetBaseUrl: string
+  className?: string
+  prose?: string[]
+}) {
+  if (groups.length === 0 && (!prose || prose.length === 0)) return null
+
+  return (
+    <div className={['item-stats-display', className].filter(Boolean).join(' ')}>
+      {groups.map((group) => (
+        <section className="item-stat-group" key={group.key}>
+          {group.label ? <h4 className="item-stat-group-label">{group.label}</h4> : null}
+          <div className="item-stat-grid">
+            {group.rows.map((row) => (
+              <StatRow key={row.id} row={row} assetBaseUrl={assetBaseUrl} />
+            ))}
+          </div>
+        </section>
+      ))}
+      {prose && prose.length > 0 ? (
+        <div className="item-stat-prose">
+          {prose.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  )
+}

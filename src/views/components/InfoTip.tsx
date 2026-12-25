@@ -14,7 +14,7 @@ export function InfoTip({
   placement = 'beside',
   tipClassName,
 }: {
-  tip: string
+  tip: ReactNode
   className?: string
   children: ReactNode
   /** Stops pointer events reaching hover targets under the anchor (e.g. item rows). */

@@ -1,7 +1,17 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useRef, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
+import { ResizableTableHeaderCell } from './ResizableTableHeaderCell.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
+import {
+  CATALOG_GRID_GAP_PX,
+  CATALOG_ICON_COLUMN_PX,
+  CATALOG_ROW_PADDING_X_PX,
+  catalogTableLayoutKey,
+  catalogTableResizeSpecs,
+} from '../../molecules/ui/tableColumnPresets.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+import { useResizableColumns } from '../hooks/useResizableColumns.ts'
 export interface SortableColumn {
   key: string
   label: string
@@ -27,6 +37,9 @@ export interface SortableTableProps {
   hintText: string
   layoutClassName?: string
   itemRowHeight?: number
+  showAcquisition?: boolean
+  metricSortKey?: string
+  metricLabel?: string
 }
 
 export function SortableTable({
@@ -40,7 +53,34 @@ export function SortableTable({
   hintText,
   layoutClassName,
   itemRowHeight = 52,
+  showAcquisition = false,
+  metricSortKey = 'metric',
+  metricLabel = 'Metric',
 }: SortableTableProps) {
+  const narrowViewport = useMediaQuery('(max-width: 1100px)')
+  const visibleColumns =
+    narrowViewport && !showAcquisition ? columns.filter((column) => !column.optional) : columns
+  const resizeSpecs = catalogTableResizeSpecs({
+    metricKey: metricSortKey,
+    metricLabel,
+    showAcquisition,
+    narrowViewport,
+  })
+  const layoutKey = catalogTableLayoutKey({ showAcquisition, narrowViewport })
+  const { gridTemplateColumns, tableMinWidthPx, resizeHandleProps } = useResizableColumns({
+    tableId: 'catalog-results',
+    layoutKey,
+    columns: resizeSpecs,
+    leadingFixedPx: CATALOG_ICON_COLUMN_PX,
+    gapPx: CATALOG_GRID_GAP_PX,
+    horizontalPaddingPx: CATALOG_ROW_PADDING_X_PX,
+  })
+
+  const panelStyle = {
+    '--resizable-grid-columns': gridTemplateColumns,
+    '--resizable-table-min-width': `${tableMinWidthPx}px`,
+  } as CSSProperties
+
   const parentRef = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -49,28 +89,44 @@ export function SortableTable({
     overscan: 16,
   })
 
+  const panelClass = [
+    'list-panel',
+    'is-resizable-columns',
+    layoutClassName,
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <div className={layoutClassName ? `list-panel ${layoutClassName}` : 'list-panel'}>
+    <div className={panelClass} style={panelStyle}>
       <div className="list-title-bar">{hintText}</div>
       <div className="list-header" role="row">
-        <span />
-        {columns.map((column) => (
-          <SortColumnHeader
+        <span className="list-header-icon-spacer" aria-hidden="true" />
+        {visibleColumns.map((column, index) => (
+          <ResizableTableHeaderCell
             key={column.key}
-            label={column.label}
-            sortKey={column.key}
-            activeKey={sortKey}
-            direction={sortDirection}
-            onSort={onSort}
             className={column.optional ? 'col-optional' : undefined}
-          />
+            resizeHandle={resizeHandleProps(index)}
+          >
+            <SortColumnHeader
+              label={column.label}
+              sortKey={column.key}
+              activeKey={sortKey}
+              direction={sortDirection}
+              onSort={onSort}
+              className={column.optional ? 'col-optional' : undefined}
+            />
+          </ResizableTableHeaderCell>
         ))}
       </div>
       <div ref={parentRef} className="list-scroll" role="list">
         {rows.length === 0 ? (
           <EmptyState {...emptyState} />
         ) : (
-          <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+          <div
+            className="list-virtual-body"
+            style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
+          >
             {virtualizer.getVirtualItems().map((virtualRow) => {
               const row = rows[virtualRow.index]
               if (!row) return null

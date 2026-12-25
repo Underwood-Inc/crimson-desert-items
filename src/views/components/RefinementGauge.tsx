@@ -3,6 +3,8 @@ import type { RefinementChip } from '../../molecules/catalog/refinementTypes.ts'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
 import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { IconImage } from './IconImage.tsx'
+import { presentRefinementStats } from '../../molecules/item/statPresentation.ts'
+import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
 
 export interface RefinementGaugeProps {
@@ -259,26 +261,18 @@ export function RefinementGauge({
         {readout.stats.length > 0 || readout.statText.length > 0 ? (
           <>
             <div className="refine-label">{statsLabel}</div>
-            <div className="refine-stats">
-              {readout.stats.map((stat) => (
-                <span className="refine-stat" key={stat.label}>
-                  {stat.label} {stat.value ? <b>{stat.value}</b> : null}
-                  {stat.delta ? <em>{stat.delta}</em> : null}
-                </span>
-              ))}
-              {readout.stats.flatMap((stat) =>
-                stat.stored.map((text) => (
-                  <span className="refine-stat" key={`${stat.label}-${text}`}>
-                    {stat.label} <b>{text}</b>
-                  </span>
-                )),
+            <ItemStatsDisplay
+              groups={presentRefinementStats(
+                readout.stats.map((stat) => ({
+                  label: stat.label,
+                  value: stat.value,
+                  delta: stat.delta,
+                })),
               )}
-              {readout.statText.map((text) => (
-                <span className="refine-stat is-stored" key={text}>
-                  {text}
-                </span>
-              ))}
-            </div>
+              assetBaseUrl={assetBaseUrl ?? '/'}
+              className="refine-stats-panel"
+              prose={[...readout.stats.flatMap((stat) => stat.stored), ...readout.statText]}
+            />
           </>
         ) : null}
         {readout.materials.length > 0 || readout.materialText.length > 0 || readout.materialSets.length > 0 ? (

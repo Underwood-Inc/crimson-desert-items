@@ -1,3 +1,5 @@
+import { InfoTip } from './InfoTip.tsx'
+
 export interface RadarChartAxis {
   key: string
   label: string
@@ -16,7 +18,8 @@ export interface RadarChartProps {
   axes: RadarChartAxis[]
   series: RadarChartSeries[]
   emptyText: string
-  note?: string
+  /** Shown in a compact (i) tooltip — not as always-visible prose. */
+  scaleHelpTip?: string
 }
 
 function pointOnAxis(index: number, count: number, radius: number, cx: number, cy: number) {
@@ -27,7 +30,7 @@ function pointOnAxis(index: number, count: number, radius: number, cx: number, c
   }
 }
 
-export function RadarChart({ title, axes, series, emptyText, note }: RadarChartProps) {
+export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: RadarChartProps) {
   const size = 280
   const cx = size / 2
   const cy = size / 2
@@ -35,7 +38,21 @@ export function RadarChart({ title, axes, series, emptyText, note }: RadarChartP
 
   return (
     <section className="radar-chart">
-      <h3>{title}</h3>
+      <div className="radar-chart-head">
+        <h3>{title}</h3>
+        {scaleHelpTip ? (
+          <InfoTip
+            tip={scaleHelpTip}
+            className="radar-scale-tip"
+            tipClassName="info-tip-layer radar-scale-tip-layer"
+            placement="above"
+          >
+            <span className="info-icon" aria-label="How radar axes are scaled">
+              i
+            </span>
+          </InfoTip>
+        ) : null}
+      </div>
       {axes.length < 3 || series.length === 0 ? (
         <p>{emptyText}</p>
       ) : (
@@ -95,7 +112,6 @@ export function RadarChart({ title, axes, series, emptyText, note }: RadarChartP
           ))}
         </ul>
       ) : null}
-      {note ? <p className="radar-note">{note}</p> : null}
     </section>
   )
 }
