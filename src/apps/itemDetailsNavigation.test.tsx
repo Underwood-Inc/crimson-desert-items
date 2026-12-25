@@ -23,7 +23,10 @@ function RowHarness({
       onPointerLeave={() => tooltip.hideFromPointer()}
       onFocus={(element) => tooltip.showFromFocus('sorcerers-staff', element)}
       onBlur={() => tooltip.hideFromFocus()}
-      onOpen={() => onOpen('sorcerers-staff')}
+      onOpen={() => {
+        if (tooltip.openItemDetails) tooltip.openItemDetails('sorcerers-staff')
+        else onOpen('sorcerers-staff')
+      }}
       onPin={() => {
         onPin()
         tooltip.togglePinned('sorcerers-staff', document.body)
@@ -37,6 +40,32 @@ afterEach(() => {
 })
 
 describe('item details navigation interactions', () => {
+  test('row click clears hover tooltip when opening details', () => {
+    const open = vi.fn()
+    render(
+      <DetailTooltipHost
+        loadDetail={() => ({ name: 'Sorcerer’s Staff' })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        onOpenItemDetails={open}
+      >
+        <RowHarness onOpen={open} onPin={() => undefined} />
+      </DetailTooltipHost>,
+    )
+    const row = screen.getByRole('button', { name: /Sorcerer’s Staff/ })
+    fireEvent.mouseEnter(row)
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    fireEvent.click(row)
+    expect(open).toHaveBeenCalledWith('sorcerers-staff')
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Unpin tooltip' })).toBeNull()
+  })
+
   test('row click opens details without pinning', () => {
     const open = vi.fn()
     const pin = vi.fn()

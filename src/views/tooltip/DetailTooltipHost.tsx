@@ -77,6 +77,8 @@ interface DetailTooltipHostProps<T> {
   pinLimitText?: string
   /** When true, clears pinned tooltips and compare mode (e.g. crafting helper open). */
   dismissPinnedWhen?: boolean
+  /** When set, immediately dismisses any hover tooltip (e.g. dedicated item details page open). */
+  activeDetailItemId?: string | null
   /** When false, hide compare on pinned panels and exclude from compare mode. */
   canCompareDetail?: (detail: T) => boolean
   onOpenItemDetails?: (id: string) => void
@@ -150,6 +152,7 @@ export function DetailTooltipHost<T>({
   maxPins,
   pinLimitText,
   dismissPinnedWhen = false,
+  activeDetailItemId = null,
   canCompareDetail = () => true,
   onOpenItemDetails,
   openDetailsLabel = 'Details',
@@ -222,6 +225,23 @@ export function DetailTooltipHost<T>({
       switchTimer.current = null
     }
   }
+
+  const dismissHover = useCallback(() => {
+    clearHide()
+    clearSwitch()
+    pendingSwitch.current = null
+    deferredHover.current = null
+    hoverIdRef.current = null
+    hoveringTrigger.current = false
+    hoveringTooltip.current = false
+    followCursor.current = false
+    setHover(null)
+  }, [])
+
+  useEffect(() => {
+    if (activeDetailItemId == null) return
+    dismissHover()
+  }, [activeDetailItemId, dismissHover])
 
   const scheduleHide = useCallback(() => {
     clearHide()
@@ -453,9 +473,25 @@ export function DetailTooltipHost<T>({
         }
         scheduleHide()
       },
-      openItemDetails: onOpenItemDetails,
+      openItemDetails: onOpenItemDetails
+        ? (id: string) => {
+            dismissHover()
+            onOpenItemDetails(id)
+          }
+        : undefined,
     }),
-    [commitPendingSwitch, maxPins, onOpenItemDetails, openHover, pinLimitText, pinNotice, pinned, resolveDetail, scheduleHide],
+    [
+      commitPendingSwitch,
+      dismissHover,
+      maxPins,
+      onOpenItemDetails,
+      openHover,
+      pinLimitText,
+      pinNotice,
+      pinned,
+      resolveDetail,
+      scheduleHide,
+    ],
   )
 
   useEffect(() => {
@@ -750,13 +786,7 @@ export function DetailTooltipHost<T>({
               openDetailsLabel={openDetailsLabel}
               showOpenDetails={Boolean(onOpenItemDetails && hover.detail != null && canCompareDetail(hover.detail))}
               onOpenDetails={
-                onOpenItemDetails && hover
-                  ? () => {
-                      onOpenItemDetails(hover.id)
-                      hoverIdRef.current = null
-                      setHover(null)
-                    }
-                  : undefined
+                value.openItemDetails && hover ? () => value.openItemDetails!(hover.id) : undefined
               }
               zIndex={100050 + pinned.length}
               onPointerEnter={() => {
