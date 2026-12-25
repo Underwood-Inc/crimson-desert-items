@@ -1,10 +1,6 @@
-import {
-  COPPER_CURRENCY_ICON,
-  COPPER_PER_SILVER,
-  SILVER_CURRENCY_ICON,
-} from '../../atoms/currencyUnits.ts'
+import { COPPER_PER_SILVER } from '../../atoms/currencyUnits.ts'
 
-export { COPPER_CURRENCY_ICON, COPPER_PER_SILVER, SILVER_CURRENCY_ICON }
+export { COPPER_PER_SILVER }
 
 export type StatedCurrency = 'copper' | 'silver'
 
@@ -42,10 +38,6 @@ export function displayedCurrency(copper: number): PriceDisplay & { unit: Stated
     amount,
     text: `${display.amountText} ${display.coin}`,
   }
-}
-
-export function currencyIconPath(unit: StatedCurrency): string {
-  return unit === 'copper' ? COPPER_CURRENCY_ICON : SILVER_CURRENCY_ICON
 }
 
 export function formatUnstatedPrice(text: string | null | undefined): string {

@@ -3,7 +3,8 @@ import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
-import { currencyIconPath, type StatedCurrency } from '../../molecules/catalog/currency.ts'
+import type { StatedCurrency } from '../../molecules/catalog/currency.ts'
+import { currencyIconPath } from '../components/Price.tsx'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
 import {
   MATERIAL_RESTORED_SECTION_TITLES,

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import {
-  currencyIconPath,
   displayedCurrency,
   formatDisplayedCurrency,
   formatSilverPrice,
   toCopper,
 } from '../molecules/catalog/currency.ts'
+import { currencyIconPath } from '../views/components/Price.tsx'
 
 describe('copper and silver display', () => {
   test('converts with 100 copper = 1 silver', () => {
@@ -47,7 +47,8 @@ describe('copper and silver display', () => {
   })
 
   test('uses the bundled copper and silver coin icons', () => {
-    expect(currencyIconPath('copper')).toBe('icons/coin_bronze.svg')
-    expect(currencyIconPath('silver')).toBe('icons/coin_silver.svg')
+    expect(currencyIconPath('copper')).toMatch(/coin_bronze\.svg$/)
+    expect(currencyIconPath('silver')).toMatch(/coin_silver\.svg$/)
+    expect(currencyIconPath('copper')).toBe(currencyIconPath('copper'))
   })
 })

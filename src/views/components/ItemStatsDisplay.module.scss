@@ -64,7 +64,7 @@ text-align: right;
 .item-stat-value-wrap {
 display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.25em 0.45em;
   max-width: 100%;
@@ -72,7 +72,7 @@ display: inline-flex;
 
 .item-stat-range {
 display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.35em;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -86,14 +86,8 @@ color: var(--text-muted);
 .item-stat-delta,
 .item-stat-refine-delta {
   color: var(--accent-light);
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-
-.item-stat-delta .price {
   font-size: inherit;
-  font-weight: inherit;
-  gap: 0.22em;
+  font-weight: 600;
 }
 
 .item-stat-scale {

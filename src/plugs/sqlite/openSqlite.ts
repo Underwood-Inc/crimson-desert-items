@@ -22,7 +22,9 @@ function toSqlValue(value: unknown): SqlValue {
 
 export async function openItemCatalog(assetBaseUrl: string): Promise<ItemCatalog> {
   const sqlite3 = await sqlite3InitModule()
-  const response = await fetch(publicAssetUrl('data/crimson-desert-items.sqlite', assetBaseUrl))
+  const response = await fetch(publicAssetUrl('data/crimson-desert-items.sqlite', assetBaseUrl), {
+    cache: 'no-store',
+  })
   if (!response.ok) {
     throw new Error(`Failed to load SQLite database (${response.status}).`)
   }
