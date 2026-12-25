@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react'
-import type { CompareMetricBoardGroup } from '../../molecules/item/statPresentation.ts'
+import type { CompareMetricBoardGroup, CompareMetricBoardRow } from '../../molecules/item/statPresentation.ts'
+import { compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { ItemStatValue } from './ItemStatsDisplay.tsx'
+import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
 export interface CompareMetricsColumn {
   id: string
@@ -12,6 +13,96 @@ export interface CompareTraitRow {
   key: string
   label: string
   cells: Array<{ itemId: string; text: string }>
+}
+
+function CompareMetricsGroupTable({
+  tableId,
+  metricHeadLabel,
+  groupLabel,
+  columns,
+  rows,
+  assetBaseUrl,
+  traitMode = false,
+}: {
+  tableId: string
+  metricHeadLabel: string
+  groupLabel: string | null
+  columns: CompareMetricsColumn[]
+  rows: Array<CompareMetricBoardRow | CompareTraitRow>
+  assetBaseUrl: string
+  traitMode?: boolean
+}) {
+  const columnIds = columns.map((column) => column.id)
+  const resizeSpecs = compareTableSpecs(columnIds, metricHeadLabel)
+
+  return (
+    <section className="item-stat-group compare-metric-group">
+      {groupLabel ? <h3 className="item-stat-group-label">{groupLabel}</h3> : null}
+      <ResizableHtmlTable
+        tableId={tableId}
+        layoutKey={`cols-${columns.length}`}
+        className="compare-table compare-metrics-table"
+        columns={resizeSpecs}
+        scrollClassName="compare-scroll"
+        renderHead={({ resizeHandleProps }) => (
+          <tr>
+            <ResizableHtmlTh resizeHandle={resizeHandleProps(0)}>{metricHeadLabel}</ResizableHtmlTh>
+            {columns.map((column, index) => (
+              <ResizableHtmlTh
+                key={column.id}
+                className={column.active ? 'is-active' : undefined}
+                resizeHandle={resizeHandleProps(index + 1)}
+              >
+                {column.label}
+              </ResizableHtmlTh>
+            ))}
+          </tr>
+        )}
+        renderBody={() =>
+          rows.map((row) => {
+            if (traitMode) {
+              const traitRow = row as CompareTraitRow
+              return (
+                <tr key={traitRow.key} className="is-trait">
+                  <th>{traitRow.label}</th>
+                  {columns.map((column) => {
+                    const cell = traitRow.cells.find((entry) => entry.itemId === column.id)
+                    return (
+                      <td key={`${traitRow.key}-${column.id}`}>
+                        <span className="item-stat-trait">{cell?.text ?? '—'}</span>
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            }
+            const metricRow = row as CompareMetricBoardRow
+            const cells = metricRow.cells ?? []
+            return (
+              <tr key={metricRow.id}>
+                <th className={metricRow.isPrimary ? 'is-primary' : undefined}>{metricRow.label}</th>
+                {columns.map((column) => {
+                  const cell = cells.find((entry) => entry.itemId === column.id)
+                  return (
+                    <td
+                      key={`${metricRow.id}-${column.id}`}
+                      className={column.active ? 'is-active' : undefined}
+                    >
+                      {cell ? (
+                        <ItemStatValue value={cell.value} assetBaseUrl={assetBaseUrl} cue={cell.cue} />
+                      ) : (
+                        <span className="item-stat-figure">—</span>
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            )
+          })
+        }
+      />
+    </section>
+  )
 }
 
 export function CompareMetricsBoard({
@@ -44,83 +135,26 @@ export function CompareMetricsBoard({
       <h2>{title}</h2>
       <div className="compare-metrics-scroll">
         {groups.map((group) => (
-          <section className="item-stat-group compare-metric-group" key={group.key}>
-            {group.label ? <h3 className="item-stat-group-label">{group.label}</h3> : null}
-            <div
-              className="compare-metric-grid"
-              style={{ '--compare-cols': String(columns.length) } as CSSProperties}
-            >
-              <div className="compare-metric-head compare-metric-head-label" aria-hidden="true">
-                Metric
-              </div>
-              {columns.map((column) => (
-                <div
-                  key={column.id}
-                  className={['compare-metric-head', column.active ? 'is-active' : ''].filter(Boolean).join(' ')}
-                >
-                  {column.label}
-                </div>
-              ))}
-              {group.rows.map((row) => {
-                const cells = row.cells ?? []
-                return (
-                  <div className="compare-metric-row" key={row.id}>
-                    <div
-                      className={['compare-metric-label', row.isPrimary ? 'is-primary' : ''].filter(Boolean).join(' ')}
-                    >
-                      {row.label}
-                    </div>
-                    {columns.map((column) => {
-                      const cell = cells.find((entry) => entry.itemId === column.id)
-                      return (
-                        <div
-                          key={`${row.id}-${column.id}`}
-                          className={['compare-metric-cell', column.active ? 'is-active' : ''].filter(Boolean).join(' ')}
-                        >
-                          {cell ? (
-                            <ItemStatValue value={cell.value} assetBaseUrl={assetBaseUrl} cue={cell.cue} />
-                          ) : (
-                            <span className="item-stat-figure">—</span>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                )
-              })}
-            </div>
-          </section>
+          <CompareMetricsGroupTable
+            key={group.key}
+            tableId={`compare-metrics-board-${group.key}`}
+            metricHeadLabel="Metric"
+            groupLabel={group.label}
+            columns={columns}
+            rows={group.rows}
+            assetBaseUrl={assetBaseUrl}
+          />
         ))}
         {hasTraits ? (
-          <section className="item-stat-group compare-trait-group">
-            <h3 className="item-stat-group-label">Effects & traits</h3>
-            <div
-              className="compare-metric-grid"
-              style={{ '--compare-cols': String(columns.length) } as CSSProperties}
-            >
-              <div className="compare-metric-head compare-metric-head-label" aria-hidden="true">
-                Trait
-              </div>
-              {columns.map((column) => (
-                <div key={column.id} className="compare-metric-head">
-                  {column.label}
-                </div>
-              ))}
-              {traits!.map((row) => (
-                <div className="compare-metric-row is-trait" key={row.key}>
-                  <div className="compare-metric-label">{row.label}</div>
-                  {columns.map((column) => {
-                    const cell = row.cells.find((entry) => entry.itemId === column.id)
-                    return (
-                      <div key={`${row.key}-${column.id}`} className="compare-metric-cell">
-                        <span className="item-stat-trait">{cell?.text ?? '—'}</span>
-                      </div>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
-          </section>
+          <CompareMetricsGroupTable
+            tableId="compare-metrics-board-traits"
+            metricHeadLabel="Trait"
+            groupLabel="Effects & traits"
+            columns={columns}
+            rows={traits!}
+            assetBaseUrl={assetBaseUrl}
+            traitMode
+          />
         ) : null}
       </div>
     </section>

@@ -112,6 +112,7 @@ describe('result summaries and grouping', () => {
       metricLabel: 'Stamina Siphon',
       valueSourceLabel: 'max refined',
       bestInSlot: true,
+      bestInSlotSuspended: false,
       groupBySlot: true,
       slotGroupCount: 3,
     })
@@ -131,6 +132,7 @@ describe('result summaries and grouping', () => {
         metricLabel: null,
         valueSourceLabel: 'max refined',
         bestInSlot: false,
+        bestInSlotSuspended: false,
         groupBySlot: false,
         slotGroupCount: 0,
       }),
@@ -144,6 +146,7 @@ describe('result summaries and grouping', () => {
       metricLabel: null,
       valueSourceLabel: 'max refined',
       bestInSlot: false,
+      bestInSlotSuspended: false,
       groupBySlot: false,
       slotGroupCount: 0,
     })
@@ -161,6 +164,7 @@ describe('result summaries and grouping', () => {
         metricLabel: null,
         valueSourceLabel: 'max refined',
         bestInSlot: false,
+        bestInSlotSuspended: false,
         groupBySlot: false,
         slotGroupCount: 0,
       }),

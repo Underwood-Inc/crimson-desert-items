@@ -82,6 +82,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
               presentation={detail.presentation}
               item={detail.item}
               currencyUnit={detail.currencyUnit}
+              priceCopper={detail.priceCopper}
               categoryImageUrl={
                 detail.item ? iconUrl(categoryImages[detail.item.category] ?? null, assetBaseUrl) : null
               }
@@ -158,8 +159,10 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             characters={characters}
             categoryImages={categoryImages}
             metrics={metrics}
+            categoryMetricCounts={bootstrap.categoryMetricCounts}
             recentSearchStore={recentSearches}
             assetBaseUrl={assetBaseUrl}
+            facetContext={session.facetContext}
             onChange={session.updateQuery}
           />
         ) : null}

@@ -10,7 +10,12 @@ export function loadTooltipDetail(catalog: ItemCatalog, id: string): TooltipDeta
   if (target.presentation === 'currency' && target.currencyUnit) {
     const itemId = target.currencyUnit === 'copper' ? COPPER_CURRENCY_ITEM_ID : ''
     const item = itemId ? catalog.getItemDetail(itemId) : null
-    return { presentation: 'currency', currencyUnit: target.currencyUnit, item }
+    return {
+      presentation: 'currency',
+      currencyUnit: target.currencyUnit,
+      item,
+      priceCopper: target.priceCopper,
+    }
   }
   const item = catalog.getItemDetail(target.itemId)
   if (!item) return null

@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
@@ -18,7 +25,15 @@ import { labeledSellQuotes } from '../../molecules/catalog/sellQuotePresentation
 import { scrapedQuotePlaceLabel } from '../../molecules/catalog/scrapedQuotePresentation.ts'
 import { IconImage } from './IconImage.tsx'
 import { InfoTip } from './InfoTip.tsx'
+import { ResizableTableHeaderCell } from './ResizableTableHeaderCell.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
+import {
+  CRAFT_LIST_GRID_GAP_PX,
+  CRAFT_LIST_PADDING_X_PX,
+  craftProfitLayoutKey,
+  craftProfitTableSpecs,
+} from '../../molecules/ui/tableColumnPresets.ts'
+import { useResizableColumns } from '../hooks/useResizableColumns.ts'
 import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
 import { Price, PriceCopy } from './Price.tsx'
 
@@ -439,6 +454,24 @@ export function CraftingHelper({
 }: CraftingHelperProps) {
   const selected = rows.find((row) => row.itemId === selectedId) ?? rows[0] ?? null
   const stackedLayout = useMediaQuery('(max-width: 1100px)')
+  const narrowCraftList = stackedLayout
+  const craftResizeSpecs = craftProfitTableSpecs(narrowCraftList)
+  const craftLayoutKey = craftProfitLayoutKey(narrowCraftList)
+  const {
+    gridTemplateColumns: craftGridTemplateColumns,
+    tableMinWidthPx: craftTableMinWidthPx,
+    resizeHandleProps: craftResizeHandleProps,
+  } = useResizableColumns({
+    tableId: 'craft-profit-list',
+    layoutKey: craftLayoutKey,
+    columns: craftResizeSpecs,
+    gapPx: CRAFT_LIST_GRID_GAP_PX,
+    horizontalPaddingPx: CRAFT_LIST_PADDING_X_PX,
+  })
+  const craftListStyle = {
+    '--resizable-grid-columns': craftGridTemplateColumns,
+    '--resizable-table-min-width': `${craftTableMinWidthPx}px`,
+  } as CSSProperties
   const [mobilePane, setMobilePane] = useState<'list' | 'detail'>('list')
   const listScrollRef = useRef<HTMLDivElement>(null)
   const rowVirtualizer = useVirtualizer({
@@ -579,24 +612,35 @@ export function CraftingHelper({
         </details>
       </div>
       <div className={layoutClass}>
-        <div className="craft-list">
+        <div className="craft-list is-resizable-columns" style={craftListStyle}>
           <div className="craft-list-head">
-            <span>Item</span>
-            <span>Sell price</span>
-            <span>Material cost</span>
-            <SortColumnHeader
-              label="Profit"
-              sortKey="profit"
-              activeKey="profit"
-              direction={sortDirection}
-              onSort={() => onSortProfit()}
-            />
+            <ResizableTableHeaderCell resizeHandle={craftResizeHandleProps(0)}>
+              <span>Item</span>
+            </ResizableTableHeaderCell>
+            <ResizableTableHeaderCell resizeHandle={craftResizeHandleProps(1)}>
+              <span>Sell price</span>
+            </ResizableTableHeaderCell>
+            <ResizableTableHeaderCell resizeHandle={craftResizeHandleProps(2)}>
+              <span>Material cost</span>
+            </ResizableTableHeaderCell>
+            <ResizableTableHeaderCell resizeHandle={craftResizeHandleProps(3)}>
+              <SortColumnHeader
+                label="Profit"
+                sortKey="profit"
+                activeKey="profit"
+                direction={sortDirection}
+                onSort={() => onSortProfit()}
+              />
+            </ResizableTableHeaderCell>
           </div>
           <div ref={listScrollRef} className="craft-list-scroll" role="list">
             {rows.length === 0 ? (
               <p className="craft-list-empty">No craftable items match this filter.</p>
             ) : (
-              <div style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}>
+              <div
+                className="craft-list-virtual-body"
+                style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}
+              >
                 {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                   const row = rows[virtualRow.index]
                   if (!row) return null

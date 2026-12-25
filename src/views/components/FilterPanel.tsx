@@ -18,7 +18,6 @@ export interface FilterSelect {
   searchable?: boolean
   searchPlaceholder?: string
   menuAlign?: 'start' | 'end'
-  avoidSelector?: string
   assetBaseUrl?: string
   onChange: (value: string) => void
 }
@@ -28,6 +27,7 @@ export interface FilterToggle {
   label: string
   checked: boolean
   disabled?: boolean
+  title?: string
   onChange: (checked: boolean) => void
 }
 
@@ -71,7 +71,6 @@ function CompactSelect({ field }: { field: FilterSelect }) {
         searchable={field.searchable}
         searchPlaceholder={field.searchPlaceholder}
         menuAlign={field.menuAlign}
-        avoidSelector={field.avoidSelector}
         assetBaseUrl={field.assetBaseUrl}
         onChange={field.onChange}
       />
@@ -145,7 +144,7 @@ export function FilterPanel({
           <CompactSelect key={field.id} field={field} />
         ))}
         {toggles.map((toggle) => (
-          <label className="toggle compact-toggle" key={toggle.id}>
+          <label className="toggle compact-toggle" key={toggle.id} title={toggle.title}>
             <input
               type="checkbox"
               checked={toggle.checked}

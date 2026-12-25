@@ -119,6 +119,8 @@ export const CATALOG_COPY = {
   materialAcquisitionUnknown: 'No acquisition sources are stored for this material.',
   copperCoin: 'Copper coin',
   silverCoin: 'Silver coin',
+  currencyDetails: 'Currency details',
+  currencyRawCopper: 'Copper',
   currencyConversion: 'Currency conversion',
   currencyConversionRule: '100 copper = 1 silver',
   metrics: 'Metrics',
@@ -131,6 +133,9 @@ export const CATALOG_COPY = {
   itemWord: 'item',
   metricsWord: 'metrics',
   defaultBestInSlotMetric: 'attack',
+  noMetricsForCategory: 'No metrics for this category',
+  bestInSlotSuspendedNoMetrics:
+    'Best in slot is on, but this category has no sortable metrics in the database. Showing all matching items without metric ranking.',
   detailTriggerSelector: '[data-detail-trigger]',
 } as const
 

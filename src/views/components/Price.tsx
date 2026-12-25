@@ -1,6 +1,11 @@
 import { Fragment, type ReactNode } from 'react'
 import { currencyUnitMatchesInCopy } from '../../molecules/catalog/currencyCopy.ts'
-import { currencyIconPath, priceDisplayFromCopper, type StatedCurrency } from '../../molecules/catalog/currency.ts'
+import {
+  currencyIconPath,
+  currencySrOnlyUnit,
+  priceDisplayFromCopper,
+  type StatedCurrency,
+} from '../../molecules/catalog/currency.ts'
 import { formatMetricValue } from '../../molecules/catalog/metricFormat.ts'
 import { metricPriceBaseToCopper } from '../../molecules/catalog/priceCopper.ts'
 import { publicAssetUrl } from '../../molecules/catalog/publicAssets.ts'
@@ -10,7 +15,8 @@ import { currencyTooltipId } from '../../atoms/tooltipTarget.ts'
 import { RichTooltipTrigger } from './RichTooltipTrigger.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 
-function currencyCoinLabel(unit: StatedCurrency): string {
+function currencyCoinAccessibleName(decorative: boolean, unit: StatedCurrency): string | undefined {
+  if (decorative) return CATALOG_COPY.currencyDetails
   return unit === 'silver' ? CATALOG_COPY.silverCoin : CATALOG_COPY.copperCoin
 }
 
@@ -21,26 +27,34 @@ function currencyCoinLabel(unit: StatedCurrency): string {
 export function PriceCoin({
   unit,
   assetBaseUrl,
+  priceCopper,
+  decorative = false,
 }: {
   unit: StatedCurrency
   assetBaseUrl: string
+  /** Stored copper for silver rich tooltips (silver triggers only). */
+  priceCopper?: number | null
+  /** When true, coin is decorative beside an amount or copy word (no duplicate unit announcement). */
+  decorative?: boolean
 }) {
-  const label = currencyCoinLabel(unit)
+  const tooltipCopper = unit === 'silver' ? priceCopper : null
   const src = publicAssetUrl(currencyIconPath(unit), assetBaseUrl)
+  const accessibleName = currencyCoinAccessibleName(decorative, unit)
 
   return (
     <RichTooltipTrigger
-      tooltipId={currencyTooltipId(unit)}
+      tooltipId={currencyTooltipId(unit, tooltipCopper)}
       className="price-coin-tip"
       isolatePointer
+      accessibleName={accessibleName}
     >
       <IconImage
         className="price-coin"
         src={src}
-        alt={label}
+        alt=""
         loading="eager"
         fallback={
-          <bdi className="price-coin-fallback" aria-label={label}>
+          <bdi className="price-coin-fallback" aria-hidden="true">
             {unit}
           </bdi>
         }
@@ -49,7 +63,7 @@ export function PriceCoin({
   )
 }
 
-/** Renders one monetary amount from integer copper. Coin precedes value; no unit words in UI. */
+/** Renders one monetary amount from integer copper. Coin precedes value; no visible unit words. */
 export function Price({
   copper,
   assetBaseUrl,
@@ -61,9 +75,10 @@ export function Price({
 
   const display = priceDisplayFromCopper(copper)
   return (
-    <bdi className="price" aria-label={display.amountText}>
-      <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} />
+    <bdi className="price">
+      <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} priceCopper={copper} decorative />
       {display.amountText}
+      <span className="sr-only">{currencySrOnlyUnit(display.coin)}</span>
     </bdi>
   )
 }
@@ -86,7 +101,9 @@ export function PriceCopy({
   let key = 0
   for (const hit of hits) {
     if (hit.index > lastIndex) parts.push(text.slice(lastIndex, hit.index))
-    parts.push(<PriceCoin key={`price-copy-${key++}`} unit={hit.unit} assetBaseUrl={assetBaseUrl} />)
+    parts.push(
+      <PriceCoin key={`price-copy-${key++}`} unit={hit.unit} assetBaseUrl={assetBaseUrl} decorative />,
+    )
     lastIndex = hit.index + hit.length
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex))
