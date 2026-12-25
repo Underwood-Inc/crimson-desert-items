@@ -54,12 +54,21 @@ async function waitForHttp(url: string, timeoutMs = 120_000) {
   throw new Error(`Timed out waiting for ${url}`)
 }
 
+async function waitForCatalogReady(page: Page) {
+  await page.waitForFunction(
+    () => !document.body.innerText.includes('Opening SQLite database'),
+    undefined,
+    { timeout: 240_000 },
+  )
+}
+
 async function openItemDetails(page: Page, itemId: string) {
-  await page.goto(`${baseUrl.replace(/\/$/, '/')}#item=${itemId}`, {
+  await page.goto(`${baseUrl.replace(/\/$/, '/')}#item=${encodeURIComponent(itemId)}`, {
     waitUntil: 'domcontentloaded',
     timeout: 120_000,
   })
-  await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 180_000 })
+  await waitForCatalogReady(page)
+  await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 120_000 })
 }
 
 async function openSorcerersStaffDetails(page: Page) {
@@ -112,7 +121,8 @@ async function assertEmbeddedTwoColumns(page: Page, label: string) {
 
 async function drillToItemRows(page: Page) {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-  await page.getByRole('button', { name: 'Crafting helper', exact: true }).waitFor({ timeout: 180_000 })
+  await waitForCatalogReady(page)
+  await page.getByRole('button', { name: 'Crafting helper', exact: true }).waitFor({ timeout: 120_000 })
   await page.waitForTimeout(2000)
   for (let attempt = 0; attempt < 20; attempt += 1) {
     if ((await page.locator('[data-detail-trigger]').count()) > 0) return

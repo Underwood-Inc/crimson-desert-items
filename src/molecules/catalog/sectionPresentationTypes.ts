@@ -34,6 +34,17 @@ export type SectionEntry =
       prices?: Array<{ label: string; copper: number }>
     }
   | { kind: 'craftRecipe'; ingredients: RecipeIngredientRow[] }
+  | { kind: 'compactRow'; segments: string[] }
+  | {
+      kind: 'npcTrustList'
+      intro: string
+      rows: Array<{ npc: string; location: string; chanceLabel: string | null }>
+    }
+  | {
+      kind: 'entryTable'
+      columns: Array<{ id: string; label: string; align?: 'left' | 'right' }>
+      rows: string[][]
+    }
 
 export interface SectionPresentation {
   chips: SectionChip[]

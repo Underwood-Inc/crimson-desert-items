@@ -7,6 +7,9 @@ import { chipLooksLikeNumericStat, presentStatChips } from '../../molecules/item
 import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
 import { RecipeIngredientList } from './RecipeIngredientList.tsx'
+import { DetailEntryTable } from './DetailEntryTable.tsx'
+import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import type { NpcTrustRewardRow } from '../../molecules/catalog/compactListPresentation.ts'
 
 export interface StatsBlockChip {
   label: string
@@ -28,6 +31,13 @@ export type StatsBlockEntry =
       prices?: Array<{ label: string; copper: number }>
     }
   | { kind: 'craftRecipe'; ingredients: RecipeIngredientRow[] }
+  | { kind: 'compactRow'; segments: string[] }
+  | { kind: 'npcTrustList'; intro: string; rows: NpcTrustRewardRow[] }
+  | {
+      kind: 'entryTable'
+      columns: Array<{ id: string; label: string; align?: 'left' | 'right' }>
+      rows: string[][]
+    }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
@@ -174,6 +184,13 @@ export function StatsBlock({
     | { kind: 'lines'; lines: string[] }
     | { kind: 'vendors'; rows: Extract<StatsBlockEntry, { kind: 'vendor' }>[] }
     | { kind: 'craftRecipe'; recipe: Extract<StatsBlockEntry, { kind: 'craftRecipe' }> }
+    | { kind: 'compactRows'; rows: string[][] }
+    | { kind: 'npcTrustList'; intro: string; rows: NpcTrustRewardRow[] }
+    | {
+        kind: 'entryTable'
+        columns: Array<{ id: string; label: string; align?: 'left' | 'right' }>
+        rows: string[][]
+      }
   > = []
 
   for (const entry of ordered) {
@@ -197,6 +214,20 @@ export function StatsBlock({
     }
     if (entry.kind === 'craftRecipe') {
       groups.push({ kind: 'craftRecipe', recipe: entry })
+      continue
+    }
+    if (entry.kind === 'compactRow') {
+      const last = groups[groups.length - 1]
+      if (last?.kind === 'compactRows') last.rows.push(entry.segments)
+      else groups.push({ kind: 'compactRows', rows: [entry.segments] })
+      continue
+    }
+    if (entry.kind === 'npcTrustList') {
+      groups.push({ kind: 'npcTrustList', intro: entry.intro, rows: entry.rows })
+      continue
+    }
+    if (entry.kind === 'entryTable') {
+      groups.push({ kind: 'entryTable', columns: entry.columns, rows: entry.rows })
     }
   }
 
@@ -250,9 +281,46 @@ export function StatsBlock({
             </div>
           )
         }
-        return (
-          <RecipeIngredientList key={`craft-${index}`} ingredients={group.recipe.ingredients} />
-        )
+        if (group.kind === 'npcTrustList') {
+          return (
+            <DetailEntryTable
+              key={`npc-trust-${index}`}
+              intro={group.intro}
+              columns={[
+                { id: 'npc', label: CATALOG_COPY.npcTrustColumnNpc },
+                { id: 'location', label: CATALOG_COPY.npcTrustColumnLocation },
+                { id: 'chance', label: CATALOG_COPY.npcTrustColumnChance, align: 'right' },
+              ]}
+              rows={group.rows.map((row) => [
+                row.npc,
+                row.location,
+                row.chanceLabel ?? 'Guaranteed',
+              ])}
+              expandAllLabel={(_hidden, total) => CATALOG_COPY.npcTrustExpandAll(total)}
+              collapseLabel={CATALOG_COPY.npcTrustShowFewer}
+            />
+          )
+        }
+        if (group.kind === 'entryTable') {
+          const isDroppedBy = group.columns.some((column) => column.id === 'details')
+          return (
+            <DetailEntryTable
+              key={`entry-table-${index}`}
+              columns={group.columns}
+              rows={group.rows}
+              expandAllLabel={
+                isDroppedBy ? (_hidden, total) => CATALOG_COPY.dropSourceExpandAll(total) : undefined
+              }
+              collapseLabel={isDroppedBy ? CATALOG_COPY.dropSourceShowFewer : undefined}
+            />
+          )
+        }
+        if (group.kind === 'craftRecipe') {
+          return (
+            <RecipeIngredientList key={`craft-${index}`} ingredients={group.recipe.ingredients} />
+          )
+        }
+        return null
       })}
     </div>
   )

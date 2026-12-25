@@ -47,7 +47,21 @@
   min-width: 0;
 }
 
-.is-embedded-two-column .tooltip-body-column > .tooltip-section:first-child {
+.is-embedded-two-column .tooltip-body-column > .tooltip-section:first-child,
+.is-embedded-two-column .tooltip-body-column > .tooltip-section--column-first,
+.tooltip-section--column-first {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.is-embedded-two-column .tooltip-body-column > :global([class*='detail-accordion-section']):first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.is-embedded-accordion .tooltip-section {
   border-top: 0;
   margin-top: 0;
   padding-top: 0;

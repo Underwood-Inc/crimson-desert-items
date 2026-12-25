@@ -247,6 +247,16 @@ describe('section view presentation b', () => {
               continue
             }
           }
+          if (/^NPC Trust/i.test(title)) {
+            if (
+              /^NPC Trust/i.test(text) ||
+              /^\d+$/.test(text) ||
+              text.includes('NPCs who give this item once their trust') ||
+              /^Show \d+ more$/i.test(text)
+            ) {
+              continue
+            }
+          }
           if (title === 'Sold By' || title === 'Vendors') {
             if (
               /BlackMarket$/i.test(text) ||

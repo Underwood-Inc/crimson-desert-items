@@ -1,0 +1,103 @@
+.detail-entry-table {
+  margin: 4px 0 8px;
+}
+
+.detail-entry-table__intro {
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.detail-entry-table__scroll {
+  overflow-x: auto;
+  margin: 0 -2px;
+  padding: 2px;
+}
+
+.detail-entry-table__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.detail-entry-table__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.detail-entry-table__th {
+  padding: 0 12px 10px 0;
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-entry-table__th--align-right {
+  text-align: right;
+  padding-right: 4px;
+}
+
+.detail-entry-table__row:nth-child(even) {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.detail-entry-table__td {
+  padding: 11px 12px 11px 0;
+  vertical-align: top;
+  color: var(--text-secondary);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.detail-entry-table__td--align-right {
+  text-align: right;
+  padding-right: 4px;
+}
+
+.detail-entry-table__td--primary {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.detail-entry-table__td--secondary {
+  color: var(--text-secondary);
+}
+
+.detail-entry-table__chance-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.detail-entry-table__disclosure {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--accent);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.detail-entry-table__disclosure:hover {
+  border-color: var(--accent);
+}

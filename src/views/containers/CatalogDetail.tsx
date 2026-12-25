@@ -24,6 +24,7 @@ import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
 import { sellPriceSectionEntry } from '../../molecules/catalog/sellPricePresentation.ts'
 import { shouldPresentStandaloneSellPrice } from '../../molecules/catalog/standaloneSellDetail.ts'
+import { structuredListEntryCount } from '../../molecules/catalog/compactListPresentation.ts'
 import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
 import {
   filterLocationTokens,
@@ -40,6 +41,10 @@ import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 
 const CRAFTING_SECTION_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
+
+function presentedStatsEntryCount(presented: ReturnType<typeof presentSection>): number {
+  return presented.entries.length + presented.chips.length + presented.storedLines.length
+}
 
 export interface MetricCue {
   mark: string
@@ -251,12 +256,8 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.restoredDetails,
-      node: (
-        <>
-          <h3>{CATALOG_COPY.restoredDetails}</h3>
-          <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />
-        </>
-      ),
+      providesOwnHeading: false,
+      node: <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />,
     })
   }
 
@@ -274,16 +275,14 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.sellPrice,
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.sellPrice}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={[]}
-            lines={[]}
-            entries={[sellPriceSectionEntry(sellCopper)]}
-          />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={[]}
+          lines={[]}
+          entries={[sellPriceSectionEntry(sellCopper)]}
+        />
       ),
     })
   }
@@ -301,12 +300,8 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.metrics,
-      node: (
-        <>
-          <h3>{CATALOG_COPY.metrics}</h3>
-          <ItemStatsDisplay groups={metricGroups} assetBaseUrl={assetBaseUrl} />
-        </>
-      ),
+      providesOwnHeading: false,
+      node: <ItemStatsDisplay groups={metricGroups} assetBaseUrl={assetBaseUrl} />,
     })
   }
 
@@ -314,15 +309,14 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.effects,
+      entryCount: item.effects.length,
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.effects}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={[]}
-            lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
-          />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={[]}
+          lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
+        />
       ),
     })
   }
@@ -336,30 +330,27 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.abyssGear,
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.abyssGear}</h3>
-          <p className={joinClasses(cls(detailStyles, 'tooltip-note'), cls(styles, 'abyss-socket-line'))}>
-            {socketLine}
-          </p>
-        </>
+        <p className={joinClasses(cls(detailStyles, 'tooltip-note'), cls(styles, 'abyss-socket-line'))}>
+          {socketLine}
+        </p>
       ),
     })
     if (item.abyssGear.preSlotted.length > 0) {
       sections.push({
         kind: 'node',
         title: CATALOG_COPY.preSlotted,
+        entryCount: item.abyssGear.preSlotted.length,
+        providesOwnHeading: false,
         node: (
-          <>
-            <h3>{CATALOG_COPY.preSlotted}</h3>
-            <div className={cls(detailStyles, 'tooltip-notes')}>
-              {item.abyssGear.preSlotted.map((slot) => (
-                <p className={cls(detailStyles, 'tooltip-note')} key={slot.name}>
-                  {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
-                </p>
-              ))}
-            </div>
-          </>
+          <div className={cls(detailStyles, 'tooltip-notes')}>
+            {item.abyssGear.preSlotted.map((slot) => (
+              <p className={cls(detailStyles, 'tooltip-note')} key={slot.name}>
+                {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
+              </p>
+            ))}
+          </div>
         ),
       })
     }
@@ -411,17 +402,16 @@ export function CatalogDetail({
       sections.push({
         kind: 'node',
         title: CATALOG_COPY.acquisition,
+        entryCount: acquisitionItems.length,
+        providesOwnHeading: false,
         node: (
-          <>
-            <h3>{CATALOG_COPY.acquisition}</h3>
-            <div className={cls(detailStyles, 'tooltip-notes')}>
-              {acquisitionItems.map((text) => (
-                <p className={cls(detailStyles, 'tooltip-note')} key={text}>
-                  {text}
-                </p>
-              ))}
-            </div>
-          </>
+          <div className={cls(detailStyles, 'tooltip-notes')}>
+            {acquisitionItems.map((text) => (
+              <p className={cls(detailStyles, 'tooltip-note')} key={text}>
+                {text}
+              </p>
+            ))}
+          </div>
         ),
       })
     }
@@ -431,6 +421,7 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.refinementAlternatives,
+      entryCount: refinement.altLevels.length,
       node: (
         <RefinementPathsOverview
           title={CATALOG_COPY.refinementAlternatives}
@@ -577,15 +568,20 @@ export function CatalogDetail({
       ...priceContext,
       ...(sectionTitle === 'Recoverable Items' ? { recoverable: recoverableContext } : {}),
     })
+    const structuredCount = structuredListEntryCount(presented)
+    const entryCount = structuredCount > 0 ? structuredCount : presentedStatsEntryCount(presented)
     sections.push({
       kind: 'node',
       title: displayTitle,
+      providesOwnHeading: false,
+      entryCount: entryCount > 0 ? entryCount : undefined,
       node: (
-        <>
-          <h3>{displayTitle}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={presented.chips}
+          lines={presented.storedLines}
+          entries={presented.entries}
+        />
       ),
     })
   }
@@ -613,15 +609,14 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.mapPoints,
+      entryCount: item.mapPoints.length,
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.mapPoints}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl}
-            chips={[]}
-            lines={item.mapPoints.map((point) => `${point.x}, ${point.y}`)}
-          />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={[]}
+          lines={item.mapPoints.map((point) => `${point.x}, ${point.y}`)}
+        />
       ),
     })
   }
@@ -631,12 +626,15 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.vendors,
+      entryCount: presentedStatsEntryCount(presented),
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.vendors}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={presented.chips}
+          lines={presented.storedLines}
+          entries={presented.entries}
+        />
       ),
     })
   }
@@ -646,12 +644,15 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.questRewards,
+      entryCount: presentedStatsEntryCount(presented),
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.questRewards}</h3>
-          <StatsBlock
-            assetBaseUrl={assetBaseUrl} chips={presented.chips} lines={presented.storedLines} entries={presented.entries} />
-        </>
+        <StatsBlock
+          assetBaseUrl={assetBaseUrl}
+          chips={presented.chips}
+          lines={presented.storedLines}
+          entries={presented.entries}
+        />
       ),
     })
   }
@@ -660,18 +661,17 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.craftingAlternatives,
+      entryCount: item.craftingAlternatives.length,
+      providesOwnHeading: false,
       node: (
-        <>
-          <h3>{CATALOG_COPY.craftingAlternatives}</h3>
-          <div className={cls(detailStyles, 'tooltip-notes')}>
-            {item.craftingAlternatives.map((entry) => (
-              <p className={cls(detailStyles, 'tooltip-note')} key={entry.label || entry.text}>
-                {entry.label ? `${entry.label}: ` : ''}
-                {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
-              </p>
-            ))}
-          </div>
-        </>
+        <div className={cls(detailStyles, 'tooltip-notes')}>
+          {item.craftingAlternatives.map((entry) => (
+            <p className={cls(detailStyles, 'tooltip-note')} key={entry.label || entry.text}>
+              {entry.label ? `${entry.label}: ` : ''}
+              {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
+            </p>
+          ))}
+        </div>
       ),
     })
   }
@@ -703,6 +703,7 @@ export function CatalogDetail({
       className={rarityClass(item.rarity)}
       surface={surface}
       compareCompact={compareCompact}
+      detailAccordionResetKey={!compareCompact ? item.id : undefined}
     />
   )
 }

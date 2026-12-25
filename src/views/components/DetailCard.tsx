@@ -1,7 +1,12 @@
 import { useMemo, type ReactNode } from 'react'
 import { cls, clsAllowGlobal, joinClasses } from '../cls.ts'
 import { partitionEmbeddedDetailSections } from '../../molecules/catalog/embeddedDetailColumns.ts'
+import {
+  detailSectionBadgeForSection,
+  embeddedDetailSectionDefaultExpanded,
+} from '../../molecules/catalog/embeddedDetailAccordion.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+import { DetailAccordionSection } from './DetailAccordionSection.tsx'
 import iconStyles from './IconImage.module.scss'
 import appStyles from '../App.module.scss'
 import styles from './DetailCard.module.scss'
@@ -22,30 +27,33 @@ export interface DetailTableCell {
   tone?: 'up' | 'down' | 'same' | 'mixed'
 }
 
-export interface DetailTableSection {
-  kind: 'table'
+interface DetailSectionBase {
   title: string
+  entryCount?: number
+}
+
+export interface DetailTableSection extends DetailSectionBase {
+  kind: 'table'
   columns: string[]
   rows: Array<Array<string | DetailTableCell>>
   tableClassName?: string
 }
 
-export interface DetailListSection {
+export interface DetailListSection extends DetailSectionBase {
   kind: 'list'
-  title: string
   items: string[]
 }
 
-export interface DetailTextSection {
+export interface DetailTextSection extends DetailSectionBase {
   kind: 'text'
-  title: string
   text: string
 }
 
-export interface DetailNodeSection {
+export interface DetailNodeSection extends DetailSectionBase {
   kind: 'node'
-  title: string
   node: ReactNode
+  /** When false, DetailCard renders the section title on non-accordion surfaces. */
+  providesOwnHeading?: boolean
 }
 
 export type DetailSection = DetailTableSection | DetailListSection | DetailTextSection | DetailNodeSection
@@ -68,6 +76,8 @@ export interface DetailCardProps {
   surface?: 'float' | 'embedded'
   /** Compact header/metrics when embedded inside compare cards. */
   compareCompact?: boolean
+  /** Resets embedded accordion state when the viewed item changes. */
+  detailAccordionResetKey?: string
 }
 
 export function DetailCard({
@@ -80,8 +90,10 @@ export function DetailCard({
   className,
   surface = 'float',
   compareCompact = false,
+  detailAccordionResetKey = '',
 }: DetailCardProps) {
   const embeddedPageLayout = surface === 'embedded' && !compareCompact
+  const useDetailAccordions = !compareCompact && detailAccordionResetKey.length > 0
   const desktopTwoColumn = useMediaQuery('(min-width: 960px)')
   const columnPlan = useMemo(
     () => (embeddedPageLayout ? partitionEmbeddedDetailSections(sections) : null),
@@ -89,10 +101,9 @@ export function DetailCard({
   )
   const useTwoColumnEmbedded = embeddedPageLayout && desktopTwoColumn && columnPlan?.twoColumn === true
 
-  function renderSection(section: DetailSection, sectionIndex: number) {
+  function renderSectionContent(section: DetailSection) {
     return (
-      <section className={cls(styles, 'tooltip-section')} key={`${section.title}-${sectionIndex}`}>
-        {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
+      <>
         {section.kind === 'text' ? <p>{section.text}</p> : null}
         {section.kind === 'list' ? (
           <div className={cls(styles, 'tooltip-notes')}>
@@ -141,6 +152,54 @@ export function DetailCard({
             }
           />
         ) : null}
+      </>
+    )
+  }
+
+  function renderSectionPanel(section: DetailSection) {
+    return (
+      <>
+        {section.kind === 'node' ? section.node : null}
+        {renderSectionContent(section)}
+      </>
+    )
+  }
+
+  function renderSection(section: DetailSection, sectionIndex: number, isFirstInColumn = false) {
+    const key = `${section.title}-${sectionIndex}`
+
+    if (useDetailAccordions) {
+      return (
+        <DetailAccordionSection
+          key={key}
+          title={section.title}
+          badge={detailSectionBadgeForSection(section)}
+          defaultExpanded={embeddedDetailSectionDefaultExpanded(section.title)}
+          resetKey={detailAccordionResetKey}
+          isFirst={isFirstInColumn}
+        >
+          <div className={cls(styles, 'tooltip-section')}>{renderSectionPanel(section)}</div>
+        </DetailAccordionSection>
+      )
+    }
+
+    return (
+      <section
+        className={joinClasses(
+          cls(styles, 'tooltip-section'),
+          isFirstInColumn ? cls(styles, 'tooltip-section--column-first') : null,
+        )}
+        key={key}
+      >
+        {section.kind === 'node' ? (
+          <>
+            {section.providesOwnHeading === false ? <h3>{section.title}</h3> : null}
+            {section.node}
+          </>
+        ) : (
+          <h3>{section.title}</h3>
+        )}
+        {renderSectionContent(section)}
       </section>
     )
   }
@@ -160,6 +219,7 @@ export function DetailCard({
         surface === 'float' ? FLOATING_DETAIL_CARD_CLASS : null,
         compareCompact ? 'is-compare-compact' : null,
         useTwoColumnEmbedded ? cls(styles, 'is-embedded-two-column') : null,
+        useDetailAccordions ? cls(styles, 'is-embedded-accordion') : null,
       )}
       data-embedded-layout={embeddedLayoutAttr}
     >
@@ -214,16 +274,20 @@ export function DetailCard({
         {useTwoColumnEmbedded && columnPlan ? (
           <div className={cls(styles, 'tooltip-body-columns')}>
             <div className={cls(styles, 'tooltip-body-column')} data-embedded-detail-column="left">
-              {columnPlan.left.map((section, sectionIndex) => renderSection(section, sectionIndex))}
+              {columnPlan.left.map((section, sectionIndex) =>
+                renderSection(section, sectionIndex, sectionIndex === 0),
+              )}
             </div>
             <div className={cls(styles, 'tooltip-body-column')} data-embedded-detail-column="right">
               {columnPlan.right.map((section, sectionIndex) =>
-                renderSection(section, columnPlan.left.length + sectionIndex),
+                renderSection(section, columnPlan.left.length + sectionIndex, sectionIndex === 0),
               )}
             </div>
           </div>
         ) : (
-          sections.map((section, sectionIndex) => renderSection(section, sectionIndex))
+          sections.map((section, sectionIndex) =>
+            renderSection(section, sectionIndex, sectionIndex === 0),
+          )
         )}
       </div>
     </article>
