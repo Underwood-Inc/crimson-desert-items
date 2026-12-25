@@ -27,6 +27,7 @@ export interface FilterToggle {
   label: string
   checked: boolean
   disabled?: boolean
+  title?: string
   onChange: (checked: boolean) => void
 }
 
@@ -143,7 +144,7 @@ export function FilterPanel({
           <CompactSelect key={field.id} field={field} />
         ))}
         {toggles.map((toggle) => (
-          <label className="toggle compact-toggle" key={toggle.id}>
+          <label className="toggle compact-toggle" key={toggle.id} title={toggle.title}>
             <input
               type="checkbox"
               checked={toggle.checked}

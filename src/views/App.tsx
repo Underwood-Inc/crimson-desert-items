@@ -162,6 +162,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             categoryMetricCounts={bootstrap.categoryMetricCounts}
             recentSearchStore={recentSearches}
             assetBaseUrl={assetBaseUrl}
+            facetContext={session.facetContext}
             onChange={session.updateQuery}
           />
         ) : null}

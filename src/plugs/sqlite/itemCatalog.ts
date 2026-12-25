@@ -15,7 +15,8 @@ import type {
   ScrapedPriceQuote,
   VendorPriceQuote,
 } from '../../atoms/craftingCatalog.ts'
-import { buildSearchClause } from './searchSql.ts'
+import type { CatalogFacetSnapshot, FacetDimension } from '../../atoms/catalogFacets.ts'
+import { buildCatalogFilterSql, catalogFilterFromSql } from './catalogFilterSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
 import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
@@ -688,63 +689,115 @@ export class SqliteItemCatalog implements ItemCatalog {
       }))
   }
 
-  queryList(query: ItemQuery): ListItem[] {
-    const where: string[] = []
-    const params: SqlValue[] = []
+  queryFacetSnapshot(query: ItemQuery, searchText = query.search): CatalogFacetSnapshot {
+    const countGrouped = (dimension: FacetDimension, sqlBody: string, extraParams: SqlValue[] = []) => {
+      const filter = buildCatalogFilterSql(query, { exclude: [dimension], searchText })
+      const from = catalogFilterFromSql(filter)
+      const rows = this.db.all<{ value: string | null; count: number }>(
+        `SELECT ${sqlBody} AS value, COUNT(DISTINCT i.id) AS count ${from} GROUP BY value HAVING count > 0`,
+        [...filter.params, ...extraParams],
+      )
+      return new Map(
+        rows.map((row) => [row.value == null ? '' : String(row.value), Number(row.count)]),
+      )
+    }
+
+    const totalFilter = buildCatalogFilterSql(query, { searchText })
+    const totalRow = this.db.get<{ count: number }>(
+      `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(totalFilter)}`,
+      totalFilter.params,
+    )
+
+    const characterMap = new Map<string, number>()
+    for (const character of ['Kliff', 'Damiane', 'Oongka'] as const) {
+      const filter = buildCatalogFilterSql(
+        { ...query, character },
+        { exclude: ['character'], searchText },
+      )
+      const row = this.db.get<{ count: number }>(
+        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
+        filter.params,
+      )
+      if ((row?.count ?? 0) > 0) characterMap.set(character, row?.count ?? 0)
+    }
+    const unrestrictedFilter = buildCatalogFilterSql(
+      { ...query, character: 'unrestricted' },
+      { exclude: ['character'], searchText },
+    )
+    const unrestrictedRow = this.db.get<{ count: number }>(
+      `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(unrestrictedFilter)}`,
+      unrestrictedFilter.params,
+    )
+    if ((unrestrictedRow?.count ?? 0) > 0) {
+      characterMap.set('__unrestricted__', unrestrictedRow?.count ?? 0)
+    }
+
+    const dlcMap = new Map<'dlc' | 'base', number>()
+    for (const mode of ['dlc', 'base'] as const) {
+      const filter = buildCatalogFilterSql({ ...query, dlc: mode }, { exclude: ['dlc'], searchText })
+      const row = this.db.get<{ count: number }>(
+        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
+        filter.params,
+      )
+      if ((row?.count ?? 0) > 0) dlcMap.set(mode, row?.count ?? 0)
+    }
+
+    const questMap = new Map<'quest' | 'other', number>()
+    for (const mode of ['quest', 'other'] as const) {
+      const filter = buildCatalogFilterSql({ ...query, quest: mode }, { exclude: ['quest'], searchText })
+      const row = this.db.get<{ count: number }>(
+        `SELECT COUNT(DISTINCT i.id) AS count ${catalogFilterFromSql(filter)}`,
+        filter.params,
+      )
+      if ((row?.count ?? 0) > 0) questMap.set(mode, row?.count ?? 0)
+    }
+
+    const metricFilter = buildCatalogFilterSql(query, { exclude: ['metric'], searchText })
+    const metricRows = this.db.all<{ value: string; count: number }>(
+      `SELECT im.metric_key AS value, COUNT(DISTINCT i.id) AS count
+       FROM items i
+       LEFT JOIN pet_mount_acquisition p ON p.item_id = i.id
+       INNER JOIN item_metrics im ON im.item_id = i.id
+       ${metricFilter.whereSql ? `WHERE ${metricFilter.whereSql}` : ''}
+       GROUP BY im.metric_key
+       HAVING count > 0`,
+      metricFilter.params,
+    )
+
+    return {
+      counts: {
+        category: countGrouped('category', 'i.category'),
+        subcategory: countGrouped('subcategory', 'i.subcategory'),
+        rarity: countGrouped(
+          'rarity',
+          `CASE WHEN i.rarity IS NULL OR i.rarity = '' THEN '' ELSE i.rarity END`,
+        ),
+        metric: new Map(metricRows.map((row) => [row.value, Number(row.count)])),
+        character: characterMap,
+        dlc: dlcMap,
+        quest: questMap,
+        acquisitionStatus: countGrouped('acquisitionStatus', 'p.acquisition_status'),
+      },
+      totalMatching: totalRow?.count ?? 0,
+    }
+  }
+
+  queryList(query: ItemQuery, options: { searchText?: string } = {}): ListItem[] {
     const selectedMetric = query.metricKey || ''
     const valueColumn = metricColumn(query.valueSource)
-
-    if (query.category !== 'all') {
-      where.push('i.category = ?')
-      params.push(query.category)
-    }
-    if (query.subcategory !== 'all') {
-      where.push('i.subcategory = ?')
-      params.push(query.subcategory)
-    }
-    if (query.rarity === 'unrated') {
-      where.push('i.rarity IS NULL')
-    } else if (query.rarity !== 'all') {
-      where.push('i.rarity = ?')
-      params.push(query.rarity)
-    }
-    if (query.character === 'unrestricted') {
-      where.push('NOT EXISTS (SELECT 1 FROM item_usable_by u WHERE u.item_id = i.id)')
-    } else if (query.character !== 'all') {
-      where.push(`(
-        NOT EXISTS (SELECT 1 FROM item_usable_by u WHERE u.item_id = i.id)
-        OR EXISTS (
-          SELECT 1 FROM item_usable_by u
-          WHERE u.item_id = i.id AND u.character = ?
-        )
-      )`)
-      params.push(query.character)
-    }
-    if (query.dlc === 'dlc') where.push('i.is_dlc = 1')
-    if (query.dlc === 'base') where.push('i.is_dlc = 0')
-    if (query.quest === 'quest') where.push('i.is_quest_reward = 1')
-    if (query.quest === 'other') where.push('i.is_quest_reward = 0')
-    if (query.acquisitionStatus !== 'all') {
-      where.push('p.acquisition_status = ?')
-      params.push(query.acquisitionStatus)
-    }
-
-    const search = buildSearchClause(query.search)
-    if (search) {
-      where.push(search.sql)
-      params.push(...search.params)
-    }
+    const filter = buildCatalogFilterSql(query, { searchText: options.searchText })
 
     if (query.bestInSlot) {
       if (!selectedMetric) {
         return []
       }
-      where.push('m.metric_key IS NOT NULL')
     }
-
+    const metricPresentClause = query.bestInSlot ? 'm.metric_key IS NOT NULL' : ''
+    const whereParts = [filter.whereSql, metricPresentClause].filter(Boolean)
     const joinType = query.bestInSlot ? 'INNER' : 'LEFT'
     const joinMetric = this.sortMetricKey(query)
     const order = this.buildOrderBy(query, valueColumn, joinMetric)
+    const whereClause = whereParts.length > 0 ? `WHERE ${whereParts.join(' AND ')}` : ''
     const sql = `
       SELECT
         i.id,
@@ -780,11 +833,11 @@ export class SqliteItemCatalog implements ItemCatalog {
       LEFT JOIN pet_mount_acquisition p ON p.item_id = i.id
       ${joinType} JOIN item_metrics m
         ON m.item_id = i.id AND m.metric_key = ?
-      ${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
+      ${whereClause}
       ${order}
     `
 
-    const rows = this.db.all<ItemRow>(sql, [joinMetric, ...params])
+    const rows = this.db.all<ItemRow>(sql, [joinMetric, ...filter.params])
     const metricsByItem = this.loadMetricsByItem()
     return rows.map((row) => ({
       id: row.id,

@@ -1,3 +1,4 @@
+import type { CatalogFacetSnapshot } from '../atoms/catalogFacets.ts'
 import type { CatalogMeta, ListItem } from '../atoms/catalogList.ts'
 import type { ItemQuery } from '../atoms/catalogQuery.ts'
 import type { ItemRecord } from '../atoms/itemRecord.ts'
@@ -39,7 +40,8 @@ export interface ItemCatalog {
   listCategoryMetricCounts(): Record<string, Record<string, number>>
   listCraftingCatalog(): CraftingCatalogInput
   listMetrics(): MetricDefinition[]
-  queryList(query: ItemQuery): ListItem[]
+  queryList(query: ItemQuery, options?: { searchText?: string }): ListItem[]
+  queryFacetSnapshot(query: ItemQuery, searchText?: string): CatalogFacetSnapshot
   getItemDetail(itemId: string): ItemRecord | null
   getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[]
   getSellerReadableShops(): ReadonlyMap<string, string>

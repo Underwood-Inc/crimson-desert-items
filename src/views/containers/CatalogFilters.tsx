@@ -9,7 +9,6 @@ import {
 } from '../../molecules/catalog/catalogCopy.ts'
 import {
   categoryHasSortableMetrics,
-  defaultBestInSlotMetricKey,
   metricsAvailableForCategory,
 } from '../../molecules/catalog/categoryMetricQuery.ts'
 import type { CategoryMetricCounts } from '../../molecules/catalog/categoryMetricQuery.ts'
@@ -23,6 +22,7 @@ import {
   replaceActiveAtToken,
 } from '../../molecules/search/parseSearchQuery.ts'
 import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
+import type { CatalogFacetContext } from '../../recipes/buildCatalogFacets.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 
 const MOBILE_LAYOUT_QUERY = '(max-width: 767px)'
@@ -37,6 +37,7 @@ interface CatalogFiltersProps {
   characters: string[]
   categoryImages: Record<string, string | null>
   metrics: MetricDefinition[]
+  facetContext: CatalogFacetContext | null
   categoryMetricCounts: CategoryMetricCounts
   recentSearchStore: RecentSearchStore
   assetBaseUrl: string
@@ -53,6 +54,7 @@ export function CatalogFilters({
   characters,
   categoryImages,
   metrics,
+  facetContext,
   categoryMetricCounts,
   recentSearchStore,
   assetBaseUrl,
@@ -61,12 +63,25 @@ export function CatalogFilters({
   const mobileLayout = useMediaQuery(MOBILE_LAYOUT_QUERY)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [recentSearches, setRecentSearches] = useState<string[]>([])
-  const options = filterSelects({
+  const fallbackOptions = filterSelects({
     categories,
     subcategories,
     categoryImages,
     categoryImageUrl: (icon) => iconUrl(icon, assetBaseUrl),
   })
+  const options = useMemo(() => {
+    if (!facetContext) return fallbackOptions
+    return {
+      ...facetContext.filterOptions,
+      category: facetContext.filterOptions.category.map((entry) => ({
+        ...entry,
+        imageUrl:
+          entry.value === 'all'
+            ? undefined
+            : iconUrl(categoryImages[entry.value] ?? null, assetBaseUrl),
+      })),
+    }
+  }, [facetContext, fallbackOptions, categoryImages, assetBaseUrl])
   const facets = useMemo(
     () =>
       buildAtFacets({
@@ -83,9 +98,19 @@ export function CatalogFilters({
   const searchSuggestions = activeAt ? suggestAtFacets(facets, activeAt.text) : []
   const categoryMetrics = metricsAvailableForCategory(metrics, categoryMetricCounts, query.category)
   const hasCategoryMetrics = categoryHasSortableMetrics(metrics, categoryMetricCounts, query.category)
-  const metricSelectOptions = hasCategoryMetrics
-    ? metricMenuOptions(categoryMetrics)
-    : [{ value: '', label: CATALOG_COPY.noMetricsForCategory }]
+  const facetMetricOptions = facetContext?.metricOptions
+  const metricHasValues =
+    (facetMetricOptions?.some((option) => option.value) ?? false) || hasCategoryMetrics
+  const metricSelectOptions = facetMetricOptions
+    ? facetMetricOptions
+    : hasCategoryMetrics
+      ? metricMenuOptions(categoryMetrics)
+      : [{ value: '', label: CATALOG_COPY.noMetricsForCategory }]
+  const bisUi = facetContext?.bestInSlotUi
+  const bestInSlotDisabled = bisUi?.disabled ?? !metricHasValues
+  const bestInSlotTitle =
+    bisUi?.disabledReason ??
+    (!metricHasValues ? CATALOG_COPY.bestInSlotSuspendedNoMetrics : undefined)
 
   useEffect(() => {
     setRecentSearches(recentSearchStore.read())
@@ -125,6 +150,7 @@ export function CatalogFilters({
           label: CATALOG_COPY.category,
           value: query.category,
           options: options.category,
+          menuAlign: 'end',
           onChange: (category) => onChange({ category, subcategory: 'all' }),
         },
         {
@@ -137,18 +163,13 @@ export function CatalogFilters({
         {
           id: 'metric',
           label: CATALOG_COPY.metric,
-          value: hasCategoryMetrics ? query.metricKey : '',
-          disabled: !hasCategoryMetrics,
+          value: metricHasValues ? query.metricKey : '',
+          disabled: !metricHasValues,
           options: metricSelectOptions,
-          searchable: hasCategoryMetrics,
+          searchable: metricHasValues,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           assetBaseUrl,
-          onChange: (metricKey) =>
-            onChange({
-              metricKey,
-              sortKey: metricKey || 'name',
-              sortDirection: metricKey ? 'desc' : 'asc',
-            }),
+          onChange: (metricKey) => onChange({ metricKey }),
         },
       ]}
       overflowLabel={CATALOG_COPY.moreFilters}
@@ -207,7 +228,9 @@ export function CatalogFilters({
             metrics.some((metric) => metric.key === query.sortKey)
               ? query.sortKey
               : 'name',
-          options: sortSelectOptions(hasCategoryMetrics ? categoryMetrics : metrics),
+          options:
+            facetContext?.sortOptions ??
+            sortSelectOptions(metricHasValues ? categoryMetrics : metrics),
           searchable: true,
           searchPlaceholder: CATALOG_COPY.searchMetrics,
           onChange: (sortKey) => {
@@ -233,27 +256,16 @@ export function CatalogFilters({
           id: 'best-in-slot',
           label: CATALOG_COPY.bestInSlot,
           checked: query.bestInSlot,
-          onChange: (bestInSlot) => {
-            const defaultMetric = defaultBestInSlotMetricKey(
-              metrics,
-              categoryMetricCounts,
-              query.category,
-            )
-            const metricKey =
-              bestInSlot && !query.metricKey && hasCategoryMetrics ? defaultMetric : query.metricKey
-            onChange({
-              bestInSlot,
-              metricKey,
-              sortKey: bestInSlot && metricKey ? metricKey : query.sortKey,
-              sortDirection: bestInSlot && metricKey ? 'desc' : query.sortDirection,
-            })
-          },
+          disabled: bestInSlotDisabled,
+          title: bestInSlotTitle,
+          onChange: (bestInSlot) => onChange({ bestInSlot }),
         },
         {
           id: 'group-by-slot',
           label: CATALOG_COPY.groupBySlot,
           checked: query.bestInSlot && query.groupBySlot,
-          disabled: !query.bestInSlot,
+          disabled: bisUi?.groupBySlotDisabled ?? !query.bestInSlot,
+          title: bisUi?.groupBySlotReason ?? undefined,
           onChange: (groupBySlot) => onChange({ groupBySlot }),
         },
       ]}
