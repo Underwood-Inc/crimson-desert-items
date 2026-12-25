@@ -165,9 +165,9 @@ display: flex;
 }
 
 .tooltip-scroll {
-overflow: auto;
   padding: 14px;
   min-height: 0;
+  @include tokens.floating-tooltip-scroll;
 }
 
 .tooltip-layer .tooltip-scroll {
@@ -180,7 +180,7 @@ display: flex;
 }
 
 .tooltip-layer .tooltip-scroll > :not(article) {
-padding: 14px;
+  padding: 14px;
 }
 
 .tooltip-layer .tooltip-scroll > article {

@@ -18,8 +18,8 @@
 .surface-float .tooltip-body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
   padding: 0 14px 14px;
+  @include tokens.floating-tooltip-scroll;
 }
 
 .surface-embedded {

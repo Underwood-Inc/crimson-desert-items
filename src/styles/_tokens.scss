@@ -56,3 +56,38 @@ $z-pin-notice: 100020;
     @content;
   }
 }
+
+/** Visible themed scrollbars for floating catalog/compare tooltips. */
+@mixin floating-tooltip-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+
+  /* Firefox only — on Chromium 121+ these properties disable ::-webkit-scrollbar. */
+  @supports (-moz-appearance: none) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent) 55%, var(--border-light))
+      color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(212, 168, 75, 0.55);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--accent) 75%, var(--accent-dark));
+  }
+}
