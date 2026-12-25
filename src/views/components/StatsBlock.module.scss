@@ -1,0 +1,153 @@
+@use '../../styles/tokens' as tokens;
+
+.refine-stats-block {
+  /* container for detail stat sections */
+}
+
+.refine-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.refine-stat {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: 1.45;
+}
+
+.section-numbered-step {
+  /* numbered acquisition / crafting lines */
+}
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  font-style: normal;
+  font-weight: inherit;
+  line-height: inherit;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+
+.craft-ingredient-table th,
+.craft-ingredient-table td {
+text-align: left;
+  vertical-align: top;
+  padding: 0.2rem 0.65rem 0.2rem 0;
+}
+
+.craft-ingredient-table td:first-child {
+min-width: 9.5em;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.craft-ingredient-table th {
+color: var(--muted, #a89f92);
+  font-weight: 600;
+}
+
+.stats-block-metrics {
+margin: 2px 0 6px;
+}
+
+.section-vendor-row {
+padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.refine-stat-chip {
+display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  flex-wrap: wrap;
+  line-height: 1.35;
+}
+
+.refine-stat-label {
+color: var(--text-muted);
+}
+
+.refine-stat-value {
+display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.refine-stat-value .price {
+display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.section-vendor-list {
+display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.section-vendor-row {
+font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.section-vendor-place {
+color: var(--text-secondary);
+}
+
+.section-vendor-place strong {
+color: var(--text);
+  font-weight: 600;
+}
+
+.section-vendor-price {
+display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35em 0.5em;
+  margin-top: 4px;
+  font-size: inherit;
+  line-height: 1.35;
+}
+
+.section-price-kind {
+color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.section-vendor-price {
+display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.65em;
+}
+
+.section-vendor-price .price {
+display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  line-height: inherit;
+}
+
+.section-vendor-requirement {
+margin: 2px 0 0;
+  font-size: 0.92em;
+  opacity: 0.9;
+}

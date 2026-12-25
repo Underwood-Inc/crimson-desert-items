@@ -1,0 +1,6 @@
+@use '../../styles/tokens' as tokens;
+
+.resizable-table-scroll {
+overflow-x: auto;
+  max-width: 100%;
+}

@@ -1,4 +1,6 @@
 import { InfoTip } from './InfoTip.tsx'
+import { cls } from '../cls.ts'
+import styles from './RadarChart.module.scss'
 
 export interface RadarChartAxis {
   key: string
@@ -37,17 +39,17 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
   const radius = 92
 
   return (
-    <section className="radar-chart">
-      <div className="radar-chart-head">
+    <section className={cls(styles, 'radar-chart')}>
+      <div className={cls(styles, 'radar-chart-head')}>
         <h3>{title}</h3>
         {scaleHelpTip ? (
           <InfoTip
             tip={scaleHelpTip}
-            className="radar-scale-tip"
-            tipClassName="info-tip-layer radar-scale-tip-layer"
+            className={cls(styles, 'radar-scale-tip')}
+            tipClassName={cls(styles, 'info-tip-layer radar-scale-tip-layer')}
             placement="above"
           >
-            <span className="info-icon" aria-label="How radar axes are scaled">
+            <span className={cls(styles, 'info-icon')} aria-label="How radar axes are scaled">
               i
             </span>
           </InfoTip>
@@ -60,7 +62,7 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
           {[0.25, 0.5, 0.75, 1].map((ring) => (
             <polygon
               key={ring}
-              className="radar-ring"
+              className={cls(styles, 'radar-ring')}
               points={axes
                 .map((_, index) => {
                   const point = pointOnAxis(index, axes.length, radius * ring, cx, cy)
@@ -74,8 +76,8 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
             const label = pointOnAxis(index, axes.length, radius + 22, cx, cy)
             return (
               <g key={axis.key}>
-                <line className="radar-axis" x1={cx} y1={cy} x2={edge.x} y2={edge.y} />
-                <text className="radar-label" x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle">
+                <line className={cls(styles, 'radar-axis')} x1={cx} y1={cy} x2={edge.x} y2={edge.y} />
+                <text className={cls(styles, 'radar-label')} x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle">
                   {axis.label}
                 </text>
               </g>
@@ -93,7 +95,7 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
             return (
               <polygon
                 key={entry.id}
-                className="radar-series"
+                className={cls(styles, 'radar-series')}
                 points={points}
                 fill={entry.color}
                 stroke={entry.color}
@@ -103,10 +105,10 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
         </svg>
       )}
       {series.length > 0 ? (
-        <ul className="radar-legend">
+        <ul className={cls(styles, 'radar-legend')}>
           {series.map((entry) => (
             <li key={entry.id}>
-              <span className="radar-swatch" style={{ background: entry.color }} />
+              <span className={cls(styles, 'radar-swatch')} style={{ background: entry.color }} />
               {entry.label}
             </li>
           ))}

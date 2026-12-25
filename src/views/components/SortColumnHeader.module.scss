@@ -1,0 +1,27 @@
+@use '../../styles/tokens' as tokens;
+
+.sort-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.sort-header.is-active {
+  color: var(--accent);
+}
+
+.sort-indicator {
+  min-width: 0.8em;
+  color: var(--accent);
+}

@@ -1,0 +1,28 @@
+@use '../../styles/tokens' as tokens;
+
+.thumb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.thumb-label-image,
+.icon-image.thumb-label-image {
+width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.thumb-label-image .icon-image-img,
+.icon-image.thumb-label-image .icon-image-img {
+object-fit: contain;
+}
+
+.thumb-label-missing {
+color: var(--text-muted);
+  font-size: 0.72rem;
+}
+

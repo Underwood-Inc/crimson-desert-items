@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './IconImage.module.scss'
 
 export interface IconImageProps {
   src: string
@@ -19,19 +21,21 @@ export function IconImage({ src, className, alt = '', loading = 'lazy', fallback
   if (failed) {
     if (fallback) return <>{fallback}</>
     return (
-      <span className={['icon-fallback', className].filter(Boolean).join(' ')} aria-hidden={alt === ''}>
+      <span className={[cls(styles, 'icon-fallback'), className].filter(Boolean).join(' ')} aria-hidden={alt === ''}>
         {alt || null}
       </span>
     )
   }
 
-  const shellClass = ['icon-image', className, loaded ? 'is-loaded' : 'is-loading'].filter(Boolean).join(' ')
-
   return (
-    <span className={shellClass}>
-      {!loaded ? <span className="icon-image-placeholder" aria-hidden="true" /> : null}
+    <span
+      className={[cls(styles, 'icon-image', loaded ? 'is-loaded' : 'is-loading'), className]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {!loaded ? <span className={cls(styles, 'icon-image-placeholder')} aria-hidden="true" /> : null}
       <img
-        className="icon-image-img"
+        className={cls(styles, 'icon-image-img')}
         src={src}
         alt={alt}
         loading={loading}

@@ -1,0 +1,59 @@
+@use '../../styles/tokens' as tokens;
+
+.group-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.group-scroll.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #221e17;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.group-card:hover {
+  background: var(--card-hover);
+}
+
+.group-card-title {
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.group-card-title [class*='thumb-label'] {
+  align-items: center;
+}
+
+.group-card-title [class*='thumb-label-image'] {
+  width: 28px;
+  height: 28px;
+}
+
+.group-card-count,
+.group-card-rarity {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}

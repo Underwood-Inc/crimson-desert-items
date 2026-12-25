@@ -5,7 +5,7 @@ import { browserRecentSearches } from '../plugs/browser/recentSearchStore.ts'
 import { registerServiceWorker } from '../plugs/browser/serviceWorkerRegistration.ts'
 import { openItemCatalog } from '../plugs/sqlite/openSqlite.ts'
 import App from '../views/App.tsx'
-import '../styles/global.css'
+import '../styles/index.scss'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {

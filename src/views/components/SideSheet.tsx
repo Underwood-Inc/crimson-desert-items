@@ -1,4 +1,6 @@
 import { createPortal } from 'react-dom'
+import { cls } from '../cls.ts'
+import styles from './SideSheet.module.scss'
 import { useEffect, useId, type ReactNode } from 'react'
 
 export interface SideSheetProps {
@@ -35,21 +37,21 @@ export function SideSheet({ open, title, closeLabel, onClose, children }: SideSh
   if (!open) return null
 
   return createPortal(
-    <div className="side-sheet-root" data-side-sheet="">
-      <button type="button" className="side-sheet-backdrop" aria-label={closeLabel} onClick={onClose} />
+    <div className={cls(styles, 'side-sheet-root')} data-side-sheet="">
+      <button type="button" className={cls(styles, 'side-sheet-backdrop')} aria-label={closeLabel} onClick={onClose} />
       <div
-        className="side-sheet-panel"
+        className={cls(styles, 'side-sheet-panel')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <header className="side-sheet-head">
+        <header className={cls(styles, 'side-sheet-head')}>
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="side-sheet-close" onClick={onClose}>
+          <button type="button" className={cls(styles, 'side-sheet-close')} onClick={onClose}>
             {closeLabel}
           </button>
         </header>
-        <div className="side-sheet-body">{children}</div>
+        <div className={cls(styles, 'side-sheet-body')}>{children}</div>
       </div>
     </div>,
     document.body,

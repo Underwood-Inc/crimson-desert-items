@@ -10,6 +10,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
+import { cls } from '../cls.ts'
+import styles from './DetailTooltipHost.module.scss'
 import { createPortal } from 'react-dom'
 import { FloatingPanel } from '../components/FloatingPanel.tsx'
 import {
@@ -673,7 +675,7 @@ export function DetailTooltipHost<T>({
     >
       {children}
       {pinNotice ? (
-        <div className="pin-limit-notice" role="status">
+        <div className={cls(styles, 'pin-limit-notice')} role="status">
           {pinNotice}
         </div>
       ) : null}

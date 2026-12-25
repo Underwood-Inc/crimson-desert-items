@@ -1,0 +1,140 @@
+@use '../../styles/tokens' as tokens;
+
+.search-wrap {
+position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 10px;
+  padding-left: 36px;
+  padding-right: 36px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font: inherit;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.search-icon,
+.search-clear {
+position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.search-icon {
+left: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  font-size: 1.125rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.search-icon svg {
+width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.search-clear {
+right: 8px;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+.search-clear:hover {
+color: var(--text);
+  background: var(--border);
+}
+
+.search-hint {
+margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.search-menu {
+position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 320px;
+  overflow: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.search-menu-head {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 4px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.search-menu-clear,
+.search-menu-remove {
+border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.search-menu-clear:hover,
+.search-menu-remove:hover {
+color: var(--text);
+  background: var(--border);
+}
+
+.search-menu-option {
+width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 8px 12px;
+}
+
+.search-menu-option.is-active,
+.search-menu-option:hover,
+.search-menu-recent.is-active,
+.search-menu-recent:hover {
+background: var(--card-hover);
+}
+
+.search-menu-detail {
+color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.search-menu-recent .search-menu-option {
+flex: 1;
+}
+
+.search-menu-remove {
+margin-right: 6px;
+}

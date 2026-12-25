@@ -1,0 +1,201 @@
+@use '../../styles/tokens' as tokens;
+
+/* Catalog list shell (table + group grid share layout primitives). */
+
+.list-panel--fill {
+  flex: 1;
+  min-height: 0;
+}
+
+.list-panel--under-drill {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.list-panel {
+  margin: 0 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-title-bar {
+  padding: 5px 12px;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.list-header,
+.item-row {
+  display: grid;
+  grid-template-columns: 52px minmax(160px, 1.5fr) 110px 120px 80px 90px 120px 110px 80px;
+  gap: 8px;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.list-header {
+  height: 38px;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.list-virtual-body {
+  position: relative;
+}
+
+.list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  background: var(--bg-dark);
+}
+
+.list-footer-hint {
+  display: none;
+}
+
+.group-row {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--bg-dark);
+  color: var(--accent);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.item-row {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-bottom: 1px solid rgba(61, 54, 39, 0.85);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.item-row:hover,
+.item-row.is-active {
+  background: #2a251c;
+}
+
+.resizable-header-cell {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.has-acquisition {
+  /* Layout modifier combined with .list-panel in TSX. */
+}
+
+.list-panel.has-acquisition .list-scroll,
+.list-panel.has-acquisition .list-header {
+  overflow-x: auto;
+}
+
+.list-panel.has-acquisition .list-header,
+.list-panel.has-acquisition .item-row {
+  min-width: 0;
+  grid-template-columns:
+    52px minmax(120px, 0.7fr) 168px minmax(180px, 1.2fr) minmax(220px, 1.5fr) minmax(180px, 1.2fr);
+}
+
+.list-panel.has-acquisition .item-row {
+  height: 112px;
+  align-items: start;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .item-row {
+  grid-template-columns: var(--resizable-grid-columns);
+}
+
+.list-panel.is-resizable-columns .list-scroll {
+  overflow-x: auto;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .list-virtual-body {
+  min-width: var(--resizable-table-min-width);
+}
+
+.list-panel.is-resizable-columns.has-acquisition .list-header,
+.list-panel.is-resizable-columns.has-acquisition .item-row {
+  grid-template-columns: var(--resizable-grid-columns);
+}
+
+@media (max-width: 1100px) {
+  .list-header,
+  .item-row {
+    grid-template-columns: 52px minmax(140px, 1.4fr) 90px 90px;
+  }
+
+  .list-panel.has-acquisition .list-header,
+  .list-panel.has-acquisition .item-row {
+    grid-template-columns:
+      52px minmax(110px, 0.7fr) 156px minmax(150px, 1.1fr) minmax(180px, 1.4fr) minmax(150px, 1.1fr);
+  }
+
+  .list-panel.is-resizable-columns .list-header,
+  .list-panel.is-resizable-columns .item-row {
+    grid-template-columns: var(--resizable-grid-columns);
+  }
+}
+
+@media (max-width: 767px) {
+  .list-title-bar {
+    display: none;
+  }
+
+  .list-footer-hint {
+    display: block;
+    flex: 1 1 100%;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .list-panel {
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+}
+
+@media (max-width: 720px) {
+  .list-panel {
+    margin: 0 12px 12px;
+  }
+}

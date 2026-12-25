@@ -1,0 +1,168 @@
+@use '../../styles/tokens' as tokens;
+
+.is-pinned {
+  /* tooltip layer / pin button */
+}
+
+.is-comparing {
+  /* wide compare layout */
+}
+
+.is-draggable {
+  /* pinned tooltip chrome drag handle */
+}
+
+.is-active {
+  /* compare toggle */
+}
+
+.tooltip-layer {
+  --rarity-accent: var(--text-secondary);
+  --rarity-border: var(--border);
+  --rarity-border-strong: var(--border-light);
+  position: fixed;
+  z-index: 100002;
+  width: min(380px, calc(100vw - 16px));
+  max-height: min(72vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg-dark);
+  border: 1px solid var(--rarity-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  pointer-events: auto;
+}
+
+.tooltip-layer:has(:global(.rarity-common)) {
+  --rarity-accent: #d0d0d0;
+  --rarity-border: #d0d0d0;
+  --rarity-border-strong: #d0d0d0;
+}
+
+.tooltip-layer:has(:global(.rarity-uncommon)) {
+  --rarity-accent: #5dcc6a;
+  --rarity-border: #5dcc6a;
+  --rarity-border-strong: #5dcc6a;
+}
+
+.tooltip-layer:has(:global(.rarity-rare)) {
+  --rarity-accent: #6ea8ff;
+  --rarity-border: #6ea8ff;
+  --rarity-border-strong: #6ea8ff;
+}
+
+.tooltip-layer:has(:global(.rarity-epic)) {
+  --rarity-accent: #c084fc;
+  --rarity-border: #c084fc;
+  --rarity-border-strong: #c084fc;
+}
+
+.tooltip-layer:has(:global(.rarity-legendary)) {
+  --rarity-accent: var(--accent);
+  --rarity-border: var(--accent-dark);
+  --rarity-border-strong: var(--accent);
+}
+
+.tooltip-layer:has(:global(.rarity-none)) {
+  --rarity-accent: var(--text-secondary);
+  --rarity-border: var(--border);
+  --rarity-border-strong: var(--border-light);
+}
+
+.tooltip-chrome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 0;
+}
+
+.tooltip-chrome.is-draggable {
+  cursor: grab;
+  user-select: none;
+}
+
+.tooltip-chrome.is-draggable:active {
+  cursor: grabbing;
+}
+
+.tooltip-pin {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  line-height: 1;
+}
+
+.tooltip-pin.is-pinned {
+  border-color: var(--rarity-border-strong);
+  color: var(--rarity-accent);
+}
+
+.tooltip-layer.is-pinned {
+  border-color: var(--rarity-border-strong);
+}
+
+.tooltip-compare {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  height: 28px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+}
+
+.tooltip-compare.is-active {
+  border-color: var(--rarity-border-strong);
+  color: var(--rarity-accent);
+}
+
+.tooltip-layer.is-comparing {
+  width: min(860px, calc(100vw - 16px));
+  max-height: min(84vh, 720px);
+}
+
+.tooltip-drag {
+color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tooltip-actions {
+display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tooltip-scroll {
+overflow: auto;
+  padding: 14px;
+  min-height: 0;
+}
+
+.tooltip-layer .tooltip-scroll {
+display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.tooltip-layer .tooltip-scroll > :not(article) {
+padding: 14px;
+}
+
+.tooltip-layer .tooltip-scroll > article {
+display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}

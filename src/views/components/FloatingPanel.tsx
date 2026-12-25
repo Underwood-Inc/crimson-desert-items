@@ -1,4 +1,6 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react'
+import { cls } from '../cls.ts'
+import styles from './FloatingPanel.module.scss'
 
 export interface FloatingPanelProps {
   panelRef: Ref<HTMLDivElement>
@@ -48,13 +50,7 @@ export function FloatingPanel({
   return (
     <div
       ref={panelRef}
-      className={[
-        'tooltip-layer',
-        pinned ? 'is-pinned' : '',
-        wide ? 'is-comparing' : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      className={cls(styles, 'tooltip-layer', pinned && 'is-pinned', wide && 'is-comparing')}
       role="tooltip"
       tabIndex={-1}
       style={{
@@ -67,7 +63,7 @@ export function FloatingPanel({
       onMouseLeave={onPointerLeave}
     >
       <div
-        className={pinned ? 'tooltip-chrome is-draggable' : 'tooltip-chrome'}
+        className={cls(styles, pinned ? 'tooltip-chrome is-draggable' : 'tooltip-chrome')}
         onPointerDown={
           pinned
             ? (event) => {
@@ -78,17 +74,17 @@ export function FloatingPanel({
         }
       >
         {pinned ? (
-          <span className="tooltip-drag" aria-hidden="true">
+          <span className={cls(styles, 'tooltip-drag')} aria-hidden="true">
             {dragLabel}
           </span>
         ) : (
           <span />
         )}
-        <div className="tooltip-actions">
+        <div className={cls(styles, 'tooltip-actions')}>
           {showCompare ? (
             <button
               type="button"
-              className={compareActive ? 'tooltip-compare is-active' : 'tooltip-compare'}
+              className={cls(styles, compareActive ? 'tooltip-compare is-active' : 'tooltip-compare')}
               aria-label={compareActive ? exitCompareLabel : compareLabel}
               title={compareActive ? exitCompareLabel : compareLabel}
               onPointerDown={(event) => event.stopPropagation()}
@@ -99,7 +95,7 @@ export function FloatingPanel({
           ) : null}
           <button
             type="button"
-            className={pinned ? 'tooltip-pin is-pinned' : 'tooltip-pin'}
+            className={cls(styles, pinned ? 'tooltip-pin is-pinned' : 'tooltip-pin')}
             aria-label={pinned ? unpinLabel : pinLabel}
             title={pinned ? unpinLabel : pinLabel}
             onPointerDown={(event) => event.stopPropagation()}
@@ -109,7 +105,7 @@ export function FloatingPanel({
           </button>
         </div>
       </div>
-      <div className="tooltip-scroll">{children}</div>
+      <div className={cls(styles, 'tooltip-scroll')}>{children}</div>
     </div>
   )
 }

@@ -1,0 +1,80 @@
+@use '../../styles/tokens' as tokens;
+
+.is-currency-tooltip {
+  border-color: color-mix(in srgb, var(--text) 25%, transparent);
+}
+
+.tooltip-layer .tooltip-header {
+flex-shrink: 0;
+  margin-bottom: 0;
+  padding: 14px 14px 10px;
+  background: var(--glass-bg-dark);
+}
+
+.tooltip-body {
+min-width: 0;
+}
+
+.tooltip-layer .tooltip-body {
+flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 14px;
+}
+
+.tooltip-header {
+display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tooltip-icon {
+width: 56px;
+  height: 56px;
+}
+
+.tooltip-header h2 {
+margin: 0;
+  font-size: 1.05rem;
+}
+
+.tooltip-meta,
+.tooltip-section p,
+.tooltip-section li {
+color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.tooltip-section p,
+.tooltip-note,
+.tooltip-step {
+margin: 0 0 6px;
+  white-space: pre-wrap;
+}
+
+.tooltip-notes > :last-child {
+margin-bottom: 0;
+}
+
+.tooltip-section {
+border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.tooltip-section h3 {
+margin: 0 0 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rarity-accent, var(--text-secondary));
+}
+
+.tooltip-section ul {
+margin: 0;
+  padding-left: 0;
+  list-style: none;
+}

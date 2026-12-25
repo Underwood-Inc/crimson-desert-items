@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import { StatsBlock } from '../views/components/StatsBlock.tsx'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
+import priceStyles from '../views/components/Price.module.scss'
+import { allByModuleClass } from '../plugs/cssModuleTest.ts'
 
 describe('restored Details buy/sell chips', () => {
   test('renders Price when valueCopper is set and value is empty', () => {
@@ -24,7 +26,7 @@ describe('restored Details buy/sell chips', () => {
         ]}
       />,
     )
-    expect(container.querySelectorAll('.price-coin').length).toBeGreaterThan(0)
+    expect(allByModuleClass(container, priceStyles, 'price-coin').length).toBeGreaterThan(0)
     expect(container.textContent).toMatch(/3,?200|3200/)
   })
 })

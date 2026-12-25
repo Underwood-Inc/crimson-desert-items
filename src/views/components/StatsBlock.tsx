@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './StatsBlock.module.scss'
 import { bareStoredPriceToCopper } from '../../molecules/catalog/craftingCost.ts'
 import type { RecipeIngredientRow } from '../../molecules/catalog/recipeIngredientRows.ts'
 import { chipLooksLikeNumericStat, presentStatChips } from '../../molecules/item/statPresentation.ts'
@@ -63,9 +65,9 @@ function PriceAmount({
   if (amountText != null) {
     const parsed = bareStoredPriceToCopper(amountText)
     if (parsed != null) return <Price assetBaseUrl={assetBaseUrl} copper={parsed} />
-    return <bdi className="price">{amountText}</bdi>
+    return <bdi className={cls(styles, 'price')}>{amountText}</bdi>
   }
-  return <bdi className="price">Unknown</bdi>
+  return <bdi className={cls(styles, 'price')}>Unknown</bdi>
 }
 
 function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: string }) {
@@ -73,11 +75,11 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
     Boolean(chip.value?.trim()) || (chip.valueCopper != null && Number.isFinite(chip.valueCopper))
   const showPrice = hasValue && chipValueIsPrice(chip)
   return (
-    <span className="refine-stat refine-stat-chip">
+    <span className={cls(styles, 'refine-stat refine-stat-chip')}>
       {hasValue ? (
         <>
-          <span className="refine-stat-label">{chip.label}</span>
-          <span className="refine-stat-value">
+          <span className={cls(styles, 'refine-stat-label')}>{chip.label}</span>
+          <span className={cls(styles, 'refine-stat-value')}>
             {showPrice ? (
               <PriceAmount
                 copper={chip.valueCopper ?? bareStoredPriceToCopper(chip.value)}
@@ -132,12 +134,12 @@ function VendorRow({
     prices ??
     (priceCopper != null ? [{ label: priceLabel ?? 'Price', copper: priceCopper }] : [])
   return (
-    <div className="section-vendor-row">
-      {place ? <div className="section-vendor-place">{place}</div> : null}
-      {requirement ? <p className="section-vendor-requirement">{requirement}</p> : null}
+    <div className={cls(styles, 'section-vendor-row')}>
+      {place ? <div className={cls(styles, 'section-vendor-place')}>{place}</div> : null}
+      {requirement ? <p className={cls(styles, 'section-vendor-requirement')}>{requirement}</p> : null}
       {priceRows.map((row) => (
-        <div className="section-vendor-price" key={`${row.label}-${row.copper}`}>
-          <span className="section-price-kind">{row.label}</span>
+        <div className={cls(styles, 'section-vendor-price')} key={`${row.label}-${row.copper}`}>
+          <span className={cls(styles, 'section-price-kind')}>{row.label}</span>
           <PriceAmount copper={row.copper} assetBaseUrl={assetBaseUrl} />
         </div>
       ))}
@@ -199,7 +201,7 @@ export function StatsBlock({
   }
 
   return (
-    <div className="refine-stats-block">
+    <div className={cls(styles, 'refine-stats-block')}>
       {groups.map((group, index) => {
         if (group.kind === 'chips') {
           const statChips = group.chips.filter(chipLooksLikeNumericStat)
@@ -208,10 +210,10 @@ export function StatsBlock({
           return (
             <div key={`chips-${index}`}>
               {statGroups.length > 0 ? (
-                <ItemStatsDisplay groups={statGroups} assetBaseUrl={assetBaseUrl} className="stats-block-metrics" />
+                <ItemStatsDisplay groups={statGroups} assetBaseUrl={assetBaseUrl} className={cls(styles, 'stats-block-metrics')} />
               ) : null}
               {otherChips.length > 0 ? (
-                <div className="refine-stat-row">
+                <div className={cls(styles, 'refine-stat-row')}>
                   {otherChips.map((chip) => (
                     <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
                   ))}
@@ -224,7 +226,7 @@ export function StatsBlock({
           return group.lines.map((text, lineIndex) => (
             <p
               key={`line-${index}-${lineIndex}`}
-              className={isNumberedStep(text) ? 'section-numbered-step' : undefined}
+              className={isNumberedStep(text) ? cls(styles, 'section-numbered-step') : undefined}
             >
               {text}
             </p>
@@ -232,7 +234,7 @@ export function StatsBlock({
         }
         if (group.kind === 'vendors') {
           return (
-            <div className="section-vendor-list" key={`vendors-${index}`}>
+            <div className={cls(styles, 'section-vendor-list')} key={`vendors-${index}`}>
               {group.rows.map((row, rowIndex) => (
                 <VendorRow
                   key={`${row.seller}-${row.shop}-${rowIndex}`}

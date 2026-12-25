@@ -1,0 +1,9 @@
+@use '../../styles/tokens' as tokens;
+
+.rich-tooltip-trigger {
+  display: inline;
+}
+
+.is-tooltip-active {
+  outline: none;
+}

@@ -1,0 +1,68 @@
+@use '../../styles/tokens' as tokens;
+
+.side-sheet-root {
+position: fixed;
+  inset: 0;
+  z-index: 100010;
+  pointer-events: none;
+}
+
+.side-sheet-backdrop {
+position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: default;
+}
+
+.side-sheet-panel {
+position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 400px);
+  max-width: 100%;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border-left: 1px solid var(--border);
+  box-shadow: -10px 0 36px rgba(0, 0, 0, 0.5);
+}
+
+.side-sheet-head {
+display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.side-sheet-head h2 {
+margin: 0;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+.side-sheet-close {
+border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  min-height: 40px;
+}
+
+.side-sheet-body {
+flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 12px 16px;
+}

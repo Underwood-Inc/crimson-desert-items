@@ -1,3 +1,5 @@
+import styles from './SortColumnHeader.module.scss'
+import { cls, joinClasses } from '../cls.ts'
 export interface SortColumnHeaderProps {
   label: string
   sortKey: string
@@ -20,12 +22,12 @@ export function SortColumnHeader({
   return (
     <button
       type="button"
-      className={active ? `sort-header is-active ${className ?? ''}`.trim() : `sort-header ${className ?? ''}`.trim()}
+      className={joinClasses(cls(styles, 'sort-header', active && 'is-active'), className)}
       aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none'}
       onClick={() => onSort(sortKey)}
     >
       <span>{label}</span>
-      <span className="sort-indicator" aria-hidden="true">
+      <span className={cls(styles, 'sort-indicator')} aria-hidden="true">
         {active ? (direction === 'asc' ? '▲' : '▼') : ''}
       </span>
     </button>

@@ -1,4 +1,6 @@
 import type { ReactNode, SyntheticEvent } from 'react'
+import { cls } from '../cls.ts'
+import styles from './RichTooltipTrigger.module.scss'
 import { useOptionalDetailTooltip } from '../tooltip/DetailTooltipHost.tsx'
 
 export interface RichTooltipTriggerProps {
@@ -22,7 +24,9 @@ export function RichTooltipTrigger({
   const active = tooltip != null && (tooltip.activeId === tooltipId || tooltip.pinnedIds.includes(tooltipId))
 
   if (!tooltip) {
-    return <span className={className}>{children}</span>
+    return (
+      <span className={[cls(styles, 'rich-tooltip-trigger'), className].filter(Boolean).join(' ')}>{children}</span>
+    )
   }
 
   const stopIfNeeded = (event: SyntheticEvent<HTMLElement>) => {
@@ -31,7 +35,7 @@ export function RichTooltipTrigger({
 
   return (
     <span
-      className={[className, active ? 'is-tooltip-active' : '', 'rich-tooltip-trigger']
+      className={[cls(styles, 'rich-tooltip-trigger', active && 'is-tooltip-active'), className]
         .filter(Boolean)
         .join(' ')}
       tabIndex={0}

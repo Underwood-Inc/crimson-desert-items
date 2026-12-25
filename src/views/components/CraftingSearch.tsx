@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { cls } from '../cls.ts'
+import styles from './CraftingSearch.module.scss'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { buildAtFacets, suggestAtFacets } from '../../molecules/search/atSuggestions.ts'
 import {
@@ -71,13 +73,13 @@ export function CraftingSearch({
   }
 
   const searchField = (
-    <div className="craft-search-field-wrap compact-field search-field">
-      <label className="craft-search-label" htmlFor="crafting-search">
+    <div className={cls(styles, 'craft-search-field-wrap compact-field search-field')}>
+      <label className={cls(styles, 'craft-search-label')} htmlFor="crafting-search">
         {CATALOG_COPY.searchLabel}
       </label>
-      <details className="search-syntax-disclosure">
+      <details className={cls(styles, 'search-syntax-disclosure')}>
         <summary>Search syntax</summary>
-        <p className="search-syntax">
+        <p className={cls(styles, 'search-syntax')}>
           {CATALOG_COPY.searchSyntax} {CATALOG_COPY.searchHint}
         </p>
       </details>
@@ -102,12 +104,12 @@ export function CraftingSearch({
         }
         onCommit={commitSearch}
       />
-      {matchHint ? <p className="craft-search-match-hint">{matchHint}</p> : null}
+      {matchHint ? <p className={cls(styles, 'craft-search-match-hint')}>{matchHint}</p> : null}
     </div>
   )
 
   if (!mobileLayout) {
-    return <div className="craft-search-bar">{searchField}</div>
+    return <div className={cls(styles, 'craft-search-bar')}>{searchField}</div>
   }
 
   const activeSnippet =
@@ -117,15 +119,15 @@ export function CraftingSearch({
 
   return (
   <>
-      <div className="craft-search-mobile-bar">
-        <button type="button" className="craft-search-mobile-open" onClick={() => setSheetOpen(true)}>
+      <div className={cls(styles, 'craft-search-mobile-bar')}>
+        <button type="button" className={cls(styles, 'craft-search-mobile-open')} onClick={() => setSheetOpen(true)}>
           {CATALOG_COPY.craftingSearchPanel}
         </button>
-        {activeSnippet ? <span className="craft-search-mobile-snippet">{activeSnippet}</span> : null}
+        {activeSnippet ? <span className={cls(styles, 'craft-search-mobile-snippet')}>{activeSnippet}</span> : null}
         {trimmed.length > 0 ? (
           <button
             type="button"
-            className="craft-search-mobile-clear"
+            className={cls(styles, 'craft-search-mobile-clear')}
             aria-label="Clear search"
             onClick={() => onSearchChangeImmediate('')}
           >
