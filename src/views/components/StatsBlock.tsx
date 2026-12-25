@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react'
 import { bareStoredPriceToCopper } from '../../molecules/catalog/craftingCost.ts'
+import { chipLooksLikeNumericStat, presentStatChips } from '../../molecules/item/statPresentation.ts'
+import { craftIngredientTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
+import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
+import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
 export interface StatsBlockChip {
   label: string
@@ -198,11 +202,21 @@ export function StatsBlock({
     <div className="refine-stats-block">
       {groups.map((group, index) => {
         if (group.kind === 'chips') {
+          const statChips = group.chips.filter(chipLooksLikeNumericStat)
+          const otherChips = group.chips.filter((chip) => !chipLooksLikeNumericStat(chip))
+          const statGroups = presentStatChips(statChips)
           return (
-            <div className="refine-stat-row" key={`chips-${index}`}>
-              {group.chips.map((chip) => (
-                <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
-              ))}
+            <div key={`chips-${index}`}>
+              {statGroups.length > 0 ? (
+                <ItemStatsDisplay groups={statGroups} assetBaseUrl={assetBaseUrl} className="stats-block-metrics" />
+              ) : null}
+              {otherChips.length > 0 ? (
+                <div className="refine-stat-row">
+                  {otherChips.map((chip) => (
+                    <Chip key={`${chip.label}-${chip.value}`} chip={chip} assetBaseUrl={assetBaseUrl} />
+                  ))}
+                </div>
+              ) : null}
             </div>
           )
         }
@@ -235,24 +249,32 @@ export function StatsBlock({
           )
         }
         return (
-          <table key={`craft-${index}`} className="craft-ingredient-table">
-            <thead>
+          <ResizableHtmlTable
+            key={`craft-${index}`}
+            tableId={`stats-craft-ingredient-${index}`}
+            layoutKey={`cols-${group.table.headers.length}`}
+            className="craft-ingredient-table"
+            columns={craftIngredientTableSpecs(group.table.headers)}
+            scrollClassName="resizable-table-scroll"
+            renderHead={({ resizeHandleProps }) => (
               <tr>
-                {group.table.headers.map((header) => (
-                  <th key={header}>{header}</th>
+                {group.table.headers.map((header, headerIndex) => (
+                  <ResizableHtmlTh key={header} resizeHandle={resizeHandleProps(headerIndex)}>
+                    {header}
+                  </ResizableHtmlTh>
                 ))}
               </tr>
-            </thead>
-            <tbody>
-              {group.table.rows.map((cells, rowIndex) => (
+            )}
+            renderBody={() =>
+              group.table.rows.map((cells, rowIndex) => (
                 <tr key={rowIndex}>
                   {cells.map((cell, cellIndex) => (
                     <td key={cellIndex}>{cell}</td>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              ))
+            }
+          />
         )
       })}
     </div>

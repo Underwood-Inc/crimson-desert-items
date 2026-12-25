@@ -65,6 +65,16 @@ export function formatDisplayedCurrency(copper: number): string {
   return `${display.amountText} ${display.coin}`
 }
 
+/** Visually hidden suffix for screen readers and Read Aloud (includes leading space). */
+export function currencySrOnlyUnit(unit: StatedCurrency): string {
+  return unit === 'silver' ? ' silver' : ' copper'
+}
+
+/** Raw stored copper integer for tooltips and copper-only amounts (no thousands commas). */
+export function formatRawCopperAmount(copper: number): string {
+  return stripThousandsCommasFromPriceAmount(String(Math.round(copper)))
+}
+
 /** @deprecated Silver-denominated input; converts to copper then displays. */
 export function formatSilverPrice(silverAmount: number): string {
   return formatDisplayedCurrency(toCopper(silverAmount, 'silver'))

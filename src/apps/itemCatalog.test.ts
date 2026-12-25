@@ -10,9 +10,9 @@ const dbPath = new URL('../../public/data/crimson-desert-items.sqlite', import.m
 const catalog = new SqliteItemCatalog(openNodeSqlite(dbPath))
 
 describe('SQLite item catalog', () => {
-  test('opens the real database with 7882 items and 66 metrics', () => {
+  test('opens the real database with 7882 items and 69 metrics', () => {
     expect(catalog.getMeta()).toEqual({ schemaVersion: '1.0.0', itemCount: 7882 })
-    expect(catalog.listMetrics()).toHaveLength(66)
+    expect(catalog.listMetrics()).toHaveLength(69)
     expect(catalog.queryList(DEFAULT_QUERY)).toHaveLength(7882)
   })
 
@@ -27,8 +27,8 @@ describe('SQLite item catalog', () => {
 
   test('reads each metric scale from stored refined maxima', () => {
     const scales = catalog.listMetricScales()
-    expect(scales.attack).toEqual({ max: 64, rule: 'max_refined' })
-    expect(scales.defense).toEqual({ max: 120, rule: 'max_refined' })
+    expect(scales.attack).toEqual({ max: 280, rule: 'max_refined' })
+    expect(scales.defense).toEqual({ max: 1000, rule: 'max_refined' })
     expect(scales.price).toEqual({ max: 905934, rule: 'max_refined' })
     expect(scales.sockets).toEqual({ max: 5, rule: 'max_refined' })
     expect(scales.criticalRate).toEqual({ max: 10, rule: 'max_refined' })
@@ -221,6 +221,30 @@ describe('SQLite item catalog', () => {
         valued[index]?.metrics.defense?.max ?? 0,
       )
     }
+  })
+
+  test('stores mount combat stats extracted from catalog sections', () => {
+    const item = catalog.getItemDetail('mount-golden-shark')
+    expect(item?.metrics.health).toEqual({ base: 200, max: 200 })
+    expect(item?.metrics.movementSpeed).toEqual({ base: 1, max: 1 })
+    const scales = catalog.listCategoryMetricScales().mounts
+    expect(scales?.health?.max).toBeGreaterThanOrEqual(200)
+    expect(catalog.listCategoryMetricCounts().mounts?.health).toBe(83)
+  })
+
+  test('ranks mounts for best in slot by health', () => {
+    const rows = catalog.queryList({
+      ...DEFAULT_QUERY,
+      category: 'mounts',
+      metricKey: 'health',
+      sortKey: 'health',
+      bestInSlot: true,
+      groupBySlot: false,
+      valueSource: 'max',
+    })
+    expect(rows.length).toBeGreaterThan(10)
+    expect(rows.every((row) => row.category === 'mounts' && row.metricMax != null)).toBe(true)
+    expect(rows.some((row) => row.id === 'mount-golden-shark')).toBe(true)
   })
 
   test('lists only the items that have Stamina Siphon for best in slot', () => {

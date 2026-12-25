@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { detailMetricTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { IconImage } from './IconImage.tsx'
+import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface DetailTableCell {
@@ -113,16 +115,22 @@ export function DetailCard({
               </div>
             ) : null}
             {section.kind === 'table' ? (
-              <table className={section.tableClassName ?? 'metric-table'}>
-                <thead>
+              <ResizableHtmlTable
+                tableId={`detail-metric-${section.title}`}
+                layoutKey={`cols-${section.columns.length}`}
+                className={section.tableClassName ?? 'metric-table'}
+                columns={detailMetricTableSpecs(section.columns)}
+                renderHead={({ resizeHandleProps }) => (
                   <tr>
-                    {section.columns.map((column) => (
-                      <th key={column}>{column}</th>
+                    {section.columns.map((column, columnIndex) => (
+                      <ResizableHtmlTh key={column} resizeHandle={resizeHandleProps(columnIndex)}>
+                        {column}
+                      </ResizableHtmlTh>
                     ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {section.rows.map((row, rowIndex) => (
+                )}
+                renderBody={() =>
+                  section.rows.map((row, rowIndex) => (
                     <tr key={`${section.title}-${rowIndex}`}>
                       {row.map((cell, index) => {
                         const model = typeof cell === 'string' ? { text: cell } : cell
@@ -137,9 +145,9 @@ export function DetailCard({
                         )
                       })}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  ))
+                }
+              />
             ) : null}
           </section>
         ))}
