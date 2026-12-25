@@ -25,6 +25,7 @@ function cellClass(...tokens: Array<string | false | undefined>) {
 }
 
 interface CatalogTableProps {
+  onOpenItem: (itemId: string) => void
   rows: ListRow[]
   metric: MetricDefinition | undefined
   valueSource: MetricValueSource
@@ -48,6 +49,7 @@ function CatalogItemRow({
   categoryImages,
   showAcquisition,
   assetBaseUrl,
+  onOpenItem,
 }: {
   item: ListItem
   rank: number | null
@@ -56,6 +58,7 @@ function CatalogItemRow({
   categoryImages: Record<string, string | null>
   showAcquisition: boolean
   assetBaseUrl: string
+  onOpenItem: (itemId: string) => void
 }) {
   const categoryIcon = categoryImages[item.category] ?? null
   const tooltip = useDetailTooltip()
@@ -150,11 +153,13 @@ function CatalogItemRow({
               },
             ]
       }
+      pinLabel={CATALOG_COPY.pinItem}
       onPointerEnter={(element) => tooltip.showFromPointer(item.id, element)}
       onPointerLeave={() => tooltip.hideFromPointer()}
       onFocus={(element) => tooltip.showFromFocus(item.id, element)}
       onBlur={() => tooltip.hideFromFocus()}
-      onActivate={(element) => tooltip.togglePinned(item.id, element)}
+      onOpen={() => onOpenItem(item.id)}
+      onPin={(element) => tooltip.togglePinned(item.id, element)}
     />
   )
 }
@@ -173,6 +178,7 @@ export function CatalogTable({
   search,
   onClearFilters,
   assetBaseUrl,
+  onOpenItem,
 }: CatalogTableProps) {
   const metricSortKey = metric?.key ?? 'metric'
   const tableRows: SortableTableRow[] = rows.map((row) =>
@@ -195,6 +201,7 @@ export function CatalogTable({
               categoryImages={categoryImages}
               showAcquisition={showAcquisition}
               assetBaseUrl={assetBaseUrl}
+              onOpenItem={onOpenItem}
             />
           ),
         },

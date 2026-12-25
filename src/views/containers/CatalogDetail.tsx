@@ -4,6 +4,7 @@ import styles from './CatalogDetail.module.scss'
 import detailStyles from '../components/DetailCard.module.scss'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
+import { RefinementPathsOverview } from '../components/RefinementPathsOverview.tsx'
 import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
@@ -51,6 +52,7 @@ interface CatalogDetailProps {
   categoryImageUrl: string | null
   metricCues?: Record<string, MetricCue>
   refinementScrub?: boolean
+  showRefinementPathOverview?: boolean
   refinementLevel?: number
   onRefinementLevelChange?: (level: number) => void
   materialIcon?: (name: string) => string | null
@@ -69,6 +71,7 @@ export function CatalogDetail({
   categoryImageUrl,
   metricCues,
   refinementScrub = false,
+  showRefinementPathOverview = false,
   refinementLevel,
   onRefinementLevelChange,
   materialIcon,
@@ -107,6 +110,18 @@ export function CatalogDetail({
     () => buildRefinementView(item, metricsByKey, (name) => materialIcon?.(name) ?? null),
     [item, materialIcon, metricsByKey],
   )
+  const refinementPathCopy = useMemo(
+    () => ({
+      materialsPath: CATALOG_COPY.refinementMaterialsPath,
+      duplicateGearPath: CATALOG_COPY.refinementDuplicateGearPath,
+      alternativePath: CATALOG_COPY.refinementAlternativePath,
+      refinementStep: CATALOG_COPY.refinementStepLabel,
+    }),
+    [],
+  )
+  const fusionNote = refinement.leftover.some((text) => /^fusion$/i.test(text.trim()))
+    ? CATALOG_COPY.refinementFusionNote
+    : undefined
   const [localLevel, setLocalLevel] = useState<number | null>(null)
   useEffect(() => {
     setLocalLevel(null)
@@ -350,6 +365,85 @@ export function CatalogDetail({
     }
   }
 
+  const hasCraftingRecipeSection = mergedSections.some((entry) =>
+    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
+  )
+  const hasDispatchSection = mergedSections.some((entry) =>
+    /Dispatch/i.test(entry.title.trim()),
+  )
+  const hasNpcTrustSection = mergedSections.some((entry) =>
+    /NPC Trust/i.test(entry.title.trim()),
+  )
+  const acquisitionEntries = item.acquisition.filter((entry) => {
+    switch (entry.type) {
+      case 'vendor':
+        return !sectionTitleSet.has('Sold By')
+      case 'drop':
+        return !sectionTitleSet.has('Dropped By')
+      case 'world_location':
+        return !sectionTitleSet.has('Lying in the World')
+      case 'world_object':
+        return !sectionTitleSet.has('From Objects in the World')
+      case 'quest':
+        return !sectionTitleSet.has('Quest Rewards')
+      case 'dispatch':
+        return !hasDispatchSection
+      case 'npc_trust':
+        return !hasNpcTrustSection
+      default:
+        return true
+    }
+  })
+  if (acquisitionEntries.length > 0) {
+    const acquisitionItems = acquisitionEntries
+      .flatMap((entry) => acquisitionLines(entry))
+      .filter((line) => {
+        if (hasCraftingRecipeSection && /^Crafted\b/i.test(line)) return false
+        if (
+          (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By')) &&
+          /^Buyback from\b/i.test(line)
+        ) {
+          return false
+        }
+        return true
+      })
+    if (acquisitionItems.length > 0) {
+      sections.push({
+        kind: 'node',
+        title: CATALOG_COPY.acquisition,
+        node: (
+          <>
+            <h3>{CATALOG_COPY.acquisition}</h3>
+            <div className={cls(detailStyles, 'tooltip-notes')}>
+              {acquisitionItems.map((text) => (
+                <p className={cls(detailStyles, 'tooltip-note')} key={text}>
+                  {text}
+                </p>
+              ))}
+            </div>
+          </>
+        ),
+      })
+    }
+  }
+
+  if (showRefinementPathOverview && refinement.kind === 'gauge' && refinement.altLevels.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.refinementAlternatives,
+      node: (
+        <RefinementPathsOverview
+          title={CATALOG_COPY.refinementAlternatives}
+          levels={refinement.levels}
+          pathCopy={refinementPathCopy}
+          alternativesHeading={CATALOG_COPY.refinementAlternativePaths}
+          fusionNote={fusionNote}
+          materialItemId={materialItemId}
+        />
+      ),
+    })
+  }
+
   if (refinement.kind === 'single') {
     const singleLevel = refinement.levels[0]
     sections.push({
@@ -408,74 +502,14 @@ export function CatalogDetail({
             statsLabel={CATALOG_COPY.stats}
             materialsLabel={CATALOG_COPY.materials}
             orLabel={CATALOG_COPY.or}
+            alternativesHeading={CATALOG_COPY.refinementAlternativePaths}
+            pathCopy={refinementPathCopy}
             reachedFromLabel={CATALOG_COPY.reachedFrom}
             altMarkerLabel={CATALOG_COPY.duplicateGearPath}
             artifactMarkerLabel={CATALOG_COPY.abyssArtifactFirst}
             materialItemId={materialItemId}
             onLevelChange={setLevel}
           />
-        ),
-      })
-    }
-  }
-
-  const hasCraftingRecipeSection = mergedSections.some((entry) =>
-    CRAFTING_SECTION_TITLES.has(entry.title.trim()),
-  )
-  const hasDispatchSection = mergedSections.some((entry) =>
-    /Dispatch/i.test(entry.title.trim()),
-  )
-  const hasNpcTrustSection = mergedSections.some((entry) =>
-    /NPC Trust/i.test(entry.title.trim()),
-  )
-  const acquisitionEntries = item.acquisition.filter((entry) => {
-    switch (entry.type) {
-      case 'vendor':
-        return !sectionTitleSet.has('Sold By')
-      case 'drop':
-        return !sectionTitleSet.has('Dropped By')
-      case 'world_location':
-        return !sectionTitleSet.has('Lying in the World')
-      case 'world_object':
-        return !sectionTitleSet.has('From Objects in the World')
-      case 'quest':
-        return !sectionTitleSet.has('Quest Rewards')
-      case 'dispatch':
-        return !hasDispatchSection
-      case 'npc_trust':
-        return !hasNpcTrustSection
-      default:
-        return true
-    }
-  })
-  if (acquisitionEntries.length > 0) {
-    const acquisitionItems = acquisitionEntries
-      .flatMap((entry) => acquisitionLines(entry))
-      .filter((line) => {
-        if (hasCraftingRecipeSection && /^Crafted\b/i.test(line)) return false
-        if (
-          (sectionTitleSet.has('Recoverable Items') || sectionTitleSet.has('Sold By')) &&
-          /^Buyback from\b/i.test(line)
-        ) {
-          return false
-        }
-        return true
-      })
-    if (acquisitionItems.length > 0) {
-      sections.push({
-        kind: 'node',
-        title: CATALOG_COPY.acquisition,
-        node: (
-          <>
-            <h3>{CATALOG_COPY.acquisition}</h3>
-            <div className={cls(detailStyles, 'tooltip-notes')}>
-              {acquisitionItems.map((text) => (
-                <p className={cls(detailStyles, 'tooltip-note')} key={text}>
-                  {text}
-                </p>
-              ))}
-            </div>
-          </>
         ),
       })
     }

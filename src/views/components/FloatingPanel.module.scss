@@ -75,7 +75,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px 0;
+  padding: 6px 14px 0;
+  min-width: 0;
+}
+
+.tooltip-chrome > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .tooltip-chrome.is-draggable {
@@ -105,6 +111,23 @@
 
 .tooltip-layer.is-pinned {
   border-color: var(--rarity-border-strong);
+}
+
+.tooltip-open-details {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tooltip-open-details:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .tooltip-compare {
@@ -138,6 +161,7 @@ color: var(--text-muted);
 display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .tooltip-scroll {

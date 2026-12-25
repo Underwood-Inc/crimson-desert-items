@@ -1,0 +1,37 @@
+.refine-paths {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.refine-path-option {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+}
+
+.refine-path-option__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.refine-path-option__note {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.refine-paths__alternates {
+  display: grid;
+  gap: 8px;
+}
+
+.refine-paths__alternates-heading {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

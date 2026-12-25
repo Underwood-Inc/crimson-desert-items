@@ -7,6 +7,11 @@ import { detailMetricTableSpecs } from '../../molecules/ui/tableColumnPresets.ts
 import { IconImage } from './IconImage.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
+import {
+  FLOATING_DETAIL_BODY_CLASS,
+  FLOATING_DETAIL_CARD_CLASS,
+  FLOATING_DETAIL_HEADER_CLASS,
+} from '../../molecules/catalog/detailSurfaceClasses.ts'
 
 export interface DetailTableCell {
   text: string
@@ -77,12 +82,18 @@ export function DetailCard({
   return (
     <article
       className={joinClasses(
-        clsAllowGlobal(appStyles, styles, className, surface === 'float' && 'surface-float'),
+        clsAllowGlobal(appStyles, styles, className, surface === 'float' && 'surface-float', surface === 'embedded' && 'surface-embedded'),
         surface === 'float' ? 'detail-surface-float' : null,
+        surface === 'float' ? FLOATING_DETAIL_CARD_CLASS : null,
         compareCompact ? 'is-compare-compact' : null,
       )}
     >
-      <header className={cls(styles, 'tooltip-header')}>
+      <header
+        className={joinClasses(
+          cls(styles, 'tooltip-header'),
+          surface === 'float' ? FLOATING_DETAIL_HEADER_CLASS : null,
+        )}
+      >
         {imageUrl ? (
           <IconImage
             className={cls(styles, 'tooltip-icon')}
@@ -119,7 +130,12 @@ export function DetailCard({
           })}
         </div>
       </header>
-      <div className={cls(styles, 'tooltip-body')}>
+      <div
+        className={joinClasses(
+          cls(styles, 'tooltip-body'),
+          surface === 'float' ? FLOATING_DETAIL_BODY_CLASS : null,
+        )}
+      >
         {sections.map((section, sectionIndex) => (
           <section className={cls(styles, 'tooltip-section')} key={`${section.title}-${sectionIndex}`}>
             {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}

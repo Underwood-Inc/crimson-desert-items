@@ -199,6 +199,13 @@ min-height: 100dvh;
   overflow: hidden;
 }
 
+.app-shell.is-item-details:not(.is-crafting) {
+height: auto;
+  max-height: none;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
 .app-shell:not(.is-crafting) > .toolbar,
 .app-shell:not(.is-crafting) > .result-summary,
 .app-shell:not(.is-crafting) > .drill-bar {

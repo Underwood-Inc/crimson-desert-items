@@ -4,6 +4,7 @@ import { render } from '@testing-library/react'
 import { RefinementGauge } from '../views/components/RefinementGauge.tsx'
 import gaugeStyles from '../views/components/RefinementGauge.module.scss'
 import { byModuleClass } from '../plugs/cssModuleTest.ts'
+import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
 
 const baseProps = {
   title: 'Refinement',
@@ -37,6 +38,13 @@ const baseProps = {
   statsLabel: 'Stats',
   materialsLabel: 'Materials',
   orLabel: 'Or',
+  alternativesHeading: CATALOG_COPY.refinementAlternativePaths,
+  pathCopy: {
+    materialsPath: CATALOG_COPY.refinementMaterialsPath,
+    duplicateGearPath: CATALOG_COPY.refinementDuplicateGearPath,
+    alternativePath: CATALOG_COPY.refinementAlternativePath,
+    refinementStep: CATALOG_COPY.refinementStepLabel,
+  },
   reachedFromLabel: 'Reached from',
   altMarkerLabel: 'Duplicate path',
   artifactMarkerLabel: 'Artifact',

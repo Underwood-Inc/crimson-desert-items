@@ -19,6 +19,14 @@ import {
   applyMetricChange,
   catalogQueriesEqual,
 } from '../molecules/catalog/catalogFilterState.ts'
+import {
+  buildCatalogLocationHash,
+  buildItemLocationHash,
+  parseCatalogRestoreFromLocation,
+  parseItemIdFromLocation,
+  snapshotFromHistoryState,
+  type CatalogRestoreSnapshot,
+} from '../molecules/catalog/catalogUrlState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
@@ -38,8 +46,53 @@ export function useCatalogSession(
   const [drill, setDrill] = useState<DrillPath>(EMPTY_DRILL)
   const [installAvailable, setInstallAvailable] = useState(false)
   const [craftingOpen, setCraftingOpen] = useState(false)
+  const [detailItemId, setDetailItemId] = useState<string | null>(() =>
+    parseItemIdFromLocation(window.location.hash, window.location.search),
+  )
   const [searchSyncToken, setSearchSyncToken] = useState(0)
   const priorSearch = useRef(query.search)
+  const pendingScrollRestore = useRef<number | null>(null)
+  const navigatedToItem = useRef(false)
+
+  const applySearch = useCallback((search: string) => {
+    startTransition(() => {
+      setQuery((current) => (current.search === search ? current : { ...current, search }))
+    })
+  }, [])
+
+  const applyRestoreSnapshot = useCallback((snapshot: CatalogRestoreSnapshot) => {
+    startTransition(() => {
+      setQuery(snapshot.query)
+    })
+    setDrill(snapshot.drill)
+    pendingScrollRestore.current = snapshot.scrollY
+    setSearchSyncToken((token) => token + 1)
+  }, [])
+
+  useEffect(() => {
+    const initialItem = parseItemIdFromLocation(window.location.hash, window.location.search)
+    const catalogFromHash = parseCatalogRestoreFromLocation(window.location.hash)
+    if (catalogFromHash) applyRestoreSnapshot(catalogFromHash)
+    if (initialItem) setDetailItemId(initialItem)
+  }, [applyRestoreSnapshot])
+
+  useEffect(() => {
+    const onNavigate = () => {
+      const itemId = parseItemIdFromLocation(window.location.hash, window.location.search)
+      setDetailItemId(itemId)
+      if (itemId) return
+      const fromState = snapshotFromHistoryState(history.state)
+      const fromHash = parseCatalogRestoreFromLocation(window.location.hash)
+      const restore = fromState ?? fromHash
+      if (restore) applyRestoreSnapshot(restore)
+    }
+    window.addEventListener('popstate', onNavigate)
+    window.addEventListener('hashchange', onNavigate)
+    return () => {
+      window.removeEventListener('popstate', onNavigate)
+      window.removeEventListener('hashchange', onNavigate)
+    }
+  }, [applyRestoreSnapshot])
 
   useEffect(() => {
     const sync = () => setInstallAvailable(installPrompt.canPrompt())
@@ -66,12 +119,6 @@ export function useCatalogSession(
   const metricsByKey = useMemo(() => {
     return new Map((bootstrap?.metrics ?? []).map((metric) => [metric.key, metric]))
   }, [bootstrap])
-
-  const applySearch = useCallback((search: string) => {
-    startTransition(() => {
-      setQuery((current) => (current.search === search ? current : { ...current, search }))
-    })
-  }, [])
 
   useEffect(() => {
     if (priorSearch.current === query.search) return
@@ -154,6 +201,16 @@ export function useCatalogSession(
     })
   }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
 
+  useEffect(() => {
+    if (pendingScrollRestore.current == null) return
+    const target = pendingScrollRestore.current
+    pendingScrollRestore.current = null
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: target, behavior: 'auto' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [detailItemId, listing])
+
   const updateQuery = (patch: Partial<ItemQuery>) => {
     if (patch.search !== undefined) {
       applySearch(patch.search)
@@ -235,6 +292,45 @@ export function useCatalogSession(
     setSearchSyncToken((token) => token + 1)
   }
 
+  const catalogRestoreSnapshot = (): CatalogRestoreSnapshot => ({
+    query: resolvedQuery,
+    drill,
+    scrollY: window.scrollY,
+    searchDraft: resolvedQuery.search,
+  })
+
+  const openDetailItem = (itemId: string) => {
+    if (!itemId.trim()) return
+    const snapshot = catalogRestoreSnapshot()
+    navigatedToItem.current = true
+    history.pushState({ catalogRestore: snapshot }, '', buildItemLocationHash(itemId))
+    setDetailItemId(itemId)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
+  const closeDetailItem = () => {
+    if (navigatedToItem.current) {
+      history.back()
+      return
+    }
+    const snapshot = snapshotFromHistoryState(history.state) ?? catalogRestoreSnapshot()
+    history.replaceState(null, '', buildCatalogLocationHash(snapshot))
+    setDetailItemId(null)
+    applyRestoreSnapshot(snapshot)
+  }
+
+  const replaceCatalogLocation = () => {
+    if (detailItemId) return
+    const hash = buildCatalogLocationHash(catalogRestoreSnapshot())
+    if (hash !== window.location.hash) {
+      history.replaceState(
+        { catalogRestore: catalogRestoreSnapshot() },
+        '',
+        hash || window.location.pathname + window.location.search,
+      )
+    }
+  }
+
   return {
     bootstrap,
     error,
@@ -252,5 +348,9 @@ export function useCatalogSession(
     updateQuery,
     sortBy,
     clearFilters,
+    detailItemId,
+    openDetailItem,
+    closeDetailItem,
+    replaceCatalogLocation,
   }
 }

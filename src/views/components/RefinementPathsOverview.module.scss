@@ -1,0 +1,51 @@
+.refine-paths-overview {
+  margin: 8px 0 12px;
+}
+
+.refine-paths-overview h3 {
+  margin: 0 0 8px;
+}
+
+.refine-paths-overview__fusion {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.refine-paths-overview__steps {
+  display: grid;
+  gap: 8px;
+}
+
+.refine-paths-overview__step {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0 10px 10px;
+  background: var(--card);
+}
+
+.refine-paths-overview__summary {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 0.8rem;
+  list-style: none;
+}
+
+.refine-paths-overview__summary::-webkit-details-marker {
+  display: none;
+}
+
+.refine-paths-overview__step-label {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.refine-paths-overview__step-hint {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-align: right;
+}
