@@ -43,7 +43,7 @@ export function FloatingPanel({
   compareLabel = 'Compare',
   exitCompareLabel = 'Exit compare',
   showOpenDetails = false,
-  openDetailsLabel = 'Open full details',
+  openDetailsLabel = 'Details',
   onOpenDetails,
   zIndex,
   children,

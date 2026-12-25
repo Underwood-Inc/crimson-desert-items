@@ -12,10 +12,31 @@ const browser = await chromium.launch()
 const context = await browser.newContext({ serviceWorkers: 'block' })
 const page = await context.newPage({ viewport: { width: 1400, height: 1000 } })
 
-async function readyCatalog() {
+async function drillToItemRows() {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 180000 })
-  await page.getByRole('button', { name: 'Crafting helper' }).waitFor({ timeout: 300000 })
-  await page.getByRole('textbox', { name: /search/i }).first().waitFor({ timeout: 300000 })
+  await page.getByRole('button', { name: 'Crafting helper', exact: true }).waitFor({ timeout: 300000 })
+  await page.waitForTimeout(2000)
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    if ((await page.locator('[data-detail-trigger]').count()) > 0) return
+    const card = page.locator('[class*="group-card"]').first()
+    if ((await card.count()) === 0) break
+    await card.click({ force: true })
+    await page.waitForTimeout(800)
+  }
+}
+
+async function readyCatalog() {
+  await drillToItemRows()
+  let search = page.locator('#catalog-search, [class*="search-input"]').first()
+  if (!(await search.isVisible().catch(() => false))) {
+    const open = page.getByRole('button', { name: 'Search & filters' })
+    if ((await open.count()) > 0) {
+      await open.click()
+      await page.waitForTimeout(400)
+      search = page.locator('#catalog-search, [class*="search-input"]').first()
+    }
+  }
+  await search.waitFor({ timeout: 120000 })
 }
 
 async function openSorcerersStaffDetails() {
@@ -47,7 +68,7 @@ await readyCatalog()
 await page.setViewportSize({ width: 1400, height: 1000 })
 await page.getByRole('textbox', { name: /search/i }).first().fill(`"${itemName}"`)
 await page.waitForTimeout(2500)
-const rowShell = page.locator('.item-row-shell').first()
+const rowShell = page.locator('[data-item-row]').first()
 await rowShell.waitFor({ timeout: 120000 })
 await rowShell.locator('button[data-detail-trigger]').hover()
 await page.waitForTimeout(600)

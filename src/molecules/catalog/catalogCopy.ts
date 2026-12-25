@@ -12,7 +12,7 @@ export const CATALOG_COPY = {
   opening: 'Opening SQLite database…',
   openFailed: 'Failed to open the SQLite database.',
   hoverHint: 'Hover for a quick preview. Click an item for the full details page. Hold Alt to freeze the tooltip, then use Pin.',
-  openFullDetails: 'Open full details',
+  openFullDetails: 'Details',
   backToCatalog: 'Back to catalog',
   itemDetailsPage: 'Item details',
   pinItem: 'Pin floating card',

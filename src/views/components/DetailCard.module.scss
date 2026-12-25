@@ -22,6 +22,20 @@
   padding: 0 14px 14px;
 }
 
+.surface-embedded {
+  display: block;
+  max-height: none;
+  overflow: visible;
+}
+
+.surface-embedded .tooltip-body {
+  max-height: none;
+  overflow: visible;
+  min-height: 0;
+  flex: none;
+  padding: 0;
+}
+
 .tooltip-header {
   display: grid;
   grid-template-columns: 56px 1fr;

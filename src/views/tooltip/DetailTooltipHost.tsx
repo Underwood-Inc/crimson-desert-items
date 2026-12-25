@@ -152,7 +152,7 @@ export function DetailTooltipHost<T>({
   dismissPinnedWhen = false,
   canCompareDetail = () => true,
   onOpenItemDetails,
-  openDetailsLabel = 'Open full details',
+  openDetailsLabel = 'Details',
   children,
 }: DetailTooltipHostProps<T>) {
   const [hover, setHover] = useState<HoverTarget<T> | null>(null)

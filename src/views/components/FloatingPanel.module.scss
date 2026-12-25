@@ -75,7 +75,13 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px 0;
+  padding: 6px 14px 0;
+  min-width: 0;
+}
+
+.tooltip-chrome > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .tooltip-chrome.is-draggable {
@@ -113,12 +119,10 @@
   color: var(--text-secondary);
   border-radius: var(--radius-sm);
   height: 28px;
-  padding: 0 8px;
+  padding: 0 10px;
   font-size: 0.72rem;
-  max-width: 9rem;
+  flex-shrink: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tooltip-open-details:hover {
@@ -157,6 +161,7 @@ color: var(--text-muted);
 display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .tooltip-scroll {

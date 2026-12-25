@@ -59,6 +59,7 @@ export function ItemDetailsPage({
           item={item}
           metricsByKey={metricsByKey}
           categoryImageUrl={categoryImageUrl}
+          surface="embedded"
           refinementScrub
           showRefinementPathOverview
           materialIcon={materialIcon}
