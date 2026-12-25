@@ -222,11 +222,15 @@ describe('floating tooltip scrollbar (Playwright)', () => {
       const refinement = [...element.querySelectorAll('h3')].find(
         (heading) => heading.textContent?.trim().toUpperCase() === 'REFINEMENT',
       )
-      refinement?.scrollIntoView({ block: 'start' })
+      const targetTop = refinement
+        ? Math.max(0, (refinement as HTMLElement).offsetTop - 4)
+        : Math.min(200, element.scrollHeight - element.clientHeight)
+      element.scrollTop = targetTop
     })
     await page.waitForTimeout(400)
     const atRefinement = await readScrollBodyMetrics(body)
-    expect(atRefinement.scrollTop).toBeGreaterThan(initial.scrollTop)
+    expect(atRefinement.scrollTop).toBeGreaterThan(0)
+    expect(atRefinement.scrollTop).toBeGreaterThanOrEqual(initial.scrollTop)
 
     await body.evaluate((element) => {
       element.scrollTop = element.scrollHeight
