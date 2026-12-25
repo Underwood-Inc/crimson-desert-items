@@ -7,7 +7,7 @@ import type {
   PresentedStatValue,
   StatCue,
 } from '../../molecules/item/statPresentation.ts'
-import { MetricPrice, PriceDelta } from './Price.tsx'
+import { MetricPrice, Price } from './Price.tsx'
 
 function StatCueMark({ cue }: { cue: StatCue }) {
   return (
@@ -52,7 +52,7 @@ function StatDelta({
   if (value.unit === 'silver') {
     return (
       <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText ?? ''}`}>
-        <PriceDelta copper={value.deltaNumeric} assetBaseUrl={assetBaseUrl} />
+        <Price copper={value.deltaNumeric} assetBaseUrl={assetBaseUrl} sign="auto" />
       </span>
     )
   }

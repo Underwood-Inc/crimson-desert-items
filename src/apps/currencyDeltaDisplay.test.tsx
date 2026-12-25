@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { render } from '@testing-library/react'
 import { buildPresentedValue } from '../molecules/item/statPresentation.ts'
 import { ItemStatValue } from '../views/components/ItemStatsDisplay.tsx'
-import { PriceDelta } from '../views/components/Price.tsx'
+import { Price } from '../views/components/Price.tsx'
 import priceStyles from '../views/components/Price.module.scss'
 import { allByModuleClass } from '../plugs/cssModuleTest.ts'
 
@@ -20,8 +20,8 @@ describe('currency deltas in stat UI', () => {
     expect(value.deltaText).toMatch(/silver/)
   })
 
-  test('PriceDelta shows coin and amount without visible unit words', () => {
-    const { container } = render(<PriceDelta copper={31384} assetBaseUrl="/" />)
+  test('Price sign=auto shows coin and amount without visible unit words', () => {
+    const { container } = render(<Price copper={31384} assetBaseUrl="/" sign="auto" />)
     expect(allByModuleClass(container, priceStyles, 'price-coin').length).toBeGreaterThan(0)
     expect(visibleText(container)).toMatch(/\+313\.84/)
     expect(visibleText(container)).not.toMatch(/\bsilver\b/i)

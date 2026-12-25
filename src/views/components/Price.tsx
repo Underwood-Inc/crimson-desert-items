@@ -3,8 +3,8 @@ import { cls } from '../cls.ts'
 import styles from './Price.module.scss'
 import { currencyUnitMatchesInCopy } from '../../molecules/catalog/currencyCopy.ts'
 import {
-  currencyIconPath,
   currencySrOnlyUnit,
+  formatRawCopperAmount,
   priceDisplayFromCopper,
   type StatedCurrency,
 } from '../../molecules/catalog/currency.ts'
@@ -17,16 +17,20 @@ import { currencyTooltipId } from '../../atoms/tooltipTarget.ts'
 import { RichTooltipTrigger } from './RichTooltipTrigger.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 
+/** Only file in src/ that names bundled coin SVG assets (enforced by currencyCoinSingleSource.test.ts). */
+const COPPER_CURRENCY_ICON = 'icons/coin_bronze.svg'
+const SILVER_CURRENCY_ICON = 'icons/coin_silver.svg'
+
+export function currencyIconPath(unit: StatedCurrency): string {
+  return unit === 'copper' ? COPPER_CURRENCY_ICON : SILVER_CURRENCY_ICON
+}
+
 function currencyCoinAccessibleName(decorative: boolean, unit: StatedCurrency): string | undefined {
   if (decorative) return CATALOG_COPY.currencyDetails
   return unit === 'silver' ? CATALOG_COPY.silverCoin : CATALOG_COPY.copperCoin
 }
 
-/**
- * Shared coin glyph used by Price and by label copy.
- * Kept as an img so parent span { display:block } rules cannot wrap it away from nearby text.
- */
-export function PriceCoin({
+function PriceCoin({
   unit,
   assetBaseUrl,
   priceCopper,
@@ -36,7 +40,6 @@ export function PriceCoin({
   assetBaseUrl: string
   /** Stored copper for silver rich tooltips (silver triggers only). */
   priceCopper?: number | null
-  /** When true, coin is decorative beside an amount or copy word (no duplicate unit announcement). */
   decorative?: boolean
 }) {
   const tooltipCopper = unit === 'silver' ? priceCopper : null
@@ -50,53 +53,86 @@ export function PriceCoin({
       isolatePointer
       accessibleName={accessibleName}
     >
-      <IconImage
-        className={cls(styles, 'price-coin')}
-        src={src}
-        alt=""
-        loading="eager"
-        fallback={
-          <bdi className={cls(styles, 'price-coin-fallback')} aria-hidden="true">
-            {unit}
-          </bdi>
-        }
-      />
+      <span className={cls(styles, 'price-coin')}>
+        <IconImage
+          src={src}
+          alt=""
+          loading="eager"
+          fallback={
+            <bdi className={cls(styles, 'price-coin-fallback')} aria-hidden="true">
+              {unit}
+            </bdi>
+          }
+        />
+      </span>
     </RichTooltipTrigger>
   )
 }
 
-/** Signed copper delta with coin glyph before amount; no visible unit words. */
-export function PriceDelta({
-  copper,
-  assetBaseUrl,
-  className,
-}: {
-  copper: number
+export type PriceSignMode = 'none' | 'auto' | 'always'
+
+export type PriceProps = {
   assetBaseUrl: string
   className?: string
-}) {
-  if (!Number.isFinite(copper) || copper === 0) return null
-  return (
-    <bdi className={className}>
-      {copper > 0 ? '+' : null}
-      <Price copper={copper} assetBaseUrl={assetBaseUrl} />
-    </bdi>
-  )
+  /** Prefix + before positive deltas; auto matches legacy PriceDelta (+ only when copper > 0). */
+  sign?: PriceSignMode
+} & (
+  | { copper: number | null | undefined; rawCopper?: boolean }
+  | { glyph: StatedCurrency }
+  | { literal: { unit: StatedCurrency; amount: string } }
+)
+
+function priceSignPrefix(copper: number, sign: PriceSignMode): string | null {
+  if (sign === 'none' || copper === 0) return null
+  if (copper > 0) return '+'
+  if (sign === 'always' && copper < 0) return '-'
+  return null
 }
 
-/** Renders one monetary amount from integer copper. Coin precedes value; no visible unit words. */
-export function Price({
-  copper,
-  assetBaseUrl,
-}: {
-  copper: number | null | undefined
-  assetBaseUrl: string
-}) {
-  if (copper == null || !Number.isFinite(copper)) return <bdi className={cls(styles, 'price')}>Unknown</bdi>
+/** Single presentational currency renderer: coin glyph(s) + amounts from stored copper. */
+export function Price(props: PriceProps) {
+  const { assetBaseUrl, className, sign = 'none' } = props
+
+  if ('glyph' in props) {
+    return <PriceCoin unit={props.glyph} assetBaseUrl={assetBaseUrl} decorative />
+  }
+
+  if ('literal' in props) {
+    const { unit, amount } = props.literal
+    return (
+      <bdi className={[cls(styles, 'price'), className].filter(Boolean).join(' ')}>
+        <PriceCoin unit={unit} assetBaseUrl={assetBaseUrl} decorative />
+        {amount}
+        <span className="sr-only">{currencySrOnlyUnit(unit)}</span>
+      </bdi>
+    )
+  }
+
+  const { copper, rawCopper } = props
+  if (copper == null || !Number.isFinite(copper)) {
+    return <bdi className={[cls(styles, 'price'), className].filter(Boolean).join(' ')}>Unknown</bdi>
+  }
+
+  if (rawCopper) {
+    return (
+      <bdi className={[cls(styles, 'price'), className].filter(Boolean).join(' ')}>
+        <PriceCoin unit="copper" assetBaseUrl={assetBaseUrl} />
+        {formatRawCopperAmount(copper)}
+        <span className="sr-only">{currencySrOnlyUnit('copper')}</span>
+      </bdi>
+    )
+  }
 
   const display = priceDisplayFromCopper(copper)
+  const prefix = priceSignPrefix(copper, sign)
+
   return (
-    <bdi className={cls(styles, 'price')}>
+    <bdi className={[cls(styles, 'price'), className].filter(Boolean).join(' ')}>
+      {prefix ? (
+        <span className={cls(styles, 'price-sign')} aria-hidden="true">
+          {prefix}
+        </span>
+      ) : null}
       <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} priceCopper={copper} decorative />
       {display.amountText}
       <span className="sr-only">{currencySrOnlyUnit(display.coin)}</span>
@@ -122,9 +158,7 @@ export function PriceCopy({
   let key = 0
   for (const hit of hits) {
     if (hit.index > lastIndex) parts.push(text.slice(lastIndex, hit.index))
-    parts.push(
-      <PriceCoin key={`price-copy-${key++}`} unit={hit.unit} assetBaseUrl={assetBaseUrl} decorative />,
-    )
+    parts.push(<Price key={`price-copy-${key++}`} glyph={hit.unit} assetBaseUrl={assetBaseUrl} />)
     lastIndex = hit.index + hit.length
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex))
