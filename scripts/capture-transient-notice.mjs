@@ -16,8 +16,13 @@ async function openCatalog(page) {
   await page.waitForTimeout(1500)
 }
 
+async function catalogSearch(page) {
+  return page.getByPlaceholder('Search items...')
+}
+
 async function drillToItemRows(page) {
-  const search = page.locator('.search-input').first()
+  const search = await catalogSearch(page)
+  await search.waitFor({ state: 'visible', timeout: 60000 })
   await search.fill('')
   await page.waitForTimeout(400)
   await search.fill('amaranth')
@@ -43,9 +48,9 @@ async function pinFromRow(page, index) {
 }
 
 async function unpinFirstPinned(page) {
-  const unpin = page.getByRole('button', { name: 'Unpin tooltip' }).first()
+  const unpin = page.getByRole('button', { name: 'Unpin tooltip' }).last()
   await unpin.waitFor({ state: 'visible', timeout: 30000 })
-  await unpin.click()
+  await unpin.click({ force: true })
   await page.waitForTimeout(400)
 }
 

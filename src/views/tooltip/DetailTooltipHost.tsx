@@ -682,15 +682,7 @@ export function DetailTooltipHost<T>({
       }}
     >
       {children}
-<<<<<<< HEAD
-      {pinNotice ? (
-        <div className={cls(styles, 'pin-limit-notice')} role="status">
-          {pinNotice}
-        </div>
-      ) : null}
-=======
       <TransientNotice message={pinNotice.message} onDismiss={pinNotice.dismiss} />
->>>>>>> 8bc5e32 (Fix sticky pin-limit toast with auto-dismiss and wider layout)
       {pinned.map((entry, index) => {
         const compareCandidates = pinned.filter((row) => row.detail != null && canCompareDetail(row.detail))
         const canCompare = Boolean(renderCompare) && compareCandidates.length > 0
