@@ -18,6 +18,8 @@ export interface PresentedStatValue {
   baseNumeric: number | null
   maxNumeric: number | null
   deltaText: string | null
+  /** Numeric delta when `deltaText` is set (e.g. copper for silver metric deltas). */
+  deltaNumeric: number | null
   fillRatio: number | null
   unit: MetricUnit
 }
@@ -153,6 +155,7 @@ export function buildPresentedValue(
       baseNumeric: base,
       maxNumeric: max,
       deltaText: null,
+      deltaNumeric: null,
       fillRatio: null,
       unit,
     }
@@ -174,6 +177,7 @@ export function buildPresentedValue(
     baseNumeric: base,
     maxNumeric: max,
     deltaText,
+    deltaNumeric: deltaText != null ? deltaNumeric : null,
     fillRatio,
     unit,
   }
@@ -194,6 +198,7 @@ export function buildPresentedValueFromText(
         baseNumeric: parsed.baseNumeric,
         maxNumeric: parsed.maxNumeric,
         deltaText: null,
+        deltaNumeric: null,
         fillRatio: null,
         unit,
       }
@@ -209,6 +214,7 @@ export function buildPresentedValueFromText(
     baseNumeric: parsed.baseNumeric,
     maxNumeric: parsed.maxNumeric,
     deltaText: display === 'range' ? null : null,
+    deltaNumeric: null,
     fillRatio: null,
     unit,
   }
@@ -394,6 +400,7 @@ export function presentCompareMetricBoard(
               baseNumeric: null,
               maxNumeric: null,
               deltaText: null,
+              deltaNumeric: null,
               fillRatio: null,
               unit,
             }

@@ -467,36 +467,6 @@ color: var(--text);
 text-align: right;
 }
 
-.refine-track {
-position: relative;
-  padding: 14px 2px 8px;
-  cursor: pointer;
-  touch-action: none;
-}
-
-.refine-track.is-locked {
-cursor: default;
-}
-
-.refine-track:focus-visible {
-outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.refine-lane {
-display: grid;
-  grid-template-columns: minmax(64px, 92px) minmax(64px, 1fr) max-content;
-  align-items: center;
-  gap: 6px;
-  margin: 3px 0;
-}
-
-.refine-lane svg {
-display: block;
-  width: 100%;
-  height: 30px;
-}
-
 .craft-price-explain {
 display: grid;
   gap: 4px;

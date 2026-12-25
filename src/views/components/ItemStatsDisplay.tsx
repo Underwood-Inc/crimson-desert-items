@@ -7,7 +7,7 @@ import type {
   PresentedStatValue,
   StatCue,
 } from '../../molecules/item/statPresentation.ts'
-import { MetricPrice } from './Price.tsx'
+import { MetricPrice, PriceDelta } from './Price.tsx'
 
 function StatCueMark({ cue }: { cue: StatCue }) {
   return (
@@ -41,6 +41,29 @@ function ValueFigure({
   return <span className={cls(styles, 'item-stat-figure')}>{text}</span>
 }
 
+function StatDelta({
+  value,
+  assetBaseUrl,
+}: {
+  value: PresentedStatValue
+  assetBaseUrl: string
+}) {
+  if (value.deltaNumeric == null || value.deltaNumeric === 0) return null
+  if (value.unit === 'silver') {
+    return (
+      <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText ?? ''}`}>
+        <PriceDelta copper={value.deltaNumeric} assetBaseUrl={assetBaseUrl} />
+      </span>
+    )
+  }
+  if (!value.deltaText) return null
+  return (
+    <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText}`}>
+      {value.deltaText}
+    </span>
+  )
+}
+
 export function ItemStatValue({
   value,
   assetBaseUrl,
@@ -66,11 +89,7 @@ export function ItemStatValue({
             </span>
             <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="max" />
           </span>
-          {value.deltaText ? (
-            <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText}`}>
-              {value.deltaText}
-            </span>
-          ) : null}
+          <StatDelta value={value} assetBaseUrl={assetBaseUrl} />
           {value.fillRatio != null ? (
             <span className={cls(styles, 'item-stat-scale')} aria-hidden="true">
               <span className={cls(styles, 'item-stat-scale-fill')} style={{ width: `${Math.round(value.fillRatio * 100)}%` }} />

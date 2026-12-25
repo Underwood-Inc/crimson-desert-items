@@ -85,9 +85,15 @@ color: var(--text-muted);
 
 .item-stat-delta,
 .item-stat-refine-delta {
-color: var(--accent-light);
+  color: var(--accent-light);
   font-size: 0.72rem;
   font-weight: 600;
+}
+
+.item-stat-delta .price {
+  font-size: inherit;
+  font-weight: inherit;
+  gap: 0.22em;
 }
 
 .item-stat-scale {
