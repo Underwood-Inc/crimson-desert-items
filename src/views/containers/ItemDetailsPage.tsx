@@ -54,7 +54,10 @@ export function ItemDetailsPage({
           </button>
         </div>
       </header>
-      <div className={[cls(styles, 'item-details-page__body'), 'catalog-detail', 'item-detail-panel'].join(' ')}>
+      <div
+        className={[cls(styles, 'item-details-page__body'), 'catalog-detail', 'item-detail-panel'].join(' ')}
+        data-item-details-body=""
+      >
         <CatalogDetail
           item={item}
           metricsByKey={metricsByKey}

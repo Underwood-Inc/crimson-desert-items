@@ -5,6 +5,7 @@ import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../..
 import { buildLevelPaths } from '../../molecules/catalog/refinementPathPresentation.ts'
 import type { RefinementPathCopy } from '../../molecules/catalog/refinementPathPresentation.ts'
 import { RefinementPathOptions } from './RefinementPathOptions.tsx'
+import { RefinementSparkline } from './RefinementSparkline.tsx'
 import { presentRefinementStats } from '../../molecules/item/statPresentation.ts'
 import { ItemStatsDisplay } from './ItemStatsDisplay.tsx'
 import { Price } from './Price.tsx'
@@ -35,19 +36,6 @@ export interface RefinementGaugeProps {
   onLevelChange?: (level: number) => void
   materialItemId?: (name: string) => string | null
   assetBaseUrl: string
-}
-
-function curveLayout(values: Array<number | null>, width: number, height: number) {
-  const numeric = values.map((value) => value ?? 0)
-  const min = Math.min(...numeric)
-  const max = Math.max(...numeric)
-  const span = Math.max(1, values.length - 1)
-  return values.map((value, index) => {
-    const x = 10 + (index / span) * (width - 20)
-    const ratio = max === min ? 0.5 : ((value ?? min) - min) / (max - min)
-    const y = height - 4 - ratio * (height - 8)
-    return { x, y }
-  })
 }
 
 function levelFromClientX(clientX: number, rect: DOMRect, minLevel: number, maxLevel: number): number {
@@ -129,12 +117,6 @@ export function RefinementGauge({
     setLevel(level + (event.deltaY > 0 || event.deltaX > 0 ? 1 : -1))
   }
 
-  const playheadX = (count: number) => {
-    const index = Math.min(count - 1, Math.max(0, level - minLevel))
-    const steps = Math.max(1, count - 1)
-    return 10 + (index / steps) * 200
-  }
-
   return (
     <div className={cls(styles, compact ? 'refine-gauge is-compact' : 'refine-gauge')}>
       <div className={cls(styles, 'refine-gauge-head')}>
@@ -201,30 +183,21 @@ export function RefinementGauge({
         </div>
       ) : null}
       {curves.map((curve) => {
-        const layout = curveLayout(curve.values, 220, 30)
-        const points = layout.map((point) => `${point.x},${point.y}`).join(' ')
-        const index = Math.min(layout.length - 1, Math.max(0, level - minLevel))
-        const mark = layout[index]
-        const x = mark?.x ?? playheadX(curve.values.length)
-        const y = mark?.y ?? 15
+        const index = Math.min(curve.values.length - 1, Math.max(0, level - minLevel))
         const selected = curve.values[index]
         return (
           <div className={cls(styles, curve.price ? 'refine-lane is-price' : 'refine-lane')} key={curve.label}>
             <div className={cls(styles, 'refine-lane-name')}>{curve.label}</div>
-            <svg
-              viewBox="0 0 220 30"
-              preserveAspectRatio="none"
-              onClick={(event) => {
-                if (!interactive) return
-                const rect = event.currentTarget.getBoundingClientRect()
-                setLevel(levelFromClientX(event.clientX, rect, minLevel, maxLevel))
-              }}
-            >
-              <polyline fill="none" stroke={curve.price ? '#9a9184' : '#edae49'} strokeWidth={curve.price ? 1.4 : 1.6} points={points} />
-              <line className={cls(styles, 'refine-playhead')} x1={x} x2={x} y1="0" y2="30" />
-              <circle cx={x} cy={y} r="3" fill="#f9df74" />
-            </svg>
-            <div className={cls(styles, 'refine-lane-range')}>{interactive ? curve.range : curve.range}</div>
+            <RefinementSparkline
+              values={curve.values}
+              levelIndex={index}
+              minLevel={minLevel}
+              maxLevel={maxLevel}
+              price={curve.price}
+              interactive={interactive}
+              onLevelPick={setLevel}
+            />
+            <div className={cls(styles, 'refine-lane-range')}>{curve.range}</div>
             <span className={cls(styles, 'visually-hidden')}>{selected}</span>
           </div>
         )
