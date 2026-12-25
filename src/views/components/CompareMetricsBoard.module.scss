@@ -1,0 +1,72 @@
+@use '../../styles/tokens' as tokens;
+
+.compare-scroll {
+overflow: auto;
+}
+
+.compare-table {
+width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-size: 0.75rem;
+}
+
+.compare-table th,
+.compare-table td {
+text-align: left;
+  padding: 6px 10px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.compare-table thead th.is-active,
+.compare-table td.is-active {
+box-shadow: inset 0 0 0 1px rgba(237, 174, 73, 0.28);
+}
+
+.compare-metrics-board {
+min-width: 0;
+}
+
+.compare-metrics-board h2 {
+margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.compare-metrics-scroll {
+overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+
+.compare-metric-group + .compare-metric-group {
+margin-top: 12px;
+}
+
+.compare-metrics-table th.is-primary {
+color: var(--text);
+  font-weight: 600;
+}
+
+.compare-metrics-table td.is-active {
+background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.item-stat-group-label {
+margin: 0 0 6px;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.item-stat-trait {
+font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.compare-card .item-stat-group-label,
+.tooltip-body .item-stat-group-label {
+font-size: 0.58rem;
+}

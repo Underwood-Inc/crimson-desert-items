@@ -1,4 +1,6 @@
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
+import { cls } from '../cls.ts'
+import styles from './GroupGrid.module.scss'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
 export interface GroupCrumb {
@@ -36,8 +38,8 @@ export function GroupGrid({
   hintText,
 }: GroupGridProps) {
   return (
-    <div className="list-panel">
-      <nav className="drill-bar" aria-label={navLabel}>
+    <div className={cls(styles, 'list-panel')}>
+      <nav className={cls(styles, 'drill-bar')} aria-label={navLabel}>
         {crumbs.map((crumb) => (
           <button key={crumb.label} type="button" onClick={crumb.onClick}>
             <ThumbLabel
@@ -48,29 +50,29 @@ export function GroupGrid({
           </button>
         ))}
       </nav>
-      <div className="list-title-bar">{hintText}</div>
-      <div className={cards.length === 0 ? 'group-scroll is-empty' : 'group-scroll'}>
+      <div className={cls(styles, 'list-title-bar')}>{hintText}</div>
+      <div className={cls(styles, cards.length === 0 ? 'group-scroll is-empty' : 'group-scroll')}>
         {cards.length === 0 ? (
           <EmptyState {...emptyState} />
         ) : (
           cards.map((card) => (
-            <button key={card.key} type="button" className="group-card" onClick={card.onClick}>
-              <span className="group-card-title">
+            <button key={card.key} type="button" className={cls(styles, 'group-card')} onClick={card.onClick}>
+              <span className={cls(styles, 'group-card-title')}>
                 <ThumbLabel
                   text={card.title}
                   imageUrl={card.imageUrl}
                   missingImageText={card.missingImageText}
                 />
               </span>
-              <span className="group-card-count">{card.countText}</span>
-              <span className="group-card-rarity">{card.detailText}</span>
+              <span className={cls(styles, 'group-card-count')}>{card.countText}</span>
+              <span className={cls(styles, 'group-card-rarity')}>{card.detailText}</span>
             </button>
           ))
         )}
       </div>
-      <div className="list-footer">
+      <div className={cls(styles, 'list-footer')}>
         <span>{footerText}</span>
-        <span className="list-footer-hint">{hintText}</span>
+        <span className={cls(styles, 'list-footer-hint')}>{hintText}</span>
       </div>
     </div>
   )

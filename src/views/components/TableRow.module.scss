@@ -1,0 +1,14 @@
+@use '../../styles/tokens' as tokens;
+
+.item-icon,
+.tooltip-icon,
+.icon-fallback,
+.icon-image.item-icon,
+.icon-image.tooltip-icon {
+width: 40px;
+  height: 40px;
+  object-fit: contain;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}

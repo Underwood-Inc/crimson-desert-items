@@ -8,6 +8,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
+import { cls } from '../cls.ts'
+import styles from './SelectMenu.module.scss'
 import { createPortal } from 'react-dom'
 import { placeSelectMenu } from '../../molecules/ui/placeSelectMenu.ts'
 import { ThumbLabel } from './ThumbLabel.tsx'
@@ -124,11 +126,11 @@ export function SelectMenu({
   }
 
   return (
-    <div className="portal-select">
+    <div className={cls(styles, 'portal-select')}>
       <button
         ref={triggerRef}
         type="button"
-        className="portal-select-trigger"
+        className={cls(styles, 'portal-select-trigger')}
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -145,7 +147,7 @@ export function SelectMenu({
           missingImageText={selected?.missingImageText}
           assetBaseUrl={assetBaseUrl}
         />
-        <span className="portal-select-caret" aria-hidden="true">
+        <span className={cls(styles, 'portal-select-caret')} aria-hidden="true">
           ▾
         </span>
       </button>
@@ -153,7 +155,7 @@ export function SelectMenu({
         ? createPortal(
             <div
               ref={dropdownRef}
-              className="portal-select-dropdown"
+              className={cls(styles, 'portal-select-dropdown')}
               style={{
                 left: position.x,
                 top: position.y,
@@ -163,7 +165,7 @@ export function SelectMenu({
             >
               {searchable ? (
                 <input
-                  className="portal-select-search"
+                  className={cls(styles, 'portal-select-search')}
                   value={query}
                   placeholder={searchPlaceholder}
                   onChange={(event) => {
@@ -173,7 +175,7 @@ export function SelectMenu({
                   autoFocus
                 />
               ) : null}
-              <div className="portal-select-options" role="listbox" id={listId}>
+              <div className={cls(styles, 'portal-select-options')} role="listbox" id={listId}>
                 {filtered.map((option, index) => (
                   <button
                     key={option.value || 'none'}

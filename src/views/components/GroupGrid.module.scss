@@ -1,0 +1,173 @@
+@use '../../styles/tokens' as tokens;
+
+.list-footer-hint {
+display: none;
+}
+
+.list-footer {
+padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  background: var(--bg-dark);
+}
+
+.app-shell:not(.is-crafting) > .list-panel {
+flex: 1;
+  min-height: 0;
+}
+
+.list-panel {
+flex: 1;
+  min-height: 0;
+  margin: 0 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-title-bar {
+padding: 5px 12px;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.group-card {
+display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #221e17;
+  color: var(--text);
+}
+
+.group-card:hover {
+background: var(--card-hover);
+}
+
+.group-card-title {
+color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.group-card .thumb-label,
+.drill-bar .thumb-label {
+align-items: center;
+}
+
+.group-card-count,
+.group-card-rarity {
+color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.list-panel.has-acquisition .list-scroll,
+.list-panel.has-acquisition .list-header {
+overflow-x: auto;
+}
+
+.list-panel.has-acquisition .list-header,
+.list-panel.has-acquisition .item-row {
+min-width: 0;
+  grid-template-columns:
+    52px minmax(120px, 0.7fr) 168px minmax(180px, 1.2fr) minmax(220px, 1.5fr) minmax(180px, 1.2fr);
+}
+
+.list-panel.has-acquisition .item-row {
+height: 112px;
+  align-items: start;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.list-panel.has-acquisition .item-row .acquisition-cell:first-of-type,
+.list-panel.has-acquisition .acquisition-status {
+white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+.resizable-header-cell > .sort-header,
+.list-panel.is-resizable-columns .resizable-header-cell > .sort-header {
+flex: 1;
+  min-width: 0;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .item-row {
+grid-template-columns: var(--resizable-grid-columns);
+}
+
+.list-panel.is-resizable-columns .list-scroll {
+overflow-x: auto;
+}
+
+.list-panel.is-resizable-columns .list-header,
+.list-panel.is-resizable-columns .list-virtual-body {
+min-width: var(--resizable-table-min-width);
+}
+
+.list-panel.is-resizable-columns.has-acquisition .list-header,
+.list-panel.is-resizable-columns.has-acquisition .item-row {
+grid-template-columns: var(--resizable-grid-columns);
+}
+
+@media (max-width: 767px) {
+.list-title-bar {
+display: none;
+}
+
+.list-footer-hint {
+display: block;
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.35;
+}
+
+.list-panel,
+  .app-shell > .drill-bar {
+margin-left: 8px;
+    margin-right: 8px;
+}
+}
+
+@media (max-width: 1100px) {
+.list-panel.has-acquisition .list-header,
+  .list-panel.has-acquisition .item-row {
+min-width: 0;
+    grid-template-columns:
+      52px minmax(110px, 0.7fr) 156px minmax(150px, 1.1fr) minmax(180px, 1.4fr) minmax(150px, 1.1fr);
+}
+
+.list-panel.has-acquisition .col-optional {
+display: inline;
+}
+
+.list-panel.is-resizable-columns .list-header,
+  .list-panel.is-resizable-columns .item-row {
+grid-template-columns: var(--resizable-grid-columns);
+}
+
+.list-panel.is-resizable-columns.has-acquisition .list-header,
+  .list-panel.is-resizable-columns.has-acquisition .item-row {
+grid-template-columns: var(--resizable-grid-columns);
+}
+}
+
+@media (max-width: 720px) {
+.list-panel {
+margin: 0 12px 12px;
+}
+}

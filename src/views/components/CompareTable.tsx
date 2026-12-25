@@ -7,6 +7,8 @@ export interface CompareTableColumn {
 }
 
 import type { ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './CompareTable.module.scss'
 import { compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 
@@ -44,7 +46,7 @@ export function CompareTable({
   const resizeSpecs = compareTableSpecs(columnIds, metricLabel)
 
   return (
-    <section className="compare-panel">
+    <section className={cls(styles, 'compare-panel')}>
       <h2>{title}</h2>
       {rows.length === 0 ? (
         <p>{emptyText}</p>
@@ -52,9 +54,9 @@ export function CompareTable({
         <ResizableHtmlTable
           tableId="compare-metrics"
           layoutKey={`cols-${columns.length}`}
-          className="compare-table"
+          className={cls(styles, 'compare-table')}
           columns={resizeSpecs}
-          scrollClassName="compare-scroll"
+          scrollClassName={cls(styles, 'compare-scroll')}
           renderHead={({ resizeHandleProps }) => (
             <tr>
               <ResizableHtmlTh resizeHandle={resizeHandleProps(0)}>{metricLabel}</ResizableHtmlTh>
@@ -76,9 +78,13 @@ export function CompareTable({
                 {row.cells.map((cell, index) => (
                   <td
                     key={`${row.key}-${columns[index]?.id ?? index}`}
-                    className={`compare-${cell.direction && cell.direction !== 'none' ? cell.direction : cell.tone}${columns[index]?.active ? ' is-active' : ''}`}
+                    className={cls(
+                      styles,
+                      `compare-${cell.direction && cell.direction !== 'none' ? cell.direction : cell.tone}`,
+                      columns[index]?.active && 'is-active',
+                    )}
                   >
-                    {cell.mark ? <span className="metric-mark">{cell.mark}</span> : null}
+                    {cell.mark ? <span className={cls(styles, 'metric-mark')}>{cell.mark}</span> : null}
                     {cell.node ?? cell.text}
                   </td>
                 ))}

@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './Price.module.scss'
 import { currencyUnitMatchesInCopy } from '../../molecules/catalog/currencyCopy.ts'
 import {
   currencyIconPath,
@@ -44,17 +46,17 @@ export function PriceCoin({
   return (
     <RichTooltipTrigger
       tooltipId={currencyTooltipId(unit, tooltipCopper)}
-      className="price-coin-tip"
+      className={cls(styles, 'price-coin-tip')}
       isolatePointer
       accessibleName={accessibleName}
     >
       <IconImage
-        className="price-coin"
+        className={cls(styles, 'price-coin')}
         src={src}
         alt=""
         loading="eager"
         fallback={
-          <bdi className="price-coin-fallback" aria-hidden="true">
+          <bdi className={cls(styles, 'price-coin-fallback')} aria-hidden="true">
             {unit}
           </bdi>
         }
@@ -71,11 +73,11 @@ export function Price({
   copper: number | null | undefined
   assetBaseUrl: string
 }) {
-  if (copper == null || !Number.isFinite(copper)) return <bdi className="price">Unknown</bdi>
+  if (copper == null || !Number.isFinite(copper)) return <bdi className={cls(styles, 'price')}>Unknown</bdi>
 
   const display = priceDisplayFromCopper(copper)
   return (
-    <bdi className="price">
+    <bdi className={cls(styles, 'price')}>
       <PriceCoin unit={display.coin} assetBaseUrl={assetBaseUrl} priceCopper={copper} decorative />
       {display.amountText}
       <span className="sr-only">{currencySrOnlyUnit(display.coin)}</span>
@@ -108,7 +110,7 @@ export function PriceCopy({
   }
   if (lastIndex < text.length) parts.push(text.slice(lastIndex))
   return (
-    <bdi className="price-copy">
+    <bdi className={cls(styles, 'price-copy')}>
       {parts.map((part, index) => (
         <Fragment key={index}>{part}</Fragment>
       ))}
@@ -131,5 +133,5 @@ export function MetricPrice({
     if (copper != null) return <Price copper={copper} assetBaseUrl={assetBaseUrl} />
   }
   if (unit === 'boolean') return <>{formatMetricValue(value, unit)}</>
-  return <bdi className="figure">{formatMetricValue(value, unit)}</bdi>
+  return <bdi className={cls(styles, 'figure')}>{formatMetricValue(value, unit)}</bdi>
 }

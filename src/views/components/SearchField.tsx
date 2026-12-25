@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { cls } from '../cls.ts'
+import styles from './SearchField.module.scss'
 
 export interface SearchSuggestion {
   id: string
@@ -80,8 +82,8 @@ export function SearchField({
 
   return (
     <div>
-      <div className="search-wrap">
-        <span className="search-icon" aria-hidden="true">
+      <div className={cls(styles, 'search-wrap')}>
+        <span className={cls(styles, 'search-icon')} aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
             <path d="M16 16l5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -90,7 +92,7 @@ export function SearchField({
         <input
           ref={inputRef}
           id={id}
-          className="search-input"
+          className={cls(styles, 'search-input')}
           type="text"
           inputMode="search"
           enterKeyHint="search"
@@ -141,7 +143,7 @@ export function SearchField({
         />
         {value.trim() ? (
           <button
-            className="search-clear"
+            className={cls(styles, 'search-clear')}
             type="button"
             aria-label={clearLabel}
             title={clearLabel}
@@ -154,10 +156,10 @@ export function SearchField({
           </button>
         ) : null}
         {menuOpen ? (
-          <div className="search-menu" id={`${id}-menu`} role="listbox">
+          <div className={cls(styles, 'search-menu')} id={`${id}-menu`} role="listbox">
             {suggestionOpen ? (
               <>
-                <div className="search-menu-head">{suggestionLabel}</div>
+                <div className={cls(styles, 'search-menu-head')}>{suggestionLabel}</div>
                 {suggestions.map((suggestion, index) => (
                   <button
                     key={suggestion.id}
@@ -171,17 +173,17 @@ export function SearchField({
                     onClick={() => pickSuggestion(suggestion)}
                   >
                     <span>{suggestion.label}</span>
-                    <span className="search-menu-detail">{suggestion.detail}</span>
+                    <span className={cls(styles, 'search-menu-detail')}>{suggestion.detail}</span>
                   </button>
                 ))}
               </>
             ) : (
               <>
-                <div className="search-menu-head">
+                <div className={cls(styles, 'search-menu-head')}>
                   <span>{recentLabel}</span>
                   <button
                     type="button"
-                    className="search-menu-clear"
+                    className={cls(styles, 'search-menu-clear')}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => onClearRecent?.()}
                   >
@@ -201,7 +203,7 @@ export function SearchField({
                       type="button"
                       role="option"
                       aria-selected={index === activeIndex}
-                      className="search-menu-option"
+                      className={cls(styles, 'search-menu-option')}
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => pickRecent(recent)}
                     >
@@ -209,7 +211,7 @@ export function SearchField({
                     </button>
                     <button
                       type="button"
-                      className="search-menu-remove"
+                      className={cls(styles, 'search-menu-remove')}
                       aria-label={`${removeRecentLabel}: ${recent}`}
                       title={removeRecentLabel}
                       onMouseDown={(event) => event.preventDefault()}
@@ -224,7 +226,7 @@ export function SearchField({
           </div>
         ) : null}
       </div>
-      {hint ? <p className="search-hint">{hint}</p> : null}
+      {hint ? <p className={cls(styles, 'search-hint')}>{hint}</p> : null}
     </div>
   )
 }

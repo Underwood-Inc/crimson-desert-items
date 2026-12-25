@@ -4,6 +4,8 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import userEvent from '@testing-library/user-event'
 import { SortColumnHeader } from '../views/components/SortColumnHeader.tsx'
+import sortStyles from '../views/components/SortColumnHeader.module.scss'
+import { byModuleClass } from '../plugs/cssModuleTest.ts'
 
 describe('SortColumnHeader', () => {
   afterEach(() => cleanup())
@@ -17,7 +19,7 @@ describe('SortColumnHeader', () => {
         onSort={() => {}}
       />,
     )
-    expect(container.querySelector('.sort-indicator')?.textContent).toBe('▼')
+    expect(byModuleClass(container, sortStyles, 'sort-indicator')?.textContent).toBe('▼')
     expect(screen.getByRole('button', { name: /profit/i })).toHaveAttribute('aria-sort', 'descending')
   })
 
@@ -31,7 +33,7 @@ describe('SortColumnHeader', () => {
         onSort={() => {}}
       />,
     )
-    expect(container.querySelector('.sort-indicator')?.textContent).toBe('')
+    expect(byModuleClass(container, sortStyles, 'sort-indicator')?.textContent).toBe('')
     expect(screen.getByRole('button', { name: /profit/i })).toHaveAttribute('aria-sort', 'none')
   })
 

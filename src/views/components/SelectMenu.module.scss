@@ -1,0 +1,73 @@
+@use '../../styles/tokens' as tokens;
+
+.compact-field .portal-select,
+.compact-menu .portal-select,
+.compact-field .portal-select-trigger,
+.compact-menu .portal-select-trigger {
+width: 100%;
+  min-width: 132px;
+}
+
+.compact-field .portal-select-trigger,
+.compact-menu .portal-select-trigger {
+padding: 6px 8px;
+}
+
+.portal-select {
+position: relative;
+}
+
+.portal-select-trigger {
+display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  min-height: 32px;
+}
+
+.portal-select-trigger:hover,
+.portal-select-trigger[aria-expanded='true'] {
+border-color: var(--accent);
+}
+
+.portal-select-trigger:disabled {
+opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.portal-select-caret {
+color: var(--accent);
+  font-size: 0.75rem;
+}
+
+.portal-select-dropdown {
+position: fixed;
+  z-index: 100010;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.portal-select-search {
+width: 100%;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.portal-select-options {
+overflow: auto;
+  min-height: 0;
+  flex: 1;
+}

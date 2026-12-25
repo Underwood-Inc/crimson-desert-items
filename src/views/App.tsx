@@ -1,4 +1,6 @@
 import { AppHeader } from './components/AppHeader.tsx'
+import { cls } from './cls.ts'
+import styles from './App.module.scss'
 import { DrillBar } from './components/DrillBar.tsx'
 import { InstallButton } from './components/InstallButton.tsx'
 import { StatusMessage } from './components/StatusMessage.tsx'
@@ -25,7 +27,8 @@ import { DetailTooltipHost } from './tooltip/DetailTooltipHost.tsx'
 import { RichTooltipDetail } from './containers/RichTooltipDetail.tsx'
 import { loadTooltipDetail } from '../recipes/loadTooltipDetail.ts'
 import type { TooltipDetail } from '../atoms/tooltipTarget.ts'
-import '../styles/app.css'
+import '../styles/index.scss'
+import installButtonStyles from './components/InstallButton.module.scss'
 
 interface AppProps {
   openCatalog: () => Promise<ItemCatalog>
@@ -123,7 +126,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
         />
       )}
     >
-      <div className={session.craftingOpen ? 'app-shell is-crafting' : 'app-shell'}>
+      <div className={cls(styles, session.craftingOpen ? 'app-shell is-crafting' : 'app-shell')}>
         <AppHeader
           title={CATALOG_COPY.title}
           subtitle={CATALOG_COPY.subtitle}
@@ -132,7 +135,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             <>
               <button
                 type="button"
-                className={session.craftingOpen ? 'install-button is-active' : 'install-button'}
+                className={cls(installButtonStyles, session.craftingOpen ? 'install-button is-active' : 'install-button')}
                 onClick={() => session.setCraftingOpen((open) => !open)}
               >
                 {session.craftingOpen ? 'Back to catalog' : 'Crafting helper'}

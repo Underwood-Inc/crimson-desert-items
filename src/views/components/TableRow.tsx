@@ -1,4 +1,8 @@
 import type { ReactNode } from 'react'
+import { cls, clsAllowGlobal } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import catalogStyles from '../containers/CatalogTable.module.scss'
+import styles from './TableRow.module.scss'
 import { IconImage } from './IconImage.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
 
@@ -37,7 +41,7 @@ export function TableRow({
   return (
     <button
       type="button"
-      className={active ? 'item-row is-active' : 'item-row'}
+      className={clsAllowGlobal(appStyles, styles, active ? 'item-row is-active' : 'item-row')}
       data-detail-trigger=""
       onMouseEnter={(event) => onPointerEnter(event.currentTarget)}
       onMouseLeave={onPointerLeave}
@@ -47,16 +51,16 @@ export function TableRow({
     >
       {imageUrl ? (
         <IconImage
-          className="item-icon"
+          className={cls(styles, 'item-icon')}
           src={imageUrl}
           loading="lazy"
-          fallback={<span className="icon-fallback item-icon">{imageFallback}</span>}
+          fallback={<span className={cls(styles, 'icon-fallback item-icon')}>{imageFallback}</span>}
         />
       ) : (
-        <span className="icon-fallback item-icon">{imageFallback}</span>
+        <span className={cls(styles, 'icon-fallback item-icon')}>{imageFallback}</span>
       )}
       {cells.map((cell) => (
-        <span key={cell.key} className={cell.className}>
+        <span key={cell.key} className={clsAllowGlobal(appStyles, styles, catalogStyles, cell.className)}>
           {cell.imageUrl !== undefined || cell.missingImageText ? (
             <ThumbLabel
               text={cell.text}

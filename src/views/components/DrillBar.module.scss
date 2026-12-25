@@ -1,0 +1,54 @@
+@use '../../styles/tokens' as tokens;
+
+@media (max-width: 767px) {
+.drill-bar {
+overflow-x: auto;
+    flex-wrap: nowrap;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+}
+
+.drill-bar {
+display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.app-shell > .drill-bar {
+margin-left: 16px;
+  margin-right: 16px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--card);
+}
+
+.app-shell > .drill-bar + .list-panel {
+margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.drill-bar button {
+display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
+
+@media (max-width: 720px) {
+.app-shell > .drill-bar {
+margin-left: 12px;
+    margin-right: 12px;
+}
+}

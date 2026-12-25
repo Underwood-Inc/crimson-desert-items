@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './ResizableHtmlTable.module.scss'
 import type { ColumnResizeSpec } from '../../molecules/ui/columnResize.ts'
 import { useResizableColumns, type ResizableColumnsResult } from '../hooks/useResizableColumns.ts'
 import { ColumnResizeHandle } from './ColumnResizeHandle.tsx'
@@ -22,7 +24,7 @@ export function ResizableHtmlTable({
   className,
   columns,
   horizontalPaddingPx = 0,
-  scrollClassName = 'resizable-table-scroll',
+  scrollClassName,
   renderHead,
   renderBody,
 }: ResizableHtmlTableProps) {
@@ -39,9 +41,11 @@ export function ResizableHtmlTable({
     tableLayout: 'fixed',
   }
 
+  const scrollClass = scrollClassName ?? cls(styles, 'resizable-table-scroll')
+
   return (
-    <div className={scrollClassName}>
-      <table className={`${className} is-resizable-columns`} style={tableStyle}>
+    <div className={scrollClass}>
+      <table className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')} style={tableStyle}>
         <colgroup>
           {resizableColGroup.map((col) => (
             <col key={col.key} style={{ width: `${col.widthPx}px` }} />
@@ -66,7 +70,7 @@ export function ResizableHtmlTh({
   children: ReactNode
 }) {
   return (
-    <th className={className ? `resizable-header-cell ${className}` : 'resizable-header-cell'}>
+    <th className={cls(styles, 'resizable-header-cell', className)}>
       {children}
       <ColumnResizeHandle {...resizeHandle} />
     </th>

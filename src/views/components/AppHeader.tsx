@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './AppHeader.module.scss'
 
 export interface AppHeaderProps {
   title: string
@@ -9,14 +11,14 @@ export interface AppHeaderProps {
 
 export function AppHeader({ title, subtitle, stats, action }: AppHeaderProps) {
   return (
-    <header className="app-header">
+    <header className={cls(styles, 'app-header')}>
       <div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
-      <div className="header-end">
+      <div className={cls(styles, 'header-end')}>
         {action}
-        <div className="header-stats">{stats}</div>
+        <div className={cls(styles, 'header-stats')}>{stats}</div>
       </div>
     </header>
   )

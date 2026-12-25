@@ -1,0 +1,27 @@
+@use '../../styles/tokens' as tokens;
+
+.thumb-label-image,
+.icon-image.thumb-label-image {
+width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.thumb-label-image .icon-image-img,
+.icon-image.thumb-label-image .icon-image-img {
+object-fit: contain;
+}
+
+.thumb-label-missing {
+color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.group-card .thumb-label-image,
+.group-card .icon-image.thumb-label-image,
+.drill-bar .thumb-label-image,
+.drill-bar .icon-image.thumb-label-image {
+width: 28px;
+  height: 28px;
+}

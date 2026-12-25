@@ -1,0 +1,44 @@
+@use '../../styles/tokens' as tokens;
+
+.icon-image-img {
+display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.icon-image.is-loaded .icon-image-img {
+opacity: 1;
+}
+
+.icon-image-placeholder {
+position: absolute;
+  inset: 0;
+  background: var(--bg-dark);
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.icon-image-placeholder::after {
+content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: translateX(-100%);
+  animation: icon-shimmer 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+.icon-image-img {
+transition: none;
+}
+
+.icon-image-placeholder::after {
+animation: none;
+    opacity: 0.35;
+    transform: none;
+    background: rgba(255, 255, 255, 0.06);
+}
+}

@@ -1,0 +1,22 @@
+@use '../../styles/tokens' as tokens;
+
+.install-button {
+border: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  min-height: 32px;
+}
+
+.install-button:hover {
+background: var(--card-hover);
+}
+
+@media (max-width: 767px) {
+.install-button {
+padding: 6px 8px;
+    font-size: 0.78rem;
+    min-height: 36px;
+}
+}

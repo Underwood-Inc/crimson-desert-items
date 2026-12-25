@@ -1,0 +1,6 @@
+@use '../../styles/tokens' as tokens;
+
+.sort-indicator {
+min-width: 0.8em;
+  color: var(--accent);
+}

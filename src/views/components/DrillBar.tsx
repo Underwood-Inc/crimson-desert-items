@@ -1,4 +1,6 @@
 import { ThumbLabel } from './ThumbLabel.tsx'
+import { cls } from '../cls.ts'
+import styles from './DrillBar.module.scss'
 
 export interface DrillCrumb {
   label: string
@@ -14,7 +16,7 @@ export interface DrillBarProps {
 
 export function DrillBar({ crumbs, navLabel }: DrillBarProps) {
   return (
-    <nav className="drill-bar" aria-label={navLabel}>
+    <nav className={cls(styles, 'drill-bar')} aria-label={navLabel}>
       {crumbs.map((crumb) => (
         <button key={crumb.label} type="button" onClick={crumb.onClick}>
           <ThumbLabel

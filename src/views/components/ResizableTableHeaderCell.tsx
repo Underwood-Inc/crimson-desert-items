@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import { clsAllowGlobal } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import resizeStyles from './ResizableHtmlTable.module.scss'
 import { ColumnResizeHandle, type ColumnResizeHandleProps } from './ColumnResizeHandle.tsx'
 
 export interface ResizableTableHeaderCellProps {
@@ -13,7 +16,7 @@ export function ResizableTableHeaderCell({
   resizeHandle,
 }: ResizableTableHeaderCellProps) {
   return (
-    <div className={className ? `resizable-header-cell ${className}` : 'resizable-header-cell'}>
+    <div className={clsAllowGlobal(resizeStyles, appStyles, 'resizable-header-cell', className)}>
       {children}
       <ColumnResizeHandle {...resizeHandle} />
     </div>

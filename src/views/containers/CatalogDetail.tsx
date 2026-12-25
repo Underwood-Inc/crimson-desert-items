@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { cls } from '../cls.ts'
+import styles from './CatalogDetail.module.scss'
 import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
 import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
@@ -146,9 +148,9 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.description}</h3>
-          <div className="tooltip-notes">
+          <div className={cls(styles, 'tooltip-notes')}>
             {descriptionTexts.map((text) => (
-              <p className="tooltip-note" key={text}>
+              <p className={cls(styles, 'tooltip-note')} key={text}>
                 {text}
               </p>
             ))}
@@ -317,7 +319,7 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.abyssGear}</h3>
-          <p className="tooltip-note abyss-socket-line">{socketLine}</p>
+          <p className={cls(styles, 'tooltip-note abyss-socket-line')}>{socketLine}</p>
         </>
       ),
     })
@@ -328,9 +330,9 @@ export function CatalogDetail({
         node: (
           <>
             <h3>{CATALOG_COPY.preSlotted}</h3>
-            <div className="tooltip-notes">
+            <div className={cls(styles, 'tooltip-notes')}>
               {item.abyssGear.preSlotted.map((slot) => (
-                <p className="tooltip-note" key={slot.name}>
+                <p className={cls(styles, 'tooltip-note')} key={slot.name}>
                   {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
                 </p>
               ))}
@@ -459,9 +461,9 @@ export function CatalogDetail({
         node: (
           <>
             <h3>{CATALOG_COPY.acquisition}</h3>
-            <div className="tooltip-notes">
+            <div className={cls(styles, 'tooltip-notes')}>
               {acquisitionItems.map((text) => (
-                <p className="tooltip-note" key={text}>
+                <p className={cls(styles, 'tooltip-note')} key={text}>
                   {text}
                 </p>
               ))}
@@ -620,9 +622,9 @@ export function CatalogDetail({
       node: (
         <>
           <h3>{CATALOG_COPY.craftingAlternatives}</h3>
-          <div className="tooltip-notes">
+          <div className={cls(styles, 'tooltip-notes')}>
             {item.craftingAlternatives.map((entry) => (
-              <p className="tooltip-note" key={entry.label || entry.text}>
+              <p className={cls(styles, 'tooltip-note')} key={entry.label || entry.text}>
                 {entry.label ? `${entry.label}: ` : ''}
                 {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
               </p>

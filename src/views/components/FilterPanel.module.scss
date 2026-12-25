@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as tokens;
+
+.toolbar-main,
+.toolbar-overflow {
+display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.toolbar-main .search-wrap,
+.toolbar-main > div:first-child {
+flex: 1 1 280px;
+  min-width: 220px;
+}
+
+.toolbar-main {
+flex-wrap: wrap;
+  min-width: 0;
+}
+
+.compact-toggle {
+min-height: 32px;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 1280px) {
+.toolbar-main .search-field {
+flex: 1 1 100%;
+    max-width: 100%;
+}
+}
+
+@media (max-width: 767px) {
+.toolbar-main {
+flex-wrap: wrap;
+}
+}

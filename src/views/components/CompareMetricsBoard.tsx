@@ -1,4 +1,6 @@
 import type { CompareMetricBoardGroup, CompareMetricBoardRow } from '../../molecules/item/statPresentation.ts'
+import { cls } from '../cls.ts'
+import styles from './CompareMetricsBoard.module.scss'
 import { compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { ItemStatValue } from './ItemStatsDisplay.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
@@ -36,14 +38,14 @@ function CompareMetricsGroupTable({
   const resizeSpecs = compareTableSpecs(columnIds, metricHeadLabel)
 
   return (
-    <section className="item-stat-group compare-metric-group">
-      {groupLabel ? <h3 className="item-stat-group-label">{groupLabel}</h3> : null}
+    <section className={cls(styles, 'item-stat-group compare-metric-group')}>
+      {groupLabel ? <h3 className={cls(styles, 'item-stat-group-label')}>{groupLabel}</h3> : null}
       <ResizableHtmlTable
         tableId={tableId}
         layoutKey={`cols-${columns.length}`}
-        className="compare-table compare-metrics-table"
+        className={cls(styles, 'compare-table compare-metrics-table')}
         columns={resizeSpecs}
-        scrollClassName="compare-scroll"
+        scrollClassName={cls(styles, 'compare-scroll')}
         renderHead={({ resizeHandleProps }) => (
           <tr>
             <ResizableHtmlTh resizeHandle={resizeHandleProps(0)}>{metricHeadLabel}</ResizableHtmlTh>
@@ -63,13 +65,13 @@ function CompareMetricsGroupTable({
             if (traitMode) {
               const traitRow = row as CompareTraitRow
               return (
-                <tr key={traitRow.key} className="is-trait">
+                <tr key={traitRow.key} className={cls(styles, 'is-trait')}>
                   <th>{traitRow.label}</th>
                   {columns.map((column) => {
                     const cell = traitRow.cells.find((entry) => entry.itemId === column.id)
                     return (
                       <td key={`${traitRow.key}-${column.id}`}>
-                        <span className="item-stat-trait">{cell?.text ?? '—'}</span>
+                        <span className={cls(styles, 'item-stat-trait')}>{cell?.text ?? '—'}</span>
                       </td>
                     )
                   })}
@@ -80,7 +82,7 @@ function CompareMetricsGroupTable({
             const cells = metricRow.cells ?? []
             return (
               <tr key={metricRow.id}>
-                <th className={metricRow.isPrimary ? 'is-primary' : undefined}>{metricRow.label}</th>
+                <th className={cls(styles, metricRow.isPrimary && 'is-primary')}>{metricRow.label}</th>
                 {columns.map((column) => {
                   const cell = cells.find((entry) => entry.itemId === column.id)
                   return (
@@ -91,7 +93,7 @@ function CompareMetricsGroupTable({
                       {cell ? (
                         <ItemStatValue value={cell.value} assetBaseUrl={assetBaseUrl} cue={cell.cue} />
                       ) : (
-                        <span className="item-stat-figure">—</span>
+                        <span className={cls(styles, 'item-stat-figure')}>—</span>
                       )}
                     </td>
                   )
@@ -123,7 +125,7 @@ export function CompareMetricsBoard({
   const hasTraits = (traits?.length ?? 0) > 0
   if (groups.length === 0 && !hasTraits) {
     return (
-      <section className="compare-metrics-board">
+      <section className={cls(styles, 'compare-metrics-board')}>
         <h2>{title}</h2>
         <p>{emptyText}</p>
       </section>
@@ -131,9 +133,9 @@ export function CompareMetricsBoard({
   }
 
   return (
-    <section className="compare-metrics-board">
+    <section className={cls(styles, 'compare-metrics-board')}>
       <h2>{title}</h2>
-      <div className="compare-metrics-scroll">
+      <div className={cls(styles, 'compare-metrics-scroll')}>
         {groups.map((group) => (
           <CompareMetricsGroupTable
             key={group.key}

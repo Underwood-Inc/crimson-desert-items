@@ -1,4 +1,6 @@
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react'
+import appStyles from '../App.module.scss'
+import { cls } from '../cls.ts'
 
 export interface ColumnResizeHandleProps {
   columnLabel: string
@@ -27,7 +29,7 @@ export function ColumnResizeHandle({
       aria-orientation="vertical"
       aria-label={`Resize ${columnLabel} column`}
       tabIndex={0}
-      className={active ? 'column-resize-handle is-active' : 'column-resize-handle'}
+      className={cls(appStyles, active ? 'column-resize-handle is-active' : 'column-resize-handle')}
       onPointerDown={(event) => {
         event.stopPropagation()
         onPointerDown(event)

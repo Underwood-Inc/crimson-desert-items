@@ -7,14 +7,16 @@ export interface ThumbLabelProps {
 }
 
 import { IconImage } from './IconImage.tsx'
+import { cls } from '../cls.ts'
+import styles from './ThumbLabel.module.scss'
 
 export function ThumbLabel({ text, imageUrl, missingImageText, className }: ThumbLabelProps) {
   return (
-    <span className={['thumb-label', className].filter(Boolean).join(' ')}>
-      {imageUrl ? <IconImage className="thumb-label-image" src={imageUrl} alt="" loading="lazy" /> : null}
+    <span className={cls(styles, 'thumb-label', className)}>
+      {imageUrl ? <IconImage className={cls(styles, 'thumb-label-image')} src={imageUrl} alt="" loading="lazy" /> : null}
       <span>{text}</span>
       {!imageUrl && missingImageText ? (
-        <span className="thumb-label-missing">{missingImageText}</span>
+        <span className={cls(styles, 'thumb-label-missing')}>{missingImageText}</span>
       ) : null}
     </span>
   )

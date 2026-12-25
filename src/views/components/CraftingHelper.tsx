@@ -6,6 +6,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { cls } from '../cls.ts'
+import styles from './CraftingHelper.module.scss'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
@@ -55,26 +57,26 @@ export interface CraftingHelperProps {
 
 function CraftIcon({ src, lazy = true }: { src: string | null; lazy?: boolean }) {
   if (!src) {
-    return <span className="icon-fallback craft-icon" aria-hidden="true" />
+    return <span className={cls(styles, 'icon-fallback craft-icon')} aria-hidden="true" />
   }
   return (
     <IconImage
-      className="craft-icon"
+      className={cls(styles, 'craft-icon')}
       src={src}
       loading={lazy ? 'lazy' : 'eager'}
-      fallback={<span className="icon-fallback craft-icon" aria-hidden="true" />}
+      fallback={<span className={cls(styles, 'icon-fallback craft-icon')} aria-hidden="true" />}
     />
   )
 }
 
 function StoredVendorPairs({ quotes }: { quotes: VendorPriceQuote[] }) {
-  if (quotes.length === 0) return <span className="craft-fact">Stored vendor price unknown</span>
+  if (quotes.length === 0) return <span className={cls(styles, 'craft-fact')}>Stored vendor price unknown</span>
   return (
-    <ul className="craft-vendor-pairs">
+    <ul className={cls(styles, 'craft-vendor-pairs')}>
       {quotes.map((quote, index) => (
         <li key={`${quote.label}-${quote.text}-${index}`}>
           <span>{quote.label}</span>
-          <span className="figure">{formatUnstatedPrice(quote.text)}</span>
+          <span className={cls(styles, 'figure')}>{formatUnstatedPrice(quote.text)}</span>
         </li>
       ))}
     </ul>
@@ -91,17 +93,17 @@ function VendorPriceAccordion({
   children: ReactNode
 }) {
   return (
-    <details className="craft-vendor-prices">
+    <details className={cls(styles, 'craft-vendor-prices')}>
       <summary>
-        <span className="craft-vendor-prices-label">{label}</span>
+        <span className={cls(styles, 'craft-vendor-prices-label')}>{label}</span>
         {vendorCount > 0 ? (
-          <span className="craft-vendor-prices-count" aria-hidden="true">
+          <span className={cls(styles, 'craft-vendor-prices-count')} aria-hidden="true">
             {' '}
             ({vendorCount})
           </span>
         ) : null}
       </summary>
-      <div className="craft-vendor-prices-panel">{children}</div>
+      <div className={cls(styles, 'craft-vendor-prices-panel')}>{children}</div>
     </details>
   )
 }
@@ -109,20 +111,20 @@ function VendorPriceAccordion({
 function CopperVendorPairs({ quotes, assetBaseUrl }: { quotes: ScrapedPriceQuote[]; assetBaseUrl: string }) {
   if (quotes.length === 0) {
     return (
-      <span className="craft-fact">
+      <span className={cls(styles, 'craft-fact')}>
         <PriceCopy text="Copper vendor price unknown" assetBaseUrl={assetBaseUrl} />
       </span>
     )
   }
   return (
-    <ul className="craft-vendor-pairs">
+    <ul className={cls(styles, 'craft-vendor-pairs')}>
       {quotes.map((quote, index) => {
         const place = scrapedQuotePlaceLabel(quote) ?? quote.label
         const copper = quote.currency === 'silver' ? quote.value * 100 : quote.value
         return (
-          <li className="craft-vendor-pair-row" key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
-            <span className="craft-vendor-name">{place}</span>
-            <span className="craft-vendor-amount">
+          <li className={cls(styles, 'craft-vendor-pair-row')} key={`${quote.label}-${quote.text}-${quote.currency}-${index}`}>
+            <span className={cls(styles, 'craft-vendor-name')}>{place}</span>
+            <span className={cls(styles, 'craft-vendor-amount')}>
               <Price assetBaseUrl={assetBaseUrl} copper={copper} />
             </span>
           </li>
@@ -145,7 +147,7 @@ function CraftPriceKindRow({
 }) {
   if (row.accordion) {
     return (
-      <div className="craft-price-kind-row craft-price-kind-row-vendor">
+      <div className={cls(styles, 'craft-price-kind-row craft-price-kind-row-vendor')}>
         <VendorPriceAccordion label={row.label} vendorCount={row.vendorCount ?? 0}>
           {row.node}
         </VendorPriceAccordion>
@@ -153,7 +155,7 @@ function CraftPriceKindRow({
     )
   }
   return (
-    <div className="craft-price-kind-row">
+    <div className={cls(styles, 'craft-price-kind-row')}>
       <dt>{row.label}</dt>
       <dd>{row.node}</dd>
     </div>
@@ -216,7 +218,7 @@ function ItemPriceReferenceLines({
   if (rows.length === 0) return null
 
   return (
-    <dl className="craft-price-kinds craft-price-kinds-item">
+    <dl className={cls(styles, 'craft-price-kinds craft-price-kinds-item')}>
       {rows.map((row) => (
         <CraftPriceKindRow row={row} key={row.key} />
       ))}
@@ -260,7 +262,7 @@ function MaterialPriceKindLines({ line, assetBaseUrl }: { line: MaterialCostLine
   if (rows.length === 0) return null
 
   return (
-    <dl className="craft-price-kinds">
+    <dl className={cls(styles, 'craft-price-kinds')}>
       {rows.map((row) => (
         <CraftPriceKindRow row={row} key={row.key} />
       ))}
@@ -284,19 +286,19 @@ function MaterialRow({
   const costBasisLabel = materialLineCostLabel(line)
 
   return (
-    <div className="craft-material" style={{ marginLeft: depth * 14 }}>
-      <div className="craft-material-main">
+    <div className={cls(styles, 'craft-material')} style={{ marginLeft: depth * 14 }}>
+      <div className={cls(styles, 'craft-material-main')}>
         <CraftIcon src={materialImageUrl(line.name)} />
-        <span className="craft-qty">{line.quantityText}</span>
-        <MaterialTooltipTrigger name={line.name} materialItemId={materialItemId} className="craft-name">
+        <span className={cls(styles, 'craft-qty')}>{line.quantityText}</span>
+        <MaterialTooltipTrigger name={line.name} materialItemId={materialItemId} className={cls(styles, 'craft-name')}>
           {line.name}
         </MaterialTooltipTrigger>
-        <span className="craft-line-cost">
+        <span className={cls(styles, 'craft-line-cost')}>
           {line.lineCost == null ? (
-            <span className="craft-fact-label">{costBasisLabel}</span>
+            <span className={cls(styles, 'craft-fact-label')}>{costBasisLabel}</span>
           ) : (
             <>
-              <span className="craft-fact-label">{costBasisLabel}</span>
+              <span className={cls(styles, 'craft-fact-label')}>{costBasisLabel}</span>
               <Price assetBaseUrl={assetBaseUrl} copper={line.lineCost} />
             </>
           )}
@@ -308,12 +310,12 @@ function MaterialRow({
       line.listedQuotes.length > 0 &&
       line.vendorQuotes.length === 0 &&
       !materialSellMatchesListed(line) ? (
-        <p className="craft-note craft-note-tight">
+        <p className={cls(styles, 'craft-note craft-note-tight')}>
           Craft cost stays unknown: only a listed price is known, not a named vendor purchase.
         </p>
       ) : null}
       {line.nested && line.craftable ? (
-        <details className="craft-nested">
+        <details className={cls(styles, 'craft-nested')}>
           <summary>Crafting recipe for {line.name}</summary>
           <RecipeCost
             detail={line.nested}
@@ -340,11 +342,11 @@ function GroupBlock({
   assetBaseUrl: string
 }) {
   return (
-    <div className="craft-group" style={{ marginLeft: depth * 14 }}>
-      <p className="craft-group-lead">
+    <div className={cls(styles, 'craft-group')} style={{ marginLeft: depth * 14 }}>
+      <p className={cls(styles, 'craft-group-lead')}>
         Any <strong>{group.quantityText}</strong> of:
       </p>
-      <ul className="craft-alt-list">
+      <ul className={cls(styles, 'craft-alt-list')}>
         {group.options.map((option) => {
           const priced = option.copperVendorUnit != null || option.unitCost != null
           return (
@@ -352,34 +354,34 @@ function GroupBlock({
               <MaterialTooltipTrigger
                 name={option.name}
                 materialItemId={materialItemId}
-                className="craft-alt-name"
+                className={cls(styles, 'craft-alt-name')}
               >
                 {option.name}
               </MaterialTooltipTrigger>
               {priced ? (
-                <span className="craft-alt-price">
+                <span className={cls(styles, 'craft-alt-price')}>
                   {option.copperVendorUnit != null ? (
                     <>
-                      <span className="craft-fact-label">Vendor</span>{' '}
+                      <span className={cls(styles, 'craft-fact-label')}>Vendor</span>{' '}
                       <Price assetBaseUrl={assetBaseUrl} copper={option.copperVendorUnit} />
                     </>
                   ) : option.unitCost != null ? (
                     <>
-                      <span className="craft-fact-label">Craft</span>{' '}
+                      <span className={cls(styles, 'craft-fact-label')}>Craft</span>{' '}
                       <Price assetBaseUrl={assetBaseUrl} copper={option.unitCost} />
                     </>
                   ) : null}
                 </span>
               ) : (
-                <span className="craft-alt-missing">No vendor or craft price</span>
+                <span className={cls(styles, 'craft-alt-missing')}>No vendor or craft price</span>
               )}
             </li>
           )
         })}
       </ul>
       {group.lineCost != null ? (
-        <p className="craft-line-cost craft-group-total">
-          <span className="craft-fact-label">Material line cost (vendor)</span>{' '}
+        <p className={cls(styles, 'craft-line-cost craft-group-total')}>
+          <span className={cls(styles, 'craft-fact-label')}>Material line cost (vendor)</span>{' '}
           <Price assetBaseUrl={assetBaseUrl} copper={group.lineCost} />
         </p>
       ) : null}
@@ -401,7 +403,7 @@ function RecipeCost({
   assetBaseUrl: string
 }) {
   return (
-    <div className="craft-recipe">
+    <div className={cls(styles, 'craft-recipe')}>
       {detail.materials.map((line) => (
         <MaterialRow
           key={`${line.name}-${line.quantityText}`}
@@ -421,7 +423,7 @@ function RecipeCost({
           assetBaseUrl={assetBaseUrl}
         />
       ))}
-      {detail.note === 'Recipe loop' ? <p className="craft-note">Recipe loop</p> : null}
+      {detail.note === 'Recipe loop' ? <p className={cls(styles, 'craft-note')}>Recipe loop</p> : null}
     </div>
   )
 }
@@ -502,17 +504,17 @@ export function CraftingHelper({
     : 'craft-layout'
 
   return (
-    <section className="craft-helper">
-      <div className="craft-helper-head">
-        <div className="craft-helper-top">
-          <h2 className="craft-helper-title">Crafting helper</h2>
+    <section className={cls(styles, 'craft-helper')}>
+      <div className={cls(styles, 'craft-helper-head')}>
+        <div className={cls(styles, 'craft-helper-top')}>
+          <h2 className={cls(styles, 'craft-helper-title')}>Crafting helper</h2>
           {stackedLayout ? (
-            <div className="craft-pane-tabs" role="tablist" aria-label="Crafting helper view">
+            <div className={cls(styles, 'craft-pane-tabs')} role="tablist" aria-label="Crafting helper view">
               <button
                 type="button"
                 role="tab"
                 aria-selected={mobilePane === 'list'}
-                className={mobilePane === 'list' ? 'is-active' : undefined}
+                className={cls(styles, mobilePane === 'list' && 'is-active')}
                 onClick={() => setMobilePane('list')}
               >
                 {CATALOG_COPY.craftingPaneRecipes}
@@ -521,7 +523,7 @@ export function CraftingHelper({
                 type="button"
                 role="tab"
                 aria-selected={mobilePane === 'detail'}
-                className={mobilePane === 'detail' ? 'is-active' : undefined}
+                className={cls(styles, mobilePane === 'detail' && 'is-active')}
                 onClick={() => setMobilePane('detail')}
                 disabled={!selected}
               >
@@ -529,33 +531,33 @@ export function CraftingHelper({
               </button>
             </div>
           ) : null}
-          <div className="craft-controls">
-            <button type="button" className={filter === 'all' ? 'is-active' : undefined} onClick={() => onFilter('all')}>
+          <div className={cls(styles, 'craft-controls')}>
+            <button type="button" className={cls(styles, filter === 'all' && 'is-active')} onClick={() => onFilter('all')}>
               All craftable
             </button>
             <button
               type="button"
-              className={filter === 'complete' ? 'is-active' : undefined}
+              className={cls(styles, filter === 'complete' && 'is-active')}
               onClick={() => onFilter('complete')}
             >
               Complete profit
             </button>
             <button
               type="button"
-              className={filter === 'incomplete' ? 'is-active' : undefined}
+              className={cls(styles, filter === 'incomplete' && 'is-active')}
               onClick={() => onFilter('incomplete')}
             >
               Incomplete
             </button>
           </div>
         </div>
-        <details className="craft-stats">
+        <details className={cls(styles, 'craft-stats')}>
           <summary>{summaryShort}</summary>
-          <p className="craft-summary">
+          <p className={cls(styles, 'craft-summary')}>
             <PriceCopy text={summaryText} assetBaseUrl={assetBaseUrl} />
           </p>
         </details>
-        <details className="craft-price-rules">
+        <details className={cls(styles, 'craft-price-rules')}>
           <summary>Price rules</summary>
           <dl>
             <div>
@@ -611,9 +613,9 @@ export function CraftingHelper({
           </dl>
         </details>
       </div>
-      <div className={layoutClass}>
-        <div className="craft-list is-resizable-columns" style={craftListStyle}>
-          <div className="craft-list-head">
+      <div className={cls(styles, layoutClass)}>
+        <div className={cls(styles, 'craft-list is-resizable-columns')} style={craftListStyle}>
+          <div className={cls(styles, 'craft-list-head')}>
             <ResizableTableHeaderCell resizeHandle={craftResizeHandleProps(0)}>
               <span>Item</span>
             </ResizableTableHeaderCell>
@@ -633,12 +635,12 @@ export function CraftingHelper({
               />
             </ResizableTableHeaderCell>
           </div>
-          <div ref={listScrollRef} className="craft-list-scroll" role="list">
+          <div ref={listScrollRef} className={cls(styles, 'craft-list-scroll')} role="list">
             {rows.length === 0 ? (
-              <p className="craft-list-empty">No craftable items match this filter.</p>
+              <p className={cls(styles, 'craft-list-empty')}>No craftable items match this filter.</p>
             ) : (
               <div
-                className="craft-list-virtual-body"
+                className={cls(styles, 'craft-list-virtual-body')}
                 style={{ height: rowVirtualizer.getTotalSize(), position: 'relative' }}
               >
                 {rowVirtualizer.getVirtualItems().map((virtualRow) => {
@@ -651,7 +653,7 @@ export function CraftingHelper({
                       key={row.itemId}
                       data-index={virtualRow.index}
                       ref={rowVirtualizer.measureElement}
-                      className={row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row'}
+                      className={cls(styles, row.itemId === selected?.itemId ? 'craft-row is-selected' : 'craft-row')}
                       style={{
                         position: 'absolute',
                         top: 0,
@@ -661,12 +663,12 @@ export function CraftingHelper({
                       }}
                       onClick={() => handleSelect(row.itemId)}
                     >
-                      <span className="craft-row-item">
+                      <span className={cls(styles, 'craft-row-item')}>
                         <CraftIcon src={itemImageUrl(row.icon)} />
                         <span>{row.name}</span>
                       </span>
-                      <span className="craft-price-cell">{sellDisplay(row, assetBaseUrl)}</span>
-                      <span className="craft-price-cell">
+                      <span className={cls(styles, 'craft-price-cell')}>{sellDisplay(row, assetBaseUrl)}</span>
+                      <span className={cls(styles, 'craft-price-cell')}>
                         {row.craftCostCopper == null ? (
                           'Unknown'
                         ) : (
@@ -693,22 +695,22 @@ export function CraftingHelper({
             )}
           </div>
         </div>
-        <div className="craft-detail">
+        <div className={cls(styles, 'craft-detail')}>
           {selected ? (
             <>
-              <div className="craft-detail-head">
+              <div className={cls(styles, 'craft-detail-head')}>
                 <CraftIcon src={itemImageUrl(selected.icon)} lazy={false} />
                 <div>
                   <h3>{selected.name}</h3>
                   {selected.recipes.map((recipe, index) => (
-                    <p className="craft-station" key={`${recipe.itemId}-station-${index}`}>
+                    <p className={cls(styles, 'craft-station')} key={`${recipe.itemId}-station-${index}`}>
                       {recipe.station ? `Crafted at ${recipe.station}` : recipe.title}
                       {recipe.storedCopies > 1 ? ` · stored ${recipe.storedCopies} times` : ''}
                     </p>
                   ))}
                 </div>
               </div>
-              <div className="craft-score">
+              <div className={cls(styles, 'craft-score')}>
                 <div>
                   <span>Sell price</span>
                   <strong>
@@ -722,7 +724,7 @@ export function CraftingHelper({
                           )
                           if (sellQuotes.length === 0) {
                             return selected.sellValue != null ? (
-                              <bdi className="figure">
+                              <bdi className={cls(styles, 'figure')}>
                                 <Price
                                   assetBaseUrl={assetBaseUrl}
                                   copper={selected.sellCopper ?? selected.sellValue}
@@ -736,10 +738,10 @@ export function CraftingHelper({
                             return <Price assetBaseUrl={assetBaseUrl} copper={sellQuotes[0]!.copper} />
                           }
                           return (
-                            <div className="craft-sell-quote-list">
+                            <div className={cls(styles, 'craft-sell-quote-list')}>
                               {sellQuotes.map((quote) => (
-                                <span className="craft-sell-quote" key={`${quote.label}-${quote.copper}`}>
-                                  <span className="craft-fact-label">{quote.label}</span>{' '}
+                                <span className={cls(styles, 'craft-sell-quote')} key={`${quote.label}-${quote.copper}`}>
+                                  <span className={cls(styles, 'craft-fact-label')}>{quote.label}</span>{' '}
                                   <Price assetBaseUrl={assetBaseUrl} copper={quote.copper} />
                                 </span>
                               ))}
@@ -754,10 +756,10 @@ export function CraftingHelper({
                     {selected.craftCostCopper == null ? 'Price unknown' : <Price assetBaseUrl={assetBaseUrl} copper={selected.craftCostCopper} />}
                   </strong>
                 </div>
-                <InfoTip tip="Sell price minus material cost" className="craft-score-box">
-                  <span className="craft-score-label">
+                <InfoTip tip="Sell price minus material cost" className={cls(styles, 'craft-score-box')}>
+                  <span className={cls(styles, 'craft-score-label')}>
                     Profit
-                    <bdi className="info-mark" aria-hidden="true">
+                    <bdi className={cls(styles, 'info-mark')} aria-hidden="true">
                       i
                     </bdi>
                   </span>
@@ -772,9 +774,9 @@ export function CraftingHelper({
               </div>
               <ItemPriceReferenceLines selected={selected} assetBaseUrl={assetBaseUrl} />
               {selected.recipes.map((recipe, index) => (
-                <div className="craft-recipe-block" key={`${recipe.itemId}-${index}`}>
+                <div className={cls(styles, 'craft-recipe-block')} key={`${recipe.itemId}-${index}`}>
                   {selected.recipes.length > 1 ? (
-                    <p className="craft-station">
+                    <p className={cls(styles, 'craft-station')}>
                       {recipe.station ? `Crafted at ${recipe.station}` : recipe.title}
                       {recipe.storedCopies > 1 ? ` · stored ${recipe.storedCopies} times` : ''}
                     </p>

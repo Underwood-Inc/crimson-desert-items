@@ -1,4 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { cls, clsAllowGlobal } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import styles from './SortableTable.module.scss'
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { EmptyState, type EmptyStateProps } from './EmptyState.tsx'
 import { ResizableTableHeaderCell } from './ResizableTableHeaderCell.tsx'
@@ -89,19 +92,14 @@ export function SortableTable({
     overscan: 16,
   })
 
-  const panelClass = [
-    'list-panel',
-    'is-resizable-columns',
-    layoutClassName,
-  ]
-    .filter(Boolean)
-    .join(' ')
-
   return (
-    <div className={panelClass} style={panelStyle}>
-      <div className="list-title-bar">{hintText}</div>
-      <div className="list-header" role="row">
-        <span className="list-header-icon-spacer" aria-hidden="true" />
+    <div
+      className={clsAllowGlobal(appStyles, styles, 'list-panel', 'is-resizable-columns', layoutClassName)}
+      style={panelStyle}
+    >
+      <div className={cls(styles, 'list-title-bar')}>{hintText}</div>
+      <div className={cls(styles, 'list-header')} role="row">
+        <span className={cls(styles, 'list-header-icon-spacer')} aria-hidden="true" />
         {visibleColumns.map((column, index) => (
           <ResizableTableHeaderCell
             key={column.key}
@@ -119,12 +117,12 @@ export function SortableTable({
           </ResizableTableHeaderCell>
         ))}
       </div>
-      <div ref={parentRef} className="list-scroll" role="list">
+      <div ref={parentRef} className={cls(styles, 'list-scroll')} role="list">
         {rows.length === 0 ? (
           <EmptyState {...emptyState} />
         ) : (
           <div
-            className="list-virtual-body"
+            className={cls(styles, 'list-virtual-body')}
             style={{ height: virtualizer.getTotalSize(), position: 'relative' }}
           >
             {virtualizer.getVirtualItems().map((virtualRow) => {
@@ -143,7 +141,7 @@ export function SortableTable({
                   }}
                 >
                   {row.kind === 'group' ? (
-                    <div className="group-row">
+                    <div className={cls(styles, 'group-row')}>
                       <span>{row.groupLabel}</span>
                       <span>{row.groupCountText}</span>
                     </div>
@@ -156,9 +154,9 @@ export function SortableTable({
           </div>
         )}
       </div>
-      <div className="list-footer">
+      <div className={cls(styles, 'list-footer')}>
         <span>{footerText}</span>
-        <span className="list-footer-hint">{hintText}</span>
+        <span className={cls(styles, 'list-footer-hint')}>{hintText}</span>
       </div>
     </div>
   )

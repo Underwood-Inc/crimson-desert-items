@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { cls } from '../cls.ts'
+import styles from './ItemStatsDisplay.module.scss'
 import type {
   PresentedStatGroup,
   PresentedStatRow,
@@ -9,7 +11,7 @@ import { MetricPrice } from './Price.tsx'
 
 function StatCueMark({ cue }: { cue: StatCue }) {
   return (
-    <span className={`item-stat-cue is-${cue.tone}`} aria-hidden="true">
+    <span className={cls(styles, `item-stat-cue is-${cue.tone}`)} aria-hidden="true">
       {cue.mark}
     </span>
   )
@@ -36,7 +38,7 @@ function ValueFigure({
   if (numeric != null && value.unit === 'silver') {
     return <MetricPrice value={numeric} unit="silver" assetBaseUrl={assetBaseUrl} />
   }
-  return <span className="item-stat-figure">{text}</span>
+  return <span className={cls(styles, 'item-stat-figure')}>{text}</span>
 }
 
 export function ItemStatValue({
@@ -53,32 +55,32 @@ export function ItemStatValue({
   const range = value.display === 'range' && value.baseText !== value.maxText
 
   return (
-    <span className="item-stat-value-wrap">
+    <span className={cls(styles, 'item-stat-value-wrap')}>
       {cue ? <StatCueMark cue={cue} /> : null}
       {range ? (
         <>
-          <span className="item-stat-range" aria-label={`${value.baseText} to ${value.maxText}`}>
+          <span className={cls(styles, 'item-stat-range')} aria-label={`${value.baseText} to ${value.maxText}`}>
             <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="base" />
-            <span className="item-stat-arrow" aria-hidden="true">
+            <span className={cls(styles, 'item-stat-arrow')} aria-hidden="true">
               →
             </span>
             <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="max" />
           </span>
           {value.deltaText ? (
-            <span className="item-stat-delta" aria-label={`Increase ${value.deltaText}`}>
+            <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText}`}>
               {value.deltaText}
             </span>
           ) : null}
           {value.fillRatio != null ? (
-            <span className="item-stat-scale" aria-hidden="true">
-              <span className="item-stat-scale-fill" style={{ width: `${Math.round(value.fillRatio * 100)}%` }} />
+            <span className={cls(styles, 'item-stat-scale')} aria-hidden="true">
+              <span className={cls(styles, 'item-stat-scale-fill')} style={{ width: `${Math.round(value.fillRatio * 100)}%` }} />
             </span>
           ) : null}
         </>
       ) : (
         <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="single" />
       )}
-      {refinementDelta ? <span className="item-stat-refine-delta">{refinementDelta}</span> : null}
+      {refinementDelta ? <span className={cls(styles, 'item-stat-refine-delta')}>{refinementDelta}</span> : null}
     </span>
   )
 }
@@ -94,12 +96,10 @@ function StatRow({
 }) {
   return (
     <div
-      className={['item-stat-row', row.isPrimary ? 'is-primary' : '', row.kind === 'trait' ? 'is-trait' : '']
-        .filter(Boolean)
-        .join(' ')}
+      className={cls(styles, 'item-stat-row', row.isPrimary && 'is-primary', row.kind === 'trait' && 'is-trait')}
     >
-      <span className="item-stat-label">{row.label}</span>
-      <span className="item-stat-value">
+      <span className={cls(styles, 'item-stat-label')}>{row.label}</span>
+      <span className={cls(styles, 'item-stat-value')}>
         {valueSlot ?? (
           <ItemStatValue
             value={row.value}
@@ -127,11 +127,11 @@ export function ItemStatsDisplay({
   if (groups.length === 0 && (!prose || prose.length === 0)) return null
 
   return (
-    <div className={['item-stats-display', className].filter(Boolean).join(' ')}>
+    <div className={cls(styles, 'item-stats-display', className)}>
       {groups.map((group) => (
-        <section className="item-stat-group" key={group.key}>
-          {group.label ? <h4 className="item-stat-group-label">{group.label}</h4> : null}
-          <div className="item-stat-grid">
+        <section className={cls(styles, 'item-stat-group')} key={group.key}>
+          {group.label ? <h4 className={cls(styles, 'item-stat-group-label')}>{group.label}</h4> : null}
+          <div className={cls(styles, 'item-stat-grid')}>
             {group.rows.map((row) => (
               <StatRow key={row.id} row={row} assetBaseUrl={assetBaseUrl} />
             ))}
@@ -139,7 +139,7 @@ export function ItemStatsDisplay({
         </section>
       ))}
       {prose && prose.length > 0 ? (
-        <div className="item-stat-prose">
+        <div className={cls(styles, 'item-stat-prose')}>
           {prose.map((line) => (
             <p key={line}>{line}</p>
           ))}

@@ -1,0 +1,38 @@
+@use '../../styles/tokens' as tokens;
+
+.mobile-chrome-bar {
+display: none;
+}
+
+@media (max-width: 767px) {
+.mobile-chrome-bar {
+display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+}
+
+.mobile-chrome-button {
+flex-shrink: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+}
+
+.mobile-chrome-snippet {
+min-width: 0;
+    flex: 1;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+}

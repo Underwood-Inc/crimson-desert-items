@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { cls, clsAllowGlobal } from '../cls.ts'
+import styles from './CatalogCompare.module.scss'
 import { CompareDialog } from '../components/CompareDialog.tsx'
 import { CompareMetricsBoard } from '../components/CompareMetricsBoard.tsx'
 import { RadarChart } from '../components/RadarChart.tsx'
@@ -101,11 +103,12 @@ export function CatalogCompare({
       onClose={onClose}
     >
       <div
-        className={
-          mode === 'cards'
-            ? `compare-layout is-cards${items.length >= 3 ? ' is-triple' : ''}`
-            : 'compare-layout is-diff'
-        }
+        className={cls(
+          styles,
+          'compare-layout',
+          mode === 'cards' ? 'is-cards' : 'is-diff',
+          mode === 'cards' && items.length >= 3 && 'is-triple',
+        )}
       >
         <RadarChart
           title={CATALOG_COPY.radarTitle}
@@ -118,7 +121,7 @@ export function CatalogCompare({
           scaleHelpTip={radarScaleHelp}
         />
         {mode === 'cards' ? (
-          <div className="compare-cards">
+          <div className={cls(styles, 'compare-cards')}>
             {items.map((item) => {
               const metricCues = Object.fromEntries(
                 model.rows
@@ -130,7 +133,10 @@ export function CatalogCompare({
                   }),
               )
               return (
-                <article key={item.id} className={`compare-card ${rarityClass(item.rarity)}`}>
+                <article
+                  key={item.id}
+                  className={clsAllowGlobal(styles, 'compare-card', rarityClass(item.rarity))}
+                >
                   <CatalogDetail
                     item={item}
                     metricsByKey={metricsByKey}

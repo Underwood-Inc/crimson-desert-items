@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
+import { cls } from '../cls.ts'
+import styles from './CatalogFilters.module.scss'
 import { FilterPanel } from '../components/FilterPanel.tsx'
 import { SideSheet } from '../components/SideSheet.tsx'
 import {
@@ -284,11 +286,11 @@ export function CatalogFilters({
 
   return (
     <>
-      <div className="mobile-chrome-bar">
-        <button type="button" className="mobile-chrome-button" onClick={() => setSheetOpen(true)}>
+      <div className={cls(styles, 'mobile-chrome-bar')}>
+        <button type="button" className={cls(styles, 'mobile-chrome-button')} onClick={() => setSheetOpen(true)}>
           {CATALOG_COPY.searchAndFilters}
         </button>
-        {activeSnippet ? <span className="mobile-chrome-snippet">{activeSnippet}</span> : null}
+        {activeSnippet ? <span className={cls(styles, 'mobile-chrome-snippet')}>{activeSnippet}</span> : null}
       </div>
       <SideSheet
         open={sheetOpen}

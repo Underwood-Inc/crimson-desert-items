@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import { cls, clsAllowGlobal } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import styles from './DetailCard.module.scss'
 import { detailMetricTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
 import { IconImage } from './IconImage.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
@@ -65,24 +68,24 @@ export function DetailCard({
   className,
 }: DetailCardProps) {
   return (
-    <article className={className}>
-      <header className="tooltip-header">
+    <article className={clsAllowGlobal(appStyles, className)}>
+      <header className={cls(styles, 'tooltip-header')}>
         {imageUrl ? (
           <IconImage
-            className="tooltip-icon"
+            className={cls(styles, 'tooltip-icon')}
             src={imageUrl}
             loading="eager"
-            fallback={<span className="icon-fallback tooltip-icon">{imageFallback}</span>}
+            fallback={<span className={cls(styles, 'icon-fallback tooltip-icon')}>{imageFallback}</span>}
           />
         ) : (
-          <span className="icon-fallback tooltip-icon">{imageFallback}</span>
+          <span className={cls(styles, 'icon-fallback tooltip-icon')}>{imageFallback}</span>
         )}
         <div>
-          <h2 className={titleClassName}>{title}</h2>
+          <h2 className={clsAllowGlobal(appStyles, titleClassName)}>{title}</h2>
           {metaLines.map((line) => {
             const meta = typeof line === 'string' ? { text: line } : line
             return (
-              <div className="tooltip-meta" key={meta.text}>
+              <div className={cls(styles, 'tooltip-meta')} key={meta.text}>
                 {meta.imageUrl !== undefined || meta.missingImageText ? (
                   <ThumbLabel
                     text={meta.text}
@@ -97,16 +100,16 @@ export function DetailCard({
           })}
         </div>
       </header>
-      <div className="tooltip-body">
+      <div className={cls(styles, 'tooltip-body')}>
         {sections.map((section, sectionIndex) => (
-          <section className="tooltip-section" key={`${section.title}-${sectionIndex}`}>
+          <section className={cls(styles, 'tooltip-section')} key={`${section.title}-${sectionIndex}`}>
             {section.kind === 'node' ? section.node : <h3>{section.title}</h3>}
             {section.kind === 'text' ? <p>{section.text}</p> : null}
             {section.kind === 'list' ? (
-              <div className="tooltip-notes">
+              <div className={cls(styles, 'tooltip-notes')}>
                 {section.items.map((item, index) => (
                   <p
-                    className={/^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note'}
+                    className={cls(styles, /^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note')}
                     key={`${section.title}-${index}`}
                   >
                     {item}
@@ -118,7 +121,7 @@ export function DetailCard({
               <ResizableHtmlTable
                 tableId={`detail-metric-${section.title}`}
                 layoutKey={`cols-${section.columns.length}`}
-                className={section.tableClassName ?? 'metric-table'}
+                className={cls(styles, section.tableClassName ?? 'metric-table')}
                 columns={detailMetricTableSpecs(section.columns)}
                 renderHead={({ resizeHandleProps }) => (
                   <tr>
@@ -137,9 +140,9 @@ export function DetailCard({
                         return (
                           <td
                             key={`${section.title}-${rowIndex}-${index}`}
-                            className={model.tone ? `metric-cue is-${model.tone}` : undefined}
+                            className={cls(styles, 'metric-cue', model.tone && `is-${model.tone}`)}
                           >
-                            {model.mark ? <span className="metric-mark">{model.mark}</span> : null}
+                            {model.mark ? <span className={cls(styles, 'metric-mark')}>{model.mark}</span> : null}
                             {model.node ?? model.text}
                           </td>
                         )

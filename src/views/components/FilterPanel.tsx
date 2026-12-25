@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { cls } from '../cls.ts'
+import appStyles from '../App.module.scss'
+import styles from './FilterPanel.module.scss'
 import { SearchField, type SearchSuggestion } from './SearchField.tsx'
 import { SelectMenu } from './SelectMenu.tsx'
 
@@ -61,7 +64,7 @@ export interface FilterPanelProps {
 
 function CompactSelect({ field }: { field: FilterSelect }) {
   return (
-    <div className="compact-field">
+    <div className={cls(styles, 'compact-field')}>
       <span>{field.label}</span>
       <SelectMenu
         ariaLabel={field.label}
@@ -109,13 +112,13 @@ export function FilterPanel({
     layout === 'drawer' ? 'toolbar toolbar-compact toolbar-drawer' : 'toolbar toolbar-compact'
 
   return (
-    <section className={toolbarClass}>
-      <div className="toolbar-main">
-        <div className="compact-field search-field">
+    <section className={cls(appStyles, toolbarClass)}>
+      <div className={cls(styles, 'toolbar-main')}>
+        <div className={cls(styles, 'compact-field search-field')}>
           <label htmlFor="catalog-search">{searchLabel}</label>
-          <details className="search-syntax-disclosure">
+          <details className={cls(styles, 'search-syntax-disclosure')}>
             <summary>Search syntax</summary>
-            <p className="search-syntax">
+            <p className={cls(styles, 'search-syntax')}>
               {searchSyntax} {searchHint}
             </p>
           </details>
@@ -144,7 +147,7 @@ export function FilterPanel({
           <CompactSelect key={field.id} field={field} />
         ))}
         {toggles.map((toggle) => (
-          <label className="toggle compact-toggle" key={toggle.id} title={toggle.title}>
+          <label className={cls(styles, 'toggle compact-toggle')} key={toggle.id} title={toggle.title}>
             <input
               type="checkbox"
               checked={toggle.checked}
@@ -156,7 +159,7 @@ export function FilterPanel({
         ))}
         <button
           type="button"
-          className={overflowOpen ? 'toolbar-more is-open' : 'toolbar-more'}
+          className={cls(styles, overflowOpen ? 'toolbar-more is-open' : 'toolbar-more')}
           aria-expanded={overflowOpen}
           title={searchHint}
           onClick={() => setOverflowOpen((open) => !open)}
@@ -165,7 +168,7 @@ export function FilterPanel({
         </button>
       </div>
       {overflowOpen ? (
-        <div className="toolbar-overflow">
+        <div className={cls(styles, 'toolbar-overflow')}>
           {overflowSelects.map((field) => (
             <CompactSelect key={field.id} field={field} />
           ))}

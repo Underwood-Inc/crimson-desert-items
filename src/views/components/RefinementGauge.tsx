@@ -1,4 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
+import { cls } from '../cls.ts'
+import styles from './RefinementGauge.module.scss'
 import type { RefinementChip } from '../../molecules/catalog/refinementTypes.ts'
 import type { RefinementCurve, RefinementLevelView, RefinementNote } from '../../molecules/catalog/refinementView.ts'
 import { MaterialTooltipTrigger } from './MaterialTooltipTrigger.tsx'
@@ -48,7 +50,7 @@ function RefinementMaterialChip({
   )
   if (!materialItemId) {
     return (
-      <span className="refine-chip" key={`${chip.quantity}-${chip.name}`}>
+      <span className={cls(styles, 'refine-chip')} key={`${chip.quantity}-${chip.name}`}>
         {body}
       </span>
     )
@@ -58,7 +60,7 @@ function RefinementMaterialChip({
       key={`${chip.quantity}-${chip.name}`}
       name={chip.name}
       materialItemId={materialItemId}
-      className="refine-chip"
+      className={cls(styles, 'refine-chip')}
     >
       {body}
     </MaterialTooltipTrigger>
@@ -157,8 +159,8 @@ export function RefinementGauge({
   }
 
   return (
-    <div className={compact ? 'refine-gauge is-compact' : 'refine-gauge'}>
-      <div className="refine-gauge-head">
+    <div className={cls(styles, compact ? 'refine-gauge is-compact' : 'refine-gauge')}>
+      <div className={cls(styles, 'refine-gauge-head')}>
         <h3 id={labelId}>{title}</h3>
         <span>
           {minLabel} → {maxLabel}
@@ -166,7 +168,7 @@ export function RefinementGauge({
       </div>
       <div
         ref={trackRef}
-        className={interactive ? 'refine-track' : 'refine-track is-locked'}
+        className={cls(styles, interactive ? 'refine-track' : 'refine-track is-locked')}
         role="slider"
         tabIndex={interactive ? 0 : -1}
         aria-labelledby={labelId}
@@ -186,7 +188,7 @@ export function RefinementGauge({
         onKeyDown={onKeyDown}
         onWheel={onWheel}
       >
-        <div className="refine-track-bar" style={{ background: `linear-gradient(90deg, #c68214, #f9df74 ${fill}%, #3a3122 ${fill}%)` }}>
+        <div className={cls(styles, 'refine-track-bar')} style={{ background: `linear-gradient(90deg, #c68214, #f9df74 ${fill}%, #3a3122 ${fill}%)` }}>
           {Array.from({ length: span + 1 }, (_, index) => {
             const mark = minLevel + index
             return (
@@ -197,15 +199,15 @@ export function RefinementGauge({
             )
           })}
         </div>
-        <div className="refine-thumb" style={{ left: `calc(${selectedRatio * 100}% - 9px)` }} />
+        <div className={cls(styles, 'refine-thumb')} style={{ left: `calc(${selectedRatio * 100}% - 9px)` }} />
       </div>
-      <div className="refine-ends">
+      <div className={cls(styles, 'refine-ends')}>
         <span>{minLabel}</span>
         <b>{readout.label}</b>
         <span>{maxLabel}</span>
       </div>
       {altLevels.length > 0 || artifactLevel != null ? (
-        <div className="refine-legend">
+        <div className={cls(styles, 'refine-legend')}>
           {altLevels.length > 0 ? (
             <span>
               <i />
@@ -229,8 +231,8 @@ export function RefinementGauge({
         const y = mark?.y ?? 15
         const selected = curve.values[index]
         return (
-          <div className={curve.price ? 'refine-lane is-price' : 'refine-lane'} key={curve.label}>
-            <div className="refine-lane-name">{curve.label}</div>
+          <div className={cls(styles, curve.price ? 'refine-lane is-price' : 'refine-lane')} key={curve.label}>
+            <div className={cls(styles, 'refine-lane-name')}>{curve.label}</div>
             <svg
               viewBox="0 0 220 30"
               preserveAspectRatio="none"
@@ -241,16 +243,16 @@ export function RefinementGauge({
               }}
             >
               <polyline fill="none" stroke={curve.price ? '#9a9184' : '#edae49'} strokeWidth={curve.price ? 1.4 : 1.6} points={points} />
-              <line className="refine-playhead" x1={x} x2={x} y1="0" y2="30" />
+              <line className={cls(styles, 'refine-playhead')} x1={x} x2={x} y1="0" y2="30" />
               <circle cx={x} cy={y} r="3" fill="#f9df74" />
             </svg>
-            <div className="refine-lane-range">{interactive ? curve.range : curve.range}</div>
-            <span className="visually-hidden">{selected}</span>
+            <div className={cls(styles, 'refine-lane-range')}>{interactive ? curve.range : curve.range}</div>
+            <span className={cls(styles, 'visually-hidden')}>{selected}</span>
           </div>
         )
       })}
-      <div className="refine-readout">
-        <div className="refine-readout-title">
+      <div className={cls(styles, 'refine-readout')}>
+        <div className={cls(styles, 'refine-readout-title')}>
           <b>{readout.label}</b>
           {readout.reachedFrom ? (
             <span>
@@ -260,7 +262,7 @@ export function RefinementGauge({
         </div>
         {readout.stats.length > 0 || readout.statText.length > 0 ? (
           <>
-            <div className="refine-label">{statsLabel}</div>
+            <div className={cls(styles, 'refine-label')}>{statsLabel}</div>
             <ItemStatsDisplay
               groups={presentRefinementStats(
                 readout.stats.map((stat) => ({
@@ -270,15 +272,15 @@ export function RefinementGauge({
                 })),
               )}
               assetBaseUrl={assetBaseUrl ?? '/'}
-              className="refine-stats-panel"
+              className={cls(styles, 'refine-stats-panel')}
               prose={[...readout.stats.flatMap((stat) => stat.stored), ...readout.statText]}
             />
           </>
         ) : null}
         {readout.materials.length > 0 || readout.materialText.length > 0 || readout.materialSets.length > 0 ? (
           <>
-            <div className="refine-label">{materialsLabel}</div>
-            <div className="refine-chips">
+            <div className={cls(styles, 'refine-label')}>{materialsLabel}</div>
+            <div className={cls(styles, 'refine-chips')}>
               {(readout.materialSets[0]?.chips ?? readout.materials).map((chip) => (
                 <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
               ))}
@@ -286,13 +288,13 @@ export function RefinementGauge({
             {readout.materialSets.length > 1
               ? readout.materialSets.slice(1).map((entry) => (
                   <div key={entry.stored.join('|') || entry.chips.map((chip) => chip.name).join('|')}>
-                    <div className="refine-chips">
+                    <div className={cls(styles, 'refine-chips')}>
                       {entry.chips.map((chip) => (
                         <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
                       ))}
                     </div>
                     {entry.stored.map((text) => (
-                      <div className="refine-note" key={text}>
+                      <div className={cls(styles, 'refine-note')} key={text}>
                         <span>{materialsLabel}</span>
                         <span>{text}</span>
                       </div>
@@ -301,7 +303,7 @@ export function RefinementGauge({
                 ))
               : null}
             {readout.materialText.map((text) => (
-              <div className="refine-note" key={text}>
+              <div className={cls(styles, 'refine-note')} key={text}>
                 <span>{materialsLabel}</span>
                 <span>{text}</span>
               </div>
@@ -310,14 +312,14 @@ export function RefinementGauge({
         ) : null}
         {readout.alternatives.map((alternative) => (
           <div key={`${alternative.label}-${alternative.stored.join('|')}`}>
-            <div className="refine-or">{orLabel}</div>
-            <div className="refine-chips is-alt">
-              {alternative.label ? <span className="refine-alt-label">{alternative.label}</span> : null}
+            <div className={cls(styles, 'refine-or')}>{orLabel}</div>
+            <div className={cls(styles, 'refine-chips is-alt')}>
+              {alternative.label ? <span className={cls(styles, 'refine-alt-label')}>{alternative.label}</span> : null}
               {alternative.chips.map((chip) => (
                 <RefinementMaterialChip key={`${chip.quantity}-${chip.name}`} chip={chip} materialItemId={materialItemId} />
               ))}
               {alternative.stored.map((text) => (
-                <span className="refine-stat is-stored" key={text}>
+                <span className={cls(styles, 'refine-stat is-stored')} key={text}>
                   {text}
                 </span>
               ))}
@@ -325,7 +327,7 @@ export function RefinementGauge({
           </div>
         ))}
         {readout.priceSilver != null || readout.price ? (
-          <div className="refine-price">
+          <div className={cls(styles, 'refine-price')}>
             <span>{readout.priceLabel}</span>
             <span>
               {readout.priceSilver != null ? (
@@ -337,13 +339,13 @@ export function RefinementGauge({
           </div>
         ) : null}
         {readout.notes.map((note) => (
-          <div className="refine-note" key={`${note.label}-${note.text}`}>
+          <div className={cls(styles, 'refine-note')} key={`${note.label}-${note.text}`}>
             <span>{note.label}</span>
             <span>{note.text}</span>
           </div>
         ))}
         {(leftoverNotes ?? leftover.map((text) => ({ label: '', text }))).map((note) => (
-          <div className="refine-note" key={`leftover-${note.text}`}>
+          <div className={cls(styles, 'refine-note')} key={`leftover-${note.text}`}>
             {note.label ? <span>{note.label}</span> : null}
             <span>{note.text}</span>
           </div>
@@ -371,23 +373,23 @@ export function RefinementSingle({
   assetBaseUrl?: string
 }) {
   return (
-    <div className="refine-gauge">
-      <div className="refine-gauge-head">
+    <div className={cls(styles, 'refine-gauge')}>
+      <div className={cls(styles, 'refine-gauge-head')}>
         <h3>{title}</h3>
       </div>
-      <div className="refine-readout">
-        <div className="refine-readout-title">
+      <div className={cls(styles, 'refine-readout')}>
+        <div className={cls(styles, 'refine-readout-title')}>
           <b>{label}</b>
         </div>
-        <div className="refine-stats">
+        <div className={cls(styles, 'refine-stats')}>
           {lines.map((line) => (
-            <span className="refine-stat" key={line}>
+            <span className={cls(styles, 'refine-stat')} key={line}>
               {line}
             </span>
           ))}
         </div>
         {priceSilver != null || priceText ? (
-          <div className="refine-price">
+          <div className={cls(styles, 'refine-price')}>
             <span>{priceLabel ?? 'Price'}</span>
             <span>
               {priceSilver != null && assetBaseUrl != null ? (
