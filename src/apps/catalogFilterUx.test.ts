@@ -123,6 +123,12 @@ describe('cross-filtered facets', () => {
     expect(categoryValues).not.toContain('tools')
   })
 
+  test('magic scythe search returns Magic Scythe through FTS', () => {
+    const query = { ...DEFAULT_QUERY, search: 'magic scythe' }
+    const items = bootstrap.catalog.queryList(query)
+    expect(items.some((item) => item.name === 'Magic Scythe')).toBe(true)
+  })
+
   test('clears rarity when switching to a category without that rarity', () => {
     const query = { ...DEFAULT_QUERY, category: 'mounts', rarity: 'Legendary' }
     const filtered = bootstrap.catalog.queryList({ ...query, bestInSlot: false })

@@ -10,6 +10,7 @@ import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
 interface CatalogCraftingProps {
   catalog: ItemCatalog
   search: string
+  committedSearch: string
   assetBaseUrl: string
   categories: string[]
   allSubcategories: string[]
@@ -19,11 +20,13 @@ interface CatalogCraftingProps {
   characters: string[]
   recentSearchStore: RecentSearchStore
   onSearchChange: (search: string) => void
+  onSearchChangeImmediate: (search: string) => void
 }
 
 export function CatalogCrafting({
   catalog,
   search,
+  committedSearch,
   assetBaseUrl,
   categories,
   allSubcategories,
@@ -33,14 +36,16 @@ export function CatalogCrafting({
   characters,
   recentSearchStore,
   onSearchChange,
+  onSearchChangeImmediate,
 }: CatalogCraftingProps) {
   const [filter, setFilter] = useState<'all' | 'complete' | 'incomplete'>('all')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const board = useMemo(
-    () => buildCraftingBoard(catalog, { search, filter, sortDirection }, selectedId),
-    [catalog, search, filter, sortDirection, selectedId],
+    () =>
+      buildCraftingBoard(catalog, { search: committedSearch, filter, sortDirection }, selectedId),
+    [catalog, committedSearch, filter, sortDirection, selectedId],
   )
 
   const { summary } = board
@@ -63,6 +68,7 @@ export function CatalogCrafting({
         characters={characters}
         recentSearchStore={recentSearchStore}
         onSearchChange={onSearchChange}
+        onSearchChangeImmediate={onSearchChangeImmediate}
       />
       <CraftingHelper
       summaryShort={summaryShort}

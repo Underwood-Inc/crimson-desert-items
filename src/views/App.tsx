@@ -151,6 +151,9 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
         {!session.craftingOpen ? (
           <CatalogFilters
             query={query}
+            searchDraft={session.searchDraft}
+            onSearchChange={session.setCatalogSearch}
+            onSearchChangeImmediate={session.setCatalogSearchImmediate}
             categories={categories}
             subcategories={listing.subcategories}
             allSubcategories={allSubcategories}
@@ -169,7 +172,8 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
         {session.craftingOpen ? (
           <CatalogCrafting
             catalog={catalog}
-            search={query.search}
+            search={session.searchDraft}
+            committedSearch={query.search}
             assetBaseUrl={assetBaseUrl}
             categories={categories}
             allSubcategories={allSubcategories}
@@ -178,7 +182,8 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
             tiers={tiers}
             characters={characters}
             recentSearchStore={recentSearches}
-            onSearchChange={(search) => session.updateQuery({ search })}
+            onSearchChange={session.setCatalogSearch}
+            onSearchChangeImmediate={session.setCatalogSearchImmediate}
           />
         ) : (
           <>
