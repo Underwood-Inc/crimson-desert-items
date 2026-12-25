@@ -9,7 +9,6 @@ import type { RecentSearchStore } from '../../sockets/RecentSearchStore.ts'
 
 interface CatalogCraftingProps {
   catalog: ItemCatalog
-  search: string
   committedSearch: string
   assetBaseUrl: string
   categories: string[]
@@ -19,13 +18,13 @@ interface CatalogCraftingProps {
   tiers: string[]
   characters: string[]
   recentSearchStore: RecentSearchStore
-  onSearchChange: (search: string) => void
-  onSearchChangeImmediate: (search: string) => void
+  onSearchDebounced: (search: string) => void
+  onSearchImmediate: (search: string) => void
+  searchSyncToken: number
 }
 
 export function CatalogCrafting({
   catalog,
-  search,
   committedSearch,
   assetBaseUrl,
   categories,
@@ -35,8 +34,9 @@ export function CatalogCrafting({
   tiers,
   characters,
   recentSearchStore,
-  onSearchChange,
-  onSearchChangeImmediate,
+  onSearchDebounced,
+  onSearchImmediate,
+  searchSyncToken,
 }: CatalogCraftingProps) {
   const [filter, setFilter] = useState<'all' | 'complete' | 'incomplete'>('all')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
@@ -58,7 +58,7 @@ export function CatalogCrafting({
   return (
     <>
       <CraftingSearch
-        search={search}
+        committedSearch={committedSearch}
         matchCount={board.rows.length}
         categories={categories}
         subcategories={allSubcategories}
@@ -67,8 +67,9 @@ export function CatalogCrafting({
         tiers={tiers}
         characters={characters}
         recentSearchStore={recentSearchStore}
-        onSearchChange={onSearchChange}
-        onSearchChangeImmediate={onSearchChangeImmediate}
+        onSearchDebounced={onSearchDebounced}
+        onSearchImmediate={onSearchImmediate}
+        searchSyncToken={searchSyncToken}
       />
       <CraftingHelper
       summaryShort={summaryShort}

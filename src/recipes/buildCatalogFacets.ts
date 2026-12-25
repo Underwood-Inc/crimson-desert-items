@@ -60,11 +60,7 @@ export function buildCatalogFacetContext(input: {
     categoryImages: input.categoryImages,
     categoryImageUrl: input.categoryImageUrl,
   })
-  const bestInSlotUi = resolveBestInSlotUi(
-    input.catalog.queryList(query, { searchText: input.searchText }),
-    input.metrics,
-    query,
-  )
+  const bestInSlotUi = resolveBestInSlotUi(filteredItems, input.metrics, query)
   return {
     query,
     context: {

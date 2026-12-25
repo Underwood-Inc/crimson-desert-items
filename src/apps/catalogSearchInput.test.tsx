@@ -4,22 +4,24 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useMemo, useState } from 'react'
 import { SearchField } from '../views/components/SearchField.tsx'
-import {
-  DEFAULT_SEARCH_DEBOUNCE_MS,
-  useDebouncedState,
-} from '../views/hooks/useDebouncedState.ts'
+import { DEFAULT_SEARCH_DEBOUNCE_MS } from '../views/hooks/useLocalSearchDraft.ts'
 
 function CatalogSearchHarness({
   filterItems,
 }: {
   filterItems: (search: string) => string[]
 }) {
-  const [searchDraft, committedSearch, setSearch] = useDebouncedState('', DEFAULT_SEARCH_DEBOUNCE_MS)
+  const [committedSearch, setCommittedSearch] = useState('')
   const names = useMemo(() => filterItems(committedSearch), [committedSearch, filterItems])
 
   return (
     <div>
-      <SearchField value={searchDraft} onChange={setSearch} inputId="catalog-search-test" />
+      <SearchField
+        committedValue={committedSearch}
+        onDebouncedChange={setCommittedSearch}
+        onImmediateChange={setCommittedSearch}
+        inputId="catalog-search-test"
+      />
       <output data-testid="result-names">{names.join('|')}</output>
       <output data-testid="committed">{committedSearch}</output>
     </div>
@@ -94,5 +96,41 @@ describe('catalog search input', () => {
       await user.type(input, char, { delay: 25 })
       expect(input).toHaveValue(expected)
     }
+  })
+
+  test('resets local draft when committed value changes from outside', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+
+    function Harness() {
+      const [committed, setCommitted] = useState('')
+      const [syncToken, setSyncToken] = useState(0)
+      return (
+        <div>
+          <SearchField
+            committedValue={committed}
+            onDebouncedChange={setCommitted}
+            onImmediateChange={setCommitted}
+            syncToken={syncToken}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setCommitted('')
+              setSyncToken((token) => token + 1)
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )
+    }
+
+    render(<Harness />)
+    const input = screen.getByRole('textbox')
+    await user.type(input, 'sword')
+    expect(input).toHaveValue('sword')
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(input).toHaveValue('')
   })
 })
