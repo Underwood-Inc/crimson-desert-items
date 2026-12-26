@@ -36,7 +36,7 @@ describe('useLocalSearchDraft', () => {
     expect(onDebounced).toHaveBeenCalledWith('magic')
   })
 
-  test('syncs draft when committed value changes externally', () => {
+  test('syncs draft when committed value changes externally while idle', () => {
     vi.useFakeTimers()
     const onDebounced = vi.fn()
     const { result, rerender } = renderHook(
@@ -44,13 +44,34 @@ describe('useLocalSearchDraft', () => {
       { initialProps: { committed: 'alpha' } },
     )
 
-    act(() => {
-      result.current[1]('typing')
-    })
-    expect(result.current[0]).toBe('typing')
-
+    expect(result.current[0]).toBe('alpha')
     rerender({ committed: 'beta' })
     expect(result.current[0]).toBe('beta')
+  })
+
+  test('ignores stale parent after debounce when user backspaces before transition applies', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ committed }) => useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+      { initialProps: { committed: 'shield' } },
+    )
+
+    act(() => {
+      result.current[1]('sh')
+    })
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS)
+    })
+    expect(onDebounced).toHaveBeenCalledWith('sh')
+
+    act(() => {
+      result.current[1]('s')
+    })
+    expect(result.current[0]).toBe('s')
+
+    rerender({ committed: 'shield' })
+    expect(result.current[0]).toBe('s')
   })
 
   test('sync token resets draft while committed stays empty', () => {

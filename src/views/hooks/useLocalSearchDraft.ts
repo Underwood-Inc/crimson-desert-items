@@ -15,6 +15,7 @@ export function useLocalSearchDraft(
   const draftRef = useRef(draft)
   const committedRef = useRef(committedValue)
   const lastSentToParentRef = useRef(committedValue)
+  const awaitingParentAckRef = useRef(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncTokenRef = useRef(syncToken)
 
@@ -22,6 +23,7 @@ export function useLocalSearchDraft(
     (value: string) => {
       lastSentToParentRef.current = value
       committedRef.current = value
+      awaitingParentAckRef.current = true
       onDebouncedChange(value)
     },
     [onDebouncedChange],
@@ -32,6 +34,7 @@ export function useLocalSearchDraft(
       syncTokenRef.current = syncToken
       committedRef.current = committedValue
       lastSentToParentRef.current = committedValue
+      awaitingParentAckRef.current = false
       draftRef.current = committedValue
       setDraft(committedValue)
       if (timerRef.current !== null) {
@@ -40,23 +43,25 @@ export function useLocalSearchDraft(
       }
       return
     }
+
+    if (committedValue === lastSentToParentRef.current) {
+      awaitingParentAckRef.current = false
+    }
+
     if (committedValue === committedRef.current) return
 
-    const isStaleParentEcho =
-      committedValue !== lastSentToParentRef.current &&
-      (lastSentToParentRef.current === draftRef.current ||
-        (timerRef.current !== null && committedValue === committedRef.current))
+    if (timerRef.current !== null) return
 
-    if (isStaleParentEcho) return
+    if (awaitingParentAckRef.current && committedValue !== lastSentToParentRef.current) {
+      return
+    }
 
     committedRef.current = committedValue
+    lastSentToParentRef.current = committedValue
+    awaitingParentAckRef.current = false
     if (committedValue !== draftRef.current) {
       draftRef.current = committedValue
       setDraft(committedValue)
-    }
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
     }
   }, [committedValue, syncToken])
 
