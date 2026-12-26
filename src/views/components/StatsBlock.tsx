@@ -12,6 +12,7 @@ import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import type { NpcTrustRewardRow } from '../../molecules/catalog/compactListPresentation.ts'
 import type { DispatchOperationView } from '../../molecules/catalog/dispatchOperationsPresentation.ts'
 import { DetailDispatchOperationList } from './DetailDispatchOperationList.tsx'
+import { SearchHighlightedText } from './SearchHighlightedText.tsx'
 
 export interface StatsBlockChip {
   label: string
@@ -104,12 +105,12 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
                 assetBaseUrl={assetBaseUrl}
               />
             ) : (
-              chip.value
+              <SearchHighlightedText text={chip.value} />
             )}
           </span>
         </>
       ) : (
-        chip.label
+        <SearchHighlightedText text={chip.label} />
       )}
     </span>
   )
@@ -138,15 +139,27 @@ function VendorRow({
   if (sellerText && shopText) {
     place = (
       <>
-        <strong>{sellerText}</strong>
+        <strong>
+          <SearchHighlightedText text={sellerText} />
+        </strong>
         {' at '}
-        <span>{shopText}</span>
+        <span>
+          <SearchHighlightedText text={shopText} />
+        </span>
       </>
     )
   } else if (sellerText) {
-    place = <strong>{sellerText}</strong>
+    place = (
+      <strong>
+        <SearchHighlightedText text={sellerText} />
+      </strong>
+    )
   } else if (shopText) {
-    place = <span>{shopText}</span>
+    place = (
+      <span>
+        <SearchHighlightedText text={shopText} />
+      </span>
+    )
   }
   const priceRows =
     prices ??
@@ -154,7 +167,11 @@ function VendorRow({
   return (
     <div className={cls(styles, 'section-vendor-row')}>
       {place ? <div className={cls(styles, 'section-vendor-place')}>{place}</div> : null}
-      {requirement ? <p className={cls(styles, 'section-vendor-requirement')}>{requirement}</p> : null}
+      {requirement ? (
+        <p className={cls(styles, 'section-vendor-requirement')}>
+          <SearchHighlightedText text={requirement} />
+        </p>
+      ) : null}
       {priceRows.map((row) => (
         <div className={cls(styles, 'section-vendor-price')} key={`${row.label}-${row.copper}`}>
           <span className={cls(styles, 'section-price-kind')}>{row.label}</span>
@@ -282,7 +299,7 @@ export function StatsBlock({
               key={`line-${index}-${lineIndex}`}
               className={isNumberedStep(text) ? cls(styles, 'section-numbered-step') : undefined}
             >
-              {text}
+              <SearchHighlightedText text={text} />
             </p>
           ))
         }

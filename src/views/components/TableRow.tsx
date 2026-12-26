@@ -4,6 +4,7 @@ import listStyles from './ListPanel.module.scss'
 import iconStyles from './TableRow.module.scss'
 import { IconImage } from './IconImage.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
+import { SearchHighlightedText } from './SearchHighlightedText.tsx'
 
 export interface TableCellModel {
   key: string
@@ -72,7 +73,7 @@ export function TableRow({
                 missingImageText={cell.missingImageText}
               />
             ) : (
-              cell.node ?? cell.text
+              cell.node ?? <SearchHighlightedText text={cell.text} />
             )}
           </span>
         ))}

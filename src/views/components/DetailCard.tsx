@@ -14,6 +14,12 @@ import { detailMetricTableSpecs } from '../../molecules/ui/tableColumnPresets.ts
 import { IconImage } from './IconImage.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
+import { SearchHighlightedText } from './SearchHighlightedText.tsx'
+import { useSearchHighlight } from '../search/SearchHighlightContext.tsx'
+import {
+  detailSectionSearchBadge,
+  detailSectionSearchHitCount,
+} from '../../molecules/search/detailSectionHighlight.ts'
 import {
   FLOATING_DETAIL_BODY_CLASS,
   FLOATING_DETAIL_CARD_CLASS,
@@ -31,6 +37,8 @@ interface DetailSectionBase {
   title: string
   entryCount?: number
   accordionBadge?: string | null
+  /** Plain text aggregated for search-hit badges on collapsed accordions. */
+  accordionSearchTexts?: string[]
 }
 
 export interface DetailTableSection extends DetailSectionBase {
@@ -93,6 +101,7 @@ export function DetailCard({
   compareCompact = false,
   detailAccordionResetKey = '',
 }: DetailCardProps) {
+  const { patterns, active: highlightActive } = useSearchHighlight()
   const embeddedPageLayout = surface === 'embedded' && !compareCompact
   const useDetailAccordions = !compareCompact && detailAccordionResetKey.length > 0
   const desktopTwoColumn = useMediaQuery('(min-width: 960px)')
@@ -105,7 +114,11 @@ export function DetailCard({
   function renderSectionContent(section: DetailSection) {
     return (
       <>
-        {section.kind === 'text' ? <p>{section.text}</p> : null}
+        {section.kind === 'text' ? (
+          <p>
+            <SearchHighlightedText text={section.text} />
+          </p>
+        ) : null}
         {section.kind === 'list' ? (
           <div className={cls(styles, 'tooltip-notes')}>
             {section.items.map((item, index) => (
@@ -113,7 +126,7 @@ export function DetailCard({
                 className={cls(styles, /^\d+\.\s+\S/.test(item.trim()) ? 'tooltip-step' : 'tooltip-note')}
                 key={`${section.title}-${index}`}
               >
-                {item}
+                <SearchHighlightedText text={item} />
               </p>
             ))}
           </div>
@@ -144,7 +157,7 @@ export function DetailCard({
                         className={cls(styles, 'metric-cue', model.tone && `is-${model.tone}`)}
                       >
                         {model.mark ? <span className={cls(styles, 'metric-mark')}>{model.mark}</span> : null}
-                        {model.node ?? model.text}
+                        {model.node ?? <SearchHighlightedText text={model.text} />}
                       </td>
                     )
                   })}
@@ -170,12 +183,15 @@ export function DetailCard({
     const key = `${section.title}-${sectionIndex}`
 
     if (useDetailAccordions) {
+      const defaultExpanded = embeddedDetailSectionDefaultExpanded(section.title)
+      const searchHitCount = highlightActive ? detailSectionSearchHitCount(section, patterns) : 0
       return (
         <DetailAccordionSection
           key={key}
           title={section.title}
           badge={section.accordionBadge ?? detailSectionBadgeForSection(section)}
-          defaultExpanded={embeddedDetailSectionDefaultExpanded(section.title)}
+          searchBadge={detailSectionSearchBadge(searchHitCount, defaultExpanded)}
+          defaultExpanded={defaultExpanded}
           resetKey={detailAccordionResetKey}
           isFirst={isFirstInColumn}
         >
@@ -247,7 +263,9 @@ export function DetailCard({
           </span>
         )}
         <div>
-          <h2 className={clsAllowGlobal(appStyles, titleClassName)}>{title}</h2>
+          <h2 className={clsAllowGlobal(appStyles, titleClassName)}>
+            <SearchHighlightedText text={title} />
+          </h2>
           {metaLines.map((line) => {
             const meta = typeof line === 'string' ? { text: line } : line
             return (
@@ -259,7 +277,7 @@ export function DetailCard({
                     missingImageText={meta.missingImageText}
                   />
                 ) : (
-                  meta.text
+                  <SearchHighlightedText text={meta.text} />
                 )}
               </div>
             )

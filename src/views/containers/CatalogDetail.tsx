@@ -39,6 +39,7 @@ import {
 } from '../../molecules/catalog/statsView.ts'
 import type { ItemRecord } from '../../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
+import { SearchHighlightedText } from '../components/SearchHighlightedText.tsx'
 
 const CRAFTING_SECTION_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 
@@ -170,13 +171,14 @@ export function CatalogDetail({
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.description,
+      accordionSearchTexts: descriptionTexts,
       node: (
         <>
           <h3>{CATALOG_COPY.description}</h3>
           <div className={cls(detailStyles, 'tooltip-notes')}>
             {descriptionTexts.map((text) => (
               <p className={cls(detailStyles, 'tooltip-note')} key={text}>
-                {text}
+                <SearchHighlightedText text={text} />
               </p>
             ))}
           </div>
@@ -306,29 +308,33 @@ export function CatalogDetail({
   }
 
   if (item.effects.length > 0) {
+    const effectLines = item.effects.map((effect) => formatEffectLine(effect.name, effect.category))
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.effects,
       entryCount: item.effects.length,
+      accordionSearchTexts: effectLines,
       providesOwnHeading: false,
       node: (
         <StatsBlock
           assetBaseUrl={assetBaseUrl}
           chips={[]}
-          lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
+          lines={effectLines}
         />
       ),
     })
   }
 
   if (item.category === 'abyss_gear' && item.usableOn && item.usableOn.length > 0) {
+    const usableOnLine = item.usableOn.join(', ')
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.usableOnEquipment,
+      accordionSearchTexts: [usableOnLine],
       providesOwnHeading: false,
       node: (
         <p className={joinClasses(cls(detailStyles, 'tooltip-note'), cls(styles, 'abyss-usable-on-line'))}>
-          {item.usableOn.join(', ')}
+          <SearchHighlightedText text={usableOnLine} />
         </p>
       ),
     })
@@ -351,16 +357,20 @@ export function CatalogDetail({
       ),
     })
     if (item.abyssGear.preSlotted.length > 0) {
+      const preSlottedLines = item.abyssGear.preSlotted.map((slot) =>
+        slot.effect ? `${slot.name} — ${slot.effect}` : slot.name,
+      )
       sections.push({
         kind: 'node',
         title: CATALOG_COPY.preSlotted,
         entryCount: item.abyssGear.preSlotted.length,
+        accordionSearchTexts: preSlottedLines,
         providesOwnHeading: false,
         node: (
           <div className={cls(detailStyles, 'tooltip-notes')}>
-            {item.abyssGear.preSlotted.map((slot) => (
-              <p className={cls(detailStyles, 'tooltip-note')} key={slot.name}>
-                {slot.effect ? `${slot.name} — ${slot.effect}` : slot.name}
+            {preSlottedLines.map((line) => (
+              <p className={cls(detailStyles, 'tooltip-note')} key={line}>
+                <SearchHighlightedText text={line} />
               </p>
             ))}
           </div>
@@ -416,12 +426,13 @@ export function CatalogDetail({
         kind: 'node',
         title: CATALOG_COPY.acquisition,
         entryCount: acquisitionItems.length,
+        accordionSearchTexts: acquisitionItems,
         providesOwnHeading: false,
         node: (
           <div className={cls(detailStyles, 'tooltip-notes')}>
             {acquisitionItems.map((text) => (
               <p className={cls(detailStyles, 'tooltip-note')} key={text}>
-                {text}
+                <SearchHighlightedText text={text} />
               </p>
             ))}
           </div>
@@ -677,17 +688,21 @@ export function CatalogDetail({
   }
 
   if (item.craftingAlternatives.length > 0 && !hasCraftingRecipeSection) {
+    const craftingAltLines = item.craftingAlternatives.map((entry) => {
+      const body = (entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')
+      return entry.label ? `${entry.label}: ${body}` : body
+    })
     sections.push({
       kind: 'node',
       title: CATALOG_COPY.craftingAlternatives,
       entryCount: item.craftingAlternatives.length,
+      accordionSearchTexts: craftingAltLines,
       providesOwnHeading: false,
       node: (
         <div className={cls(detailStyles, 'tooltip-notes')}>
-          {item.craftingAlternatives.map((entry) => (
-            <p className={cls(detailStyles, 'tooltip-note')} key={entry.label || entry.text}>
-              {entry.label ? `${entry.label}: ` : ''}
-              {(entry.names && entry.names.length > 0 ? entry.names : [entry.text]).join(', ')}
+          {craftingAltLines.map((line) => (
+            <p className={cls(detailStyles, 'tooltip-note')} key={line}>
+              <SearchHighlightedText text={line} />
             </p>
           ))}
         </div>

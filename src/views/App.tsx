@@ -22,6 +22,9 @@ import { effectiveNavigationDrill } from '../molecules/catalog/catalogNavigation
 import { categoryLabel, slotGroupLabel } from '../molecules/catalog/categoryLabels.ts'
 import { iconUrl } from '../molecules/catalog/publicAssets.ts'
 import { useCatalogSession } from '../organisms/useCatalogSession.ts'
+import { useMemo } from 'react'
+import { buildAtFacets } from '../molecules/search/atSuggestions.ts'
+import { SearchHighlightProvider } from './search/SearchHighlightContext.tsx'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 import type { RecentSearchStore } from '../sockets/RecentSearchStore.ts'
@@ -41,6 +44,18 @@ interface AppProps {
 
 export default function App({ openCatalog, recentSearches, installPrompt, assetBaseUrl }: AppProps) {
   const session = useCatalogSession(openCatalog, installPrompt)
+  const highlightFacets = useMemo(() => {
+    const bootstrap = session.bootstrap
+    if (!bootstrap) return []
+    return buildAtFacets({
+      categories: bootstrap.categories,
+      subcategories: bootstrap.allSubcategories,
+      metrics: bootstrap.metrics,
+      rarities: bootstrap.rarities,
+      tiers: bootstrap.tiers,
+      characters: bootstrap.characters,
+    })
+  }, [session.bootstrap])
 
   if (session.error) {
     return <StatusMessage text={session.error} />
@@ -72,6 +87,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
   const detailMissing = session.detailItemId != null && bootstrap != null && detailItem == null
 
   return (
+    <SearchHighlightProvider search={query.search} facets={highlightFacets}>
     <DetailTooltipHost<TooltipDetail>
       loadingText={CATALOG_COPY.loadingDetail}
       pinLabel={CATALOG_COPY.pinTooltip}
@@ -321,5 +337,6 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
         ) : null}
       </div>
     </DetailTooltipHost>
+    </SearchHighlightProvider>
   )
 }
