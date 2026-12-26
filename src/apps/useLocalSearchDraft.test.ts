@@ -71,6 +71,87 @@ describe('useLocalSearchDraft', () => {
     expect(result.current[0]).toBe('')
   })
 
+  test('does not rubber-band when parent re-renders with stale committed search after debounce', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ committed }) => useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+      { initialProps: { committed: 'shield' } },
+    )
+
+    act(() => {
+      result.current[1]('sh')
+    })
+    expect(result.current[0]).toBe('sh')
+
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS)
+    })
+    expect(onDebounced).toHaveBeenCalledWith('sh')
+
+    rerender({ committed: 'shield' })
+    expect(result.current[0]).toBe('sh')
+
+    rerender({ committed: 'sh' })
+    expect(result.current[0]).toBe('sh')
+  })
+
+  test('rapid typing then backspacing keeps the shortest draft', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ committed }) => useLocalSearchDraft(committed, onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+      { initialProps: { committed: '' } },
+    )
+
+    act(() => {
+      result.current[1]('shield')
+    })
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS)
+    })
+    rerender({ committed: 'shield' })
+    expect(result.current[0]).toBe('shield')
+
+    act(() => {
+      result.current[1]('shie')
+    })
+    act(() => {
+      result.current[1]('shi')
+    })
+    act(() => {
+      result.current[1]('sh')
+    })
+    expect(result.current[0]).toBe('sh')
+
+    rerender({ committed: 'shield' })
+    expect(result.current[0]).toBe('sh')
+
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS)
+    })
+    expect(onDebounced).toHaveBeenLastCalledWith('sh')
+    rerender({ committed: 'sh' })
+    expect(result.current[0]).toBe('sh')
+  })
+
+  test('paint-only updates do not schedule commits', () => {
+    vi.useFakeTimers()
+    const onDebounced = vi.fn()
+    const { result } = renderHook(() =>
+      useLocalSearchDraft('hello', onDebounced, DEFAULT_SEARCH_DEBOUNCE_MS),
+    )
+
+    act(() => {
+      result.current[1]('hello世', { paintOnly: true })
+    })
+    expect(result.current[0]).toBe('hello世')
+    act(() => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS + 50)
+    })
+    expect(onDebounced).not.toHaveBeenCalled()
+  })
+
   test('immediate option and empty string skip debounce', () => {
     vi.useFakeTimers()
     const onDebounced = vi.fn()

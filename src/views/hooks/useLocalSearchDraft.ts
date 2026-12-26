@@ -9,18 +9,29 @@ export function useLocalSearchDraft(
   syncToken = 0,
 ): [
   draft: string,
-  setDraftValue: (value: string, options?: { immediate?: boolean }) => void,
+  setDraftValue: (value: string, options?: { immediate?: boolean; paintOnly?: boolean }) => void,
 ] {
   const [draft, setDraft] = useState(committedValue)
   const draftRef = useRef(draft)
   const committedRef = useRef(committedValue)
+  const lastSentToParentRef = useRef(committedValue)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const syncTokenRef = useRef(syncToken)
+
+  const pushToParent = useCallback(
+    (value: string) => {
+      lastSentToParentRef.current = value
+      committedRef.current = value
+      onDebouncedChange(value)
+    },
+    [onDebouncedChange],
+  )
 
   useEffect(() => {
     if (syncToken !== syncTokenRef.current) {
       syncTokenRef.current = syncToken
       committedRef.current = committedValue
+      lastSentToParentRef.current = committedValue
       draftRef.current = committedValue
       setDraft(committedValue)
       if (timerRef.current !== null) {
@@ -30,6 +41,14 @@ export function useLocalSearchDraft(
       return
     }
     if (committedValue === committedRef.current) return
+
+    const isStaleParentEcho =
+      committedValue !== lastSentToParentRef.current &&
+      (lastSentToParentRef.current === draftRef.current ||
+        (timerRef.current !== null && committedValue === committedRef.current))
+
+    if (isStaleParentEcho) return
+
     committedRef.current = committedValue
     if (committedValue !== draftRef.current) {
       draftRef.current = committedValue
@@ -49,29 +68,28 @@ export function useLocalSearchDraft(
       }
       timerRef.current = setTimeout(() => {
         timerRef.current = null
-        committedRef.current = value
-        onDebouncedChange(value)
+        pushToParent(value)
       }, delayMs)
     },
-    [delayMs, onDebouncedChange],
+    [delayMs, pushToParent],
   )
 
   const setDraftValue = useCallback(
-    (value: string, options?: { immediate?: boolean }) => {
+    (value: string, options?: { immediate?: boolean; paintOnly?: boolean }) => {
       draftRef.current = value
       setDraft(value)
+      if (options?.paintOnly) return
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current)
         timerRef.current = null
       }
       if (options?.immediate || value === '') {
-        committedRef.current = value
-        onDebouncedChange(value)
+        pushToParent(value)
         return
       }
       scheduleCommit(value)
     },
-    [onDebouncedChange, scheduleCommit],
+    [pushToParent, scheduleCommit],
   )
 
   useEffect(

@@ -98,6 +98,36 @@ describe('catalog search input', () => {
     }
   })
 
+  test('rapid backspacing does not resurrect deleted characters from stale catalog search', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    render(<CatalogSearchHarness filterItems={filterItems} />)
+    const input = screen.getByRole('textbox')
+
+    await user.click(input)
+    await user.type(input, 'shield')
+    await act(async () => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS + 5)
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('committed')).toHaveTextContent('shield')
+    })
+    expect(input).toHaveValue('shield')
+
+    await user.keyboard('{Backspace>3}')
+    expect(input).toHaveValue('shi')
+
+    await act(async () => {
+      vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS + 5)
+    })
+
+    expect(input).toHaveValue('shi')
+    expect(screen.getByTestId('committed')).toHaveTextContent('shi')
+    await waitFor(() => {
+      expect(screen.getByTestId('result-names')).toHaveTextContent('Wooden Shield|Steel Shield')
+    })
+  })
+
   test('resets local draft when committed value changes from outside', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
