@@ -22,6 +22,7 @@ function item(id: string, name: string, attack: number, defense: number): ItemRe
     },
     effects: [],
     abyssGear: null,
+    usableOn: null,
     refinement: [],
     acquisition: [],
     buyPrice: null,

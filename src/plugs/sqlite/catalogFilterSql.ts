@@ -71,6 +71,13 @@ export function buildCatalogFilterSql(
   if (!exclude.has('character')) {
     pushCharacterFilter(where, params, query.character)
   }
+  if (!exclude.has('usableOn') && query.usableOn !== 'all') {
+    where.push(`EXISTS (
+      SELECT 1 FROM item_usable_on uo
+      WHERE uo.item_id = i.id AND uo.equipment_type = ?
+    )`)
+    params.push(query.usableOn)
+  }
   if (!exclude.has('dlc')) {
     if (query.dlc === 'dlc') where.push('i.is_dlc = 1')
     if (query.dlc === 'base') where.push('i.is_dlc = 0')

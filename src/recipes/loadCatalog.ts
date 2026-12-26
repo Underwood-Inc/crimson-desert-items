@@ -11,6 +11,7 @@ export interface CatalogBootstrap {
   rarities: string[]
   tiers: string[]
   characters: string[]
+  usableOnEquipment: string[]
   categoryImages: Record<string, string | null>
   slotImages: Record<string, string | null>
   itemTypeImages: Record<string, string | null>
@@ -28,6 +29,7 @@ export function loadCatalog(catalog: ItemCatalog): CatalogBootstrap {
     rarities: catalog.listRarities(),
     tiers: catalog.listTiers(),
     characters: catalog.listCharacters(),
+    usableOnEquipment: catalog.listUsableOnEquipment(),
     categoryImages: catalog.listCategoryIcons(),
     slotImages: catalog.listSlotIcons(),
     itemTypeImages: catalog.listItemTypeIcons(),

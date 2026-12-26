@@ -121,6 +121,19 @@ export function CatalogFilters({
     : hasCategoryMetrics
       ? metricMenuOptions(categoryMetrics)
       : [{ value: '', label: CATALOG_COPY.noMetricsForCategory }]
+  const usableOnOptions = options.usableOn ?? []
+  const showUsableOnFilter = usableOnOptions.length > 1
+  const usableOnInPrimary = showUsableOnFilter && query.category === 'abyss_gear'
+  const usableOnSelect = {
+    id: 'usable-on',
+    label: CATALOG_COPY.usableOnEquipment,
+    value: query.usableOn,
+    options: usableOnOptions,
+    searchable: true,
+    searchPlaceholder: CATALOG_COPY.usableOnEquipment,
+    onChange: (usableOn: string) => onChange({ usableOn }),
+  }
+
   const bisUi = facetContext?.bestInSlotUi
   const bestInSlotDisabled = bisUi?.disabled ?? !metricHasValues
   const bestInSlotTitle =
@@ -172,7 +185,12 @@ export function CatalogFilters({
           value: query.category,
           options: options.category,
           menuAlign: 'end',
-          onChange: (category) => onChange({ category, subcategory: 'all' }),
+          onChange: (category) =>
+            onChange({
+              category,
+              subcategory: 'all',
+              usableOn: category === 'abyss_gear' ? query.usableOn : 'all',
+            }),
         },
         {
           id: 'rarity',
@@ -181,6 +199,7 @@ export function CatalogFilters({
           options: options.rarity,
           onChange: (rarity) => onChange({ rarity }),
         },
+        ...(usableOnInPrimary ? [usableOnSelect] : []),
         {
           id: 'metric',
           label: CATALOG_COPY.metric,
@@ -204,6 +223,7 @@ export function CatalogFilters({
           searchPlaceholder: CATALOG_COPY.subcategory,
           onChange: (subcategory) => onChange({ subcategory }),
         },
+        ...(showUsableOnFilter && !usableOnInPrimary ? [usableOnSelect] : []),
         {
           id: 'character',
           label: CATALOG_COPY.usableCharacter,

@@ -14,6 +14,7 @@ export function hasNonNavigationCatalogFilters(query: ItemQuery): boolean {
   return (
     query.search.trim() !== '' ||
     query.rarity !== 'all' ||
+    query.usableOn !== 'all' ||
     query.character !== 'all' ||
     query.dlc !== 'all' ||
     query.quest !== 'all' ||
@@ -121,7 +122,7 @@ export interface ReconcileResult {
 
 function facetHasValue(
   snapshot: CatalogFacetSnapshot,
-  dimension: 'category' | 'subcategory' | 'rarity' | 'metric',
+  dimension: 'category' | 'subcategory' | 'rarity' | 'usableOn' | 'metric',
   value: string,
 ): boolean {
   if (dimension === 'category') {
@@ -138,6 +139,9 @@ function facetHasValue(
     if (value === 'all') return true
     if (value === 'unrated') return (snapshot.counts.rarity.get('') ?? 0) > 0
     return (snapshot.counts.rarity.get(value) ?? 0) > 0
+  }
+  if (dimension === 'usableOn') {
+    return value === 'all' || (snapshot.counts.usableOn.get(value) ?? 0) > 0
   }
   return value === '' || (snapshot.counts.metric.get(value) ?? 0) > 0
 }
@@ -162,6 +166,12 @@ export function reconcileCatalogQuery(
   if (next.rarity !== 'all' && !facetHasValue(snapshot, 'rarity', next.rarity)) {
     notes.push(`Rarity reset to All rarities because ${next.rarity} has no matches with the other filters.`)
     next = { ...next, rarity: 'all' }
+  }
+  if (next.usableOn !== 'all' && !facetHasValue(snapshot, 'usableOn', next.usableOn)) {
+    notes.push(
+      `Compatible equipment filter cleared because "${next.usableOn}" has no matches with the other filters.`,
+    )
+    next = { ...next, usableOn: 'all' }
   }
   if (next.metricKey && !facetHasValue(snapshot, 'metric', next.metricKey)) {
     notes.push(

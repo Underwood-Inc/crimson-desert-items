@@ -19,6 +19,7 @@ function item(id: string, name: string, metrics: ItemRecord['metrics']): ItemRec
     metrics,
     effects: [],
     abyssGear: null,
+    usableOn: null,
     refinement: [],
     acquisition: [],
     buyPrice: null,

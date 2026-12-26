@@ -8,6 +8,7 @@ export type ColumnSortKey =
   | 'itemType'
   | 'rarity'
   | 'usableBy'
+  | 'usableOn'
   | 'flags'
   | 'acquisitionStatus'
   | 'locationText'
@@ -23,6 +24,7 @@ export const COLUMN_SORT_KEYS: ColumnSortKey[] = [
   'itemType',
   'rarity',
   'usableBy',
+  'usableOn',
   'flags',
   'acquisitionStatus',
   'locationText',
@@ -35,11 +37,15 @@ export type QuestFilter = 'all' | 'quest' | 'other'
 export type CharacterFilter = 'all' | 'Kliff' | 'Damiane' | 'Oongka' | 'unrestricted'
 export type AcquisitionStatusFilter = 'all' | 'specific_source' | 'generic_taming_only' | 'unknown'
 
+/** Filter by verified Abyss Gear equipment compatibility, or `all`. */
+export type UsableOnFilter = 'all' | string
+
 export interface ItemQuery {
   search: string
   category: string
   subcategory: string
   rarity: string
+  usableOn: UsableOnFilter
   character: CharacterFilter
   dlc: DlcFilter
   quest: QuestFilter

@@ -14,6 +14,23 @@ color: var(--text-secondary);
   white-space: nowrap;
 }
 
+.col-usable-on {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-overflow: unset;
+}
+
+.col-usable-on-name {
+  min-width: 0;
+}
+
+.col-usable-on-metric {
+  white-space: nowrap;
+  text-align: right;
+}
+
 .col-category {
 padding-right: 6px;
 }

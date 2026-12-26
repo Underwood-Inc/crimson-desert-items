@@ -27,6 +27,7 @@ export interface NarrowedFacetLists {
   dlc: DlcFilter[]
   quest: QuestFilter[]
   acquisitionStatuses: Array<'specific_source' | 'generic_taming_only' | 'unknown'>
+  usableOn: string[]
 }
 
 export function narrowFacetLists(
@@ -35,6 +36,7 @@ export function narrowFacetLists(
     subcategories: string[]
     metrics: MetricDefinition[]
     characters: string[]
+    usableOnEquipment: readonly string[]
   },
   snapshot: CatalogFacetSnapshot,
 ): NarrowedFacetLists {
@@ -55,6 +57,9 @@ export function narrowFacetLists(
   const acquisitionStatuses = (['specific_source', 'generic_taming_only', 'unknown'] as const).filter(
     (status) => countAt(snapshot.counts.acquisitionStatus, status) > 0,
   )
+  const usableOn = [...all.usableOnEquipment].filter(
+    (equipment) => countAt(snapshot.counts.usableOn, equipment) > 0,
+  )
   return {
     categories,
     subcategories,
@@ -65,6 +70,7 @@ export function narrowFacetLists(
     dlc,
     quest,
     acquisitionStatuses,
+    usableOn,
   }
 }
 
@@ -186,6 +192,13 @@ export function buildNarrowedFilterSelects(input: {
           acquisitionStatusLabel(status),
           countAt(snapshot.counts.acquisitionStatus, status),
         ),
+      })),
+    ],
+    usableOn: [
+      { value: 'all', label: CATALOG_COPY.allUsableOnEquipment },
+      ...lists.usableOn.map((equipment) => ({
+        value: equipment,
+        label: withCount(equipment, countAt(snapshot.counts.usableOn, equipment)),
       })),
     ],
     value: [

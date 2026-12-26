@@ -53,6 +53,9 @@ export interface AbyssGearInfo {
   preSlotted: Array<{ name: string; effect: string }>
 }
 
+/** Equipment types this Abyss Gear can socket into; null = unknown / unstated. */
+export type AbyssUsableOn = string[] | null
+
 export interface PetMountAcquisition {
   status: string
   locationText: string | null
@@ -84,6 +87,8 @@ export interface ItemRecord {
   metrics: Record<string, MetricValue>
   effects: ItemEffect[]
   abyssGear: AbyssGearInfo | null
+  /** Populated for abyss_gear only; null means restriction unknown. */
+  usableOn: AbyssUsableOn
   refinement: RefinementLevel[]
   acquisition: Acquisition[]
   /** Integer copper from baked catalog. */

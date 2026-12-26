@@ -182,7 +182,29 @@
   grid-template-columns: var(--resizable-grid-columns);
 }
 
+.list-panel.has-usable-on .item-row {
+  height: auto;
+  min-height: 52px;
+  align-items: start;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.list-panel.is-resizable-columns.has-usable-on .list-scroll {
+  overflow-x: hidden;
+}
+
+.list-panel.is-resizable-columns.has-usable-on .list-header,
+.list-panel.is-resizable-columns.has-usable-on .list-virtual-body {
+  min-width: 0;
+  width: 100%;
+}
+
 @media (max-width: 1100px) {
+  .list-panel.has-usable-on .item-row {
+    min-height: 64px;
+  }
+
   .list-header,
   .item-row {
     grid-template-columns: 52px minmax(140px, 1.4fr) 90px 90px;

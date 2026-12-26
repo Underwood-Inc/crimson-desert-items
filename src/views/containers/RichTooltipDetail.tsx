@@ -1,5 +1,5 @@
 import { DetailCard } from '../components/DetailCard.tsx'
-import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import { abyssUsableOnMetaLine, CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
 import { iconUrl } from '../../molecules/catalog/publicAssets.ts'
@@ -115,6 +115,7 @@ export function RichTooltipDetail({
     item.usableBy.length > 0
       ? `${CATALOG_COPY.usableBy} ${item.usableBy.join(', ')}`
       : CATALOG_COPY.noCharacterRestriction
+  const usableOnMeta = abyssUsableOnMetaLine(item.usableOn)
 
   return (
     <DetailCard
@@ -128,7 +129,7 @@ export function RichTooltipDetail({
           imageUrl: categoryImageUrl,
           missingImageText: categoryImageUrl ? undefined : CATALOG_COPY.noCategoryImage,
         },
-        `${usable}${item.flags.isDlc ? ` · ${CATALOG_COPY.dlc}` : ''}${
+        `${usable}${usableOnMeta ? ` · ${usableOnMeta}` : ''}${item.flags.isDlc ? ` · ${CATALOG_COPY.dlc}` : ''}${
           item.flags.isQuestReward ? ` · ${CATALOG_COPY.questReward}` : ''
         }`,
       ]}
