@@ -29,6 +29,11 @@ $radius-lg: 12px;
 $shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
 $shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.4);
 
+/** Horizontal inset and gap below the filter toolbar for main catalog panels. */
+$shell-panel-inset: 16px;
+$shell-content-gap: 12px;
+$shell-content-gap-narrow: 8px;
+
 $z-tooltip: 100000;
 $z-side-sheet: 100010;
 $z-pin-notice: 100020;

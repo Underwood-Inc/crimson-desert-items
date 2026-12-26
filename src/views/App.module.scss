@@ -26,13 +26,7 @@ gap: 8px;
   padding: 8px 16px;
 }
 
-.toolbar + .result-summary,
-.toolbar + .drill-bar,
-.toolbar + .list-panel,
-.result-summary + .drill-bar,
-.result-summary + .list-panel {
-margin-top: 12px;
-}
+/* Main-panel top gap lives on panel modules (CSS modules isolate class names). */
 
 .toolbar-more {
 flex: 0 0 auto;
@@ -545,13 +539,6 @@ gap: 4px;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.6fr);
 }
 
-.toolbar + .result-summary,
-  .toolbar + .drill-bar,
-  .toolbar + .list-panel,
-  .result-summary + .drill-bar,
-  .result-summary + .list-panel {
-margin-top: 12px;
-}
 }
 
 @media (max-width: 980px) {

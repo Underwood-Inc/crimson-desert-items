@@ -21,8 +21,9 @@ overflow-x: auto;
 }
 
 .drill-bar--page {
-  margin-left: 16px;
-  margin-right: 16px;
+  margin-top: var(--shell-content-gap);
+  margin-left: var(--shell-panel-inset);
+  margin-right: var(--shell-panel-inset);
   border: 1px solid var(--border);
   border-bottom: 0;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
