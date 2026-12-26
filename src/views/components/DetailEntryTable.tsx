@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { cls, joinClasses } from '../cls.ts'
 import styles from './DetailEntryTable.module.scss'
+import { SearchHighlightedText } from './SearchHighlightedText.tsx'
 
 export interface DetailEntryTableColumn {
   id: string
@@ -35,7 +36,11 @@ export function DetailEntryTable({
 
   return (
     <div className={cls(styles, 'detail-entry-table')}>
-      {intro ? <p className={cls(styles, 'detail-entry-table__intro')}>{intro}</p> : null}
+      {intro ? (
+        <p className={cls(styles, 'detail-entry-table__intro')}>
+          <SearchHighlightedText text={intro} />
+        </p>
+      ) : null}
       <div className={cls(styles, 'detail-entry-table__scroll')}>
         <table className={cls(styles, 'detail-entry-table__table')} aria-labelledby={intro ? undefined : tableId}>
           <caption className={cls(styles, 'detail-entry-table__sr-only')} id={tableId}>
@@ -74,9 +79,11 @@ export function DetailEntryTable({
                       )}
                     >
                       {isChanceColumn && cell ? (
-                        <span className={cls(styles, 'detail-entry-table__chance-badge')}>{cell}</span>
+                        <span className={cls(styles, 'detail-entry-table__chance-badge')}>
+                          <SearchHighlightedText text={cell} />
+                        </span>
                       ) : (
-                        cell
+                        <SearchHighlightedText text={cell} />
                       )}
                     </td>
                   )

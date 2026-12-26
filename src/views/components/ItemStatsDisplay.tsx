@@ -8,6 +8,7 @@ import type {
   StatCue,
 } from '../../molecules/item/statPresentation.ts'
 import { MetricPrice, Price } from './Price.tsx'
+import { SearchHighlightedText } from './SearchHighlightedText.tsx'
 
 function StatCueMark({ cue }: { cue: StatCue }) {
   return (
@@ -38,7 +39,11 @@ function ValueFigure({
   if (numeric != null && value.unit === 'silver') {
     return <MetricPrice value={numeric} unit="silver" assetBaseUrl={assetBaseUrl} />
   }
-  return <span className={cls(styles, 'item-stat-figure')}>{text}</span>
+  return (
+    <span className={cls(styles, 'item-stat-figure')}>
+      <SearchHighlightedText text={text ?? ''} />
+    </span>
+  )
 }
 
 function StatDelta({
@@ -59,7 +64,7 @@ function StatDelta({
   if (!value.deltaText) return null
   return (
     <span className={cls(styles, 'item-stat-delta')} aria-label={`Increase ${value.deltaText}`}>
-      {value.deltaText}
+      <SearchHighlightedText text={value.deltaText} />
     </span>
   )
 }
@@ -99,7 +104,11 @@ export function ItemStatValue({
       ) : (
         <ValueFigure value={value} assetBaseUrl={assetBaseUrl} part="single" />
       )}
-      {refinementDelta ? <span className={cls(styles, 'item-stat-refine-delta')}>{refinementDelta}</span> : null}
+      {refinementDelta ? (
+        <span className={cls(styles, 'item-stat-refine-delta')}>
+          <SearchHighlightedText text={refinementDelta} />
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -117,7 +126,9 @@ function StatRow({
     <div
       className={cls(styles, 'item-stat-row', row.isPrimary && 'is-primary', row.kind === 'trait' && 'is-trait')}
     >
-      <span className={cls(styles, 'item-stat-label')}>{row.label}</span>
+      <span className={cls(styles, 'item-stat-label')}>
+        <SearchHighlightedText text={row.label} />
+      </span>
       <span className={cls(styles, 'item-stat-value')}>
         {valueSlot ?? (
           <ItemStatValue
@@ -149,7 +160,11 @@ export function ItemStatsDisplay({
     <div className={joinClasses(cls(styles, 'item-stats-display'), className)}>
       {groups.map((group) => (
         <section className={cls(styles, 'item-stat-group')} key={group.key}>
-          {group.label ? <h4 className={cls(styles, 'item-stat-group-label')}>{group.label}</h4> : null}
+          {group.label ? (
+            <h4 className={cls(styles, 'item-stat-group-label')}>
+              <SearchHighlightedText text={group.label} />
+            </h4>
+          ) : null}
           <div className={cls(styles, 'item-stat-grid')}>
             {group.rows.map((row) => (
               <StatRow key={row.id} row={row} assetBaseUrl={assetBaseUrl} />
@@ -160,7 +175,9 @@ export function ItemStatsDisplay({
       {prose && prose.length > 0 ? (
         <div className={cls(styles, 'item-stat-prose')}>
           {prose.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line}>
+              <SearchHighlightedText text={line} />
+            </p>
           ))}
         </div>
       ) : null}

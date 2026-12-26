@@ -5,6 +5,7 @@ import styles from './DetailAccordionSection.module.scss'
 export interface DetailAccordionSectionProps {
   title: string
   badge?: string | null
+  searchBadge?: string | null
   defaultExpanded: boolean
   resetKey: string
   isFirst?: boolean
@@ -14,6 +15,7 @@ export interface DetailAccordionSectionProps {
 export function DetailAccordionSection({
   title,
   badge,
+  searchBadge,
   defaultExpanded,
   resetKey,
   isFirst = false,
@@ -56,6 +58,9 @@ export function DetailAccordionSection({
           <span className={cls(styles, 'detail-accordion-section__title')}>{title}</span>
           {badge ? (
             <span className={cls(styles, 'detail-accordion-section__badge')}>{badge}</span>
+          ) : null}
+          {searchBadge ? (
+            <span className={cls(styles, 'detail-accordion-section__search-badge')}>{searchBadge}</span>
           ) : null}
           <span className={cls(styles, 'detail-accordion-section__chevron')} aria-hidden="true" />
         </button>
