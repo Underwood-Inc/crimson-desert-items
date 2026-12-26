@@ -14,7 +14,7 @@
 }
 
 .list-panel {
-  margin: 0 16px 16px;
+  margin: var(--shell-content-gap) var(--shell-panel-inset) var(--shell-panel-inset);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
@@ -239,11 +239,12 @@
   .list-panel {
     margin-left: 8px;
     margin-right: 8px;
+    margin-bottom: 12px;
   }
 }
 
 @media (max-width: 720px) {
   .list-panel {
-    margin: 0 12px 12px;
+    margin: var(--shell-content-gap) 12px 12px;
   }
 }

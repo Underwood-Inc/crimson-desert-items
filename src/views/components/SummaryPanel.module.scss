@@ -50,7 +50,7 @@ margin-bottom: 0;
 }
 
 .result-summary {
-margin: 0 16px 0;
+margin: var(--shell-content-gap) var(--shell-panel-inset) 0;
   padding: 7px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -70,15 +70,9 @@ margin-bottom: 0;
 
 @media (max-width: 767px) {
 .result-summary {
-margin: 4px 12px 0;
+margin: var(--shell-content-gap) 12px 0;
     padding: 5px 10px;
     font-size: 0.76rem;
-}
-
-.toolbar + .result-summary,
-  .result-summary + .drill-bar,
-  .result-summary + .list-panel {
-margin-top: 6px;
 }
 }
 

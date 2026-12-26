@@ -116,5 +116,13 @@
     --radius-lg: #{tokens.$radius-lg};
     --shadow-md: #{tokens.$shadow-md};
     --shadow-lg: #{tokens.$shadow-lg};
+    --shell-panel-inset: #{tokens.$shell-panel-inset};
+    --shell-content-gap: #{tokens.$shell-content-gap};
+  }
+
+  @include tokens.breakpoint-down(767px) {
+    :root {
+      --shell-content-gap: #{tokens.$shell-content-gap-narrow};
+    }
   }
 }

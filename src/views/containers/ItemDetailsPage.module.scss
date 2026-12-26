@@ -1,5 +1,5 @@
 .item-details-page {
-  margin: 0 16px 24px;
+  margin: var(--shell-content-gap) var(--shell-panel-inset) 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
@@ -83,7 +83,7 @@
 
 @media (max-width: 480px) {
   .item-details-page {
-    margin: 0 8px 16px;
+    margin: var(--shell-content-gap) 8px 16px;
   }
 
   .item-details-page__body {
