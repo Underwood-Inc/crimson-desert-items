@@ -71,5 +71,7 @@ export function computePrecacheContentVersion(
 function resolvePrecacheFile(distRoot, precacheUrl) {
   if (precacheUrl === './') return join(distRoot, 'index.html')
   if (precacheUrl === './index.html') return join(distRoot, 'index.html')
-  return join(distRoot, precacheUrl.replace(/^\.\//, ''))
+  const withoutPrefix = precacheUrl.replace(/^\.\//, '')
+  const relativePath = withoutPrefix.split('?')[0]
+  return join(distRoot, relativePath)
 }

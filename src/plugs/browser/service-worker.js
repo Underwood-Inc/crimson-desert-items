@@ -1,9 +1,13 @@
 const CACHE = 'crimson-desert-items-__CACHE_VERSION__'
 const PRECACHE = __PRECACHE__
-const SQLITE = './data/crimson-desert-items.sqlite'
+const SQLITE = '__SQLITE_FETCH_PATH__'
 
 function scoped(path) {
   return new URL(path, self.registration.scope).href
+}
+
+function isSqliteDatabaseUrl(url) {
+  return url.pathname.endsWith('crimson-desert-items.sqlite')
 }
 
 /** @returns {Promise<boolean>} */
@@ -31,6 +35,20 @@ async function cacheBatch(cache, paths) {
   }
 }
 
+/** @param {Cache} cache */
+async function purgeStaleSqliteEntries(cache) {
+  const canonical = scoped(SQLITE)
+  const keys = await cache.keys()
+  await Promise.all(
+    keys.map((request) => {
+      const url = new URL(request.url)
+      if (!isSqliteDatabaseUrl(url)) return Promise.resolve(false)
+      if (request.url === canonical) return Promise.resolve(false)
+      return cache.delete(request)
+    }),
+  )
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -49,6 +67,8 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const keys = await caches.keys()
       await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+      const cache = await caches.open(CACHE)
+      await purgeStaleSqliteEntries(cache)
       await self.clients.claim()
     })(),
   )
@@ -61,6 +81,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
   if (!url.href.startsWith(self.registration.scope)) return
+
+  const sqliteRequest = isSqliteDatabaseUrl(url)
 
   event.respondWith(
     (async () => {
@@ -80,7 +102,9 @@ self.addEventListener('fetch', (event) => {
         }
       }
 
-      const cached = await cache.match(request, { ignoreSearch: true })
+      const cached = sqliteRequest
+        ? await cache.match(request)
+        : await cache.match(request, { ignoreSearch: true })
       if (cached) return cached
 
       try {
@@ -88,6 +112,9 @@ self.addEventListener('fetch', (event) => {
         if (fresh.ok) await cache.put(request, fresh.clone())
         return fresh
       } catch (error) {
+        if (sqliteRequest) {
+          throw error
+        }
         const fallback = await cache.match(request, { ignoreSearch: true })
         if (fallback) return fallback
         throw error
