@@ -5,11 +5,11 @@
   "packageManager": "pnpm@10.33.4",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node scripts/apply-abyss-gear-usable-on.mjs && tsc -b && vite build && node scripts/write-service-worker.mjs",
+    "dev": "node scripts/write-sqlite-asset-version.mjs && vite",
+    "build": "node scripts/apply-abyss-gear-usable-on.mjs && node scripts/write-sqlite-asset-version.mjs && tsc -b && vite build && node scripts/write-service-worker.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/write-sqlite-asset-version.mjs && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
