@@ -62,6 +62,7 @@ export function SearchField({
   syncToken = 0,
 }: SearchFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const composingRef = useRef(false)
   const generatedId = useId()
   const id = inputId ?? generatedId
   const [focused, setFocused] = useState(false)
@@ -120,7 +121,21 @@ export function SearchField({
           enterKeyHint="search"
           value={draft}
           placeholder={placeholder}
-          onChange={(event) => setDraftValue(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value
+            if (composingRef.current) {
+              setDraftValue(next, { paintOnly: true })
+              return
+            }
+            setDraftValue(next)
+          }}
+          onCompositionStart={() => {
+            composingRef.current = true
+          }}
+          onCompositionEnd={(event) => {
+            composingRef.current = false
+            setDraftValue(event.currentTarget.value)
+          }}
           onFocus={() => setFocused(true)}
           onBlur={() => {
             window.setTimeout(() => setFocused(false), 120)
