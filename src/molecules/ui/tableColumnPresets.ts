@@ -107,9 +107,9 @@ export function catalogTableResizeSpecs(options: {
   if (options.showUsableOn) {
     if (options.narrowViewport) {
       return [
-        { ...catalogName, defaultWidthPx: 168 },
-        { ...catalogUsableOn, defaultWidthPx: 140 },
-        catalogMetric(options.metricKey, options.metricLabel),
+        { ...catalogName, defaultWidthPx: 112, minWidthPx: 72, maxWidthPx: 200 },
+        { ...catalogUsableOn, defaultWidthPx: 148, minWidthPx: 96, maxWidthPx: 999 },
+        { ...catalogMetric(options.metricKey, options.metricLabel), defaultWidthPx: 72, minWidthPx: 56, maxWidthPx: 96 },
       ]
     }
     return [

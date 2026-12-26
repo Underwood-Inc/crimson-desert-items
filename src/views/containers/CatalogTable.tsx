@@ -20,6 +20,9 @@ import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { MetricValueSource } from '../../atoms/metricValue.ts'
 import type { SortDirection, SortKey } from '../../atoms/catalogQuery.ts'
 import { useDetailTooltip } from '../tooltip/DetailTooltipHost.tsx'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+
+const NARROW_TABLE_QUERY = '(max-width: 1100px)'
 
 function cellClass(...tokens: Array<string | false | undefined>) {
   return clsAllowGlobal(appStyles, catalogStyles, ...tokens)
@@ -65,6 +68,8 @@ function CatalogItemRow({
   onOpenItem: (itemId: string) => void
 }) {
   const categoryIcon = categoryImages[item.category] ?? null
+  const narrowTable = useMediaQuery(NARROW_TABLE_QUERY)
+  const compactUsableOnRow = showUsableOn && narrowTable
   const tooltip = useDetailTooltip()
   const metricValues = metric ? item.metrics[metric.key] : undefined
   const metricValue = metricValues
@@ -115,18 +120,22 @@ function CatalogItemRow({
                 {
                   key: 'name',
                   text: `${rank !== null ? `${rank}. ` : ''}${item.name}`,
-                  className: cellClass('item-name', rarityClass(item.rarity)),
+                  className: cellClass('item-name', 'col-usable-on-name', rarityClass(item.rarity)),
                 },
                 {
                   key: 'usableOn',
                   text: formatAbyssUsableOnDisplay(item.usableOn),
                   className: cellClass('muted', 'col-usable-on'),
                 },
-                {
-                  key: 'rarity',
-                  text: item.rarity ?? CATALOG_COPY.emptyValue,
-                  className: cellClass('muted', 'col-optional', rarityClass(item.rarity)),
-                },
+                ...(compactUsableOnRow
+                  ? []
+                  : [
+                      {
+                        key: 'rarity',
+                        text: item.rarity ?? CATALOG_COPY.emptyValue,
+                        className: cellClass('muted', 'col-optional', rarityClass(item.rarity)),
+                      },
+                    ]),
                 {
                   key: 'metric',
                   text:
@@ -137,16 +146,20 @@ function CatalogItemRow({
                     metric && metricValue != null ? (
                       <MetricPrice value={metricValue} unit={metric.unit} assetBaseUrl={assetBaseUrl} />
                     ) : undefined,
-                  className: cellClass('muted'),
+                  className: cellClass('muted', compactUsableOnRow && 'col-usable-on-metric'),
                 },
-                {
-                  key: 'flags',
-                  text:
-                    [item.isDlc ? CATALOG_COPY.dlc : null, item.isQuestReward ? CATALOG_COPY.quest : null]
-                      .filter(Boolean)
-                      .join(' · ') || CATALOG_COPY.emptyValue,
-                  className: cellClass('muted', 'col-optional'),
-                },
+                ...(compactUsableOnRow
+                  ? []
+                  : [
+                      {
+                        key: 'flags',
+                        text:
+                          [item.isDlc ? CATALOG_COPY.dlc : null, item.isQuestReward ? CATALOG_COPY.quest : null]
+                            .filter(Boolean)
+                            .join(' · ') || CATALOG_COPY.emptyValue,
+                        className: cellClass('muted', 'col-optional'),
+                      },
+                    ]),
               ]
             : [
               {
@@ -226,7 +239,9 @@ export function CatalogTable({
   assetBaseUrl,
   onOpenItem,
 }: CatalogTableProps) {
+  const narrowTable = useMediaQuery(NARROW_TABLE_QUERY)
   const metricSortKey = metric?.key ?? 'metric'
+  const usableOnRowHeight = showUsableOn && narrowTable ? 76 : 52
   const tableRows: SortableTableRow[] = rows.map((row) =>
     row.kind === 'group'
       ? {
@@ -260,7 +275,7 @@ export function CatalogTable({
       layoutClassName={
         showAcquisition ? 'has-acquisition' : showUsableOn ? 'has-usable-on' : undefined
       }
-      itemRowHeight={showAcquisition ? 112 : 52}
+      itemRowHeight={showAcquisition ? 112 : usableOnRowHeight}
       showAcquisition={showAcquisition}
       showUsableOn={showUsableOn}
       metricSortKey={metricSortKey}

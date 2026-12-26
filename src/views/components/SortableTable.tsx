@@ -64,7 +64,7 @@ export function SortableTable({
 }: SortableTableProps) {
   const narrowViewport = useMediaQuery('(max-width: 1100px)')
   const visibleColumns =
-    narrowViewport && !showAcquisition && !showUsableOn
+    narrowViewport && !showAcquisition
       ? columns.filter((column) => !column.optional)
       : columns
   const resizeSpecs = catalogTableResizeSpecs({

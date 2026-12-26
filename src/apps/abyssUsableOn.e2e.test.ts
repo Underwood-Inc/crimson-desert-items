@@ -158,8 +158,26 @@ describe('abyss usable_on e2e', () => {
           return root.scrollWidth > root.clientWidth + 2
         })
         expect(overflow).toBe(false)
+        const abyssbaneRow = page.locator('[data-detail-trigger]').filter({ hasText: 'Abyssbane I' }).first()
+        await abyssbaneRow.waitFor({ state: 'visible', timeout: 60_000 })
+        const abyssbaneText = await abyssbaneRow.innerText()
+        expect(abyssbaneText).toContain('Footwear')
+        expect(abyssbaneText).toContain('Gloves')
+        expect(abyssbaneText).toContain('Weapons')
+        expect(abyssbaneText.split('\n').filter((line) => line.trim() === 'Quest')).toHaveLength(0)
         await page.screenshot({
           path: path.join(artifactsDir, 'abyss-usable-on-mobile-abyss-gear.png'),
+          fullPage: true,
+        })
+        await page.setViewportSize({ width: 360, height: 800 })
+        await page.waitForTimeout(400)
+        const overflow360 = await page.evaluate(() => {
+          const root = document.documentElement
+          return root.scrollWidth > root.clientWidth + 2
+        })
+        expect(overflow360).toBe(false)
+        await page.screenshot({
+          path: path.join(artifactsDir, 'abyss-usable-on-mobile-abyss-gear-360.png'),
           fullPage: true,
         })
       } finally {
