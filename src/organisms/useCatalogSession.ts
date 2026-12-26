@@ -172,6 +172,7 @@ export function useCatalogSession(
       allSubcategories: bootstrap.allSubcategories,
       metrics: bootstrap.metrics,
       characters: bootstrap.characters,
+      usableOnEquipment: bootstrap.usableOnEquipment,
       categoryImages: bootstrap.categoryImages,
       categoryImageUrl: () => null,
     })

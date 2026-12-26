@@ -1,0 +1,1837 @@
+{
+  "generatedAt": "2026-12-26T06:36:36.347Z",
+  "sources": {
+    "vulkk": "https://vulkk.com/database/crimson-desert/item-category/abyss-gear/",
+    "fextralife": "https://crimsondesertgame.wiki.fextralife.com/Subcontent:Abyss_Core_2_Abyss_Core_Table"
+  },
+  "totalItems": 209,
+  "items": [
+    {
+      "id": "abyssal-assimilation",
+      "name": "Abyssal Assimilation",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "abyssal-rays",
+      "name": "Abyssal Rays",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "abyssbane-i",
+      "name": "Abyssbane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "abyssbane-ii",
+      "name": "Abyssbane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "abyssbane-iii",
+      "name": "Abyssbane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "fextralife"
+    },
+    {
+      "id": "aegis-i",
+      "name": "Aegis I",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "aegis-ii",
+      "name": "Aegis II",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "aegis-iii",
+      "name": "Aegis III",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ancient-reckoning",
+      "name": "Ancient Reckoning",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife",
+      "note": "VULKK lists Weapons, Footwear, Gloves; Fextralife lists Armor."
+    },
+    {
+      "id": "ancient-retribution",
+      "name": "Ancient Retribution",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ancient-wrath",
+      "name": "Ancient Wrath",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "aptitude-i",
+      "name": "Aptitude I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "aptitude-ii",
+      "name": "Aptitude II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "aptitude-iii",
+      "name": "Aptitude III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "abyss_gear-arrow-rain",
+      "name": "Arrow Rain",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "ascended-incarnate",
+      "name": "Ascended Incarnate",
+      "usableOn": [
+        "Footwear"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "ascent-i",
+      "name": "Ascent I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ascent-ii",
+      "name": "Ascent II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ascent-iii",
+      "name": "Ascent III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ashen-blitz",
+      "name": "Ashen Blitz",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "ators-orb",
+      "name": "Ator's Orb",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "beastbane-i",
+      "name": "Beastbane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "beastbane-ii",
+      "name": "Beastbane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "beastbane-iii",
+      "name": "Beastbane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-nature-i",
+      "name": "Blessing of Nature I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-nature-ii",
+      "name": "Blessing of Nature II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-nature-iii",
+      "name": "Blessing of Nature III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-the-beast-i",
+      "name": "Blessing of the Beast I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-the-beast-ii",
+      "name": "Blessing of the Beast II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-the-beast-iii",
+      "name": "Blessing of the Beast III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "blessing-of-the-earth-i",
+      "name": "Blessing of the Earth I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "blessing-of-the-earth-ii",
+      "name": "Blessing of the Earth II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "blessing-of-the-earth-iii",
+      "name": "Blessing of the Earth III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "blessing-of-the-forest-i",
+      "name": "Blessing of the Forest I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "blessing-of-the-forest-ii",
+      "name": "Blessing of the Forest II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "blessing-of-the-forest-iii",
+      "name": "Blessing of the Forest III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "bloodbane-i",
+      "name": "Bloodbane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "bloodbane-ii",
+      "name": "Bloodbane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "bloodbane-iii",
+      "name": "Bloodbane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "celestial-transference",
+      "name": "Celestial Transference",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "colossal-might",
+      "name": "Colossal Might",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "companionship-i",
+      "name": "Companionship I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "companionship-ii",
+      "name": "Companionship II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "companionship-iii",
+      "name": "Companionship III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "composure-i",
+      "name": "Composure I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "composure-ii",
+      "name": "Composure II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "fextralife+vulkk"
+    },
+    {
+      "id": "composure-iii",
+      "name": "Composure III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "fextralife"
+    },
+    {
+      "id": "crescent-moon-slash",
+      "name": "Crescent Moon Slash",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "crow-storm",
+      "name": "Crow Storm",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "crows-pursuit",
+      "name": "Crow's Pursuit",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "dark-crescent",
+      "name": "Dark Crescent",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "destruction-i",
+      "name": "Destruction I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "destruction-ii",
+      "name": "Destruction II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "destruction-iii",
+      "name": "Destruction III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "disarm-i",
+      "name": "Disarm I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "disarm-ii",
+      "name": "Disarm II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "disarm-iii",
+      "name": "Disarm III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "earthen-wedge",
+      "name": "Earthen Wedge",
+      "usableOn": [
+        "Footwear"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "earthrending-strike",
+      "name": "Earthrending Strike",
+      "usableOn": [
+        "Shields",
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife",
+      "note": "VULKK lists Shields, One-Handed Weapons, Two-Handed Weapons; Fextralife lists Melee Weapons only."
+    },
+    {
+      "id": "eclipsed-thorn",
+      "name": "Eclipsed Thorn",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "efficiency-i",
+      "name": "Efficiency I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "efficiency-ii",
+      "name": "Efficiency II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "efficiency-iii",
+      "name": "Efficiency III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "energy-drain-i",
+      "name": "Energy Drain I",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "energy-drain-ii",
+      "name": "Energy Drain II",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "energy-drain-iii",
+      "name": "Energy Drain III",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "equestrian-i",
+      "name": "Equestrian I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "equestrian-ii",
+      "name": "Equestrian II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "equestrian-iii",
+      "name": "Equestrian III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "flames-of-judgment",
+      "name": "Flames of Judgment",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "flameward-i",
+      "name": "Flameward I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "flameward-ii",
+      "name": "Flameward II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "flameward-iii",
+      "name": "Flameward III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "focus-fire",
+      "name": "Focus Fire",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "fortification-i",
+      "name": "Fortification I",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortification-ii",
+      "name": "Fortification II",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortification-iii",
+      "name": "Fortification III",
+      "usableOn": [
+        "Armor",
+        "Shields"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortitude-i",
+      "name": "Fortitude I",
+      "usableOn": [
+        "Shields",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortitude-ii",
+      "name": "Fortitude II",
+      "usableOn": [
+        "Shields",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortitude-iii",
+      "name": "Fortitude III",
+      "usableOn": [
+        "Shields",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortune-i",
+      "name": "Fortune I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortune-ii",
+      "name": "Fortune II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fortune-iii",
+      "name": "Fortune III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "frost-hail",
+      "name": "Frost Hail",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "frost-spike",
+      "name": "Frost Spike",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "frostward-i",
+      "name": "Frostward I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "frostward-ii",
+      "name": "Frostward II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "frostward-iii",
+      "name": "Frostward III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "fullmoon-slash",
+      "name": "Fullmoon Slash",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "gourmet-i",
+      "name": "Gourmet I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "gourmet-ii",
+      "name": "Gourmet II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "gourmet-iii",
+      "name": "Gourmet III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-abyssbane",
+      "name": "Greater Abyssbane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-beastbane",
+      "name": "Greater Beastbane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-bloodbane",
+      "name": "Greater Bloodbane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-destruction",
+      "name": "Greater Destruction",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-flameward",
+      "name": "Greater Flameward",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-frostward",
+      "name": "Greater Frostward",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-hexebane",
+      "name": "Greater Hexebane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-infinite-arrows",
+      "name": "Greater Infinite Arrows",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-insight",
+      "name": "Greater Insight",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-malicebane",
+      "name": "Greater Malicebane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-primalbane",
+      "name": "Greater Primalbane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-shockward",
+      "name": "Greater Shockward",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-steelbane",
+      "name": "Greater Steelbane",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greater-swift",
+      "name": "Greater Swift",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "greysoul-howling",
+      "name": "Greysoul Howling",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "groundsurge",
+      "name": "Groundsurge",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "guardians-gaze",
+      "name": "Guardian's Gaze",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "half-moon-slash",
+      "name": "Half Moon Slash",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "haste-i",
+      "name": "Haste I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "haste-ii",
+      "name": "Haste II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "haste-iii",
+      "name": "Haste III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "heart-of-stone",
+      "name": "Heart of Stone",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "heart-of-the-serpent",
+      "name": "Heart of the Serpent",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "hexebane-i",
+      "name": "Hexebane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "hexebane-ii",
+      "name": "Hexebane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "hexebane-iii",
+      "name": "Hexebane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "hounds-claws",
+      "name": "Hound's Claws",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "howling-of-chaos",
+      "name": "Howling of Chaos",
+      "usableOn": [
+        "Shields",
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "infinite-arrows-i",
+      "name": "Infinite Arrows I",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "infinite-arrows-ii",
+      "name": "Infinite Arrows II",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "infinite-arrows-iii",
+      "name": "Infinite Arrows III",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "insight-i",
+      "name": "Insight I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "insight-ii",
+      "name": "Insight II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "insight-iii",
+      "name": "Insight III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "judgment-of-the-soul",
+      "name": "Judgment of the Soul",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "judicator-of-ruin",
+      "name": "Judicator of Ruin",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "karmic-pulse",
+      "name": "Karmic Pulse",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "kinetic-burst",
+      "name": "Kinetic Burst",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ledgermain-i",
+      "name": "Ledgermain I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ledgermain-ii",
+      "name": "Ledgermain II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "ledgermain-iii",
+      "name": "Ledgermain III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "life-transference",
+      "name": "Life Transference",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "lightning-gods-affliction",
+      "name": "Lightning God's Affliction",
+      "usableOn": [
+        "Shields",
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "magnetic-burst",
+      "name": "Magnetic Burst",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "malicebane-i",
+      "name": "Malicebane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "malicebane-ii",
+      "name": "Malicebane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "malicebane-iii",
+      "name": "Malicebane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "mirage-cascade",
+      "name": "Mirage Cascade",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "momentum",
+      "name": "Momentum",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "orbs-of-lightning",
+      "name": "Orbs of Lightning",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "order-from-above",
+      "name": "Order from Above",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "parting-gift",
+      "name": "Parting Gift",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "piercing-bloom",
+      "name": "Piercing Bloom",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "pillar-of-wind",
+      "name": "Pillar of Wind",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "power-overload",
+      "name": "Power Overload",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "primalbane-i",
+      "name": "Primalbane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "primalbane-ii",
+      "name": "Primalbane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "primalbane-iii",
+      "name": "Primalbane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "putrid-touch",
+      "name": "Putrid Touch",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "queens-fangs",
+      "name": "Queen's Fangs",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "radiant-flash",
+      "name": "Radiant Flash",
+      "usableOn": [
+        "Shields",
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "relentless",
+      "name": "Relentless",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "rend-i",
+      "name": "Rend I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "rend-ii",
+      "name": "Rend II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "rend-iii",
+      "name": "Rend III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "revelations-end",
+      "name": "Revelation's End",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "rising-torrent",
+      "name": "Rising Torrent",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "rushing-wind",
+      "name": "Rushing Wind",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "service-i",
+      "name": "Service I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "service-ii",
+      "name": "Service II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "service-iii",
+      "name": "Service III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shadow-claw",
+      "name": "Shadow Claw",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shatter-i",
+      "name": "Shatter I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "shatter-ii",
+      "name": "Shatter II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "shatter-iii",
+      "name": "Shatter III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "shattering-frost",
+      "name": "Shattering Frost",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shockward-i",
+      "name": "Shockward I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shockward-ii",
+      "name": "Shockward II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shockward-iii",
+      "name": "Shockward III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "shred-i",
+      "name": "Shred I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "shred-ii",
+      "name": "Shred II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "shred-iii",
+      "name": "Shred III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "slashing-reeds",
+      "name": "Slashing Reeds",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "solar-transference",
+      "name": "Solar Transference",
+      "usableOn": null,
+      "source": "unknown",
+      "note": "No stated restriction on VULKK or Fextralife; only known pre-socketed in Lumen Sword and Lumen Longsword."
+    },
+    {
+      "id": "solidarity-i",
+      "name": "Solidarity I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "solidarity-ii",
+      "name": "Solidarity II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "solidarity-iii",
+      "name": "Solidarity III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "spirit-transference",
+      "name": "Spirit Transference",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "spirits-judgment",
+      "name": "Spirit's Judgment",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "stamina-transference",
+      "name": "Stamina Transference",
+      "usableOn": [
+        "Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "steelbane-i",
+      "name": "Steelbane I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "steelbane-ii",
+      "name": "Steelbane II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "steelbane-iii",
+      "name": "Steelbane III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "fextralife",
+      "note": "Matches Steelbane I & II; VULKK omitted Footwear."
+    },
+    {
+      "id": "storm-fang",
+      "name": "Storm Fang",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "storms-echo",
+      "name": "Storm's Echo",
+      "usableOn": [
+        "Footwear"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "surge-i",
+      "name": "Surge I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "surge-ii",
+      "name": "Surge II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "surge-iii",
+      "name": "Surge III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "swift-i",
+      "name": "Swift I",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "swift-ii",
+      "name": "Swift II",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "swift-iii",
+      "name": "Swift III",
+      "usableOn": [
+        "Weapons",
+        "Footwear",
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "tempest-of-destruction",
+      "name": "Tempest of Destruction",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "the-showstopper",
+      "name": "The Showstopper",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "trial-by-fire",
+      "name": "Trial by Fire",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "unfurled-feathers",
+      "name": "Unfurled Feathers",
+      "usableOn": [
+        "Ranged Weapons"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "venomous-fangs",
+      "name": "Venomous Fangs",
+      "usableOn": [
+        "Gloves"
+      ],
+      "source": "vulkk"
+    },
+    {
+      "id": "vigor-i",
+      "name": "Vigor I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "vigor-ii",
+      "name": "Vigor II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "vigor-iii",
+      "name": "Vigor III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "vitality-i",
+      "name": "Vitality I",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "fextralife+pre-slotted-evidence",
+      "note": "VULKK listed Chest Armor only, contradicted by pre-slotted boots/gloves/helmets."
+    },
+    {
+      "id": "vitality-ii",
+      "name": "Vitality II",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "fextralife"
+    },
+    {
+      "id": "vitality-iii",
+      "name": "Vitality III",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "fextralife"
+    },
+    {
+      "id": "volcanic-eruption",
+      "name": "Volcanic Eruption",
+      "usableOn": [
+        "Armor"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "warden-of-darkness",
+      "name": "Warden of Darkness",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "wind-slash",
+      "name": "Wind Slash",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "wound-of-darkness",
+      "name": "Wound of Darkness",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk+fextralife"
+    },
+    {
+      "id": "writhebolt",
+      "name": "Writhebolt",
+      "usableOn": [
+        "One-Handed Weapons",
+        "Two-Handed Weapons"
+      ],
+      "source": "vulkk"
+    }
+  ]
+}

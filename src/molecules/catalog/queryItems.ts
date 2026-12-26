@@ -11,6 +11,7 @@ export const DEFAULT_QUERY: ItemQuery = {
   category: 'all',
   subcategory: 'all',
   rarity: 'all',
+  usableOn: 'all',
   character: 'all',
   dlc: 'all',
   quest: 'all',

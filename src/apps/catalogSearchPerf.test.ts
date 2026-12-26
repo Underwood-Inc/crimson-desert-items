@@ -37,6 +37,7 @@ describe('catalog search SQLite performance', () => {
       allSubcategories: bootstrap.allSubcategories,
       metrics: bootstrap.metrics,
       characters: bootstrap.characters,
+      usableOnEquipment: bootstrap.usableOnEquipment,
       categoryImages: bootstrap.categoryImages,
       categoryImageUrl: () => null,
     })
@@ -57,6 +58,7 @@ describe('catalog search SQLite performance', () => {
           allSubcategories: bootstrap.allSubcategories,
           metrics: bootstrap.metrics,
           characters: bootstrap.characters,
+          usableOnEquipment: bootstrap.usableOnEquipment,
           categoryImages: bootstrap.categoryImages,
           categoryImageUrl: () => null,
         })

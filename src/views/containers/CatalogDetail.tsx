@@ -6,7 +6,7 @@ import { DetailCard, type DetailSection } from '../components/DetailCard.tsx'
 import { RefinementGauge, RefinementSingle } from '../components/RefinementGauge.tsx'
 import { RefinementPathsOverview } from '../components/RefinementPathsOverview.tsx'
 import { StatsBlock, type StatsBlockEntry } from '../components/StatsBlock.tsx'
-import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import { abyssUsableOnMetaLine, CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
 import { acquisitionLines } from '../../molecules/catalog/acquisitionText.ts'
 import { categoryLabel } from '../../molecules/catalog/categoryLabels.ts'
 import { rarityClass } from '../../molecules/catalog/rarityClass.ts'
@@ -317,6 +317,19 @@ export function CatalogDetail({
           chips={[]}
           lines={item.effects.map((effect) => formatEffectLine(effect.name, effect.category))}
         />
+      ),
+    })
+  }
+
+  if (item.category === 'abyss_gear' && item.usableOn && item.usableOn.length > 0) {
+    sections.push({
+      kind: 'node',
+      title: CATALOG_COPY.usableOnEquipment,
+      providesOwnHeading: false,
+      node: (
+        <p className={joinClasses(cls(detailStyles, 'tooltip-note'), cls(styles, 'abyss-usable-on-line'))}>
+          {item.usableOn.join(', ')}
+        </p>
       ),
     })
   }
@@ -686,6 +699,7 @@ export function CatalogDetail({
     item.usableBy.length > 0
       ? `${CATALOG_COPY.usableBy} ${item.usableBy.join(', ')}`
       : CATALOG_COPY.noCharacterRestriction
+  const usableOnMeta = abyssUsableOnMetaLine(item.usableOn)
 
   return (
     <DetailCard
@@ -699,7 +713,7 @@ export function CatalogDetail({
           imageUrl: categoryImageUrl,
           missingImageText: categoryImageUrl ? undefined : CATALOG_COPY.noCategoryImage,
         },
-        `${usable}${item.flags.isDlc ? ` · ${CATALOG_COPY.dlc}` : ''}${
+        `${usable}${usableOnMeta ? ` · ${usableOnMeta}` : ''}${item.flags.isDlc ? ` · ${CATALOG_COPY.dlc}` : ''}${
           item.flags.isQuestReward ? ` · ${CATALOG_COPY.questReward}` : ''
         }`,
       ]}

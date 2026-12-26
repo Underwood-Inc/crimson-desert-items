@@ -1,5 +1,6 @@
+import { sortAbyssUsableOn } from '../../atoms/abyssUsableOn.ts'
 import { categoryLabel, itemTypeLabel, slotLabel } from '../../molecules/catalog/categoryLabels.ts'
-import type { Acquisition, ItemRecord } from '../../atoms/itemRecord.ts'
+import type { Acquisition, AbyssUsableOn, ItemRecord } from '../../atoms/itemRecord.ts'
 import type { ItemQuery } from '../../atoms/catalogQuery.ts'
 import type { ListItem } from '../../atoms/catalogList.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
@@ -41,6 +42,7 @@ interface ItemRow {
   metric_base: number | null
   metric_max: number | null
   usable_by: string | null
+  usable_on: string | null
   acquisition_status: string | null
   location_text: string | null
   acquisition_text: string | null
@@ -67,6 +69,13 @@ function uniqueLines(lines: string[]): string[] {
 function splitCsv(value: string | null): string[] {
   if (!value) return []
   return value.split(',').map((part) => part.trim()).filter(Boolean)
+}
+
+function parseListUsableOn(category: string, csv: string | null): AbyssUsableOn {
+  if (category !== 'abyss_gear') return null
+  const values = splitCsv(csv)
+  if (values.length === 0) return null
+  return sortAbyssUsableOn(values)
 }
 
 function storedText(value: unknown): string[] {
@@ -381,6 +390,16 @@ export class SqliteItemCatalog implements ItemCatalog {
          ORDER BY character`,
       )
       .map((row) => row.character)
+  }
+
+  listUsableOnEquipment(): string[] {
+    return sortAbyssUsableOn(
+      this.db
+        .all<{ equipment_type: string }>(
+          `SELECT DISTINCT equipment_type FROM item_usable_on ORDER BY equipment_type`,
+        )
+        .map((row) => row.equipment_type),
+    )
   }
 
   listSubcategories(category: string): string[] {
@@ -737,6 +756,15 @@ export class SqliteItemCatalog implements ItemCatalog {
             END
           )
         ) AS usable_by,
+        (
+          SELECT GROUP_CONCAT(equipment_type, ',')
+          FROM (
+            SELECT equipment_type
+            FROM item_usable_on
+            WHERE item_id = i.id
+            ORDER BY equipment_type
+          )
+        ) AS usable_on,
         p.acquisition_status,
         p.location_text,
         p.acquisition_text,
@@ -760,6 +788,7 @@ export class SqliteItemCatalog implements ItemCatalog {
       tier: row.tier,
       icon: row.icon,
       usableBy: splitCsv(row.usable_by),
+      usableOn: parseListUsableOn(row.category, row.usable_on),
       isDlc: Boolean(row.is_dlc),
       isQuestReward: Boolean(row.is_quest_reward),
       metricBase: asNullableNumber(row.metric_base),
@@ -840,6 +869,17 @@ export class SqliteItemCatalog implements ItemCatalog {
       )
       .map((row) => ({ name: row.name ?? '', effect: row.effect ?? '' }))
 
+    const usableOnRows = this.db
+      .all<{ equipment_type: string }>(
+        `SELECT equipment_type FROM item_usable_on WHERE item_id = ? ORDER BY equipment_type`,
+        [itemId],
+      )
+      .map((row) => row.equipment_type)
+    const usableOn = parseListUsableOn(
+      item.category,
+      usableOnRows.length > 0 ? usableOnRows.join(',') : null,
+    )
+
     const refinement = this.db
       .all<{ level: number; price: number | null }>(
         'SELECT level, price FROM refinement_levels WHERE item_id = ? ORDER BY level',
@@ -904,6 +944,7 @@ export class SqliteItemCatalog implements ItemCatalog {
         item.abyss_sockets == null
           ? null
           : { sockets: item.abyss_sockets, preSlotted },
+      usableOn,
       refinement,
       acquisition,
       buyPrice: readCopperColumn(item.buy_price),

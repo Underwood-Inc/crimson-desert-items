@@ -21,6 +21,7 @@ const CATALOG_PARAM_KEYS = [
   'category',
   'subcategory',
   'rarity',
+  'usableOn',
   'character',
   'dlc',
   'quest',
@@ -61,6 +62,7 @@ export function buildCatalogLocationHash(snapshot: CatalogRestoreSnapshot): stri
   if (q.category !== DEFAULT_QUERY.category) params.set('category', q.category)
   if (q.subcategory !== DEFAULT_QUERY.subcategory) params.set('subcategory', q.subcategory)
   if (q.rarity !== DEFAULT_QUERY.rarity) params.set('rarity', q.rarity)
+  if (q.usableOn !== DEFAULT_QUERY.usableOn) params.set('usableOn', q.usableOn)
   if (q.character !== DEFAULT_QUERY.character) params.set('character', q.character)
   if (q.dlc !== DEFAULT_QUERY.dlc) params.set('dlc', q.dlc)
   if (q.quest !== DEFAULT_QUERY.quest) params.set('quest', q.quest)
@@ -94,6 +96,7 @@ export function parseCatalogRestoreFromLocation(hash: string): CatalogRestoreSna
   if (params.has('category')) query.category = params.get('category') ?? DEFAULT_QUERY.category
   if (params.has('subcategory')) query.subcategory = params.get('subcategory') ?? DEFAULT_QUERY.subcategory
   if (params.has('rarity')) query.rarity = params.get('rarity') ?? DEFAULT_QUERY.rarity
+  if (params.has('usableOn')) query.usableOn = params.get('usableOn') ?? DEFAULT_QUERY.usableOn
   if (params.has('character')) {
     query.character = (params.get('character') ?? 'all') as ItemQuery['character']
   }

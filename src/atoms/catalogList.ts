@@ -1,4 +1,4 @@
-import type { PetMountAcquisition } from './itemRecord.ts'
+import type { AbyssUsableOn, PetMountAcquisition } from './itemRecord.ts'
 import type { MetricValue } from './metricValue.ts'
 
 export interface CatalogMeta {
@@ -15,6 +15,8 @@ export interface ListItem {
   tier: string | null
   icon: string | null
   usableBy: string[]
+  /** Abyss Gear equipment compatibility; null when not abyss_gear or unknown. */
+  usableOn: AbyssUsableOn
   isDlc: boolean
   isQuestReward: boolean
   metricBase: number | null

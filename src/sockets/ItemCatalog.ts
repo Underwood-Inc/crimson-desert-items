@@ -34,6 +34,7 @@ export interface ItemCatalog {
   listRarities(): string[]
   listTiers(): string[]
   listCharacters(): string[]
+  listUsableOnEquipment(): string[]
   listSubcategories(category: string): string[]
   listMetricScales(): Record<string, MetricScale>
   listCategoryMetricScales(): Record<string, Record<string, MetricScale>>

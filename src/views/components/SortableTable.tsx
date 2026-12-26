@@ -41,6 +41,7 @@ export interface SortableTableProps {
   layoutClassName?: string
   itemRowHeight?: number
   showAcquisition?: boolean
+  showUsableOn?: boolean
   metricSortKey?: string
   metricLabel?: string
 }
@@ -57,19 +58,23 @@ export function SortableTable({
   layoutClassName,
   itemRowHeight = 52,
   showAcquisition = false,
+  showUsableOn = false,
   metricSortKey = 'metric',
   metricLabel = 'Metric',
 }: SortableTableProps) {
   const narrowViewport = useMediaQuery('(max-width: 1100px)')
   const visibleColumns =
-    narrowViewport && !showAcquisition ? columns.filter((column) => !column.optional) : columns
+    narrowViewport && !showAcquisition && !showUsableOn
+      ? columns.filter((column) => !column.optional)
+      : columns
   const resizeSpecs = catalogTableResizeSpecs({
     metricKey: metricSortKey,
     metricLabel,
     showAcquisition,
+    showUsableOn,
     narrowViewport,
   })
-  const layoutKey = catalogTableLayoutKey({ showAcquisition, narrowViewport })
+  const layoutKey = catalogTableLayoutKey({ showAcquisition, showUsableOn, narrowViewport })
   const { gridTemplateColumns, tableMinWidthPx, resizeHandleProps } = useResizableColumns({
     tableId: 'catalog-results',
     layoutKey,

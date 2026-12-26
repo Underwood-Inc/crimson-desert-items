@@ -54,6 +54,9 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
   const navigationDrill = effectiveNavigationDrill(query, drill)
   const { catalog, meta, metrics, categories, allSubcategories, rarities, tiers, characters } = bootstrap
   const { categoryImages, slotImages, itemTypeImages, metricScales } = bootstrap
+  const showUsableOnTable =
+    listing.listedItems.length > 0 &&
+    listing.listedItems.every((item) => item.category === 'abyss_gear')
   const countText = showingCount(
     listing.visibleCount,
     meta.itemCount,
@@ -289,6 +292,7 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
                 listing.listedItems.length > 0 &&
                 listing.listedItems.every((item) => item.petMountAcquisition != null)
               }
+              showUsableOn={showUsableOnTable}
               onSort={session.sortBy}
               footerText={countText}
               hintText={CATALOG_COPY.hoverHint}

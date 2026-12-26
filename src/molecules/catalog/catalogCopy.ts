@@ -1,3 +1,4 @@
+import { ABYSS_USABLE_ON_TYPES } from '../../atoms/abyssUsableOn.ts'
 import { categoryLabel, metricGroupLabel } from './categoryLabels.ts'
 import { acquisitionStatusLabel } from './internalCodeLabel.ts'
 import { formatIntegerForDisplay } from './presentationCopy.ts'
@@ -91,6 +92,9 @@ export const CATALOG_COPY = {
   noIcon: 'No icon',
   noCategoryImage: 'No image',
   usableBy: 'Usable by',
+  usableOnEquipment: 'Usable on',
+  allUsableOnEquipment: 'All equipment',
+  usableOnUnknown: 'Restriction not stated',
   noCharacterRestriction: 'No character restriction',
   dlc: 'DLC',
   quest: 'Quest',
@@ -176,6 +180,7 @@ export const COLUMN_LABELS: Record<ColumnSortKey, string> = {
   itemType: 'Item type',
   rarity: 'Rarity',
   usableBy: 'Usable by',
+  usableOn: 'Usable on',
   flags: 'Flags',
   acquisitionStatus: 'Acquisition status',
   locationText: 'Location',
@@ -272,6 +277,10 @@ export function filterSelects(input: {
       { value: 'generic_taming_only', label: acquisitionStatusLabel('generic_taming_only') },
       { value: 'unknown', label: acquisitionStatusLabel('unknown') },
     ],
+    usableOn: [
+      { value: 'all', label: CATALOG_COPY.allUsableOnEquipment },
+      ...ABYSS_USABLE_ON_TYPES.map((equipment) => ({ value: equipment, label: equipment })),
+    ],
     value: [
       { value: 'base', label: 'Base' },
       { value: 'max', label: 'Max refined' },
@@ -301,10 +310,21 @@ export function sortSelectOptions(metrics: MetricDefinition[]) {
   ]
 }
 
+export function formatAbyssUsableOnDisplay(usableOn: string[] | null): string {
+  if (usableOn && usableOn.length > 0) return usableOn.join(', ')
+  return CATALOG_COPY.emptyValue
+}
+
+export function abyssUsableOnMetaLine(usableOn: string[] | null): string | null {
+  if (!usableOn || usableOn.length === 0) return null
+  return `${CATALOG_COPY.usableOnEquipment}: ${usableOn.join(', ')}`
+}
+
 export function tableColumns(
   metricKey: string,
   metricLabel: string | undefined,
   includeAcquisition = false,
+  includeUsableOn = false,
 ) {
   if (includeAcquisition) {
     return [
@@ -313,6 +333,15 @@ export function tableColumns(
       { key: 'locationText', label: COLUMN_LABELS.locationText },
       { key: 'acquisitionText', label: COLUMN_LABELS.acquisitionText },
       { key: 'tamingMethod', label: COLUMN_LABELS.tamingMethod },
+    ]
+  }
+  if (includeUsableOn) {
+    return [
+      { key: 'name', label: COLUMN_LABELS.name },
+      { key: 'usableOn', label: COLUMN_LABELS.usableOn },
+      { key: 'rarity', label: COLUMN_LABELS.rarity, optional: true },
+      { key: metricKey, label: metricLabel ?? CATALOG_COPY.metric },
+      { key: 'flags', label: COLUMN_LABELS.flags, optional: true },
     ]
   }
   return [

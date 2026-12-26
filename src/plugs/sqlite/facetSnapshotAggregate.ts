@@ -1,3 +1,4 @@
+import { ABYSS_USABLE_ON_TYPES } from '../../atoms/abyssUsableOn.ts'
 import type { CatalogFacetSnapshot } from '../../atoms/catalogFacets.ts'
 import type { FacetDimension } from '../../atoms/catalogFacets.ts'
 import type { CharacterFilter, ItemQuery } from '../../atoms/catalogQuery.ts'
@@ -21,6 +22,7 @@ interface FacetRow {
   isQuest: boolean
   acquisitionStatus: string | null
   usableCharacters: string[]
+  usableOn: string[]
   metricKeys: string[]
 }
 
@@ -60,6 +62,9 @@ function rowMatches(
   if (exclude !== 'character' && !characterMatches(query.character, row.usableCharacters)) {
     return false
   }
+  if (exclude !== 'usableOn' && query.usableOn !== 'all') {
+    if (!row.usableOn.includes(query.usableOn)) return false
+  }
   if (exclude !== 'dlc' && !dlcMatches(query.dlc, row.isDlc)) {
     return false
   }
@@ -93,6 +98,7 @@ export function queryFacetSnapshotAggregated(
     dlc: 'all',
     quest: 'all',
     acquisitionStatus: 'all',
+    usableOn: 'all',
   }
   const searchFilter = buildCatalogFilterSql(neutralQuery, { searchText })
   const from = catalogFilterFromSql(searchFilter)
@@ -107,6 +113,7 @@ export function queryFacetSnapshotAggregated(
     is_quest_reward: number
     acquisition_status: string | null
     usable_csv: string | null
+    usable_on_csv: string | null
   }>(
     `SELECT DISTINCT i.id, i.category, i.subcategory, i.rarity, i.is_dlc, i.is_quest_reward,
             p.acquisition_status,
@@ -118,7 +125,16 @@ export function queryFacetSnapshotAggregated(
                 WHERE item_id = i.id
                 ORDER BY character
               )
-            ) AS usable_csv
+            ) AS usable_csv,
+            (
+              SELECT GROUP_CONCAT(equipment_type, ',')
+              FROM (
+                SELECT equipment_type
+                FROM item_usable_on
+                WHERE item_id = i.id
+                ORDER BY equipment_type
+              )
+            ) AS usable_on_csv
      ${from}`,
     params,
   )
@@ -131,6 +147,7 @@ export function queryFacetSnapshotAggregated(
         rarity: new Map(),
         metric: new Map(),
         character: new Map(),
+        usableOn: new Map(),
         dlc: new Map(),
         quest: new Map(),
         acquisitionStatus: new Map(),
@@ -165,6 +182,7 @@ export function queryFacetSnapshotAggregated(
     isQuest: Boolean(row.is_quest_reward),
     acquisitionStatus: row.acquisition_status,
     usableCharacters: row.usable_csv ? row.usable_csv.split(',') : [],
+    usableOn: row.usable_on_csv ? row.usable_on_csv.split(',') : [],
     metricKeys: metricByItem.get(row.id) ?? [],
   }))
 
@@ -174,6 +192,7 @@ export function queryFacetSnapshotAggregated(
   const acquisitionStatus = new Map<string, number>()
   const metric = new Map<string, number>()
   const character = new Map<string, number>()
+  const usableOn = new Map<string, number>()
   const dlc = new Map<'dlc' | 'base', number>()
   const quest = new Map<'quest' | 'other', number>()
   let totalMatching = 0
@@ -218,6 +237,15 @@ export function queryFacetSnapshotAggregated(
     if (unrestricted > 0) character.set('__unrestricted__', unrestricted)
   }
 
+  for (const equipment of ABYSS_USABLE_ON_TYPES) {
+    let count = 0
+    const narrowed = { ...query, usableOn: equipment }
+    for (const row of rows) {
+      if (rowMatches(row, narrowed, 'total')) count += 1
+    }
+    if (count > 0) usableOn.set(equipment, count)
+  }
+
   return {
     counts: {
       category,
@@ -225,6 +253,7 @@ export function queryFacetSnapshotAggregated(
       rarity,
       metric,
       character,
+      usableOn,
       dlc,
       quest,
       acquisitionStatus,

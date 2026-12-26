@@ -34,6 +34,7 @@ export function buildCatalogFacetContext(input: {
   allSubcategories: string[]
   metrics: MetricDefinition[]
   characters: string[]
+  usableOnEquipment: string[]
   categoryImages: Record<string, string | null>
   categoryImageUrl: (icon: string | null) => string | null
 }): { context: CatalogFacetContext; query: ItemQuery } {
@@ -51,6 +52,7 @@ export function buildCatalogFacetContext(input: {
         query.category === 'all' ? input.allSubcategories : input.subcategories,
       metrics: input.metrics,
       characters: input.characters,
+      usableOnEquipment: input.usableOnEquipment,
     },
     liveSnapshot,
   )

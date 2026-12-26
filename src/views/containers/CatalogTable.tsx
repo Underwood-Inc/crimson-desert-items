@@ -7,6 +7,7 @@ import {
   CATALOG_COPY,
   emptyResultsExplanation,
   groupCountText,
+  formatAbyssUsableOnDisplay,
   tableColumns,
 } from '../../molecules/catalog/catalogCopy.ts'
 import { MetricPrice } from '../components/Price.tsx'
@@ -33,6 +34,7 @@ interface CatalogTableProps {
   sortDirection: SortDirection
   categoryImages: Record<string, string | null>
   showAcquisition: boolean
+  showUsableOn: boolean
   onSort: (sortKey: SortKey) => void
   footerText: string
   hintText: string
@@ -48,6 +50,7 @@ function CatalogItemRow({
   valueSource,
   categoryImages,
   showAcquisition,
+  showUsableOn,
   assetBaseUrl,
   onOpenItem,
 }: {
@@ -57,6 +60,7 @@ function CatalogItemRow({
   valueSource: MetricValueSource
   categoryImages: Record<string, string | null>
   showAcquisition: boolean
+  showUsableOn: boolean
   assetBaseUrl: string
   onOpenItem: (itemId: string) => void
 }) {
@@ -106,7 +110,45 @@ function CatalogItemRow({
                 className: cellClass('muted', 'acquisition-cell'),
               },
             ]
-          : [
+          : showUsableOn
+            ? [
+                {
+                  key: 'name',
+                  text: `${rank !== null ? `${rank}. ` : ''}${item.name}`,
+                  className: cellClass('item-name', rarityClass(item.rarity)),
+                },
+                {
+                  key: 'usableOn',
+                  text: formatAbyssUsableOnDisplay(item.usableOn),
+                  className: cellClass('muted', 'col-usable-on'),
+                },
+                {
+                  key: 'rarity',
+                  text: item.rarity ?? CATALOG_COPY.emptyValue,
+                  className: cellClass('muted', 'col-optional', rarityClass(item.rarity)),
+                },
+                {
+                  key: 'metric',
+                  text:
+                    metric && metricValue != null
+                      ? formatMetricValue(metricValue, metric.unit)
+                      : CATALOG_COPY.emptyValue,
+                  node:
+                    metric && metricValue != null ? (
+                      <MetricPrice value={metricValue} unit={metric.unit} assetBaseUrl={assetBaseUrl} />
+                    ) : undefined,
+                  className: cellClass('muted'),
+                },
+                {
+                  key: 'flags',
+                  text:
+                    [item.isDlc ? CATALOG_COPY.dlc : null, item.isQuestReward ? CATALOG_COPY.quest : null]
+                      .filter(Boolean)
+                      .join(' · ') || CATALOG_COPY.emptyValue,
+                  className: cellClass('muted', 'col-optional'),
+                },
+              ]
+            : [
               {
                 key: 'name',
                 text: `${rank !== null ? `${rank}. ` : ''}${item.name}`,
@@ -175,6 +217,7 @@ export function CatalogTable({
   sortDirection,
   categoryImages,
   showAcquisition,
+  showUsableOn,
   onSort,
   footerText,
   hintText,
@@ -203,6 +246,7 @@ export function CatalogTable({
               valueSource={valueSource}
               categoryImages={categoryImages}
               showAcquisition={showAcquisition}
+              showUsableOn={showUsableOn}
               assetBaseUrl={assetBaseUrl}
               onOpenItem={onOpenItem}
             />
@@ -212,10 +256,13 @@ export function CatalogTable({
 
   return (
     <SortableTable
-      columns={tableColumns(metricSortKey, metric?.label, showAcquisition)}
-      layoutClassName={showAcquisition ? 'has-acquisition' : undefined}
+      columns={tableColumns(metricSortKey, metric?.label, showAcquisition, showUsableOn)}
+      layoutClassName={
+        showAcquisition ? 'has-acquisition' : showUsableOn ? 'has-usable-on' : undefined
+      }
       itemRowHeight={showAcquisition ? 112 : 52}
       showAcquisition={showAcquisition}
+      showUsableOn={showUsableOn}
       metricSortKey={metricSortKey}
       metricLabel={metric?.label}
       sortKey={sortKey}
