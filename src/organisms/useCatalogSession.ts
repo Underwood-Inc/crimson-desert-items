@@ -36,9 +36,14 @@ import {
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
-import { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
-import { listCatalog } from '../recipes/listCatalog.ts'
+import {
+  computeCatalogSlice,
+  computeCatalogSliceSync,
+  catalogSliceWorkerEnabled,
+} from '../plugs/sqlite/catalogSliceWorkerClient.ts'
 import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
+import type { CatalogListing } from '../recipes/listCatalog.ts'
+import type { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
@@ -166,45 +171,42 @@ export function useCatalogSession(
   const deferredFacetQuery = useDeferredValue(facetQuery)
   const deferredFacetSearchText = useDeferredValue(facetSearchText)
 
-  const listing = useMemo(() => {
-    if (!bootstrap) return null
-    return listCatalog({
-      catalog: bootstrap.catalog,
-      query: facetQuery,
-      drill,
-      metrics: bootstrap.metrics,
-      meta: bootstrap.meta,
-      categories: bootstrap.categories,
-      allSubcategories: bootstrap.allSubcategories,
-      rarities: bootstrap.rarities,
-      tiers: bootstrap.tiers,
-      characters: bootstrap.characters,
-      categoryMetricCounts: bootstrap.categoryMetricCounts,
-      adjustmentNotes: undefined,
-    })
-  }, [bootstrap, facetQuery, drill])
+  const [catalogSlice, setCatalogSlice] = useState<{
+    listing: CatalogListing | null
+    facetBundle: ReturnType<typeof buildCatalogFacetContext> | null
+  }>({ listing: null, facetBundle: null })
+  const catalogSliceRequest = useRef(0)
 
-  const facetBundle = useMemo(() => {
-    if (!bootstrap) return null
-    const filteredItemsOverride =
-      listing && catalogQueriesEqual(deferredFacetQuery, facetQuery)
-        ? listing.filteredItems
-        : undefined
-    return buildCatalogFacetContext({
-      catalog: bootstrap.catalog,
-      query: deferredFacetQuery,
-      searchText: deferredFacetSearchText,
-      categories: bootstrap.categories,
-      subcategories: bootstrap.catalog.listSubcategories(deferredFacetQuery.category),
-      allSubcategories: bootstrap.allSubcategories,
-      metrics: bootstrap.metrics,
-      characters: bootstrap.characters,
-      usableOnEquipment: bootstrap.usableOnEquipment,
-      categoryImages: bootstrap.categoryImages,
-      categoryImageUrl: () => null,
-      filteredItemsOverride,
-    })
-  }, [bootstrap, deferredFacetQuery, deferredFacetSearchText, facetQuery, listing])
+  useEffect(() => {
+    if (!bootstrap) {
+      setCatalogSlice({ listing: null, facetBundle: null })
+      return
+    }
+    const requestId = (catalogSliceRequest.current += 1)
+    const input = {
+      bootstrap,
+      facetQuery,
+      drill,
+      deferredFacetQuery,
+      deferredFacetSearchText,
+    }
+    const apply = (result: Awaited<ReturnType<typeof computeCatalogSlice>>) => {
+      if (requestId !== catalogSliceRequest.current) return
+      setCatalogSlice({ listing: result.listing, facetBundle: result.facetBundle })
+    }
+    if (catalogSliceWorkerEnabled()) {
+      apply(computeCatalogSliceSync(input))
+      void computeCatalogSlice(input).then(apply).catch(() => {
+        if (requestId !== catalogSliceRequest.current) return
+        apply(computeCatalogSliceSync(input))
+      })
+      return
+    }
+    apply(computeCatalogSliceSync(input))
+  }, [bootstrap, facetQuery, drill, deferredFacetQuery, deferredFacetSearchText])
+
+  const listing = catalogSlice.listing
+  const facetBundle = catalogSlice.facetBundle
 
   useEffect(() => {
     if (!facetBundle) return

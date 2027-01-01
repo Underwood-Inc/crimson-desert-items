@@ -11,7 +11,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const artifactsDir = '/opt/cursor/artifacts'
 
 /** Worst main-thread frame gap while typing; broad search on full catalog (ms). */
-const MAX_FRAME_GAP_MS = 1_200
+const MAX_FRAME_GAP_MS = 450
 
 const VIEWPORTS = [
   { width: 1280, height: 800, label: 'desktop-1280' },
@@ -151,6 +151,8 @@ describe('catalog search frame gaps (Playwright)', () => {
         viewport: { width: viewport.width, height: viewport.height },
       })
       const page = await context.newPage()
+      const cdp = await context.newCDPSession(page)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
       await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
 
       if (viewport.width < 500) {

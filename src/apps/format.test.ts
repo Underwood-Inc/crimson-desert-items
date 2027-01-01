@@ -154,6 +154,24 @@ describe('result summaries and grouping', () => {
     expect(filtered.join(' ')).not.toMatch(/Showing /)
   })
 
+  test('uses singular copy for one-item filter matches', () => {
+    const lines = buildResultSummary({
+      catalogCount: 100,
+      matchedFilters: 3,
+      listed: 1,
+      withMetric: 1,
+      metricLabel: 'Attack',
+      valueSourceLabel: 'max refined',
+      bestInSlot: true,
+      bestInSlotSuspended: false,
+      groupBySlot: true,
+      slotGroupCount: 1,
+    })
+    expect(lines.join(' ')).toContain('3 items match')
+    expect(lines.join(' ')).toContain('2 items were excluded')
+    expect(lines.join(' ')).toContain('1 slot group')
+  })
+
   test('does not repeat the empty-state message in the result summary', () => {
     expect(
       buildResultSummary({
