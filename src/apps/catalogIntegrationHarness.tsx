@@ -9,7 +9,7 @@ export const SORCERERS_STAFF_ID = 'sorcerers-staff'
 export const installPromptStub = {
   canPrompt: () => false,
   subscribe: () => () => {},
-  prompt: async () => {},
+  prompt: async () => 'unavailable' as const,
 }
 
 function matchMediaStub(matches = false) {

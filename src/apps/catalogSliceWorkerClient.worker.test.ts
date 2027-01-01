@@ -95,6 +95,8 @@ describe('catalogSliceWorkerClient worker path', () => {
   })
 
   test('computeCatalogSlice resolves listing from a ready worker', async () => {
+    vi.stubEnv('VITE_CATALOG_SLICE_WORKER', '1')
+    vi.resetModules()
     const {
       catalogSliceWorkerEnabled,
       computeCatalogSlice,

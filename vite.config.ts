@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    maxWorkers: 4,
     setupFiles: ['./src/plugs/testSetup.ts'],
     coverage: {
       provider: 'v8',
@@ -28,6 +29,8 @@ export default defineConfig({
         'src/plugs/browser/serviceWorkerRegistration.ts',
         /** Design tokens map to CSS variables only. */
         'src/molecules/styles/tokens.ts',
+        /** Vitest fixture helpers for section presentation suites; not shipped UI. */
+        'src/molecules/catalog/sectionViewTestHarness.ts',
       ],
       thresholds: {
         statements: 90,

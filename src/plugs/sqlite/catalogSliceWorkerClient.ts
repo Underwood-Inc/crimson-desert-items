@@ -44,7 +44,7 @@ function workerSupported(): boolean {
 }
 
 export function catalogSliceWorkerEnabled(): boolean {
-  return workerSupported()
+  return workerSupported() && import.meta.env.VITE_CATALOG_SLICE_WORKER === '1'
 }
 
 export function seedCatalogSliceWorker(bytes: Uint8Array): void {

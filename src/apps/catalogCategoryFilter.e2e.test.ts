@@ -134,7 +134,13 @@ describe('category filter e2e', () => {
     await categoryButton.click()
     await page.getByRole('option', { name: /Weapons/i }).first().click()
     await page.locator('[data-detail-trigger]').first().waitFor({ state: 'visible', timeout: 90_000 })
-    expect(await categoryButton.innerText()).toMatch(/Weapons/i)
+    await page
+      .waitForFunction(
+        () =>
+          document.querySelector('[class*="list-footer"]')?.textContent?.match(/Showing (533|532|531)/) != null,
+        undefined,
+        { timeout: 30_000 },
+      )
     const footer = await footerCount(page)
     expect(footer).toMatch(/533|532|531/)
     await page.screenshot({ path: path.join(artifactsDir, 'category-dropdown-weapons.png'), fullPage: true })

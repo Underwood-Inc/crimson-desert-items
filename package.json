@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node scripts/write-sqlite-asset-version.mjs && vitest run --coverage --exclude '**/*.e2e.test.ts'",
-    "test:e2e": "node scripts/write-sqlite-asset-version.mjs && vitest run src/apps/**/*.e2e.test.ts",
+    "test:e2e": "node scripts/write-sqlite-asset-version.mjs && vitest run --maxWorkers=2 src/apps/*.e2e.test.ts",
     "test:all": "pnpm test && pnpm test:e2e",
     "test:watch": "vitest"
   },

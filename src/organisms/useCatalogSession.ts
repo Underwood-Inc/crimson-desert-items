@@ -176,16 +176,18 @@ export function useCatalogSession(
     facetBundle: ReturnType<typeof buildCatalogFacetContext> | null
   }>({ listing: null, facetBundle: null })
   const catalogSliceRequest = useRef(0)
+  const hadListingRef = useRef(false)
 
   useEffect(() => {
     if (!bootstrap) {
+      hadListingRef.current = false
       setCatalogSlice({ listing: null, facetBundle: null })
       return
     }
     const requestId = (catalogSliceRequest.current += 1)
     const input = {
       bootstrap,
-      facetQuery,
+      facetQuery: deferredFacetQuery,
       drill,
       deferredFacetQuery,
       deferredFacetSearchText,
@@ -195,15 +197,21 @@ export function useCatalogSession(
       setCatalogSlice({ listing: result.listing, facetBundle: result.facetBundle })
     }
     if (catalogSliceWorkerEnabled()) {
-      apply(computeCatalogSliceSync(input))
-      void computeCatalogSlice(input).then(apply).catch(() => {
-        if (requestId !== catalogSliceRequest.current) return
+      if (!hadListingRef.current) {
         apply(computeCatalogSliceSync(input))
-      })
-      return
+        hadListingRef.current = true
+      }
+      void computeCatalogSlice(input)
+        .then((result) => {
+          startTransition(() => apply(result))
+        })
+        .catch(() => {
+          if (requestId !== catalogSliceRequest.current) return
+          startTransition(() => apply(computeCatalogSliceSync(input)))
+        })
     }
     apply(computeCatalogSliceSync(input))
-  }, [bootstrap, facetQuery, drill, deferredFacetQuery, deferredFacetSearchText])
+  }, [bootstrap, drill, deferredFacetQuery, deferredFacetSearchText])
 
   const listing = catalogSlice.listing
   const facetBundle = catalogSlice.facetBundle
