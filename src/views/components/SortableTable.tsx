@@ -21,20 +21,20 @@ export interface SortableColumn {
   optional?: boolean
 }
 
-export interface SortableTableRow {
+export interface VirtualCatalogRow {
   id: string
   kind: 'group' | 'item'
   groupLabel?: string
   groupCountText?: string
-  content?: ReactNode
 }
 
-export interface SortableTableProps {
+export interface SortableTableProps<TRow extends VirtualCatalogRow> {
   columns: SortableColumn[]
   sortKey: string
   sortDirection: 'asc' | 'desc'
   onSort: (key: string) => void
-  rows: SortableTableRow[]
+  rows: TRow[]
+  renderItemRow: (row: TRow) => ReactNode
   emptyState: EmptyStateProps
   footerText: string
   hintText: string
@@ -46,12 +46,13 @@ export interface SortableTableProps {
   metricLabel?: string
 }
 
-export function SortableTable({
+export function SortableTable<TRow extends VirtualCatalogRow>({
   columns,
   sortKey,
   sortDirection,
   onSort,
   rows,
+  renderItemRow,
   emptyState,
   footerText,
   hintText,
@@ -61,7 +62,7 @@ export function SortableTable({
   showUsableOn = false,
   metricSortKey = 'metric',
   metricLabel = 'Metric',
-}: SortableTableProps) {
+}: SortableTableProps<TRow>) {
   const narrowViewport = useMediaQuery('(max-width: 1100px)')
   const visibleColumns =
     narrowViewport && !showAcquisition
@@ -158,7 +159,7 @@ export function SortableTable({
                       <span>{row.groupCountText}</span>
                     </div>
                   ) : (
-                    row.content
+                    renderItemRow(row)
                   )}
                 </div>
               )

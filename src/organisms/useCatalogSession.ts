@@ -28,8 +28,10 @@ import {
   type CatalogRestoreSnapshot,
 } from '../molecules/catalog/catalogUrlState.ts'
 import {
+  effectiveNavigationDrill,
   normalizeDrillPath,
   queryPatchFromDrill,
+  slotKeyToSubcategoryFilter,
 } from '../molecules/catalog/catalogNavigationState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
@@ -161,25 +163,52 @@ export function useCatalogSession(
     [query, deferredSearch],
   )
 
-  const facetBundle = useMemo(() => {
+  const deferredFacetQuery = useDeferredValue(facetQuery)
+  const deferredFacetSearchText = useDeferredValue(facetSearchText)
+
+  const listing = useMemo(() => {
     if (!bootstrap) return null
-    return buildCatalogFacetContext({
+    return listCatalog({
       catalog: bootstrap.catalog,
       query: facetQuery,
-      searchText: facetSearchText,
+      drill,
+      metrics: bootstrap.metrics,
+      meta: bootstrap.meta,
       categories: bootstrap.categories,
-      subcategories: bootstrap.catalog.listSubcategories(query.category),
+      allSubcategories: bootstrap.allSubcategories,
+      rarities: bootstrap.rarities,
+      tiers: bootstrap.tiers,
+      characters: bootstrap.characters,
+      categoryMetricCounts: bootstrap.categoryMetricCounts,
+      adjustmentNotes: undefined,
+    })
+  }, [bootstrap, facetQuery, drill])
+
+  const facetBundle = useMemo(() => {
+    if (!bootstrap) return null
+    const filteredItemsOverride =
+      listing && catalogQueriesEqual(deferredFacetQuery, facetQuery)
+        ? listing.filteredItems
+        : undefined
+    return buildCatalogFacetContext({
+      catalog: bootstrap.catalog,
+      query: deferredFacetQuery,
+      searchText: deferredFacetSearchText,
+      categories: bootstrap.categories,
+      subcategories: bootstrap.catalog.listSubcategories(deferredFacetQuery.category),
       allSubcategories: bootstrap.allSubcategories,
       metrics: bootstrap.metrics,
       characters: bootstrap.characters,
       usableOnEquipment: bootstrap.usableOnEquipment,
       categoryImages: bootstrap.categoryImages,
       categoryImageUrl: () => null,
+      filteredItemsOverride,
     })
-  }, [bootstrap, facetQuery, facetSearchText])
+  }, [bootstrap, deferredFacetQuery, deferredFacetSearchText, facetQuery, listing])
 
   useEffect(() => {
     if (!facetBundle) return
+    if (!catalogQueriesEqual(deferredFacetQuery, facetQuery)) return
     const reconciled = facetBundle.query
     setQuery((current) => {
       const currentView = { ...current, search: reconciled.search }
@@ -192,28 +221,32 @@ export function useCatalogSession(
         ? current
         : next
     })
-  }, [facetBundle])
+  }, [facetBundle, deferredFacetQuery, facetQuery])
 
-  const resolvedQuery = facetBundle?.query ?? query
-  const facetContext = facetBundle?.context ?? null
+  const facetInputSynced = catalogQueriesEqual(deferredFacetQuery, facetQuery)
+  const resolvedQuery = facetInputSynced ? (facetBundle?.query ?? facetQuery) : facetQuery
+  const facetContext = facetInputSynced ? (facetBundle?.context ?? null) : null
 
-  const listing = useMemo(() => {
-    if (!bootstrap) return null
-    return listCatalog({
-      catalog: bootstrap.catalog,
-      query: resolvedQuery,
-      drill,
-      metrics: bootstrap.metrics,
-      meta: bootstrap.meta,
-      categories: bootstrap.categories,
-      allSubcategories: bootstrap.allSubcategories,
-      rarities: bootstrap.rarities,
-      tiers: bootstrap.tiers,
-      characters: bootstrap.characters,
-      categoryMetricCounts: bootstrap.categoryMetricCounts,
-      adjustmentNotes: facetContext?.adjustmentNotes,
-    })
-  }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
+  const displayQuery = useMemo(() => {
+    const navigation = effectiveNavigationDrill(resolvedQuery, drill)
+    if (!navigation.category) return resolvedQuery
+    return {
+      ...resolvedQuery,
+      category: navigation.category,
+      subcategory:
+        navigation.slot === null ? 'all' : slotKeyToSubcategoryFilter(navigation.slot),
+    }
+  }, [resolvedQuery, drill])
+
+  const listingForView = useMemo(() => {
+    if (!listing) return null
+    const notes = facetContext?.adjustmentNotes ?? []
+    if (notes.length === 0) return listing
+    return {
+      ...listing,
+      summaryLines: [...notes, ...listing.summaryLines],
+    }
+  }, [listing, facetContext?.adjustmentNotes])
 
   useEffect(() => {
     if (pendingScrollRestore.current == null) return
@@ -307,10 +340,10 @@ export function useCatalogSession(
   }
 
   const catalogRestoreSnapshot = (): CatalogRestoreSnapshot => ({
-    query: resolvedQuery,
+    query: displayQuery,
     drill,
     scrollY: window.scrollY,
-    searchDraft: resolvedQuery.search,
+    searchDraft: displayQuery.search,
   })
 
   const openDetailItem = (itemId: string) => {
@@ -348,7 +381,7 @@ export function useCatalogSession(
   return {
     bootstrap,
     error,
-    query: resolvedQuery,
+    query: displayQuery,
     applySearch,
     searchSyncToken,
     drill,
@@ -357,7 +390,7 @@ export function useCatalogSession(
     craftingOpen,
     setCraftingOpen,
     metricsByKey,
-    listing,
+    listing: listingForView,
     facetContext,
     updateQuery,
     sortBy,
