@@ -2,10 +2,9 @@ import sqlite3InitModule from '@sqlite.org/sqlite-wasm'
 import type { DrillPath } from '../../atoms/catalogList.ts'
 import type { ItemQuery } from '../../atoms/catalogQuery.ts'
 import type { CatalogBootstrap } from '../../recipes/loadCatalog.ts'
-import { buildCatalogFacetContext } from '../../recipes/buildCatalogFacets.ts'
+import { computeCatalogSliceFromBootstrap } from './catalogSliceCompute.ts'
 import { listCatalog, type CatalogListing } from '../../recipes/listCatalog.ts'
 import { loadCatalog } from '../../recipes/loadCatalog.ts'
-import { catalogQueriesEqual } from '../../molecules/catalog/catalogFilterState.ts'
 import { serializeFacetSnapshot } from './facetSnapshotCodec.ts'
 import { assertSqliteCatalogSchema } from './validateSqliteCatalog.ts'
 import { SqliteItemCatalog } from './itemCatalog.ts'
@@ -95,38 +94,13 @@ function computeSlice(message: WorkerSliceRequest) {
   if (!bootstrap) {
     throw new Error('Catalog slice worker is not initialized.')
   }
-  const listing = listCatalog({
-    catalog: bootstrap.catalog,
-    query: message.facetQuery,
+  return computeCatalogSliceFromBootstrap({
+    bootstrap,
+    facetQuery: message.facetQuery,
     drill: message.drill,
-    metrics: bootstrap.metrics,
-    meta: bootstrap.meta,
-    categories: bootstrap.categories,
-    allSubcategories: bootstrap.allSubcategories,
-    rarities: bootstrap.rarities,
-    tiers: bootstrap.tiers,
-    characters: bootstrap.characters,
-    categoryMetricCounts: bootstrap.categoryMetricCounts,
-    adjustmentNotes: undefined,
+    deferredFacetQuery: message.deferredFacetQuery,
+    deferredFacetSearchText: message.deferredFacetSearchText,
   })
-  const filteredItemsOverride = catalogQueriesEqual(message.deferredFacetQuery, message.facetQuery)
-    ? listing.filteredItems
-    : undefined
-  const facetBundle = buildCatalogFacetContext({
-    catalog: bootstrap.catalog,
-    query: message.deferredFacetQuery,
-    searchText: message.deferredFacetSearchText,
-    categories: bootstrap.categories,
-    subcategories: bootstrap.catalog.listSubcategories(message.deferredFacetQuery.category),
-    allSubcategories: bootstrap.allSubcategories,
-    metrics: bootstrap.metrics,
-    characters: bootstrap.characters,
-    usableOnEquipment: bootstrap.usableOnEquipment,
-    categoryImages: bootstrap.categoryImages,
-    categoryImageUrl: () => null,
-    filteredItemsOverride,
-  })
-  return { listing, facetBundle }
 }
 
 function serializeListing(listing: CatalogListing) {

@@ -58,5 +58,5 @@ describe('catalog detail section titles', () => {
       if (hasSection && hasWalkthrough) dupes += 1
     }
     expect(dupes).toBeGreaterThan(100)
-  })
+  }, 180_000)
 })

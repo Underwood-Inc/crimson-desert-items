@@ -163,12 +163,13 @@ export function useCatalogSession(
     )
   }, [bootstrap, deferredSearch])
 
-  const listingQuery = useMemo(
+  /** Item table SQL tracks committed search immediately (worker-backed); facets stay deferred. */
+  const listingQuery = query
+
+  const facetQuery = useMemo(
     () => ({ ...query, search: deferredSearch }),
     [query, deferredSearch],
   )
-
-  const facetQuery = listingQuery
 
   const deferredFacetQuery = useDeferredValue(facetQuery)
   const deferredFacetSearchText = useDeferredValue(facetSearchText)

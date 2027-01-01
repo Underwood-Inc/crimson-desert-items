@@ -464,6 +464,25 @@ describe('DetailTooltipHost compare and chrome', () => {
     expect(screen.getByRole('button', { name: 'Unpin tooltip' })).toBeInTheDocument()
   })
 
+  test('keeps hover open when pointer moves onto the tooltip panel', async () => {
+    vi.useFakeTimers()
+    renderHost()
+    const trigger = screen.getByRole('button', { name: 'Sword' })
+    fireEvent.pointerEnter(trigger)
+    const panel = tooltipPanel()
+    fireEvent.pointerEnter(panel)
+    fireEvent.pointerLeave(trigger)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200)
+    })
+    expect(screen.getByRole('tooltip')).toHaveTextContent('sword')
+    fireEvent.pointerLeave(panel)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400)
+    })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
   test('shows nested material tooltips without compare actions', () => {
     render(
       <DetailTooltipHost

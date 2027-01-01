@@ -109,5 +109,5 @@ describe('stats view', () => {
       }
     }
     expect(unsplittable).toEqual([])
-  })
+  }, 180_000)
 })

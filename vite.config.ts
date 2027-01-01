@@ -18,7 +18,6 @@ export default defineConfig({
       exclude: [
         'src/**/*.d.ts',
         'src/generated/**',
-        'src/plugs/sqlite/catalogSlice.worker.ts',
         /** Shared fixture helpers for sectionView integration sweeps (not imported by the app). */
         'src/molecules/catalog/sectionViewTestHarness.ts',
         'src/vite-env.d.ts',
