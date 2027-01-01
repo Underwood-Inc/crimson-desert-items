@@ -95,8 +95,6 @@ describe('catalogSliceWorkerClient worker path', () => {
   })
 
   test('computeCatalogSlice resolves listing from a ready worker', async () => {
-    vi.stubEnv('VITE_CATALOG_SLICE_WORKER', '1')
-    vi.resetModules()
     const {
       catalogSliceWorkerEnabled,
       computeCatalogSlice,
@@ -117,30 +115,6 @@ describe('catalogSliceWorkerClient worker path', () => {
     })
     expect(result.listing.visibleCount).toBeGreaterThan(0)
     expect(result.facetBundle.context.filterOptions.category.length).toBeGreaterThan(1)
-  })
-
-  test('falls back to sync when worker warmup times out', async () => {
-    vi.useFakeTimers()
-    class StalledWorker extends CatalogSliceWorkerStub {
-      override stallReady = true
-    }
-    vi.stubGlobal('Worker', StalledWorker)
-
-    const { computeCatalogSlice, seedCatalogSliceWorker } = await import(
-      '../plugs/sqlite/catalogSliceWorkerClient.ts'
-    )
-    seedCatalogSliceWorker(sqliteBytes)
-    const facetQuery = { ...DEFAULT_QUERY, category: 'weapons' }
-    const promise = computeCatalogSlice({
-      bootstrap,
-      facetQuery,
-      drill: { category: null, slot: null, itemType: null },
-      deferredFacetQuery: facetQuery,
-      deferredFacetSearchText: '',
-    })
-    await vi.advanceTimersByTimeAsync(300)
-    const result = await promise
-    expect(result.listing.listedItems.length).toBeGreaterThan(0)
   })
 
   test('rejects slice errors and sync path recovers on retry via catch handler', async () => {

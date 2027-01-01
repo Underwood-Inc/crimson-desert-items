@@ -1,0 +1,12 @@
+{
+  "desktop-1280": {
+    "scenario": "type-s",
+    "maxLongTaskMs": 1058,
+    "maxFrameGapMs": 1050
+  },
+  "mobile-393": {
+    "scenario": "type-s",
+    "maxLongTaskMs": 4566,
+    "maxFrameGapMs": 4550
+  }
+}

@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { afterEach, describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SelectMenu } from '../views/components/SelectMenu.tsx'
@@ -38,6 +38,24 @@ describe('SelectMenu', () => {
     expect(noMetric.className).toContain(styles['portal-select-option'])
     expect(noMetric.className).toContain(styles['is-selected'])
     expect(noMetric.className).not.toBe('portal-select-option is-selected')
+  })
+
+  test('selects option with click and closes the listbox', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(
+      <SelectMenu
+        ariaLabel="Metric"
+        value=""
+        options={options}
+        onChange={onChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Metric' }))
+    await user.click(screen.getByRole('option', { name: 'Attack' }))
+    expect(onChange).toHaveBeenCalledWith('attack')
+    expect(screen.queryByRole('listbox')).toBeNull()
   })
 
   test('shows dark-themed empty search state instead of orphan buttons', async () => {

@@ -43,13 +43,56 @@ function workerSupported(): boolean {
   return typeof Worker !== 'undefined' && typeof window !== 'undefined'
 }
 
+/** Browser catalog uses the slice worker when available (Node tests use sync SQL). */
 export function catalogSliceWorkerEnabled(): boolean {
-  return workerSupported() && import.meta.env.VITE_CATALOG_SLICE_WORKER === '1'
+  return workerSupported()
 }
 
 export function seedCatalogSliceWorker(bytes: Uint8Array): void {
   if (!workerSupported()) return
   seededBytes = bytes.slice()
+}
+
+function attachWorkerHandlers(instance: Worker, onReady?: () => void) {
+  const onMessage = (event: MessageEvent<WorkerOutMessage>) => {
+    const data = event.data
+    if (data.type === 'ready') {
+      onReady?.()
+      return
+    }
+    if (data.type === 'slice') {
+      const handlers = pending.get(data.id)
+      if (!handlers) return
+      pending.delete(data.id)
+      handlers.resolve({
+        listing: data.listing,
+        facetBundle: {
+          query: data.facetBundle.query,
+          context: {
+            ...data.facetBundle.context,
+            snapshot: deserializeFacetSnapshot(data.facetBundle.context.snapshot),
+          },
+        },
+      })
+      return
+    }
+    if (data.type === 'error') {
+      if (data.id != null) {
+        const handlers = pending.get(data.id)
+        if (handlers) {
+          pending.delete(data.id)
+          handlers.reject(new Error(data.message))
+        }
+      }
+    }
+  }
+  instance.addEventListener('message', onMessage)
+  instance.addEventListener('error', () => {
+    for (const [, handlers] of pending) {
+      handlers.reject(new Error('Catalog slice worker failed.'))
+    }
+    pending.clear()
+  })
 }
 
 function ensureCatalogSliceWorker(): Promise<void> | null {
@@ -64,51 +107,23 @@ export function initCatalogSliceWorker(bytes: Uint8Array): Promise<void> {
   }
   if (readyPromise) return readyPromise
   const copy = bytes.slice()
-  worker = new Worker(new URL('./catalogSlice.worker.ts', import.meta.url), { type: 'module' })
+  const instance = new Worker(new URL('./catalogSlice.worker.ts', import.meta.url), { type: 'module' })
+  worker = instance
   readyPromise = new Promise((resolve, reject) => {
-    const onMessage = (event: MessageEvent<WorkerOutMessage>) => {
-      const data = event.data
-      if (data.type === 'ready') {
-        worker?.removeEventListener('message', onMessage)
-        resolve()
-        return
-      }
-      if (data.type === 'slice') {
-        const handlers = pending.get(data.id)
-        if (!handlers) return
-        pending.delete(data.id)
-        handlers.resolve({
-          listing: data.listing,
-          facetBundle: {
-            query: data.facetBundle.query,
-            context: {
-              ...data.facetBundle.context,
-              snapshot: deserializeFacetSnapshot(data.facetBundle.context.snapshot),
-            },
-          },
-        })
-        return
-      }
-      if (data.type === 'error') {
-        if (data.id != null) {
-          const handlers = pending.get(data.id)
-          if (handlers) {
-            pending.delete(data.id)
-            handlers.reject(new Error(data.message))
-          }
-          return
-        }
-        worker?.removeEventListener('message', onMessage)
-        reject(new Error(data.message))
-      }
-    }
-    worker?.addEventListener('message', onMessage)
-    worker?.addEventListener('error', () => {
+    attachWorkerHandlers(instance, resolve)
+    instance.addEventListener('error', () => {
       reject(new Error('Catalog slice worker failed to start.'))
     })
-    worker?.postMessage({ type: 'init', bytes: copy.buffer }, [copy.buffer])
+    instance.postMessage({ type: 'init', bytes: copy.buffer }, [copy.buffer])
   })
   return readyPromise
+}
+
+export function warmCatalogSliceWorker(): void {
+  if (!workerSupported() || !seededBytes) return
+  void ensureCatalogSliceWorker()?.catch(() => {
+    /* listing falls back to sync SQL until the worker is ready */
+  })
 }
 
 export async function computeCatalogSlice(input: {
@@ -119,23 +134,14 @@ export async function computeCatalogSlice(input: {
   bootstrap: CatalogBootstrap
 }): Promise<CatalogSliceResult> {
   const warmup = ensureCatalogSliceWorker()
-  if (!workerSupported() || !warmup) {
+  if (!warmup || !worker) {
     return computeCatalogSliceSync(input)
   }
-  try {
-    await Promise.race([
-      warmup,
-      new Promise<void>((_, reject) => {
-        setTimeout(() => reject(new Error('catalog slice worker warmup timeout')), 250)
-      }),
-    ])
-  } catch {
-    return computeCatalogSliceSync(input)
-  }
-  const id = nextId++
+  await warmup
   if (!worker) {
     return computeCatalogSliceSync(input)
   }
+  const id = nextId++
   const promise = new Promise<CatalogSliceResult>((resolve, reject) => {
     pending.set(id, { resolve, reject })
   })

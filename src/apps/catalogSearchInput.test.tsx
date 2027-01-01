@@ -128,6 +128,40 @@ describe('catalog search input', () => {
     })
   })
 
+  test('recent search menu supports pick, remove, and clear', async () => {
+    const user = userEvent.setup()
+    const onPickRecent = vi.fn()
+    const onRemoveRecent = vi.fn()
+    const onClearRecent = vi.fn()
+
+    render(
+      <SearchField
+        committedValue=""
+        onDebouncedChange={() => {}}
+        onImmediateChange={() => {}}
+        recentSearches={['alpha-query', 'beta-query']}
+        onPickRecent={onPickRecent}
+        onRemoveRecent={onRemoveRecent}
+        onClearRecent={onClearRecent}
+      />,
+    )
+
+    const input = screen.getByRole('textbox')
+    await user.click(input)
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('option', { name: 'alpha-query' }))
+    expect(onPickRecent).toHaveBeenCalledWith('alpha-query')
+
+    await user.click(input)
+    await user.click(screen.getByRole('button', { name: 'Clear recent searches' }))
+    expect(onClearRecent).toHaveBeenCalled()
+
+    await user.click(input)
+    await user.click(screen.getByRole('button', { name: 'Remove recent search: beta-query' }))
+    expect(onRemoveRecent).toHaveBeenCalledWith('beta-query')
+  })
+
   test('resets local draft when committed value changes from outside', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })

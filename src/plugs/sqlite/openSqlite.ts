@@ -9,7 +9,11 @@ import {
 import { assertSqliteCatalogSchema, SqliteCatalogValidationError } from './validateSqliteCatalog.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
-import { catalogSliceWorkerEnabled, seedCatalogSliceWorker } from './catalogSliceWorkerClient.ts'
+import {
+  catalogSliceWorkerEnabled,
+  seedCatalogSliceWorker,
+  warmCatalogSliceWorker,
+} from './catalogSliceWorkerClient.ts'
 
 function toSqlValue(value: unknown): SqlValue {
   if (
@@ -87,6 +91,7 @@ function openValidatedCatalog(
   catalog.getMeta()
   if (catalogSliceWorkerEnabled()) {
     seedCatalogSliceWorker(bytes)
+    warmCatalogSliceWorker()
   }
   return catalog
 }

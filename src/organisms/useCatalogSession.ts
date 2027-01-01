@@ -163,10 +163,12 @@ export function useCatalogSession(
     )
   }, [bootstrap, deferredSearch])
 
-  const facetQuery = useMemo(
+  const listingQuery = useMemo(
     () => ({ ...query, search: deferredSearch }),
     [query, deferredSearch],
   )
+
+  const facetQuery = listingQuery
 
   const deferredFacetQuery = useDeferredValue(facetQuery)
   const deferredFacetSearchText = useDeferredValue(facetSearchText)
@@ -174,27 +176,32 @@ export function useCatalogSession(
   const [catalogSlice, setCatalogSlice] = useState<{
     listing: CatalogListing | null
     facetBundle: ReturnType<typeof buildCatalogFacetContext> | null
-  }>({ listing: null, facetBundle: null })
+    sliceFacetQuery: ItemQuery | null
+  }>({ listing: null, facetBundle: null, sliceFacetQuery: null })
   const catalogSliceRequest = useRef(0)
   const hadListingRef = useRef(false)
 
   useEffect(() => {
     if (!bootstrap) {
       hadListingRef.current = false
-      setCatalogSlice({ listing: null, facetBundle: null })
+      setCatalogSlice({ listing: null, facetBundle: null, sliceFacetQuery: null })
       return
     }
     const requestId = (catalogSliceRequest.current += 1)
     const input = {
       bootstrap,
-      facetQuery: deferredFacetQuery,
+      facetQuery: listingQuery,
       drill,
       deferredFacetQuery,
       deferredFacetSearchText,
     }
     const apply = (result: Awaited<ReturnType<typeof computeCatalogSlice>>) => {
       if (requestId !== catalogSliceRequest.current) return
-      setCatalogSlice({ listing: result.listing, facetBundle: result.facetBundle })
+      setCatalogSlice({
+        listing: result.listing,
+        facetBundle: result.facetBundle,
+        sliceFacetQuery: input.deferredFacetQuery,
+      })
     }
     if (catalogSliceWorkerEnabled()) {
       if (!hadListingRef.current) {
@@ -209,16 +216,18 @@ export function useCatalogSession(
           if (requestId !== catalogSliceRequest.current) return
           startTransition(() => apply(computeCatalogSliceSync(input)))
         })
+      return
     }
     apply(computeCatalogSliceSync(input))
-  }, [bootstrap, drill, deferredFacetQuery, deferredFacetSearchText])
+  }, [bootstrap, drill, listingQuery, deferredFacetQuery, deferredFacetSearchText])
 
   const listing = catalogSlice.listing
   const facetBundle = catalogSlice.facetBundle
 
   useEffect(() => {
-    if (!facetBundle) return
+    if (!facetBundle || !catalogSlice.sliceFacetQuery) return
     if (!catalogQueriesEqual(deferredFacetQuery, facetQuery)) return
+    if (!catalogQueriesEqual(deferredFacetQuery, catalogSlice.sliceFacetQuery)) return
     const reconciled = facetBundle.query
     setQuery((current) => {
       const currentView = { ...current, search: reconciled.search }
@@ -231,9 +240,13 @@ export function useCatalogSession(
         ? current
         : next
     })
-  }, [facetBundle, deferredFacetQuery, facetQuery])
+  }, [facetBundle, catalogSlice.sliceFacetQuery, deferredFacetQuery, facetQuery])
 
-  const facetInputSynced = catalogQueriesEqual(deferredFacetQuery, facetQuery)
+  const sliceMatchesDeferred =
+    catalogSlice.sliceFacetQuery != null &&
+    catalogQueriesEqual(deferredFacetQuery, catalogSlice.sliceFacetQuery)
+  const facetInputSynced =
+    catalogQueriesEqual(deferredFacetQuery, facetQuery) && sliceMatchesDeferred
   const resolvedQuery = facetInputSynced ? (facetBundle?.query ?? facetQuery) : facetQuery
   const facetContext = facetInputSynced ? (facetBundle?.context ?? null) : null
 

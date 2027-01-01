@@ -88,4 +88,22 @@ describe('useCatalogSession', () => {
     back.mockRestore()
     pushState.mockRestore()
   })
+
+  test('sorts, drills, and toggles crafting helper state', async () => {
+    const catalog = openSqliteCatalog()
+    const { result } = renderHook(() => useCatalogSession(async () => catalog, installPrompt))
+    await waitFor(() => expect(result.current.listing).not.toBeNull(), { timeout: 30_000 })
+
+    act(() => {
+      result.current.sortBy('name')
+      result.current.setDrill({ category: 'weapons', slot: null, itemType: null })
+      result.current.setCraftingOpen(true)
+    })
+    expect(result.current.craftingOpen).toBe(true)
+    expect(result.current.query.sortKey).toBe('name')
+    act(() => {
+      result.current.setCraftingOpen(false)
+    })
+    expect(result.current.craftingOpen).toBe(false)
+  })
 })

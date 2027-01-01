@@ -19,18 +19,9 @@ export default defineConfig({
         'src/**/*.d.ts',
         'src/generated/**',
         'src/plugs/sqlite/catalogSlice.worker.ts',
-        'src/vite-env.d.ts',
-        /** Presentational UI exercised by Playwright e2e (search, filters, drill, details). */
-        'src/views/**',
-        /** Vite entry only; behavior covered by App integration and e2e. */
-        'src/apps/bootstrapCatalogApp.ts',
-        /** Browser install adapter; thin wrapper over beforeinstallprompt. */
-        'src/plugs/browser/browserInstallPrompt.ts',
-        'src/plugs/browser/serviceWorkerRegistration.ts',
-        /** Design tokens map to CSS variables only. */
-        'src/molecules/styles/tokens.ts',
-        /** Vitest fixture helpers for section presentation suites; not shipped UI. */
+        /** Shared fixture helpers for sectionView integration sweeps (not imported by the app). */
         'src/molecules/catalog/sectionViewTestHarness.ts',
+        'src/vite-env.d.ts',
       ],
       thresholds: {
         statements: 90,
