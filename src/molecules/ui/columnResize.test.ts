@@ -11,6 +11,7 @@ import {
   serializeColumnWidths,
   storageKeyForTable,
   sumGridTableMinWidthPx,
+  fitColumnsToContainer,
   writeColumnWidthsToStorage,
   type ColumnResizeSpec,
 } from './columnResize.ts'
@@ -79,5 +80,18 @@ describe('columnResize molecule', () => {
   test('builds grid tracks with leading icon column', () => {
     expect(buildGridTemplateColumns(52, [200, 100])).toBe('52px 200px 100px')
     expect(sumGridTableMinWidthPx(52, 8, [200, 100], 24)).toBe(52 + 200 + 100 + 8 * 2 + 24)
+  })
+
+  test('fitColumnsToContainer shares spare width across multiple grow columns', () => {
+    const compareSpecs: ColumnResizeSpec[] = [
+      { id: 'metric', label: 'Metric', defaultWidthPx: 132, minWidthPx: 88, maxWidthPx: 280, fillBehavior: 'fixed' },
+      { id: 'a', label: 'A', defaultWidthPx: 128, minWidthPx: 72, maxWidthPx: 720, fillBehavior: 'grow' },
+      { id: 'b', label: 'B', defaultWidthPx: 128, minWidthPx: 72, maxWidthPx: 720, fillBehavior: 'grow' },
+    ]
+    const stored = [132, 128, 128]
+    const fitted = fitColumnsToContainer(420, compareSpecs, stored)
+    expect(fitted[0]).toBe(132)
+    expect(fitted[1]! + fitted[2]!).toBe(420 - 132)
+    expect(fitted[1]).toBe(fitted[2])
   })
 })

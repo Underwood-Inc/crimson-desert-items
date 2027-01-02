@@ -5,7 +5,6 @@ overflow: auto;
 }
 
 .compare-table {
-width: 100%;
   border-collapse: separate;
   border-spacing: 0 4px;
   font-size: 0.75rem;
@@ -15,8 +14,11 @@ width: 100%;
 .compare-table td {
 text-align: left;
   padding: 6px 10px;
-  vertical-align: middle;
-  white-space: nowrap;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.35;
 }
 
 .compare-table thead th.is-active,
@@ -26,6 +28,28 @@ box-shadow: inset 0 0 0 1px rgba(237, 174, 73, 0.28);
 
 .compare-metrics-board {
 min-width: 0;
+  width: 100%;
+}
+
+.compare-metrics-table .item-stat-value-wrap {
+display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.2em 0.4em;
+  width: max-content;
+  max-width: 100%;
+}
+
+.compare-metrics-table .item-stat-range {
+justify-content: flex-start;
+}
+
+.compare-metrics-table .item-stat-scale {
+flex: 0 0 auto;
+  width: 7rem;
+  max-width: 100%;
+  margin-left: 0;
 }
 
 .compare-metrics-board h2 {
@@ -37,6 +61,8 @@ margin: 0 0 10px;
 overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 4px;
+  width: 100%;
+  min-width: 0;
 }
 
 .compare-metric-group + .compare-metric-group {

@@ -28,13 +28,18 @@ export function CompareDialog({
   if (!open) return null
 
   return (
-    <div className={cls(styles, 'compare-dialog-backdrop')} onClick={onClose}>
+    <div
+      className={cls(styles, 'compare-dialog-backdrop')}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
       <div
         className={cls(styles, 'compare-dialog')}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        onClick={(event) => event.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
       >
         <header className={cls(styles, 'compare-dialog-header')}>
           <h2>{title}</h2>

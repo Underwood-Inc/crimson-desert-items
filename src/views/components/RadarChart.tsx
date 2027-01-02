@@ -1,4 +1,5 @@
 import { InfoTip } from './InfoTip.tsx'
+import { radarAxisLabelLines } from '../../molecules/catalog/radarAxisLabel.ts'
 import { cls } from '../cls.ts'
 import styles from './RadarChart.module.scss'
 
@@ -33,9 +34,11 @@ function pointOnAxis(index: number, count: number, radius: number, cx: number, c
 }
 
 export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: RadarChartProps) {
-  const size = 280
-  const cx = size / 2
-  const cy = size / 2
+  const plot = 280
+  const pad = 64
+  const size = plot + pad * 2
+  const cx = plot / 2 + pad
+  const cy = plot / 2 + pad
   const radius = 92
 
   return (
@@ -73,12 +76,24 @@ export function RadarChart({ title, axes, series, emptyText, scaleHelpTip }: Rad
           ))}
           {axes.map((axis, index) => {
             const edge = pointOnAxis(index, axes.length, radius, cx, cy)
-            const label = pointOnAxis(index, axes.length, radius + 22, cx, cy)
+            const labelPoint = pointOnAxis(index, axes.length, radius + 26, cx, cy)
+            const lines = radarAxisLabelLines(axis.label)
+            const lineOffset = lines.length > 1 ? -5 : 0
             return (
               <g key={axis.key}>
                 <line className={cls(styles, 'radar-axis')} x1={cx} y1={cy} x2={edge.x} y2={edge.y} />
-                <text className={cls(styles, 'radar-label')} x={label.x} y={label.y} textAnchor="middle" dominantBaseline="middle">
-                  {axis.label}
+                <text
+                  className={cls(styles, 'radar-label')}
+                  x={labelPoint.x}
+                  y={labelPoint.y}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                >
+                  {lines.map((line, lineIndex) => (
+                    <tspan key={`${axis.key}-${lineIndex}`} x={labelPoint.x} dy={lineIndex === 0 ? lineOffset : 10}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </g>
             )

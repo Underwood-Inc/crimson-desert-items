@@ -16,7 +16,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node scripts/build-catalog-database.mjs && node scripts/write-sqlite-asset-version.mjs && vitest run --coverage --project unit --project timing",
-    "test:e2e": "node scripts/build-catalog-database.mjs && node scripts/write-sqlite-asset-version.mjs && vite build && vitest run --project e2e",
+    "test:e2e": "node scripts/build-catalog-database.mjs && node scripts/write-sqlite-asset-version.mjs && VITE_COMPARE_E2E_MAX_PINS=4 vite build && vitest run --project e2e",
     "test:all": "pnpm test && pnpm test:e2e",
     "test:watch": "vitest"
   },

@@ -184,14 +184,26 @@ export function craftProfitLayoutKey(narrowViewport: boolean): string {
 }
 
 export function compareTableSpecs(columnIds: string[], metricLabel: string): ColumnResizeSpec[] {
+  const itemCount = columnIds.length
+  const metricDefault = itemCount <= 2 ? 132 : 152
+  const itemDefault = itemCount <= 2 ? 128 : itemCount === 3 ? 120 : 108
+  const itemMax = itemCount <= 2 ? 720 : 360
   return [
-    { id: 'metric', label: metricLabel, defaultWidthPx: 160, minWidthPx: 96, maxWidthPx: 360 },
-    ...columnIds.map((id, index) => ({
-      id,
-      label: `Item ${index + 1}`,
-      defaultWidthPx: 140,
+    {
+      id: 'metric',
+      label: metricLabel,
+      defaultWidthPx: metricDefault,
       minWidthPx: 88,
-      maxWidthPx: 320,
+      maxWidthPx: 280,
+      fillBehavior: 'fixed',
+    },
+    ...columnIds.map((id) => ({
+      id,
+      label: `Item`,
+      defaultWidthPx: itemDefault,
+      minWidthPx: 72,
+      maxWidthPx: itemMax,
+      fillBehavior: 'grow' as const,
     })),
   ]
 }

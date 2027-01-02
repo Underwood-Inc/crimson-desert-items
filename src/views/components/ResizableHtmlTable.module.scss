@@ -32,6 +32,17 @@
 
 .resizable-header-cell {
   position: relative;
+  display: table-cell;
+  vertical-align: bottom;
   min-width: 0;
   overflow: visible;
+}
+
+.resizable-header-label {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.3;
+  padding-right: 14px;
 }
