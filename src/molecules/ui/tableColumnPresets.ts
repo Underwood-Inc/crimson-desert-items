@@ -183,9 +183,24 @@ export function craftProfitLayoutKey(narrowViewport: boolean): string {
   return narrowViewport ? 'narrow' : 'wide'
 }
 
-export function compareTableSpecs(columnIds: string[], metricLabel: string): ColumnResizeSpec[] {
+export function compareTableLayoutKey(columnCount: number, narrowViewport: boolean): string {
+  return narrowViewport ? `cols-${columnCount}-narrow` : `cols-${columnCount}`
+}
+
+export function compareTableSpecs(
+  columnIds: string[],
+  metricLabel: string,
+  options?: { narrowViewport?: boolean },
+): ColumnResizeSpec[] {
   const itemCount = columnIds.length
-  const metricDefault = itemCount <= 2 ? 132 : 152
+  const narrow = options?.narrowViewport ?? false
+  const metricDefault = narrow
+    ? itemCount <= 2
+      ? 84
+      : 96
+    : itemCount <= 2
+      ? 132
+      : 152
   const itemDefault = itemCount <= 2 ? 128 : itemCount === 3 ? 120 : 108
   const itemMax = itemCount <= 2 ? 720 : 360
   return [
@@ -193,8 +208,8 @@ export function compareTableSpecs(columnIds: string[], metricLabel: string): Col
       id: 'metric',
       label: metricLabel,
       defaultWidthPx: metricDefault,
-      minWidthPx: 88,
-      maxWidthPx: 280,
+      minWidthPx: narrow ? (itemCount <= 2 ? 56 : 64) : 88,
+      maxWidthPx: narrow ? (itemCount <= 2 ? 96 : 112) : 280,
       fillBehavior: 'fixed',
     },
     ...columnIds.map((id) => ({

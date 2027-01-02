@@ -1,9 +1,12 @@
 import type { CompareMetricBoardGroup, CompareMetricBoardRow } from '../../molecules/item/statPresentation.ts'
 import { cls } from '../cls.ts'
 import styles from './CompareMetricsBoard.module.scss'
-import { compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
+import { compareTableLayoutKey, compareTableSpecs } from '../../molecules/ui/tableColumnPresets.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { ItemStatValue } from './ItemStatsDisplay.tsx'
 import { ResizableHtmlTable, ResizableHtmlTh } from './ResizableHtmlTable.tsx'
+
+const COMPARE_NARROW_LAYOUT_QUERY = '(max-width: 899px)'
 
 export interface CompareMetricsColumn {
   id: string
@@ -34,15 +37,17 @@ function CompareMetricsGroupTable({
   assetBaseUrl: string
   traitMode?: boolean
 }) {
+  const narrowViewport = useMediaQuery(COMPARE_NARROW_LAYOUT_QUERY)
   const columnIds = columns.map((column) => column.id)
-  const resizeSpecs = compareTableSpecs(columnIds, metricHeadLabel)
+  const resizeSpecs = compareTableSpecs(columnIds, metricHeadLabel, { narrowViewport })
+  const layoutKey = compareTableLayoutKey(columns.length, narrowViewport)
 
   return (
     <section className={cls(styles, 'item-stat-group compare-metric-group')}>
       {groupLabel ? <h3 className={cls(styles, 'item-stat-group-label')}>{groupLabel}</h3> : null}
       <ResizableHtmlTable
         tableId={tableId}
-        layoutKey={`cols-${columns.length}`}
+        layoutKey={layoutKey}
         className={cls(styles, 'compare-table compare-metrics-table')}
         columns={resizeSpecs}
         scrollClassName={cls(styles, 'compare-scroll')}
