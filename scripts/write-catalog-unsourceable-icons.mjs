@@ -4,6 +4,12 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import {
+  CRIMSON_DESERT_ICON_BASE,
+  catalogIconFoldersForRow,
+  crimsonDesertIconUrl,
+} from './lib/fetchCatalog2Icons.mjs'
+import { THGL_ICON_CDN_BASE } from './lib/iconAsset.mjs'
 
 const dbPath = fileURLToPath(
   new URL('../public/data/crimson-desert-items.sqlite', import.meta.url),
@@ -31,27 +37,43 @@ const payload = {
   items: rows.map((row) => {
     const source = db
       .prepare(
-        `SELECT icon_file, collection FROM item_source_records WHERE item_id = ? ORDER BY CASE collection WHEN 'catalog_2' THEN 0 ELSE 1 END LIMIT 1`,
+        `SELECT icon_file, collection, category AS sourceCategory FROM item_source_records WHERE item_id = ? ORDER BY CASE collection WHEN 'catalog_2' THEN 0 ELSE 1 END LIMIT 1`,
       )
       .get(row.id)
+    const c2 = db
+      .prepare(
+        `SELECT category AS sourceCategory, icon_file AS iconFile FROM item_source_records WHERE item_id = ? AND collection = 'catalog_2'`,
+      )
+      .get(row.id)
+    const crimsonDesertTried =
+      source?.icon_file && c2
+        ? catalogIconFoldersForRow({
+            itemCategory: row.category,
+            sourceCategory: c2.sourceCategory,
+          }).map((folder) => crimsonDesertIconUrl(folder, source.icon_file))
+        : []
     return {
       itemId: row.id,
       name: row.name,
       category: row.category,
       catalogIconFile: source?.icon_file ?? null,
       sourcesSearched: [
-        'crimsondb-item-keys.json (1231 keys)',
-        'thgl-prices.jsonl + thgl-item-index.json',
-        'thgl-vendor-stock.jsonl',
-        'external-price-merge-report.json (gaming.tools sell)',
-        'cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)',
-        'thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)',
+        `${CRIMSON_DESERT_ICON_BASE}/{folder}/{catalog_2.icon_file}`,
+        'crimsondb.gg/images/items/{folder}/{hash}.webp (HEAD on each folder)',
+        `${THGL_ICON_CDN_BASE}/i{gameKey}.webp (manifest + suffix ids + overrides)`,
+        'thgl-prices.jsonl + thgl-item-index.json + slug href guesses',
         'catalog_2 icon_file peer map (syncItemIcons)',
+        'variant stem icons (6+ digit game-key suffix ids)',
       ],
-      note:
-        source?.icon_file && !row.id.match(/-\d{6,}$/)
-          ? 'Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes.'
-          : 'No th.gl page, CDN game key, or vendor href match in scraped game-data inputs.',
+      urlsTried: [
+        ...crimsonDesertTried,
+        ...(row.id === 'propulsion-type-breathing-device'
+          ? ['https://crimsondesert.th.gl/db/equipment/item_diving_propulsion_backpack']
+          : []),
+      ],
+      note: source?.icon_file
+        ? 'catalog_2 icon_file not returned from crimsondesert.gg/images/items after folder sweep.'
+        : 'No catalog_2 icon_file; th.gl index and crimsondb item-keys have no matching page/key.',
     }
   }),
 }
