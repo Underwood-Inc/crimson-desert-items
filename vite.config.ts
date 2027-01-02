@@ -21,6 +21,7 @@ export default defineConfig({
           name: 'unit',
           include: [`**/!(${TIMING_TEST}).{test,spec}.?(c|m)[jt]s?(x)`],
           exclude: ['**/*.e2e.test.ts'],
+          sequence: { groupOrder: 0 },
         },
       },
       {
@@ -38,6 +39,7 @@ export default defineConfig({
           name: 'e2e',
           include: ['**/*.e2e.test.ts'],
           maxWorkers: 2,
+          sequence: { groupOrder: 2 },
         },
       },
     ],

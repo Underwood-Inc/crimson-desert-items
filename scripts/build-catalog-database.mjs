@@ -5,9 +5,15 @@
 import { spawnSync } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
-import { applySyncItemIconsFromSource } from './lib/syncItemIcons.mjs'
+import { applyThglItemIconsFromManifest } from './lib/fetchItemIcons.mjs'
+import {
+  applySyncItemIconsFromSource,
+  applyVariantItemIcons,
+  applyVariantStemIcons,
+} from './lib/syncItemIcons.mjs'
 import { applyPetTrustFoodSections } from './lib/petTrustSections.mjs'
 import { applyCatalogItemIntegrity } from './lib/catalogItemIntegrity.mjs'
+import { applyCoreFieldsFromSource } from './lib/applyCoreFieldsFromSource.mjs'
 import { auditCatalogDatabase, summarizeAuditForReport } from './lib/catalogDatabaseAudit.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -30,11 +36,16 @@ console.log('Catalog database build — before:', JSON.stringify(before, null, 2
 
 runNodeScript('apply-item-taxonomy.mjs')
 
+const coreFields = applyCoreFieldsFromSource(db)
 const petTrust = applyPetTrustFoodSections(db)
+const thglIcons = await applyThglItemIconsFromManifest(db)
+const variantIcons = applyVariantItemIcons(db)
+const variantStemIcons = applyVariantStemIcons(db)
 const icons = applySyncItemIconsFromSource(db)
 const integrity = applyCatalogItemIntegrity(db, { skipPetTrust: true })
 
 runNodeScript('apply-abyss-gear-usable-on.mjs')
+runNodeScript('write-catalog-unsourceable-icons.mjs')
 
 const afterDb = new DatabaseSync(dbPath)
 const after = summarizeAuditForReport(auditCatalogDatabase(afterDb))
@@ -43,7 +54,13 @@ console.log(
   JSON.stringify(
     {
       steps: {
+        coreFieldUpdates: coreFields.coreFieldUpdates,
         petTrustSectionUpdates: petTrust.petTrustSectionUpdates,
+        thglIconsDownloaded: thglIcons.downloaded ?? 0,
+        thglIconsDbUpdated: thglIcons.updated ?? 0,
+        thglIconsFailed: thglIcons.failedCount ?? 0,
+        variantIconsUpdated: variantIcons.updated,
+        variantStemIconsUpdated: variantStemIcons.updated,
         iconsUpdated: icons.updated,
         integritySectionUpdates: integrity.sectionUpdates,
       },

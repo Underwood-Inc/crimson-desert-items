@@ -1,0 +1,747 @@
+{
+  "generatedAt": "2027-01-02T08:01:56.734Z",
+  "emptyIconCount": 46,
+  "byCategory": {
+    "armor": 3,
+    "materials": 1,
+    "miscellaneous": 42
+  },
+  "items": [
+    {
+      "itemId": "desert-antumbra-cloth-armor",
+      "name": "Desert Antumbra Cloth Armor",
+      "category": "armor",
+      "catalogIconFile": null,
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "No th.gl page, CDN game key, or vendor href match in scraped game-data inputs."
+    },
+    {
+      "itemId": "greymane-cloth-cloak",
+      "name": "Greymane Cloth Cloak",
+      "category": "armor",
+      "catalogIconFile": null,
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "No th.gl page, CDN game key, or vendor href match in scraped game-data inputs."
+    },
+    {
+      "itemId": "propulsion-type-breathing-device",
+      "name": "Propulsion-Type Breathing Device",
+      "category": "armor",
+      "catalogIconFile": null,
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "No th.gl page, CDN game key, or vendor href match in scraped game-data inputs."
+    },
+    {
+      "itemId": "sunfish",
+      "name": "Sunfish",
+      "category": "materials",
+      "catalogIconFile": "766f274f.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "childs-boots",
+      "name": "Child's Boots",
+      "category": "miscellaneous",
+      "catalogIconFile": null,
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "No th.gl page, CDN game key, or vendor href match in scraped game-data inputs."
+    },
+    {
+      "itemId": "greymane-tracking-map",
+      "name": "Greymane Tracking Map",
+      "category": "miscellaneous",
+      "catalogIconFile": "d9a56b50.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "haldins-hideout",
+      "name": "Haldin's Hideout",
+      "category": "miscellaneous",
+      "catalogIconFile": "908cfa6b.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "hall-bio-capsule-design",
+      "name": "H.A.L.L. Bio-Capsule Design",
+      "category": "miscellaneous",
+      "catalogIconFile": "e96f9f92.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "heresy-warning-flyer",
+      "name": "Heresy Warning Flyer",
+      "category": "miscellaneous",
+      "catalogIconFile": "b357f426.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "heretic-register",
+      "name": "Heretic Register",
+      "category": "miscellaneous",
+      "catalogIconFile": "08cbdd81.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "internal-naval-investigation-records",
+      "name": "Internal Naval Investigation Records",
+      "category": "miscellaneous",
+      "catalogIconFile": "073e25e4.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "jians-letter",
+      "name": "Jian's Letter",
+      "category": "miscellaneous",
+      "catalogIconFile": "c6622fe2.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "letter-regarding-tributes-to-gregor",
+      "name": "Letter Regarding Tributes to Gregor",
+      "category": "miscellaneous",
+      "catalogIconFile": "5b22fe40.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "lift-instructions",
+      "name": "Lift Instructions",
+      "category": "miscellaneous",
+      "catalogIconFile": "3f53808d.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "longleaf-forest-patrol-report",
+      "name": "Longleaf Forest Patrol Report",
+      "category": "miscellaneous",
+      "catalogIconFile": "30755110.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "merrick-seizure-list",
+      "name": "Merrick Seizure List",
+      "category": "miscellaneous",
+      "catalogIconFile": "afea7490.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "merricks-letter",
+      "name": "Merrick's Letter",
+      "category": "miscellaneous",
+      "catalogIconFile": "d11a5636.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "noble-houses-assets-list",
+      "name": "Noble House's Assets List",
+      "category": "miscellaneous",
+      "catalogIconFile": "d9820e52.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "notice-of-arrears",
+      "name": "Notice of Arrears",
+      "category": "miscellaneous",
+      "catalogIconFile": "feca6793.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "notice-of-bankruptcy",
+      "name": "Notice of Bankruptcy",
+      "category": "miscellaneous",
+      "catalogIconFile": "09c75fb9.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "orc-technician-list",
+      "name": "Orc Technician List",
+      "category": "miscellaneous",
+      "catalogIconFile": "1764a11b.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "poster-scribbled-by-a-madman",
+      "name": "Poster Scribbled by a Madman",
+      "category": "miscellaneous",
+      "catalogIconFile": "56a5b159.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "records-of-tributes-to-gregor",
+      "name": "Records of Tributes to Gregor",
+      "category": "miscellaneous",
+      "catalogIconFile": "d777439d.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "righteous-inquisitors-letter",
+      "name": "Righteous Inquisitor's Letter",
+      "category": "miscellaneous",
+      "catalogIconFile": "5cd6cdca.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "satyros-island-treasure-hunter-recruitment-notice",
+      "name": "Satyros Island Treasure Hunter Recruitment Notice",
+      "category": "miscellaneous",
+      "catalogIconFile": "23e6753f.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "seizure-notice",
+      "name": "Seizure Notice",
+      "category": "miscellaneous",
+      "catalogIconFile": "2ce6f869.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "shield-constellation-poster",
+      "name": "Shield Constellation Poster",
+      "category": "miscellaneous",
+      "catalogIconFile": "58e7fbdf.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "skyroot-map",
+      "name": "Skyroot Map",
+      "category": "miscellaneous",
+      "catalogIconFile": "ab5976ed.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "slave-contract",
+      "name": "Slave Contract",
+      "category": "miscellaneous",
+      "catalogIconFile": "feca6793.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "soldier-recruitment-post",
+      "name": "Soldier Recruitment Post",
+      "category": "miscellaneous",
+      "catalogIconFile": "23d60db8.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "solumena-doctrine",
+      "name": "Solumena Doctrine",
+      "category": "miscellaneous",
+      "catalogIconFile": "7c30801a.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "storm-crusher-blueprint",
+      "name": "Storm Crusher Blueprint",
+      "category": "miscellaneous",
+      "catalogIconFile": "3fabfb0d.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "sylvias-letter-to-elowen",
+      "name": "Sylvia's Letter to Elowen",
+      "category": "miscellaneous",
+      "catalogIconFile": "fb283bc4.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "the-thiefs-first-note",
+      "name": "The Thief's First Note",
+      "category": "miscellaneous",
+      "catalogIconFile": "58f8d106.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "thunder-crusher-blueprint",
+      "name": "Thunder Crusher Blueprint",
+      "category": "miscellaneous",
+      "catalogIconFile": "07b22fb2.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "torn-subjugation-order",
+      "name": "Torn Subjugation Order",
+      "category": "miscellaneous",
+      "catalogIconFile": "65084c31.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "traitor-hit-list",
+      "name": "Traitor Hit List",
+      "category": "miscellaneous",
+      "catalogIconFile": "d1f60284.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "treason-verdict",
+      "name": "Treason Verdict",
+      "category": "miscellaneous",
+      "catalogIconFile": "d73b1b6f.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "turnalis-smithy-flyer",
+      "name": "Turnali's Smithy Flyer",
+      "category": "miscellaneous",
+      "catalogIconFile": "39cd1c35.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "ultimate-weapon-exterior-blueprint",
+      "name": "Ultimate Weapon Exterior Blueprint",
+      "category": "miscellaneous",
+      "catalogIconFile": "68d8fa45.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "ultimate-weapon-interior-blueprint",
+      "name": "Ultimate Weapon Interior Blueprint",
+      "category": "miscellaneous",
+      "catalogIconFile": "dab300b4.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "unfinished-ship-blueprint-part-1",
+      "name": "Unfinished Ship Blueprint Part 1",
+      "category": "miscellaneous",
+      "catalogIconFile": "8b588c0d.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "unfinished-ship-blueprint-part-2",
+      "name": "Unfinished Ship Blueprint Part 2",
+      "category": "miscellaneous",
+      "catalogIconFile": "a9f3988b.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "warning-for-the-merchant-guild",
+      "name": "Warning for the Merchant Guild",
+      "category": "miscellaneous",
+      "catalogIconFile": "d60822a2.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "wildlife-park-ticket",
+      "name": "Wildlife Park Ticket",
+      "category": "miscellaneous",
+      "catalogIconFile": "1b82359d.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    },
+    {
+      "itemId": "wisdom-between-donation-and-fruition",
+      "name": "Wisdom Between Donation and Fruition",
+      "category": "miscellaneous",
+      "catalogIconFile": "7c30801a.webp",
+      "sourcesSearched": [
+        "crimsondb-item-keys.json (1231 keys)",
+        "thgl-prices.jsonl + thgl-item-index.json",
+        "thgl-vendor-stock.jsonl",
+        "external-price-merge-report.json (gaming.tools sell)",
+        "cdn.th.gl/crimson-desert/icons/db/i{gameKey}.webp (suffix id + CrimsonDB keys)",
+        "thgl page HTML + Playwright network capture (batch-resolve-missing-icons-playwright.mjs)",
+        "catalog_2 icon_file peer map (syncItemIcons)"
+      ],
+      "note": "Unique catalog_2 icon_file with no peer row and no th.gl/gaming.tools page match in scraped indexes."
+    }
+  ]
+}
