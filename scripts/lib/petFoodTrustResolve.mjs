@@ -54,15 +54,58 @@ export function foodTrustRowIdentity(row) {
   return `name:${row.name}\0${row.points}`
 }
 
+/** Stable per-item identity within one pet (ignores trust points). */
+export function foodTrustItemIdentity(row) {
+  if (row.gameKey) return `key:${row.gameKey}`
+  return `name:${String(row.name ?? '').trim().toLowerCase()}`
+}
+
+/**
+ * Collapse repeat live-page food rows per pet: same resolved item + same points → one row;
+ * same item + different points → keep higher points and record the merge.
+ *
+ * @param {Array<{ name: string, points: number, gameKey?: string | null }>} rows
+ */
+export function dedupeFoodTrustRows(rows) {
+  const order = []
+  const byId = new Map()
+  let collapsedRepeatRows = 0
+  /** @type {Array<{ name: string, keptPoints: number, droppedPoints: number }>} */
+  const pointMerges = []
+
+  for (const row of rows) {
+    const id = foodTrustItemIdentity(row)
+    const existing = byId.get(id)
+    if (!existing) {
+      const copy = { ...row }
+      byId.set(id, copy)
+      order.push(id)
+      continue
+    }
+    collapsedRepeatRows += 1
+    if (row.points === existing.points) continue
+    const kept = Math.max(existing.points, row.points)
+    const dropped = Math.min(existing.points, row.points)
+    pointMerges.push({ name: existing.name, keptPoints: kept, droppedPoints: dropped })
+    existing.points = kept
+  }
+
+  const foods = order.map((id) => byId.get(id))
+  return { foods, collapsedRepeatRows, pointMerges }
+}
+
 /**
  * @param {{ favorite?: { name: string, points: number } | null, foods: Array<{ name: string, points: number }> }} capture
  */
 export function resolveLiveCapture(capture, gameKeys, itemsById, byName) {
-  const foods = (capture.foods ?? []).map((row) => normalizeFoodTrustRow(row, gameKeys, itemsById, byName))
+  const normalized = (capture.foods ?? []).map((row) =>
+    normalizeFoodTrustRow(row, gameKeys, itemsById, byName),
+  )
+  const { foods, collapsedRepeatRows, pointMerges } = dedupeFoodTrustRows(normalized)
   let favorite = capture.favorite ?? null
   if (favorite?.name) {
     const resolved = resolveFoodTrustDisplayName(favorite.name, gameKeys, itemsById, byName)
     favorite = { name: resolved.name, points: favorite.points }
   }
-  return { ...capture, foods, favorite }
+  return { ...capture, foods, favorite, collapsedRepeatRows, pointMerges }
 }

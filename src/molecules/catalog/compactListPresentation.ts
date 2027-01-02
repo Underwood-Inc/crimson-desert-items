@@ -23,10 +23,6 @@ export function foodTrustPointsEntryCount(presentation: SectionPresentation): nu
   for (const entry of presentation.entries) {
     if (entry.kind === 'foodTrustList') return entry.rows.length
   }
-  const headerChips = presentation.chips.filter((chip) => chip.foodTrustHeaderFavorite).length
-  if (headerChips > 0) {
-    return presentation.chips.filter((chip) => !chip.foodTrustHeaderFavorite).length
-  }
   return presentation.chips.length
 }
 

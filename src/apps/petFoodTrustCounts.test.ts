@@ -4,6 +4,8 @@ import { SqliteItemCatalog } from '../plugs/sqlite/itemCatalog.ts'
 import { presentSection } from '../molecules/catalog/sectionView.ts'
 import { countTrustFoodEntries, petSlugFromItemId } from '../../scripts/lib/petTrustSections.mjs'
 import { loadPetFoodTrustLivePages } from '../../scripts/lib/petFoodTrustLiveApply.mjs'
+import { resolveLiveCapture } from '../../scripts/lib/petFoodTrustResolve.mjs'
+import { buildItemLookup, loadGameItemKeys } from '../../scripts/lib/catalogItemIntegrity.mjs'
 import { foodTrustPointsEntryCount, isFoodTrustSectionTitle } from '../molecules/catalog/compactListPresentation.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +15,13 @@ const catalog = new SqliteItemCatalog(
 )
 
 const livePages = loadPetFoodTrustLivePages()
+const countsLookupDb = new DatabaseSync(
+  fileURLToPath(new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url)),
+)
+const countsLookup = {
+  gameKeys: loadGameItemKeys(),
+  ...buildItemLookup(countsLookupDb),
+}
 
 function badgeEntryCount(section: Parameters<typeof presentSection>[0]) {
   const presented = presentSection(section)
@@ -40,7 +49,8 @@ describe('pet Food’s Trust Points counts', () => {
   test.each(slugs.map((slug) => [slug] as const))('%s: live capture == database == rendered == badge', (slug) => {
     const capture = livePages[slug]
     expect(capture?.foods?.length, `${slug} live foods`).toBeGreaterThan(0)
-    const expectedCount = capture.foods!.length
+    const expectedCount = resolveLiveCapture(capture, countsLookup.gameKeys, countsLookup.itemsById, countsLookup.byName)
+      .foods.length
 
     const itemId = `pet-${slug}`
     const item = catalog.getItemDetail(itemId)

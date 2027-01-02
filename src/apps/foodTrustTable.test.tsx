@@ -69,6 +69,35 @@ describe('FoodTrustPointsTable', () => {
     expect(within(dataRows[1]!).getByText('Gamma Treat')).toBeTruthy()
   })
 
+  test('shows header favorite callout above the search field', () => {
+    render(
+      <FoodTrustPointsTable
+        rows={rows.slice(0, 2)}
+        headerFavorite={{ name: 'Golden Apple', points: 100 }}
+        assetBaseUrl="/"
+        materialItemId={() => 'golden-apple'}
+        materialIcon={() => null}
+      />,
+    )
+    expect(screen.getByText('Favorite food')).toBeTruthy()
+    expect(screen.getByPlaceholderText(/Search food items/i)).toBeTruthy()
+  })
+
+  test('shows header callout together with in-row favorite marker', () => {
+    render(
+      <FoodTrustPointsTable
+        rows={[{ name: 'Lean Bird Meat', points: 10, pointsLabel: '+10', favoriteTrustPoints: 35 }]}
+        headerFavorite={{ name: 'Lean Bird Meat', points: 35 }}
+        assetBaseUrl="/"
+        materialItemId={() => 'lean-bird-meat'}
+        materialIcon={() => null}
+      />,
+    )
+    expect(screen.getByText('Favorite food')).toBeTruthy()
+    expect(screen.getByText('(Favorite +35)')).toBeTruthy()
+    expect(screen.getByText('+10')).toBeTruthy()
+  })
+
   test('shows in-row favorite marker without changing trust points column', () => {
     render(
       <FoodTrustPointsTable

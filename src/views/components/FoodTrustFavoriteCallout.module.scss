@@ -1,0 +1,28 @@
+@use '../../styles/tokens' as tokens;
+
+.food-trust-favorite {
+  display: grid;
+  gap: tokens.$shell-content-gap-narrow;
+  margin: 0 0 tokens.$shell-content-gap;
+  padding: 0 tokens.$detail-entry-cell-padding-inline-end 0 0;
+}
+
+.food-trust-favorite__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.food-trust-favorite__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: tokens.$shell-content-gap;
+  min-width: 0;
+}
+
+.food-trust-favorite__points {
+  flex-shrink: 0;
+}

@@ -9,10 +9,12 @@ describe('presentFoodTrustSection', () => {
       ['', ''],
       { name: 'Golden Apple', points: 100 },
     )
-    expect(presented.chips.some((c) => c.foodTrustHeaderFavorite && c.label === 'Golden Apple')).toBe(true)
     const list = presented.entries.find((e) => e.kind === 'foodTrustList')
     expect(list?.kind).toBe('foodTrustList')
-    if (list?.kind === 'foodTrustList') expect(list.rows).toHaveLength(2)
+    if (list?.kind === 'foodTrustList') {
+      expect(list.rows).toHaveLength(2)
+      expect(list.headerFavorite).toEqual({ name: 'Golden Apple', points: 100 })
+    }
   })
 
   test('foodTrustRowMatchesSearch includes favorite boost text', () => {

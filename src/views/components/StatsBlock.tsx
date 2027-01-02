@@ -51,7 +51,11 @@ export type StatsBlockEntry =
       operations: DispatchOperationView[]
       declaredOperationCount?: number | null
     }
-  | { kind: 'foodTrustList'; rows: FoodTrustRow[] }
+  | {
+      kind: 'foodTrustList'
+      rows: FoodTrustRow[]
+      headerFavorite?: { name: string; points: number } | null
+    }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
@@ -237,7 +241,11 @@ export function StatsBlock({
       operations: DispatchOperationView[]
       declaredOperationCount?: number | null
     }
-    | { kind: 'foodTrustList'; rows: FoodTrustRow[] }
+    | {
+      kind: 'foodTrustList'
+      rows: FoodTrustRow[]
+      headerFavorite?: { name: string; points: number } | null
+    }
   > = []
 
   for (const entry of ordered) {
@@ -287,7 +295,11 @@ export function StatsBlock({
       continue
     }
     if (entry.kind === 'foodTrustList') {
-      groups.push({ kind: 'foodTrustList', rows: entry.rows })
+      groups.push({
+        kind: 'foodTrustList',
+        rows: entry.rows,
+        headerFavorite: entry.headerFavorite,
+      })
     }
   }
 
@@ -375,6 +387,7 @@ export function StatsBlock({
             <FoodTrustPointsTable
               key={`food-trust-${index}`}
               rows={group.rows}
+              headerFavorite={group.headerFavorite}
               assetBaseUrl={assetBaseUrl}
               materialItemId={materialItemId}
               materialIcon={materialIcon}
