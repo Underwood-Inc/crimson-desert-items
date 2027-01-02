@@ -1,0 +1,48 @@
+{
+  "description": "Cross-source evidence for internal game itemKey values used in pet trust foods (catalog_1 Item # tokens).",
+  "sources": [
+    "data/scraped/crimsondb-pet-trust.json (CrimsonDB B3nNaOkE.js pets.trust)",
+    "data/scraped/thgl-prices.jsonl (th.gl item href tails)",
+    "data/scraped/thgl-item-index.json",
+    "public/data/crimson-desert-items.sqlite items + item_source_records"
+  ],
+  "keys": {
+    "1004459": {
+      "displayName": "Rough Tree Branch",
+      "catalogItemId": "rough-tree-branch",
+      "thglHref": "/db/materials/item_wood_branch_usable",
+      "thglDescriptionLead": "An untrimmed, ordinary branch, fresh from a tree.",
+      "petTrustExamples": [
+        { "petSlug": "beaver", "points": 100 },
+        { "petSlug": "forest-rabbit", "points": 35 }
+      ],
+      "distinctFrom": "1004460 is the sturdy/refined variant (item_wood_branch_hard_usable), not a duplicate of this key."
+    },
+    "1004460": {
+      "displayName": "Rough and Sturdy Tree Branch",
+      "catalogItemId": "rough-and-sturdy-tree-branch",
+      "thglHref": "/db/materials/item_wood_branch_hard_usable",
+      "thglDescriptionLead": "An untrimmed, sturdy branch, fresh from a tree.",
+      "petTrustExamples": [{ "petSlug": "beaver", "points": 100 }],
+      "notes": "Sturdy/hard variant of the rough tree branch material line; separate catalog item from 1004459."
+    },
+    "1004461": {
+      "displayName": "Rough Bamboo Stalk",
+      "catalogItemId": "rough-bamboo-stalk",
+      "thglHref": "/db/materials/item_bamboo_branch_usable",
+      "petTrustExamples": [{ "petSlug": "red-panda", "points": 100 }]
+    },
+    "1004462": {
+      "displayName": "Rough and Sturdy Bamboo Stalk",
+      "catalogItemId": "rough-and-sturdy-bamboo-stalk",
+      "thglHref": "/db/materials/item_bamboo_branch_hard_usable",
+      "petTrustExamples": [{ "petSlug": "red-panda", "points": 100 }],
+      "notes": "Sturdy/hard bamboo variant; separate from 1004461."
+    }
+  },
+  "fruitGroup": {
+    "groupKey": 17679,
+    "groupName": "Fruit",
+    "notes": "Food category label in pet trust data, not a catalog item row. Expanded per-fruit +35 rows come from catalog_1 restore."
+  }
+}

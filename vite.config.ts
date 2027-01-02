@@ -17,7 +17,11 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: 'unit', include: [`**/!(${TIMING_TEST}).{test,spec}.?(c|m)[jt]s?(x)`] },
+        test: {
+          name: 'unit',
+          include: [`**/!(${TIMING_TEST}).{test,spec}.?(c|m)[jt]s?(x)`],
+          exclude: ['**/*.e2e.test.ts'],
+        },
       },
       {
         // Wall-clock budgets are only meaningful once the other workers have finished.
@@ -26,6 +30,14 @@ export default defineConfig({
           name: 'timing',
           include: [`src/**/${TIMING_TEST}.test.ts`],
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'e2e',
+          include: ['**/*.e2e.test.ts'],
+          maxWorkers: 2,
         },
       },
     ],

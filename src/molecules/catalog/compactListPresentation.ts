@@ -15,6 +15,14 @@ export function isNpcTrustSectionTitle(title: string): boolean {
   return /^NPC Trust\b/i.test(title.trim())
 }
 
+export function isFoodTrustSectionTitle(title: string): boolean {
+  return title.trim() === "Food's Trust Points"
+}
+
+export function foodTrustPointsEntryCount(presentation: SectionPresentation): number {
+  return presentation.chips.length
+}
+
 export function isCompactPairListSectionTitle(title: string): boolean {
   const key = title.trim().toLowerCase()
   return key === 'dropped by' || key === 'quest rewards' || key === 'lying in the world'

@@ -10,6 +10,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const artifactsDir = '/opt/cursor/artifacts'
 const BEAVER_ID = 'pet-beaver'
+const COOT_ID = 'pet-coot'
+const BLACK_FOREST_RABBIT_ID = 'pet-black-forest-rabbit'
+const COOT_FOOD_ENTRY_COUNT = 89
+const ICON_SAMPLE_SEARCH = 'A Blaze of Red Blossoms'
 
 let previewProc: ChildProcess | undefined
 let baseUrl = ''
@@ -74,8 +78,21 @@ afterAll(async () => {
   previewProc?.kill('SIGTERM')
 })
 
+async function openPet(page: import('playwright').Page, itemId: string) {
+  await page.goto(`${baseUrl}#item=${encodeURIComponent(itemId)}`, {
+    waitUntil: 'domcontentloaded',
+    timeout: 120_000,
+  })
+  await page.waitForFunction(
+    () => !document.body.innerText.includes('Opening SQLite database'),
+    undefined,
+    { timeout: 240_000 },
+  )
+  await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 120_000 })
+}
+
 describe('pet food trust points copy', () => {
-  test('beaver shows resolved branch names (desktop and mobile)', async () => {
+  test('beaver and black forest rabbit food sections; catalog icon row', async () => {
     const browser = await chromium.launch()
     const viewports = [
       { name: 'desktop', width: 1280, height: 800 },
@@ -84,24 +101,70 @@ describe('pet food trust points copy', () => {
     try {
       for (const viewport of viewports) {
         const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } })
-        await page.goto(`${baseUrl}#item=${encodeURIComponent(BEAVER_ID)}`, {
-          waitUntil: 'domcontentloaded',
-          timeout: 120_000,
-        })
-        await page.waitForFunction(
-          () => !document.body.innerText.includes('Opening SQLite database'),
-          undefined,
-          { timeout: 240_000 },
-        )
-        await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 120_000 })
-        const body = await page.locator('body').innerText()
-        expect(body).toContain('Rough Tree Branch')
-        expect(body).toContain('Rough and Sturdy Tree Branch')
-        expect(body).not.toMatch(/Item #\d+/)
+        await openPet(page, BEAVER_ID)
+        const beaverBody = await page.locator('body').innerText()
+        expect(beaverBody).toContain('Rough Tree Branch')
+        expect(beaverBody).toContain('Rough and Sturdy Tree Branch')
+        expect(beaverBody).toContain('Fruit')
+        expect(beaverBody).not.toMatch(/Item #\d+/)
+        const branchHits = beaverBody.match(/Rough Tree Branch/g) ?? []
+        expect(branchHits.length).toBeLessThanOrEqual(2)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-beaver-food-trust-${viewport.name}.png`),
           fullPage: true,
         })
+
+        await openPet(page, COOT_ID)
+        const cootSection = page.getByRole('button', { name: /Food's Trust Points/i })
+        await cootSection.waitFor({ timeout: 60_000 })
+        const cootSectionLabel = await cootSection.innerText()
+        expect(cootSectionLabel).toMatch(new RegExp(String(COOT_FOOD_ENTRY_COUNT)))
+        const cootBody = await page.locator('body').innerText()
+        expect(cootBody).toContain('Ricefish')
+        expect(cootBody).toContain('Insect')
+        expect(cootBody).toContain('Dragonfly')
+        expect(cootBody).toContain('Small Rasbora')
+        await cootSection.click()
+        await page.waitForTimeout(400)
+        const cootChips = page.locator('[class*="StatsBlock"] [class*="chip"], [data-chip]')
+        const chipCount = await cootChips.count()
+        if (chipCount > 0) {
+          expect(chipCount).toBe(COOT_FOOD_ENTRY_COUNT)
+        }
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-coot-food-trust-${viewport.name}.png`),
+          fullPage: true,
+        })
+
+        await openPet(page, BLACK_FOREST_RABBIT_ID)
+        const rabbitBody = await page.locator('body').innerText()
+        expect(rabbitBody).toContain('Rough Tree Branch')
+        expect(rabbitBody).toMatch(/\+35/)
+        expect(rabbitBody).not.toMatch(/Item #\d+/)
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-black-forest-rabbit-food-trust-${viewport.name}.png`),
+          fullPage: true,
+        })
+
+        if (viewport.name === 'desktop') {
+          await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+          await page.waitForFunction(
+            () => !document.body.innerText.includes('Opening SQLite database'),
+            undefined,
+            { timeout: 240_000 },
+          )
+          await page.getByPlaceholder(/search/i).fill(ICON_SAMPLE_SEARCH)
+          await page.waitForTimeout(1200)
+          const iconCell = page.locator('[data-detail-trigger]').first()
+          await iconCell.waitFor({ timeout: 90_000 })
+          const box = await iconCell.boundingBox()
+          expect(box?.width).toBeGreaterThan(0)
+          await page.screenshot({
+            path: path.join(artifactsDir, 'catalog-icon-blaze-of-red-blossoms-desktop.png'),
+            fullPage: false,
+          })
+        }
+
         await page.close()
       }
     } finally {

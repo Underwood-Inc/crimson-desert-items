@@ -24,7 +24,11 @@ import { buildRefinementView } from '../../molecules/catalog/refinementView.ts'
 import { knownSellCopperFromQuotes } from '../../molecules/catalog/knownSellCopper.ts'
 import { sellPriceSectionEntry } from '../../molecules/catalog/sellPricePresentation.ts'
 import { shouldPresentStandaloneSellPrice } from '../../molecules/catalog/standaloneSellDetail.ts'
-import { structuredListEntryCount } from '../../molecules/catalog/compactListPresentation.ts'
+import {
+  foodTrustPointsEntryCount,
+  isFoodTrustSectionTitle,
+  structuredListEntryCount,
+} from '../../molecules/catalog/compactListPresentation.ts'
 import { mergeItemSections } from '../../molecules/catalog/sectionMerge.ts'
 import {
   filterLocationTokens,
@@ -44,6 +48,11 @@ import { SearchHighlightedText } from '../components/SearchHighlightedText.tsx'
 const CRAFTING_SECTION_TITLES = new Set(['Crafting Recipes', 'Crafting Recipe', 'Crafting'])
 
 function presentedStatsEntryCount(presented: ReturnType<typeof presentSection>): number {
+  const chipEntries = presented.entries.filter((entry) => entry.kind === 'chip').length
+  if (presented.chips.length > 0 && chipEntries === presented.chips.length) {
+    const nonChipEntries = presented.entries.length - chipEntries
+    return presented.chips.length + nonChipEntries + presented.storedLines.length
+  }
   return presented.entries.length + presented.chips.length + presented.storedLines.length
 }
 
@@ -599,7 +608,11 @@ export function CatalogDetail({
       ...(sectionTitle === 'Recoverable Items' ? { recoverable: recoverableContext } : {}),
     })
     const structuredCount = structuredListEntryCount(presented)
-    const entryCount = structuredCount > 0 ? structuredCount : presentedStatsEntryCount(presented)
+    const entryCount = isFoodTrustSectionTitle(sectionTitle)
+      ? foodTrustPointsEntryCount(presented)
+      : structuredCount > 0
+        ? structuredCount
+        : presentedStatsEntryCount(presented)
     sections.push({
       kind: 'node',
       title: displayTitle,
