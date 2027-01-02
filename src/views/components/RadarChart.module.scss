@@ -7,6 +7,14 @@ grid-column: 2;
   top: 0;
 }
 
+.compare-layout.is-diff .radar-chart {
+margin-bottom: 8px;
+}
+
+.compare-layout.is-diff .radar-legend {
+margin-bottom: 4px;
+}
+
 .radar-chart svg {
 width: 100%;
   max-width: 280px;

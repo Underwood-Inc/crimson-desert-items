@@ -59,6 +59,8 @@ describe('tableColumnPresets', () => {
 
   test('compare, detail, and craft tables build resize specs', () => {
     expect(compareTableSpecs(['a', 'b'], 'Metric').length).toBe(3)
+    const twoItem = compareTableSpecs(['a', 'b'], 'Metric')
+    expect(twoItem[1]?.defaultWidthPx).toBeGreaterThan(compareTableSpecs(['a', 'b', 'c'], 'Metric')[1]!.defaultWidthPx)
     expect(detailMetricTableSpecs(['Level', 'Attack']).length).toBe(2)
     expect(craftIngredientTableSpecs(['Material', 'Qty', 'Alt']).length).toBe(3)
     expect(craftProfitTableSpecs(false).some((col) => col.id === 'profit')).toBe(true)

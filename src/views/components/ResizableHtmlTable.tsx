@@ -53,6 +53,7 @@ export function ResizableHtmlTable({
 
   const tableStyle: CSSProperties = {
     ...resizableTableStyle,
+    width: '100%',
     tableLayout: 'fixed',
   }
 

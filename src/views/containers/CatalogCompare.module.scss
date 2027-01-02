@@ -21,9 +21,15 @@ grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .compare-layout .compare-cards,
-.compare-layout .compare-panel {
+.compare-layout .compare-panel,
+.compare-layout .compare-metrics-board {
 grid-column: 1;
   grid-row: 1;
+  min-width: 0;
+}
+
+.compare-layout.is-diff {
+align-items: stretch;
 }
 
 .compare-card {
