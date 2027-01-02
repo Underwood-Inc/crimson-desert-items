@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync } from 'node:fs'
+import { copyFileSync, existsSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -9,7 +9,8 @@ function sqlitePathForVitestWorker(filePath: string): string {
   if (process.env.VITEST !== 'true') return filePath
   const workerId = process.env.VITEST_WORKER_ID ?? String(process.pid)
   const hash = createHash('sha256').update(filePath).digest('hex').slice(0, 12)
-  const dest = path.join(tmpdir(), `crimson-desert-items-test-w${workerId}-${hash}.sqlite`)
+  const sourceMtime = statSync(filePath).mtimeMs
+  const dest = path.join(tmpdir(), `crimson-desert-items-test-w${workerId}-${hash}-${sourceMtime}.sqlite`)
   if (!existsSync(dest)) {
     copyFileSync(filePath, dest)
   }

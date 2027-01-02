@@ -15,6 +15,8 @@ pnpm build
 pnpm preview
 ```
 
+After regenerating `public/data/crimson-desert-items.sqlite` from upstream restores, run `pnpm run build:catalog-database` (also invoked by `pnpm build` and `pnpm test`) to apply idempotent catalog fixes: taxonomy, pet trust foods, item icons, reference integrity, and abyss usable-on data. Refresh CrimsonDB scrape inputs with `pnpm run refresh:game-data`.
+
 `pnpm build` writes a static site to `dist/`. That folder contains the built app, `data/crimson-desert-items.sqlite`, and every item icon. `pnpm preview` serves `dist/` locally.
 
 The SQLite file must be served over HTTP. Opening `index.html` or the `.sqlite` file directly from disk will not load the catalog.

@@ -10,4 +10,13 @@ describe('catalog SQLite item reference integrity', () => {
     const { issues } = mod.auditCatalogItemReferences(db)
     expect(issues).toEqual([])
   })
+
+  test('game item keys and raw source records are covered by items table', async () => {
+    const auditMod = await import('../../scripts/lib/catalogDatabaseAudit.mjs')
+    const db = new DatabaseSync(DB_PATH, { readOnly: true })
+    const audit = auditMod.auditCatalogDatabase(db)
+    expect(audit.gameKeysMissing).toEqual([])
+    expect(audit.orphanSourceItemIds).toEqual([])
+    expect(audit.itemCount).toBe(audit.rawDistinctItemIds)
+  })
 })

@@ -4,8 +4,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-
-const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+import { applyPetTrustFoodSections } from './petTrustSections.mjs'
 const GAME_KEYS_PATH = fileURLToPath(
   new URL('../../data/scraped/crimsondb-item-keys.json', import.meta.url),
 )
@@ -327,6 +326,10 @@ export function applyCatalogItemIntegrity(db, options = {}) {
   const { itemsById, itemIds, byName, baseSlugToIds } = buildItemLookup(db)
   const slugContext = { itemIds, baseSlugToIds }
   const before = auditCatalogItemReferences(db)
+
+  if (!options.skipPetTrust) {
+    applyPetTrustFoodSections(db, options)
+  }
 
   const updateSection = db.prepare(
     `UPDATE item_sections SET lines_json = ?, links_json = ? WHERE record_id = ? AND position = ?`,

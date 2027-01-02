@@ -5,10 +5,12 @@
 import { spawnSync } from 'node:child_process'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
+import { applySyncItemIconsFromSource } from './lib/syncItemIcons.mjs'
 import {
   applyCatalogItemIntegrity,
   auditCatalogItemReferences,
 } from './lib/catalogItemIntegrity.mjs'
+import { auditCatalogDatabase, summarizeAuditForReport } from './lib/catalogDatabaseAudit.mjs'
 
 const dbPath = fileURLToPath(new URL('../public/data/crimson-desert-items.sqlite', import.meta.url))
 const db = new DatabaseSync(dbPath)
@@ -18,7 +20,10 @@ if (itemTotal !== 7882) {
   throw new Error(`Expected 7882 items, found ${itemTotal}`)
 }
 
+const auditBefore = summarizeAuditForReport(auditCatalogDatabase(db))
+const icons = applySyncItemIconsFromSource(db)
 const result = applyCatalogItemIntegrity(db)
+const auditAfter = summarizeAuditForReport(auditCatalogDatabase(db))
 
 if (result.unresolvedAfter.length > 0) {
   const keys = [
@@ -51,9 +56,12 @@ if (verify.issues.length > 0) {
 console.log(
   JSON.stringify(
     {
+      iconsUpdated: icons.updated,
       sectionUpdates: result.sectionUpdates,
-      before: result.before,
-      after: result.after,
+      referencesBefore: result.before,
+      referencesAfter: result.after,
+      databaseBefore: auditBefore,
+      databaseAfter: auditAfter,
     },
     null,
     2,
