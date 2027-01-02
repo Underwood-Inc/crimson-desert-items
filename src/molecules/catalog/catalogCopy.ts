@@ -143,6 +143,7 @@ export const CATALOG_COPY = {
   npcTrustShowFewer: 'Show fewer NPCs',
   foodTrustColumnItem: 'Item',
   foodTrustColumnPoints: 'Trust Points',
+  foodTrustFavoriteLabel: 'Favorite food',
   foodTrustSearchPlaceholder: 'Search food items',
   dropSourceColumnSource: 'Source',
   dropSourceColumnDetails: 'Drop details',

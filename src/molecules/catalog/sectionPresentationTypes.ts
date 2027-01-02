@@ -63,6 +63,7 @@ export type SectionEntry =
         pointsLabel: string
         favoriteTrustPoints?: number
       }>
+      headerFavorite?: { name: string; points: number } | null
     }
 
 export interface SectionPresentation {

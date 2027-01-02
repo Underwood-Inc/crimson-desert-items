@@ -1,6 +1,6 @@
 import { PLUS_TOKEN } from './sectionViewPrimitives.ts'
 import { formatIntegerForDisplay } from './presentationCopy.ts'
-import type { SectionChip, SectionEntry, SectionPresentation } from './sectionPresentationTypes.ts'
+import type { SectionEntry, SectionPresentation } from './sectionPresentationTypes.ts'
 import type { SortDirection } from '../ui/tableDataSort.ts'
 import { presentation } from './sectionViewPrimitives.ts'
 
@@ -60,28 +60,30 @@ export function presentFoodTrustSection(
   headerFavorite?: { name: string; points: number } | null,
 ): SectionPresentation {
   const rows = parseFoodTrustRows(tokens, links)
-  const entries: SectionEntry[] = []
-  const chips: SectionChip[] = []
-
-  if (headerFavorite?.name) {
-    const headerChip: SectionChip = {
-      label: headerFavorite.name,
-      value: `+${formatIntegerForDisplay(headerFavorite.points)}`,
-      stored: `Favorite Food ${headerFavorite.name} +${headerFavorite.points}`,
-      valueKind: 'text',
-      foodTrustHeaderFavorite: true,
-    }
-    chips.push(headerChip)
-    entries.push({ kind: 'chip', chip: headerChip })
-  }
-
-  entries.push({ kind: 'foodTrustList', rows })
-  const storedLines = rows.map((row) => {
-    const fav =
-      row.favoriteTrustPoints != null ? ` (Favorite +${row.favoriteTrustPoints})` : ''
-    return `${row.name} ${row.pointsLabel}${fav}`.trim()
-  })
-  return presentation(chips, storedLines, [], entries)
+  const favoriteOnListRow =
+    headerFavorite?.name != null &&
+    rows.some(
+      (row) => row.name === headerFavorite.name && row.favoriteTrustPoints != null,
+    )
+  const resolvedHeaderFavorite =
+    headerFavorite?.name && !favoriteOnListRow ? headerFavorite : null
+  const entries: SectionEntry[] = [
+    {
+      kind: 'foodTrustList',
+      rows,
+      ...(resolvedHeaderFavorite ? { headerFavorite: resolvedHeaderFavorite } : {}),
+    },
+  ]
+  const storedLines = [
+    ...(resolvedHeaderFavorite
+      ? [`Favorite food ${resolvedHeaderFavorite.name} +${resolvedHeaderFavorite.points}`]
+      : []),
+    ...rows.map((row) => {
+      const fav = row.favoriteTrustPoints != null ? ` (Favorite +${row.favoriteTrustPoints})` : ''
+      return `${row.name} ${row.pointsLabel}${fav}`.trim()
+    }),
+  ]
+  return presentation([], storedLines, [], entries)
 }
 
 export function compareFoodTrustPoints(left: FoodTrustRow, right: FoodTrustRow, direction: SortDirection): number {

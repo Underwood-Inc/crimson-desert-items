@@ -12,6 +12,8 @@ const artifactsDir = '/opt/cursor/artifacts'
 const BEAVER_ID = 'pet-beaver'
 const COOT_ID = 'pet-coot'
 const BLACK_FOREST_RABBIT_ID = 'pet-black-forest-rabbit'
+const BOARHOUND_ID = 'pet-boarhound'
+const GUARD_DOG_BOARHOUND_ID = 'pet-guard-dog-boarhound'
 const COOT_FOOD_ENTRY_COUNT = 88
 const ICON_SAMPLE_ITEMS = [
   { id: 'a-blaze-of-red-blossoms', slug: 'a-blaze-of-red-blossoms' },
@@ -210,6 +212,7 @@ describe('pet food trust points copy', () => {
         expect(beaverBody).toContain('Rough and Sturdy Tree Branch')
         expect(beaverBody).toContain('Raspberry')
         expect(beaverBody).toContain('Golden Apple')
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
         expect(beaverBody).not.toMatch(/Item #\d+/)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-beaver-food-trust-${viewport.name}.png`),
@@ -222,6 +225,7 @@ describe('pet food trust points copy', () => {
         const cootSectionLabel = await cootSection.innerText()
         expect(cootSectionLabel).toMatch(new RegExp(String(COOT_FOOD_ENTRY_COUNT)))
         expect(await page.locator('body').innerText()).toContain('Golden Apple')
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
         const dataRowCount = await foodTrustSection(page)
           .locator('tbody tr')
           .evaluateAll((rows) => rows.filter((row) => row.querySelectorAll('td').length >= 2).length)
@@ -271,6 +275,62 @@ describe('pet food trust points copy', () => {
       await browser.close()
     }
   }, 300_000)
+
+  test('favorite callout vs in-list marker for beaver, coot, boarhound, guard dog', async () => {
+    const browser = await chromium.launch()
+    try {
+      for (const viewport of [
+        { width: 1280, suffix: '1280' },
+        { width: 393, suffix: '393' },
+      ] as const) {
+        const page = await browser.newPage({ viewport: { width: viewport.width, height: 800 } })
+
+        await openPet(page, BEAVER_ID)
+        await openFoodTrustSection(page)
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
+        expect(await foodTrustSection(page).getByText('(Favorite +100)').count()).toBe(0)
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-beaver-favorite-ux-${viewport.suffix}.png`),
+          fullPage: true,
+        })
+
+        await openPet(page, COOT_ID)
+        await openFoodTrustSection(page)
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
+        expect(await foodTrustSection(page).getByText('(Favorite +100)').count()).toBe(0)
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-coot-favorite-ux-${viewport.suffix}.png`),
+          fullPage: true,
+        })
+
+        await openPet(page, BOARHOUND_ID)
+        await openFoodTrustSection(page)
+        expect(await page.getByText('Favorite food', { exact: true }).count()).toBe(0)
+        const boarhoundFood = foodTrustSection(page)
+        await boarhoundFood.getByPlaceholder('Search food items').fill('favorite +35')
+        await boarhoundFood.getByText('(Favorite +35)').first().waitFor({ timeout: 60_000 })
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-boarhound-favorite-ux-${viewport.suffix}.png`),
+          fullPage: true,
+        })
+
+        await openPet(page, GUARD_DOG_BOARHOUND_ID)
+        await openFoodTrustSection(page)
+        expect(await page.getByText('Favorite food', { exact: true }).count()).toBe(0)
+        const guardFood = foodTrustSection(page)
+        await guardFood.getByPlaceholder('Search food items').fill('favorite +35')
+        await guardFood.getByText('(Favorite +35)').first().waitFor({ timeout: 60_000 })
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-guard-dog-boarhound-favorite-ux-${viewport.suffix}.png`),
+          fullPage: true,
+        })
+
+        await page.close()
+      }
+    } finally {
+      await browser.close()
+    }
+  }, 360_000)
 
   test('coot food trust table sorts and filters', async () => {
     const browser = await chromium.launch()

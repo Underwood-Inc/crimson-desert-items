@@ -76,8 +76,11 @@ describe('pet Food’s Trust Points vs live page capture (121 pets)', () => {
       const row = list?.kind === 'foodTrustList' ? list.rows.find((r) => r.name === fav.name) : undefined
       expect(row?.favoriteTrustPoints).toBe(fav.points)
     } else if (fav) {
-      const header = presented.chips.find((c) => c.foodTrustHeaderFavorite)
-      expect(header?.label).toBe(fav.name)
+      const listEntry = presented.entries.find((e) => e.kind === 'foodTrustList')
+      expect(listEntry?.kind).toBe('foodTrustList')
+      if (listEntry?.kind === 'foodTrustList') {
+        expect(listEntry.headerFavorite).toEqual(fav)
+      }
     }
   })
 

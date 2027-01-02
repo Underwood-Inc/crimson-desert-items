@@ -20,6 +20,7 @@ import { SearchHighlightedText } from './SearchHighlightedText.tsx'
 import { SortColumnHeader } from './SortColumnHeader.tsx'
 import { TableSearchField } from './TableSearchField.tsx'
 import { ThumbLabel } from './ThumbLabel.tsx'
+import { FoodTrustFavoriteCallout } from './FoodTrustFavoriteCallout.tsx'
 
 const SORT_COLUMNS: TableSortColumn<FoodTrustRow>[] = [
   { key: 'item', compare: compareFoodTrustNames },
@@ -32,6 +33,7 @@ const VIRTUALIZE_MIN_ROWS = 12
 
 export interface FoodTrustPointsTableProps {
   rows: FoodTrustRow[]
+  headerFavorite?: { name: string; points: number } | null
   assetBaseUrl: string
   materialItemId?: (name: string) => string | null
   materialIcon?: (name: string) => string | null
@@ -39,6 +41,7 @@ export interface FoodTrustPointsTableProps {
 
 export function FoodTrustPointsTable({
   rows,
+  headerFavorite,
   assetBaseUrl,
   materialItemId,
   materialIcon,
@@ -127,6 +130,15 @@ export function FoodTrustPointsTable({
 
   return (
     <div className={cls(styles, 'food-trust-table')}>
+      {headerFavorite?.name ? (
+        <FoodTrustFavoriteCallout
+          name={headerFavorite.name}
+          points={headerFavorite.points}
+          assetBaseUrl={assetBaseUrl}
+          materialItemId={materialItemId}
+          materialIcon={materialIcon}
+        />
+      ) : null}
       <ResizableHtmlTable
         tableId="pet-food-trust-points"
         className={joinClasses(cls(detailTableStyles, 'detail-entry-table__table'), cls(styles, 'food-trust-table__grid'))}
