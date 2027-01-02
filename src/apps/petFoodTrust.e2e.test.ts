@@ -340,4 +340,65 @@ describe('pet food trust points copy', () => {
       await browser.close()
     }
   }, 180_000)
+
+  test('food trust table header spacing aligns with body and clears search field', async () => {
+    const browser = await chromium.launch()
+    const page = await browser.newPage()
+    try {
+      for (const viewport of [
+        { name: 'desktop', width: 1280, height: 800 },
+        { name: '393', width: 393, height: 852 },
+      ] as const) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height })
+        await openPet(page, COOT_ID)
+        await openFoodTrustSection(page)
+
+        const spacing = await foodTrustSection(page).evaluate((section) => {
+          const search = section.querySelector(
+            'input[placeholder*="Search"]',
+          ) as HTMLInputElement | null
+          const firstTh = section.querySelector('thead th') as HTMLElement | null
+          const firstTd = section.querySelector('tbody tr td:first-child') as HTMLElement | null
+          const lastTh = section.querySelector('thead th:last-child') as HTMLElement | null
+          const lastTd = section.querySelector('tbody tr td:nth-child(2)') as HTMLElement | null
+          if (!search || !firstTh || !firstTd || !lastTh || !lastTd) {
+            return { ok: false as const, reason: 'missing search, header, or body cells' }
+          }
+          const gap = firstTh.getBoundingClientRect().top - search.getBoundingClientRect().bottom
+          if (gap <= 0.5) {
+            return { ok: false as const, reason: `search-to-header gap ${gap}px` }
+          }
+          const thPadL = parseFloat(getComputedStyle(firstTh).paddingLeft)
+          const thPadR = parseFloat(getComputedStyle(firstTh).paddingRight)
+          const tdPadL = parseFloat(getComputedStyle(firstTd).paddingLeft)
+          const tdPadR = parseFloat(getComputedStyle(firstTd).paddingRight)
+          if (thPadR + 0.25 < tdPadR || thPadL + 0.25 < tdPadL) {
+            return {
+              ok: false as const,
+              reason: `column 1 horizontal padding th(${thPadL},${thPadR}) < td(${tdPadL},${tdPadR})`,
+            }
+          }
+          const th2R = parseFloat(getComputedStyle(lastTh).paddingRight)
+          const td2R = parseFloat(getComputedStyle(lastTd).paddingRight)
+          if (th2R + 0.25 < td2R) {
+            return {
+              ok: false as const,
+              reason: `column 2 padding-right th ${th2R} < td ${td2R}`,
+            }
+          }
+          return { ok: true as const, gap }
+        })
+        expect(spacing.ok, spacing.ok ? undefined : spacing.reason).toBe(true)
+
+        const headerShot = foodTrustSection(page).locator('thead').first()
+        await headerShot.scrollIntoViewIfNeeded()
+        await headerShot.screenshot({
+          path: path.join(artifactsDir, `table-header-spacing-after-${viewport.name}.png`),
+        })
+      }
+    } finally {
+      await page.close()
+      await browser.close()
+    }
+  }, 180_000)
 })

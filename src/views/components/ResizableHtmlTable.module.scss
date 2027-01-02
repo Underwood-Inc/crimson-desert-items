@@ -25,3 +25,13 @@
   z-index: 1;
   background: var(--bg);
 }
+
+.is-resizable-columns {
+  width: 100%;
+}
+
+.resizable-header-cell {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+}

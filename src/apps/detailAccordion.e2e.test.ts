@@ -12,6 +12,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const artifactsDir = '/opt/cursor/artifacts'
 const SORCERERS_STAFF_ID = 'sorcerers-staff'
 const IRON_ORE_ID = 'iron-ore'
+const PET_COOT_ID = 'pet-coot'
 const NPC_TRUST_TITLE = 'NPC Trust Reward'
 const DISPATCH_TITLE = 'Dispatch Operations'
 
@@ -68,6 +69,69 @@ async function openItemDetails(page: Page, itemId: string) {
 
 function accordionTrigger(page: Page, title: string) {
   return page.locator(`[data-detail-accordion-section="${title}"] button`).first()
+}
+
+async function assertAccordionTitlesNotSmallerThanBody(page: Page) {
+  const failures = await page.evaluate(() => {
+    const sections = document.querySelectorAll('[data-detail-accordion-section]')
+    const problems: string[] = []
+    for (const section of sections) {
+      const title = section.querySelector('[class*="detail-accordion-section__title"]')
+      const panel = section.querySelector('[class*="detail-accordion-section__panel"]')
+      if (!(title instanceof HTMLElement) || !(panel instanceof HTMLElement)) continue
+      const titleSize = parseFloat(getComputedStyle(title).fontSize)
+      const bodySelectors = [
+        'p',
+        'li',
+        '[class*="detail-entry-table__td"]',
+        '[class*="dispatch-operation-card__name"]',
+        '[class*="dispatch-operation-card__location"]',
+        '[class*="dispatch-operation-card__details"]',
+        '[class*="tooltip-step"]',
+        '[class*="tooltip-note"]',
+      ].join(', ')
+      let maxBody = parseFloat(getComputedStyle(panel).fontSize)
+      for (const el of panel.querySelectorAll(bodySelectors)) {
+        if (!(el instanceof HTMLElement)) continue
+        if (el.matches('[class*="badge"], th, [class*="detail-entry-table__th"]')) continue
+        const size = parseFloat(getComputedStyle(el).fontSize)
+        if (size > maxBody) maxBody = size
+      }
+      if (titleSize + 0.25 < maxBody) {
+        problems.push(
+          `${section.getAttribute('data-detail-accordion-section')}: title ${titleSize}px < body ${maxBody}px`,
+        )
+      }
+    }
+    return problems
+  })
+  expect(failures, failures.join('; ')).toEqual([])
+}
+
+async function screenshotAccordionSurfaces(
+  page: Page,
+  itemId: string,
+  filePrefix: string,
+  viewport: { width: number; height: number },
+) {
+  await page.setViewportSize(viewport)
+  await openItemDetails(page, itemId)
+  const main = page.locator('main').first()
+  await main.screenshot({
+    path: path.join(artifactsDir, `${filePrefix}-collapsed-${viewport.width}.png`),
+  })
+  const sections = page.locator('[data-detail-accordion-section]')
+  const count = await sections.count()
+  for (let index = 0; index < Math.min(count, 4); index += 1) {
+    const trigger = sections.nth(index).locator('button').first()
+    if ((await trigger.getAttribute('aria-expanded')) === 'false') {
+      await trigger.click()
+    }
+  }
+  await page.waitForTimeout(300)
+  await main.screenshot({
+    path: path.join(artifactsDir, `${filePrefix}-expanded-${viewport.width}.png`),
+  })
 }
 
 beforeAll(async () => {
@@ -200,4 +264,27 @@ describe('item details accordion sections (Playwright)', () => {
 
     await browser.close()
   }, 300_000)
+
+  test('accordion titles are at least as large as section body text (pet, weapon, material)', async () => {
+    const browser = await chromium.launch()
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+    try {
+      for (const [itemId, label] of [
+        [PET_COOT_ID, 'coot'],
+        [SORCERERS_STAFF_ID, 'staff'],
+        [IRON_ORE_ID, 'iron-ore'],
+      ] as const) {
+        for (const viewport of [
+          { width: 1280, height: 800 },
+          { width: 393, height: 852 },
+        ]) {
+          await screenshotAccordionSurfaces(page, itemId, `accordion-after-${label}`, viewport)
+          await assertAccordionTitlesNotSmallerThanBody(page)
+        }
+      }
+    } finally {
+      await page.close()
+      await browser.close()
+    }
+  }, 360_000)
 })

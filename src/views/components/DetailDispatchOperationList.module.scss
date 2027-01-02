@@ -1,3 +1,5 @@
+@use '../../styles/tokens' as tokens;
+
 .dispatch-operation-list {
   margin: 4px 0 8px;
 }
@@ -5,7 +7,7 @@
 .dispatch-operation-list__intro {
   margin: 0 0 14px;
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: tokens.$font-size-body;
   line-height: 1.55;
 }
 
@@ -42,14 +44,14 @@
 
 .dispatch-operation-card__name {
   color: var(--text);
-  font-size: 0.9rem;
+  font-size: tokens.$font-size-body;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .dispatch-operation-card__location {
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: tokens.$font-size-body;
   line-height: 1.35;
 }
 
