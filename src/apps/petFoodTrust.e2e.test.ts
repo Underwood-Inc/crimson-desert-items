@@ -12,7 +12,7 @@ const artifactsDir = '/opt/cursor/artifacts'
 const BEAVER_ID = 'pet-beaver'
 const COOT_ID = 'pet-coot'
 const BLACK_FOREST_RABBIT_ID = 'pet-black-forest-rabbit'
-const COOT_FOOD_ENTRY_COUNT = 89
+const COOT_FOOD_ENTRY_COUNT = 88
 const ICON_SAMPLE_ITEMS = [
   { id: 'a-blaze-of-red-blossoms', slug: 'a-blaze-of-red-blossoms' },
   { id: 'a-certain-plan', slug: 'a-certain-plan' },
@@ -204,10 +204,12 @@ describe('pet food trust points copy', () => {
       for (const viewport of viewports) {
         const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } })
         await openPet(page, BEAVER_ID)
+        await openFoodTrustSection(page)
         const beaverBody = await page.locator('body').innerText()
         expect(beaverBody).toContain('Rough Tree Branch')
         expect(beaverBody).toContain('Rough and Sturdy Tree Branch')
-        expect(beaverBody).toContain('Fruit')
+        expect(beaverBody).toContain('Raspberry')
+        expect(beaverBody).toContain('Golden Apple')
         expect(beaverBody).not.toMatch(/Item #\d+/)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-beaver-food-trust-${viewport.name}.png`),
@@ -219,6 +221,7 @@ describe('pet food trust points copy', () => {
         const cootSection = page.getByRole('button', { name: /Food's Trust Points/i })
         const cootSectionLabel = await cootSection.innerText()
         expect(cootSectionLabel).toMatch(new RegExp(String(COOT_FOOD_ENTRY_COUNT)))
+        expect(await page.locator('body').innerText()).toContain('Golden Apple')
         const dataRowCount = await foodTrustSection(page)
           .locator('tbody tr')
           .evaluateAll((rows) => rows.filter((row) => row.querySelectorAll('td').length >= 2).length)
@@ -230,9 +233,11 @@ describe('pet food trust points copy', () => {
         })
 
         await openPet(page, BLACK_FOREST_RABBIT_ID)
+        await openFoodTrustSection(page)
         const rabbitBody = await page.locator('body').innerText()
         expect(rabbitBody).toContain('Rough Tree Branch')
         expect(rabbitBody).toMatch(/\+35/)
+        expect(rabbitBody).toContain('Golden Apple')
         expect(rabbitBody).not.toMatch(/Item #\d+/)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-black-forest-rabbit-food-trust-${viewport.name}.png`),

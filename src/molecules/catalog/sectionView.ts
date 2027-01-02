@@ -111,7 +111,12 @@ function extraTexts(section: RestoredSection): string[] {
       }
     }
   }
-  for (const link of section.links) if (link.trim()) extras.push(link.trim())
+  for (const link of section.links) {
+    const trimmed = link.trim()
+    if (!trimmed) continue
+    if (isFoodTrustSectionTitle(section.title.trim()) && /^favorite:\d+$/.test(trimmed)) continue
+    extras.push(trimmed)
+  }
   return extras
 }
 
@@ -457,7 +462,9 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
     return finishSection(section, presentCraftingSection(tokens, title))
   }
   if (isFoodTrustSectionTitle(title)) {
-    return polishSectionPresentation(presentFoodTrustSection(tokens))
+    return polishSectionPresentation(
+      presentFoodTrustSection(tokens, section.links ?? [], section.foodTrustHeaderFavorite),
+    )
   }
   if (isNpcTrustSectionTitle(title)) {
     return polishSectionPresentation(presentNpcTrustRewardSection(tokens))

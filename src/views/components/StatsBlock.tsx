@@ -21,6 +21,8 @@ export interface StatsBlockChip {
   value: string
   valueCopper?: number | null
   valueKind?: 'price' | 'text'
+  favoriteTrustPoints?: number
+  foodTrustHeaderFavorite?: boolean
 }
 
 export type StatsBlockEntry =
@@ -110,6 +112,12 @@ function Chip({ chip, assetBaseUrl }: { chip: StatsBlockChip; assetBaseUrl: stri
             ) : (
               <SearchHighlightedText text={chip.value} />
             )}
+            {chip.favoriteTrustPoints != null ? (
+              <span className={cls(styles, 'refine-stat-favorite')}>
+                {' '}
+                (Favorite +{chip.favoriteTrustPoints})
+              </span>
+            ) : null}
           </span>
         </>
       ) : (
