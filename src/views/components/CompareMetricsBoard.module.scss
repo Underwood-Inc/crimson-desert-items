@@ -16,9 +16,23 @@ text-align: left;
   padding: 6px 10px;
   vertical-align: top;
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
   line-height: 1.35;
+}
+
+@media (max-width: 899px) {
+  .compare-table th,
+  .compare-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .compare-metrics-table thead th:first-child [class*='resizable-header-label'] {
+    white-space: nowrap;
+  }
 }
 
 .compare-table thead th.is-active,

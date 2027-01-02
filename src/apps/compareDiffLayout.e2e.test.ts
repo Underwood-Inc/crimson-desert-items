@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { CATALOG_COPY } from '../molecules/catalog/catalogCopy.ts'
+import { assertHeaderWrapsOnWordBoundaries } from '../molecules/ui/headerLabelWordWrap.ts'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const artifactsDir = '/opt/cursor/artifacts'
@@ -156,8 +157,10 @@ async function openCompareDiff(page: Page, items: readonly string[], viewport: {
   await dialog.locator('table').first().waitFor({ state: 'visible', timeout: 30_000 })
   if (viewport.width !== 1280 || viewport.height !== 800) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    await page.waitForTimeout(viewport.width < 900 ? 1_200 : 450)
+  } else {
+    await page.waitForTimeout(450)
   }
-  await page.waitForTimeout(450)
 }
 
 interface DomRect {
@@ -178,6 +181,8 @@ function rectsOverlap(a: DomRect, b: DomRect, gap = 2): boolean {
   )
 }
 
+const SCORCHFLAME_BOOTS = 'Scorchflame Leather Boots'
+
 async function assertCompareDiffLayout(
   page: Page,
   label: string,
@@ -186,12 +191,46 @@ async function assertCompareDiffLayout(
 ) {
   const data = await page.evaluate(() => {
     const dialog = document.querySelector('[role=dialog][aria-label="Pinned comparison"]')
-    const table = dialog?.querySelector('table') as HTMLTableElement | null
-    const scroll = dialog?.querySelector('table')?.closest('div')
+    const table = dialog?.querySelector('[class*="compare-metrics-table"]') as HTMLTableElement | null
+    const scroll = dialog?.querySelector('[data-table-scrollport]') as HTMLElement | null
     const svg = dialog?.querySelector('svg')
     const content = dialog?.querySelector('[class*="compare-dialog-body"]') as HTMLElement | null
     const contentRect = content?.getBoundingClientRect()
     if (!table) return null
+
+    function linesForLabelElement(labelEl: HTMLElement): string[] {
+      const textNode = labelEl.firstChild
+      if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+        return [labelEl.textContent?.trim() ?? '']
+      }
+      const full = labelEl.textContent ?? ''
+      if (!full) return []
+      const range = document.createRange()
+      const lineTops: number[] = []
+      const lines: string[] = []
+      let currentTop: number | null = null
+      let start = 0
+      for (let index = 0; index < full.length; index += 1) {
+        range.setStart(textNode, index)
+        range.setEnd(textNode, index + 1)
+        const top = Math.round(range.getBoundingClientRect().top)
+        if (currentTop == null) {
+          currentTop = top
+          start = index
+          continue
+        }
+        if (top !== currentTop) {
+          lineTops.push(currentTop)
+          lines.push(full.slice(start, index))
+          currentTop = top
+          start = index
+        }
+      }
+      if (start < full.length) {
+        lines.push(full.slice(start))
+      }
+      return lines
+    }
 
     const headerCells = [...table.querySelectorAll('thead th')].map((cell) => {
       const el = cell as HTMLElement
@@ -200,6 +239,7 @@ async function assertCompareDiffLayout(
       const rect = cell.getBoundingClientRect()
       return {
         text: labelEl.textContent?.trim() ?? '',
+        visualLines: linesForLabelElement(labelEl),
         scrollWidth: labelEl.scrollWidth,
         clientWidth: labelEl.clientWidth,
         rect: {
@@ -384,6 +424,16 @@ async function assertCompareDiffLayout(
       expect(header.text, `${label}: item header truncated`).toMatch(/Leather Boots/)
     }
   }
+
+  if (itemCount === 2 && (viewportWidth === 360 || viewportWidth === 393)) {
+    const scorch = data!.headerCells.find((cell) => cell.text === SCORCHFLAME_BOOTS)
+    expect(scorch, `${label}: expected Scorchflame header`).toBeTruthy()
+    expect(scorch!.visualLines.join('|'), `${label}: Scorchflame header line boxes`).not.toMatch(
+      /Scorchfla\|me/i,
+    )
+    assertHeaderWrapsOnWordBoundaries(scorch!.visualLines, SCORCHFLAME_BOOTS)
+    expect(scorch!.text, `${label}: Scorchflame must not split mid-word in DOM`).not.toMatch(/Scorchfla[^m]/)
+  }
 }
 
 beforeAll(async () => {
@@ -422,9 +472,9 @@ describe('pinned comparison diff layout (Playwright)', { concurrent: false }, ()
         })
         await openCompareDiff(page, ITEM_SETS[itemCount], viewport)
         await assertCompareDiffLayout(page, `${itemCount}@${viewport.label}`, itemCount, viewport.width)
-        if (itemCount === 2 && ['360x800', '393x852', '1280x800'].includes(viewport.label)) {
+        if (itemCount === 2 && ['360x800', '393x852'].includes(viewport.label)) {
           await page.locator('[role=dialog]').screenshot({
-            path: path.join(artifactsDir, `compare-diff-after-${viewport.label}.png`),
+            path: path.join(artifactsDir, `compare-header-wrap-after-${viewport.label}.png`),
           })
         }
         await browser.close()

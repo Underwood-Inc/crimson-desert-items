@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   catalogTableLayoutKey,
   catalogTableResizeSpecs,
+  compareTableLayoutKey,
   compareTableSpecs,
   craftIngredientTableSpecs,
   craftProfitLayoutKey,
@@ -62,6 +63,10 @@ describe('tableColumnPresets', () => {
     const twoItem = compareTableSpecs(['a', 'b'], 'Metric')
     expect(twoItem[0]?.defaultWidthPx).toBe(132)
     expect(twoItem[0]!.defaultWidthPx).toBeLessThan(compareTableSpecs(['a', 'b', 'c'], 'Metric')[0]!.defaultWidthPx)
+    expect(compareTableSpecs(['a', 'b'], 'Metric', { narrowViewport: true })[0]!.defaultWidthPx).toBe(84)
+    expect(compareTableSpecs(['a', 'b', 'c'], 'Metric', { narrowViewport: true })[0]!.defaultWidthPx).toBe(96)
+    expect(compareTableLayoutKey(2, true)).toBe('cols-2-narrow')
+    expect(compareTableLayoutKey(3, false)).toBe('cols-3')
     expect(detailMetricTableSpecs(['Level', 'Attack']).length).toBe(2)
     expect(craftIngredientTableSpecs(['Material', 'Qty', 'Alt']).length).toBe(3)
     expect(craftProfitTableSpecs(false).some((col) => col.id === 'profit')).toBe(true)

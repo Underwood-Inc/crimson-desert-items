@@ -88,7 +88,9 @@ grid-column: 1;
 }
 
 @media (max-width: ($compare-pair-side-by-side-min - 1px)) {
-  .compare-layout.is-diff > * {
+  .compare-layout.is-diff > *,
+  .compare-layout.is-diff:not(.is-pair) > *:first-child,
+  .compare-layout.is-diff:not(.is-pair) > *:nth-child(2) {
     grid-column: 1;
     grid-row: auto;
     position: static;

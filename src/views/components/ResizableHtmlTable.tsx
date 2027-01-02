@@ -66,7 +66,11 @@ export function ResizableHtmlTable({
     <div className={cls(styles, 'resizable-table-root')}>
       {leadingSlot}
       <div className={scrollClass} ref={scrollRef} data-table-scrollport="">
-        <table className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')} style={tableStyle}>
+        <table
+          lang="en"
+          className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')}
+          style={tableStyle}
+        >
           <colgroup>
             {resizableColGroup.map((col) => (
               <col key={col.key} style={{ width: `${col.widthPx}px` }} />
@@ -93,7 +97,9 @@ export function ResizableHtmlTh({
 }) {
   return (
     <th className={joinClasses(cls(styles, 'resizable-header-cell'), className)}>
-      <span className={cls(styles, 'resizable-header-label')}>{children}</span>
+      <span lang="en" className={cls(styles, 'resizable-header-label')}>
+        {children}
+      </span>
       <ColumnResizeHandle {...resizeHandle} />
     </th>
   )
