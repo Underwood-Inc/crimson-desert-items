@@ -79,7 +79,9 @@ async function measureTyping(page, query) {
   await search.fill('')
   await search.pressSequentially(query, { delay: 25 })
   await page.waitForFunction(
-    () => document.querySelectorAll('[data-detail-trigger]').length > 0,
+    () =>
+      document.querySelectorAll('[data-detail-trigger]').length > 0 &&
+      document.querySelector('[class*="group-card"]') == null,
     undefined,
     { timeout: 120_000 },
   )

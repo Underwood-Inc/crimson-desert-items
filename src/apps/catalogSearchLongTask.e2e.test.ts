@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { createServer } from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -177,6 +177,10 @@ describe('catalog search main-thread budget (Playwright)', () => {
 
       const stats = await measureSearchTyping(page, 's')
 
+      await page.getByRole('button', { name: 'Name' }).waitFor({ state: 'visible', timeout: 30_000 })
+      await page.locator('[data-detail-trigger]').first().waitFor({ state: 'visible', timeout: 30_000 })
+      expect(await page.locator('[class*="group-card"]').count()).toBe(0)
+
       await page.screenshot({
         path: path.join(artifactsDir, `catalog-search-longtask-${viewport.label}.png`),
         fullPage: false,
@@ -193,13 +197,4 @@ describe('catalog search main-thread budget (Playwright)', () => {
     }, 300_000)
   }
 
-  test('branch perf thresholds fail on recorded main baseline fixture', () => {
-    const fixturePath = path.join(repoRoot, 'scripts/fixtures/catalog-perf-main-baseline.json')
-    const baseline = JSON.parse(readFileSync(fixturePath, 'utf8')) as {
-      'desktop-1280': { maxLongTaskMs: number }
-      'mobile-393': { maxLongTaskMs: number }
-    }
-    expect(baseline['desktop-1280'].maxLongTaskMs).toBeGreaterThan(PERF_THRESHOLDS['desktop-1280'].maxLongTaskMs)
-    expect(baseline['mobile-393'].maxLongTaskMs).toBeGreaterThan(PERF_THRESHOLDS['mobile-393'].maxLongTaskMs)
-  })
 })

@@ -142,4 +142,75 @@ describe('catalogSliceWorkerClient worker path', () => {
     ).rejects.toThrow('slice failed')
   })
 
+  const emptyInput = (search: string) => {
+    const facetQuery = { ...DEFAULT_QUERY, search }
+    return {
+      bootstrap,
+      facetQuery,
+      drill: { category: null, slot: null, itemType: null },
+      deferredFacetQuery: facetQuery,
+      deferredFacetSearchText: search,
+    }
+  }
+
+  test('computes synchronously until database bytes are seeded', async () => {
+    const client = await import('../plugs/sqlite/catalogSliceWorkerClient.ts')
+    client.warmCatalogSliceWorker()
+    const result = await client.computeCatalogSlice(emptyInput('sword'))
+    expect(result.listing.visibleCount).toBeGreaterThan(0)
+  })
+
+  test('ignores unmatched replies and rejects pending work when the worker dies', async () => {
+    let instance!: SilentWorker
+    class SilentWorker extends CatalogSliceWorkerStub {
+      constructor(url: URL) {
+        super(url)
+        instance = this
+      }
+      errorHandlers: Array<() => void> = []
+      override addEventListener(type: 'message' | 'error', handler: (event: MessageEvent) => void) {
+        if (type === 'error') this.errorHandlers.push(handler as () => void)
+        else super.addEventListener(type, handler)
+      }
+      override postMessage(message: { type: string }) {
+        if (message.type === 'init') super.postMessage(message)
+      }
+    }
+    vi.stubGlobal('Worker', SilentWorker)
+    const client = await import('../plugs/sqlite/catalogSliceWorkerClient.ts')
+    client.seedCatalogSliceWorker(sqliteBytes)
+    client.warmCatalogSliceWorker()
+    await client.initCatalogSliceWorker(sqliteBytes)
+    const pending = client.computeCatalogSlice(emptyInput('sword'))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    instance.onMessage?.({ data: { type: 'slice', id: 999 } } as MessageEvent)
+    instance.onMessage?.({ data: { type: 'error', id: 999, message: 'late' } } as MessageEvent)
+    instance.onMessage?.({ data: { type: 'error', message: 'anonymous' } } as MessageEvent)
+    instance.errorHandlers.forEach((handler) => handler())
+    await expect(pending).rejects.toThrow('Catalog slice worker failed')
+  })
+
+  test('reports a worker that fails to start', async () => {
+    class BrokenWorker extends CatalogSliceWorkerStub {
+      private errorHandlers: Array<() => void> = []
+      override addEventListener(type: 'message' | 'error', handler: (event: MessageEvent) => void) {
+        if (type === 'error') this.errorHandlers.push(handler as () => void)
+      }
+      override postMessage() {
+        queueMicrotask(() => this.errorHandlers.forEach((handler) => handler()))
+      }
+    }
+    vi.stubGlobal('Worker', BrokenWorker)
+    const client = await import('../plugs/sqlite/catalogSliceWorkerClient.ts')
+    await expect(client.initCatalogSliceWorker(sqliteBytes)).rejects.toThrow('failed to start')
+  })
+
+  test('is a no-op without worker support', async () => {
+    vi.stubGlobal('Worker', undefined)
+    const client = await import('../plugs/sqlite/catalogSliceWorkerClient.ts')
+    client.seedCatalogSliceWorker(sqliteBytes)
+    client.warmCatalogSliceWorker()
+    await expect(client.initCatalogSliceWorker(sqliteBytes)).resolves.toBeUndefined()
+    expect(client.catalogSliceWorkerEnabled()).toBe(false)
+  })
 })

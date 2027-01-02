@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
+const TIMING_TEST = 'catalogSearchPerf'
+
 export default defineConfig({
   plugins: [react()],
   base: './',
@@ -10,7 +12,23 @@ export default defineConfig({
   test: {
     environment: 'node',
     maxWorkers: 4,
+    exclude: ['**/node_modules/**', '**/.perf-main-worktree/**'],
     setupFiles: ['./src/plugs/testSetup.ts'],
+    projects: [
+      {
+        extends: true,
+        test: { name: 'unit', include: [`**/!(${TIMING_TEST}).{test,spec}.?(c|m)[jt]s?(x)`] },
+      },
+      {
+        // Wall-clock budgets are only meaningful once the other workers have finished.
+        extends: true,
+        test: {
+          name: 'timing',
+          include: [`src/**/${TIMING_TEST}.test.ts`],
+          sequence: { groupOrder: 1 },
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'text-summary', 'json-summary'],

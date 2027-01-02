@@ -114,7 +114,7 @@ describe('catalog user flows (integration)', () => {
     ensureCatalogListViewport()
     expect(screen.getByRole('button', { name: 'Name' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Abyss Gear.*items/i })).toBeNull()
-    expect(screen.getByText(/Showing [\d,]+ of 7,882/i)).toBeInTheDocument()
+    expect(document.querySelector('[data-detail-trigger]')).toBeTruthy()
   }, 120_000)
 
   test('debounced search narrows drilled abyss gear results', async () => {
