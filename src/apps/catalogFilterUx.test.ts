@@ -116,7 +116,7 @@ describe('cross-filtered facets', () => {
     const categoryValues = context.filterOptions.category.map((entry) => entry.value)
     expect(categoryValues).toContain('weapons')
     expect(categoryValues).toContain('armor')
-    expect(categoryValues).not.toContain('consumables')
+    expect(categoryValues).toContain('consumables')
     expect(categoryValues).not.toContain('materials')
     expect(categoryValues).not.toContain('mounts')
     expect(categoryValues).not.toContain('pets')

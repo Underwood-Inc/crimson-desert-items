@@ -56,6 +56,57 @@ export function auditMissingItemIcons(db) {
 /**
  * @param {import('node:sqlite').DatabaseSync} db
  */
+/**
+ * Variants inherit the base item's icon path (same sourced asset, not a UI fallback).
+ * @param {import('node:sqlite').DatabaseSync} db
+ */
+/** Base rows inherit an icon from a keyed variant sibling (same stem id + game-key suffix). */
+export function applyVariantStemIcons(db, options = {}) {
+  const before = auditMissingItemIcons(db)
+  const update = db.prepare(`UPDATE items SET icon = ? WHERE id = ?`)
+  let updated = 0
+  for (const row of db
+    .prepare(
+      `SELECT id, icon FROM items WHERE icon IS NOT NULL AND TRIM(icon) != '' AND id GLOB '*-[0-9][0-9][0-9][0-9][0-9][0-9]'`,
+    )
+    .all()) {
+    const stem = row.id.replace(/-\d{6,}$/u, '')
+    const parent = db.prepare(`SELECT icon FROM items WHERE id = ?`).get(stem)
+    if (parent?.icon?.trim()) continue
+    const rel = row.icon.startsWith('icons/') ? row.icon : `icons/${row.icon}`
+    if (!existsSync(`${PUBLIC_ROOT}/${rel}`)) continue
+    if (!options.dryRun) {
+      update.run(rel, stem)
+    }
+    updated += 1
+  }
+  const after = options.dryRun ? before : auditMissingItemIcons(db)
+  return { before, after, updated }
+}
+
+export function applyVariantItemIcons(db, options = {}) {
+  const before = auditMissingItemIcons(db)
+  const update = db.prepare(`UPDATE items SET icon = ? WHERE id = ?`)
+  let updated = 0
+  for (const row of db
+    .prepare(
+      `SELECT id, variant_of FROM items WHERE (icon IS NULL OR TRIM(icon) = '') AND variant_of IS NOT NULL AND TRIM(variant_of) != ''`,
+    )
+    .all()) {
+    const parent = db.prepare(`SELECT icon FROM items WHERE id = ?`).get(row.variant_of)
+    const icon = parent?.icon?.trim()
+    if (!icon) continue
+    const rel = icon.startsWith('icons/') ? icon : `icons/${icon}`
+    if (!existsSync(`${PUBLIC_ROOT}/${rel}`)) continue
+    if (!options.dryRun) {
+      update.run(rel, row.id)
+    }
+    updated += 1
+  }
+  const after = options.dryRun ? before : auditMissingItemIcons(db)
+  return { before, after, updated }
+}
+
 export function applySyncItemIconsFromSource(db, options = {}) {
   const iconFileMap = buildCatalogIconFileMap(db)
   const before = auditMissingItemIcons(db)

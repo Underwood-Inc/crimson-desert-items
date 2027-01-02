@@ -13,7 +13,11 @@ const BEAVER_ID = 'pet-beaver'
 const COOT_ID = 'pet-coot'
 const BLACK_FOREST_RABBIT_ID = 'pet-black-forest-rabbit'
 const COOT_FOOD_ENTRY_COUNT = 89
-const ICON_SAMPLE_SEARCH = 'A Blaze of Red Blossoms'
+const ICON_SAMPLE_ITEMS = [
+  { id: 'a-blaze-of-red-blossoms', slug: 'a-blaze-of-red-blossoms' },
+  { id: 'a-certain-plan', slug: 'a-certain-plan' },
+  { id: 'a-guards-memoir', slug: 'a-guards-memoir' },
+] as const
 
 let previewProc: ChildProcess | undefined
 let baseUrl = ''
@@ -146,22 +150,24 @@ describe('pet food trust points copy', () => {
           fullPage: true,
         })
 
-        if (viewport.name === 'desktop') {
-          await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+        for (const sample of ICON_SAMPLE_ITEMS) {
+          await page.goto(`${baseUrl}#item=${encodeURIComponent(sample.id)}`, {
+            waitUntil: 'domcontentloaded',
+            timeout: 120_000,
+          })
           await page.waitForFunction(
             () => !document.body.innerText.includes('Opening SQLite database'),
             undefined,
             { timeout: 240_000 },
           )
-          await page.getByPlaceholder(/search/i).fill(ICON_SAMPLE_SEARCH)
-          await page.waitForTimeout(1200)
-          const iconCell = page.locator('[data-detail-trigger]').first()
-          await iconCell.waitFor({ timeout: 90_000 })
-          const box = await iconCell.boundingBox()
-          expect(box?.width).toBeGreaterThan(0)
+          await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 120_000 })
+          const icon = page.locator('main img[src*="icons/"]').first()
+          await icon.waitFor({ timeout: 90_000 })
+          const box = await icon.boundingBox()
+          expect(box?.width, sample.id).toBeGreaterThan(0)
           await page.screenshot({
-            path: path.join(artifactsDir, 'catalog-icon-blaze-of-red-blossoms-desktop.png'),
-            fullPage: false,
+            path: path.join(artifactsDir, `catalog-icon-${sample.slug}-${viewport.name}.png`),
+            fullPage: viewport.name === 'mobile',
           })
         }
 

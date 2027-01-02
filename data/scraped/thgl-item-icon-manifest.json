@@ -1,0 +1,2269 @@
+{
+  "generatedAt": "2027-01-02T07:43:07.823Z",
+  "thglCdnBase": "https://cdn.th.gl/crimson-desert/icons/db",
+  "entryCount": 158,
+  "unresolvedCount": 97,
+  "entries": {
+    "a-certain-plan": {
+      "itemId": "a-certain-plan",
+      "name": "A Certain Plan",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005891.webp",
+      "iconFile": "i1005891.webp",
+      "gameKey": "1005891",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_mysterious_plan"
+    },
+    "a-guards-memoir": {
+      "itemId": "a-guards-memoir",
+      "name": "A Guard's Memoir",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004236.webp",
+      "iconFile": "i1004236.webp",
+      "gameKey": "1004236",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_sentry_journal"
+    },
+    "a-map-left-at-the-torchlight-beacon": {
+      "itemId": "a-map-left-at-the-torchlight-beacon",
+      "name": "A Map Left at the Torchlight Beacon",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003283.webp",
+      "iconFile": "i1003283.webp",
+      "gameKey": "1003283",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_treasuremap_falseevidence_1"
+    },
+    "anglers-pack-950045": {
+      "itemId": "anglers-pack-950045",
+      "name": "Angler's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_fish_backpack_ii"
+    },
+    "apothecarys-pack-950030": {
+      "itemId": "apothecarys-pack-950030",
+      "name": "Apothecary's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_apothecary_backpack_i"
+    },
+    "areciels-letter-to-lyselia": {
+      "itemId": "areciels-letter-to-lyselia",
+      "name": "Areciel's Letter to Lyselia",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006694.webp",
+      "iconFile": "i1006694.webp",
+      "gameKey": "1006694",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_letter_aresieltoriselia"
+    },
+    "baris-letter-to-elowen": {
+      "itemId": "baris-letter-to-elowen",
+      "name": "Bari's Letter to Elowen",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006697.webp",
+      "iconFile": "i1006697.webp",
+      "gameKey": "1006697",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_letter_baritoelowen"
+    },
+    "bastiers-secret-letter": {
+      "itemId": "bastiers-secret-letter",
+      "name": "Bastier's Secret Letter",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004073.webp",
+      "iconFile": "i1004073.webp",
+      "gameKey": "1004073",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_bastion_secret"
+    },
+    "beighen-poster": {
+      "itemId": "beighen-poster",
+      "name": "Beighen Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004054.webp",
+      "iconFile": "i1004054.webp",
+      "gameKey": "1004054",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_beighen_notice"
+    },
+    "binoculars": {
+      "itemId": "binoculars",
+      "name": "Binoculars",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003225.webp",
+      "iconFile": "i1003225.webp",
+      "gameKey": "1003225",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_tool_binoculars"
+    },
+    "blinding-arrows-leather-armor-2133101": {
+      "itemId": "blinding-arrows-leather-armor-2133101",
+      "name": "Blinding Arrow's Leather Armor",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000224.webp",
+      "iconFile": "i1000224.webp",
+      "gameKey": "1000224",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_arrow"
+    },
+    "blue-tang": {
+      "itemId": "blue-tang",
+      "name": "Blue Tang",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004831.webp",
+      "iconFile": "i1004831.webp",
+      "gameKey": "1004831",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_food_bluetang"
+    },
+    "bottling-machine-instructions": {
+      "itemId": "bottling-machine-instructions",
+      "name": "Bottling Machine Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002515.webp",
+      "iconFile": "i1002515.webp",
+      "gameKey": "1002515",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_vi"
+    },
+    "bounty-notice-skevald-the-carrion-king": {
+      "itemId": "bounty-notice-skevald-the-carrion-king",
+      "name": "Bounty Notice - Skevald, the Carrion King",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000609.webp",
+      "iconFile": "i1000609.webp",
+      "gameKey": "1000609",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_hyenamolar"
+    },
+    "bounty-notice-the-masked-liberator": {
+      "itemId": "bounty-notice-the-masked-liberator",
+      "name": "Bounty Notice - The Masked Liberator",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004055.webp",
+      "iconFile": "i1004055.webp",
+      "gameKey": "1004055",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_wantedpaper_arsonist_thefaceless"
+    },
+    "bounty-on-the-bloodied-monster": {
+      "itemId": "bounty-on-the-bloodied-monster",
+      "name": "Bounty on the Bloodied Monster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001924.webp",
+      "iconFile": "i1001924.webp",
+      "gameKey": "1001924",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_bloodwalkercrussis"
+    },
+    "bounty-on-the-mud-monster": {
+      "itemId": "bounty-on-the-mud-monster",
+      "name": "Bounty on the Mud Monster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000811.webp",
+      "iconFile": "i1000811.webp",
+      "gameKey": "1000811",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_mudwalkerlutemir"
+    },
+    "box-of-fortune": {
+      "itemId": "box-of-fortune",
+      "name": "Box of Fortune",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006884.webp",
+      "iconFile": "i1006884.webp",
+      "gameKey": "1006884",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_pinball_coin_reward_bag"
+    },
+    "broken-visione-4335": {
+      "itemId": "broken-visione-4335",
+      "name": "Broken Visione",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i12506.webp",
+      "iconFile": "i12506.webp",
+      "gameKey": "12506",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_quest_brokenvisionpro_bremer"
+    },
+    "broken-visione-4336": {
+      "itemId": "broken-visione-4336",
+      "name": "Broken Visione",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i12506.webp",
+      "iconFile": "i12506.webp",
+      "gameKey": "12506",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_quest_brokenvisionpro_bremer"
+    },
+    "broken-visione-4344": {
+      "itemId": "broken-visione-4344",
+      "name": "Broken Visione",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i12506.webp",
+      "iconFile": "i12506.webp",
+      "gameKey": "12506",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_quest_brokenvisionpro_bremer"
+    },
+    "broken-visione-4377": {
+      "itemId": "broken-visione-4377",
+      "name": "Broken Visione",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i12506.webp",
+      "iconFile": "i12506.webp",
+      "gameKey": "12506",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_quest_brokenvisionpro_bremer"
+    },
+    "ceremonial-bowl": {
+      "itemId": "ceremonial-bowl",
+      "name": "Ceremonial Bowl",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006039.webp",
+      "iconFile": "i1006039.webp",
+      "gameKey": "1006039",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_trade_ritualbowl"
+    },
+    "childs-moon-doodle-1004220": {
+      "itemId": "childs-moon-doodle-1004220",
+      "name": "Child's Moon Doodle",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004220.webp",
+      "iconFile": "i1004220.webp",
+      "gameKey": "1004220",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_moonscribbles_01"
+    },
+    "chitty-chatty-companion-chest": {
+      "itemId": "chitty-chatty-companion-chest",
+      "name": "Chitty-Chatty Companion Chest",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006026.webp",
+      "iconFile": "i1006026.webp",
+      "gameKey": "1006026",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_ocean_parrot_petbox"
+    },
+    "consent-to-adoption": {
+      "itemId": "consent-to-adoption",
+      "name": "Consent to Adoption",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004826.webp",
+      "iconFile": "i1004826.webp",
+      "gameKey": "1004826",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_ward_list"
+    },
+    "damaged-consent-to-adoption": {
+      "itemId": "damaged-consent-to-adoption",
+      "name": "Damaged Consent to Adoption",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004072.webp",
+      "iconFile": "i1004072.webp",
+      "gameKey": "1004072",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_crowman_adoptation"
+    },
+    "dead-hunters-log": {
+      "itemId": "dead-hunters-log",
+      "name": "Dead Hunter's Log",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004099.webp",
+      "iconFile": "i1004099.webp",
+      "gameKey": "1004099",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_deadhunter_journal"
+    },
+    "delesyian-contribution": {
+      "itemId": "delesyian-contribution",
+      "name": "Delesyian Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_delesyian"
+    },
+    "delkins-poster": {
+      "itemId": "delkins-poster",
+      "name": "Delkin's Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002188.webp",
+      "iconFile": "i1002188.webp",
+      "gameKey": "1002188",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_her_delkin"
+    },
+    "demeniss-justice-defenders-poster-1006946": {
+      "itemId": "demeniss-justice-defenders-poster-1006946",
+      "name": "Demeniss Justice Defenders Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006946.webp",
+      "iconFile": "i1006946.webp",
+      "gameKey": "1006946",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_demeniss_paper_flyer_0004"
+    },
+    "demeniss-tribunal": {
+      "itemId": "demeniss-tribunal",
+      "name": "Demeniss Tribunal",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004077.webp",
+      "iconFile": "i1004077.webp",
+      "gameKey": "1004077",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_demenisspolice"
+    },
+    "demenissian-contribution": {
+      "itemId": "demenissian-contribution",
+      "name": "Demenissian Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_demenissian"
+    },
+    "diamond-map": {
+      "itemId": "diamond-map",
+      "name": "Diamond Map",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006130.webp",
+      "iconFile": "i1006130.webp",
+      "gameKey": "1006130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_treasuremap_diamond"
+    },
+    "directive-of-the-order": {
+      "itemId": "directive-of-the-order",
+      "name": "Directive of the Order",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004827.webp",
+      "iconFile": "i1004827.webp",
+      "gameKey": "1004827",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_cult_order"
+    },
+    "discharge-order": {
+      "itemId": "discharge-order",
+      "name": "Discharge Order",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004090.webp",
+      "iconFile": "i1004090.webp",
+      "gameKey": "1004090",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_dismissal_document"
+    },
+    "dosing-pump-instructions": {
+      "itemId": "dosing-pump-instructions",
+      "name": "Dosing Pump Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002513.webp",
+      "iconFile": "i1002513.webp",
+      "gameKey": "1002513",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_iv"
+    },
+    "elowens-letter-to-areciel": {
+      "itemId": "elowens-letter-to-areciel",
+      "name": "Elowen's Letter to Areciel",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006695.webp",
+      "iconFile": "i1006695.webp",
+      "gameKey": "1006695",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_letter_elowentoaresiel"
+    },
+    "enhanced-blaster-blueprint": {
+      "itemId": "enhanced-blaster-blueprint",
+      "name": "Enhanced Blaster Blueprint",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004849.webp",
+      "iconFile": "i1004849.webp",
+      "gameKey": "1004849",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_enhanced_handcannon"
+    },
+    "enhanced-kuku-cooler-blueprint": {
+      "itemId": "enhanced-kuku-cooler-blueprint",
+      "name": "Enhanced Kuku Cooler Blueprint",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003837.webp",
+      "iconFile": "i1003837.webp",
+      "gameKey": "1003837",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_heavyfoodstorage"
+    },
+    "farmers-pack-950025": {
+      "itemId": "farmers-pack-950025",
+      "name": "Farmer's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "gaming_tools_href",
+      "thglHref": "/db/equipment/item_farmer_backpack_ii"
+    },
+    "field-pack-950034": {
+      "itemId": "field-pack-950034",
+      "name": "Field Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_fieldbattle_backpack_i"
+    },
+    "first-piece": {
+      "itemId": "first-piece",
+      "name": "First Piece",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002728.webp",
+      "iconFile": "i1002728.webp",
+      "gameKey": "1002728",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_treasureburied_firstpiece"
+    },
+    "flyer-for-the-canceled-circus": {
+      "itemId": "flyer-for-the-canceled-circus",
+      "name": "Flyer for the Canceled Circus",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006640.webp",
+      "iconFile": "i1006640.webp",
+      "gameKey": "1006640",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_dragnar_circus"
+    },
+    "fort-askelund-written-judgment": {
+      "itemId": "fort-askelund-written-judgment",
+      "name": "Fort Askelund Written Judgment",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004052.webp",
+      "iconFile": "i1004052.webp",
+      "gameKey": "1004052",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_askelund_judgment"
+    },
+    "freezing-stone": {
+      "itemId": "freezing-stone",
+      "name": "Freezing Stone",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006047.webp",
+      "iconFile": "i1006047.webp",
+      "gameKey": "1006047",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_trade_glacialstone"
+    },
+    "frog-observation-note": {
+      "itemId": "frog-observation-note",
+      "name": "Frog Observation Note",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006691.webp",
+      "iconFile": "i1006691.webp",
+      "gameKey": "1006691",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_sorcerer_frognote"
+    },
+    "giant-manta-ray": {
+      "itemId": "giant-manta-ray",
+      "name": "Giant Manta Ray",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006528.webp",
+      "iconFile": "i1006528.webp",
+      "gameKey": "1006528",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_food_giant_mantaray"
+    },
+    "great-coral-reef-ecological-survey-log": {
+      "itemId": "great-coral-reef-ecological-survey-log",
+      "name": "Great Coral Reef Ecological Survey Log",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006650.webp",
+      "iconFile": "i1006650.webp",
+      "gameKey": "1006650",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_greatcoral_research"
+    },
+    "greymane-contribution": {
+      "itemId": "greymane-contribution",
+      "name": "Greymane Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_graymane"
+    },
+    "grinder-instructions": {
+      "itemId": "grinder-instructions",
+      "name": "Grinder Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002512.webp",
+      "iconFile": "i1002512.webp",
+      "gameKey": "1002512",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_iii"
+    },
+    "heater-instructions": {
+      "itemId": "heater-instructions",
+      "name": "Heater Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002514.webp",
+      "iconFile": "i1002514.webp",
+      "gameKey": "1002514",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_v"
+    },
+    "hernand-contribution-office-flyer": {
+      "itemId": "hernand-contribution-office-flyer",
+      "name": "Hernand Contribution Office Flyer",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000393.webp",
+      "iconFile": "i1000393.webp",
+      "gameKey": "1000393",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_contributionshop_hernand"
+    },
+    "hernandian-contribution": {
+      "itemId": "hernandian-contribution",
+      "name": "Hernandian Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_hernandian"
+    },
+    "hyena-den-reclamation-report": {
+      "itemId": "hyena-den-reclamation-report",
+      "name": "Hyena Den Reclamation Report",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004374.webp",
+      "iconFile": "i1004374.webp",
+      "gameKey": "1004374",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_hyena_cave_recapture"
+    },
+    "ingredient-dispenser-instructions": {
+      "itemId": "ingredient-dispenser-instructions",
+      "name": "Ingredient Dispenser Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002504.webp",
+      "iconFile": "i1002504.webp",
+      "gameKey": "1002504",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_i"
+    },
+    "key-constellation-poster": {
+      "itemId": "key-constellation-poster",
+      "name": "Key Constellation Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001701.webp",
+      "iconFile": "i1001701.webp",
+      "gameKey": "1001701",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_home_key"
+    },
+    "kuku-cooler-blueprint": {
+      "itemId": "kuku-cooler-blueprint",
+      "name": "Kuku Cooler Blueprint",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003837.webp",
+      "iconFile": "i1003837.webp",
+      "gameKey": "1003837",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_heavyfoodstorage"
+    },
+    "letter-from-scholastone-institute": {
+      "itemId": "letter-from-scholastone-institute",
+      "name": "Letter from Scholastone Institute",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004602.webp",
+      "iconFile": "i1004602.webp",
+      "gameKey": "1004602",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_stone_quarry"
+    },
+    "letter-of-accusation": {
+      "itemId": "letter-of-accusation",
+      "name": "Letter of Accusation",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006689.webp",
+      "iconFile": "i1006689.webp",
+      "gameKey": "1006689",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_boris_accusation"
+    },
+    "letter-of-gratitude-from-calphade": {
+      "itemId": "letter-of-gratitude-from-calphade",
+      "name": "Letter of Gratitude from Calphade",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001879.webp",
+      "iconFile": "i1001879.webp",
+      "gameKey": "1001879",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_finale_calphade"
+    },
+    "lights-guidance": {
+      "itemId": "lights-guidance",
+      "name": "Light's Guidance",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000856.webp",
+      "iconFile": "i1000856.webp",
+      "gameKey": "1000856",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_howtoremovecrime"
+    },
+    "lumberjacks-witness-report": {
+      "itemId": "lumberjacks-witness-report",
+      "name": "Lumberjacks' Witness Report",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004363.webp",
+      "iconFile": "i1004363.webp",
+      "gameKey": "1004363",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_lumberjack_testimony"
+    },
+    "lyselias-letter-to-bari": {
+      "itemId": "lyselias-letter-to-bari",
+      "name": "Lyselia's Letter to Bari",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006696.webp",
+      "iconFile": "i1006696.webp",
+      "gameKey": "1006696",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_paper_ocean_letter_riseliatobari"
+    },
+    "maegus-letter": {
+      "itemId": "maegus-letter",
+      "name": "Maegu's Letter",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000393.webp",
+      "iconFile": "i1000393.webp",
+      "gameKey": "1000393",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_mague_letter"
+    },
+    "manta-ray": {
+      "itemId": "manta-ray",
+      "name": "Manta Ray",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004837.webp",
+      "iconFile": "i1004837.webp",
+      "gameKey": "1004837",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_food_mantaray"
+    },
+    "mapmakers-note": {
+      "itemId": "mapmakers-note",
+      "name": "Mapmaker's Note",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001857.webp",
+      "iconFile": "i1001857.webp",
+      "gameKey": "1001857",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_memo_sebastianmemo"
+    },
+    "medium-artifact-chest": {
+      "itemId": "medium-artifact-chest",
+      "name": "Medium Artifact Chest",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006884.webp",
+      "iconFile": "i1006884.webp",
+      "gameKey": "1006884",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_abyssartifact_chest_5"
+    },
+    "missing-child-poster-1004053": {
+      "itemId": "missing-child-poster-1004053",
+      "name": "Missing Child Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004053.webp",
+      "iconFile": "i1004053.webp",
+      "gameKey": "1004053",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_child_notice"
+    },
+    "narrow-lavish-red-flowerbed": {
+      "itemId": "narrow-lavish-red-flowerbed",
+      "name": "Narrow Lavish Red Flowerbed",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000224.webp",
+      "iconFile": "i1000224.webp",
+      "gameKey": "1000224",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_arrow"
+    },
+    "news-of-the-bonepit": {
+      "itemId": "news-of-the-bonepit",
+      "name": "News of the Bonepit",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001793.webp",
+      "iconFile": "i1001793.webp",
+      "gameKey": "1001793",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_finale_muscan"
+    },
+    "packaged-ceremonial-bowl": {
+      "itemId": "packaged-ceremonial-bowl",
+      "name": "Packaged Ceremonial Bowl",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006039.webp",
+      "iconFile": "i1006039.webp",
+      "gameKey": "1006039",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_trade_ritualbowl"
+    },
+    "packaged-fish-meat": {
+      "itemId": "packaged-fish-meat",
+      "name": "Packaged Fish Meat",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006040.webp",
+      "iconFile": "i1006040.webp",
+      "gameKey": "1006040",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_trade_fishmeat_03"
+    },
+    "packaged-freezing-stone": {
+      "itemId": "packaged-freezing-stone",
+      "name": "Packaged Freezing Stone",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004602.webp",
+      "iconFile": "i1004602.webp",
+      "gameKey": "1004602",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_stone_quarry"
+    },
+    "pailunese-contribution": {
+      "itemId": "pailunese-contribution",
+      "name": "Pailunese Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_pailunese"
+    },
+    "peddlers-pack-950031": {
+      "itemId": "peddlers-pack-950031",
+      "name": "Peddler's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_merchant_backpack_i"
+    },
+    "peddlers-pack-950041": {
+      "itemId": "peddlers-pack-950041",
+      "name": "Peddler's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_merchant_backpack_i"
+    },
+    "recipe-assorted-braised-fish": {
+      "itemId": "recipe-assorted-braised-fish",
+      "name": "Recipe: Assorted Braised Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000719.webp",
+      "iconFile": "i1000719.webp",
+      "gameKey": 1000719,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-assorted-meat-and-fish-skewers": {
+      "itemId": "recipe-assorted-meat-and-fish-skewers",
+      "name": "Recipe: Assorted Meat and Fish Skewers",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000527.webp",
+      "iconFile": "i1000527.webp",
+      "gameKey": 1000527,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-assorted-parboiled-seafood": {
+      "itemId": "recipe-assorted-parboiled-seafood",
+      "name": "Recipe: Assorted Parboiled Seafood",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005709.webp",
+      "iconFile": "i1005709.webp",
+      "gameKey": 1005709,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-fish": {
+      "itemId": "recipe-battered-fish",
+      "name": "Recipe: Battered Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000154.webp",
+      "iconFile": "i1000154.webp",
+      "gameKey": 1000154,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-grains": {
+      "itemId": "recipe-battered-grains",
+      "name": "Recipe: Battered Grains",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000257.webp",
+      "iconFile": "i1000257.webp",
+      "gameKey": 1000257,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-harvest-roll": {
+      "itemId": "recipe-battered-harvest-roll",
+      "name": "Recipe: Battered Harvest Roll",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000687.webp",
+      "iconFile": "i1000687.webp",
+      "gameKey": 1000687,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-meat": {
+      "itemId": "recipe-battered-meat",
+      "name": "Recipe: Battered Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000087.webp",
+      "iconFile": "i1000087.webp",
+      "gameKey": 1000087,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-meat-and-fish": {
+      "itemId": "recipe-battered-meat-and-fish",
+      "name": "Recipe: Battered Meat and Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000450.webp",
+      "iconFile": "i1000450.webp",
+      "gameKey": 1000450,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-seafood": {
+      "itemId": "recipe-battered-seafood",
+      "name": "Recipe: Battered Seafood",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000503.webp",
+      "iconFile": "i1000503.webp",
+      "gameKey": 1000503,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-battered-vegetables": {
+      "itemId": "recipe-battered-vegetables",
+      "name": "Recipe: Battered Vegetables",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000199.webp",
+      "iconFile": "i1000199.webp",
+      "gameKey": 1000199,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-bird-soup": {
+      "itemId": "recipe-bird-soup",
+      "name": "Recipe: Bird Soup",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i80406.webp",
+      "iconFile": "i80406.webp",
+      "gameKey": 80406,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-boiled-meat": {
+      "itemId": "recipe-boiled-meat",
+      "name": "Recipe: Boiled Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i80001.webp",
+      "iconFile": "i80001.webp",
+      "gameKey": 80001,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-braised-fish": {
+      "itemId": "recipe-braised-fish",
+      "name": "Recipe: Braised Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000141.webp",
+      "iconFile": "i1000141.webp",
+      "gameKey": 1000141,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-braised-fish-and-vegetables": {
+      "itemId": "recipe-braised-fish-and-vegetables",
+      "name": "Recipe: Braised Fish and Vegetables",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000501.webp",
+      "iconFile": "i1000501.webp",
+      "gameKey": 1000501,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-braised-meat": {
+      "itemId": "recipe-braised-meat",
+      "name": "Recipe: Braised Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000072.webp",
+      "iconFile": "i1000072.webp",
+      "gameKey": 1000072,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-braised-meat-and-fish": {
+      "itemId": "recipe-braised-meat-and-fish",
+      "name": "Recipe: Braised Meat and Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000441.webp",
+      "iconFile": "i1000441.webp",
+      "gameKey": 1000441,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-chewy-rice-cakes": {
+      "itemId": "recipe-chewy-rice-cakes",
+      "name": "Recipe: Chewy Rice Cakes",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000523.webp",
+      "iconFile": "i1000523.webp",
+      "gameKey": 1000523,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-chocolate": {
+      "itemId": "recipe-chocolate",
+      "name": "Recipe: Chocolate",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003768.webp",
+      "iconFile": "i1003768.webp",
+      "gameKey": 1003768,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-extravagant-meal": {
+      "itemId": "recipe-extravagant-meal",
+      "name": "Recipe: Extravagant Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000860.webp",
+      "iconFile": "i1000860.webp",
+      "gameKey": 1000860,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-fine-meal": {
+      "itemId": "recipe-fine-meal",
+      "name": "Recipe: Fine Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000956.webp",
+      "iconFile": "i1000956.webp",
+      "gameKey": 1000956,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-fish-skewers": {
+      "itemId": "recipe-fish-skewers",
+      "name": "Recipe: Fish Skewers",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000122.webp",
+      "iconFile": "i1000122.webp",
+      "gameKey": 1000122,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-fish-stew": {
+      "itemId": "recipe-fish-stew",
+      "name": "Recipe: Fish Stew",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000705.webp",
+      "iconFile": "i1000705.webp",
+      "gameKey": 1000705,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grand-meal": {
+      "itemId": "recipe-grand-meal",
+      "name": "Recipe: Grand Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000819.webp",
+      "iconFile": "i1000819.webp",
+      "gameKey": 1000819,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grilled-cheese-clams": {
+      "itemId": "recipe-grilled-cheese-clams",
+      "name": "Recipe: Grilled Cheese Clams",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005712.webp",
+      "iconFile": "i1005712.webp",
+      "gameKey": 1005712,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grilled-clams": {
+      "itemId": "recipe-grilled-clams",
+      "name": "Recipe: Grilled Clams",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005711.webp",
+      "iconFile": "i1005711.webp",
+      "gameKey": 1005711,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grilled-meat-and-fish": {
+      "itemId": "recipe-grilled-meat-and-fish",
+      "name": "Recipe: Grilled Meat and Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000038.webp",
+      "iconFile": "i1000038.webp",
+      "gameKey": 1000038,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grilled-meat-patties": {
+      "itemId": "recipe-grilled-meat-patties",
+      "name": "Recipe: Grilled Meat Patties",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000636.webp",
+      "iconFile": "i1000636.webp",
+      "gameKey": 1000636,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-grilled-meat-steak": {
+      "itemId": "recipe-grilled-meat-steak",
+      "name": "Recipe: Grilled Meat Steak",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000557.webp",
+      "iconFile": "i1000557.webp",
+      "gameKey": 1000557,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-harvest-roll": {
+      "itemId": "recipe-harvest-roll",
+      "name": "Recipe: Harvest Roll",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000507.webp",
+      "iconFile": "i1000507.webp",
+      "gameKey": 1000507,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-harvest-soup": {
+      "itemId": "recipe-harvest-soup",
+      "name": "Recipe: Harvest Soup",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000617.webp",
+      "iconFile": "i1000617.webp",
+      "gameKey": 1000617,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-jellyfish-salad": {
+      "itemId": "recipe-jellyfish-salad",
+      "name": "Recipe: Jellyfish Salad",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005718.webp",
+      "iconFile": "i1005718.webp",
+      "gameKey": 1005718,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-knife-cut-clam-noodles": {
+      "itemId": "recipe-knife-cut-clam-noodles",
+      "name": "Recipe: Knife-Cut Clam Noodles",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005714.webp",
+      "iconFile": "i1005714.webp",
+      "gameKey": 1005714,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-lavish-meal": {
+      "itemId": "recipe-lavish-meal",
+      "name": "Recipe: Lavish Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000881.webp",
+      "iconFile": "i1000881.webp",
+      "gameKey": 1000881,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-marinated-meat": {
+      "itemId": "recipe-marinated-meat",
+      "name": "Recipe: Marinated Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000483.webp",
+      "iconFile": "i1000483.webp",
+      "gameKey": 1000483,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-meal": {
+      "itemId": "recipe-meal",
+      "name": "Recipe: Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001060.webp",
+      "iconFile": "i1001060.webp",
+      "gameKey": 1001060,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-meat-and-fish-skewers": {
+      "itemId": "recipe-meat-and-fish-skewers",
+      "name": "Recipe: Meat and Fish Skewers",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000338.webp",
+      "iconFile": "i1000338.webp",
+      "gameKey": 1000338,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-meat-skewers": {
+      "itemId": "recipe-meat-skewers",
+      "name": "Recipe: Meat Skewers",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000071.webp",
+      "iconFile": "i1000071.webp",
+      "gameKey": 1000071,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-meat-stew": {
+      "itemId": "recipe-meat-stew",
+      "name": "Recipe: Meat Stew",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000622.webp",
+      "iconFile": "i1000622.webp",
+      "gameKey": 1000622,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-meatball-soup": {
+      "itemId": "recipe-meatball-soup",
+      "name": "Recipe: Meatball Soup",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000585.webp",
+      "iconFile": "i1000585.webp",
+      "gameKey": 1000585,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-mixed-harvest-bowl": {
+      "itemId": "recipe-mixed-harvest-bowl",
+      "name": "Recipe: Mixed Harvest Bowl",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000673.webp",
+      "iconFile": "i1000673.webp",
+      "gameKey": 1000673,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-mixed-skewers": {
+      "itemId": "recipe-mixed-skewers",
+      "name": "Recipe: Mixed Skewers",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000616.webp",
+      "iconFile": "i1000616.webp",
+      "gameKey": 1000616,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-mixed-stew": {
+      "itemId": "recipe-mixed-stew",
+      "name": "Recipe: Mixed Stew",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000701.webp",
+      "iconFile": "i1000701.webp",
+      "gameKey": 1000701,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pan-fried-marinated-fish": {
+      "itemId": "recipe-pan-fried-marinated-fish",
+      "name": "Recipe: Pan-Fried Marinated Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000704.webp",
+      "iconFile": "i1000704.webp",
+      "gameKey": 1000704,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pan-fried-marinated-meat": {
+      "itemId": "recipe-pan-fried-marinated-meat",
+      "name": "Recipe: Pan-Fried Marinated Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000480.webp",
+      "iconFile": "i1000480.webp",
+      "gameKey": 1000480,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pan-fried-rice-cakes": {
+      "itemId": "recipe-pan-fried-rice-cakes",
+      "name": "Recipe: Pan-Fried Rice Cakes",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000620.webp",
+      "iconFile": "i1000620.webp",
+      "gameKey": 1000620,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pan-fried-vegetables": {
+      "itemId": "recipe-pan-fried-vegetables",
+      "name": "Recipe: Pan-Fried Vegetables",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000775.webp",
+      "iconFile": "i1000775.webp",
+      "gameKey": 1000775,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pickled-fruit": {
+      "itemId": "recipe-pickled-fruit",
+      "name": "Recipe: Pickled Fruit",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000244.webp",
+      "iconFile": "i1000244.webp",
+      "gameKey": 1000244,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-pickled-vegetables": {
+      "itemId": "recipe-pickled-vegetables",
+      "name": "Recipe: Pickled Vegetables",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000158.webp",
+      "iconFile": "i1000158.webp",
+      "gameKey": 1000158,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-salt-roasted-bird-meat": {
+      "itemId": "recipe-salt-roasted-bird-meat",
+      "name": "Recipe: Salt-Roasted Bird Meat",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i80812.webp",
+      "iconFile": "i80812.webp",
+      "gameKey": 80812,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-salt-roasted-fish": {
+      "itemId": "recipe-salt-roasted-fish",
+      "name": "Recipe: Salt-Roasted Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000986.webp",
+      "iconFile": "i1000986.webp",
+      "gameKey": 1000986,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-sea-pineapple-rice-bowl": {
+      "itemId": "recipe-sea-pineapple-rice-bowl",
+      "name": "Recipe: Sea Pineapple Rice Bowl",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005715.webp",
+      "iconFile": "i1005715.webp",
+      "gameKey": 1005715,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-seafood-stew": {
+      "itemId": "recipe-seafood-stew",
+      "name": "Recipe: Seafood Stew",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000505.webp",
+      "iconFile": "i1000505.webp",
+      "gameKey": 1000505,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-seasoned-red-seaweed": {
+      "itemId": "recipe-seasoned-red-seaweed",
+      "name": "Recipe: Seasoned Red Seaweed",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005717.webp",
+      "iconFile": "i1005717.webp",
+      "gameKey": 1005717,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-seaweed-soup": {
+      "itemId": "recipe-seaweed-soup",
+      "name": "Recipe: Seaweed Soup",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005716.webp",
+      "iconFile": "i1005716.webp",
+      "gameKey": 1005716,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-special-meal": {
+      "itemId": "recipe-special-meal",
+      "name": "Recipe: Special Meal",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000968.webp",
+      "iconFile": "i1000968.webp",
+      "gameKey": 1000968,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-steamed-fish": {
+      "itemId": "recipe-steamed-fish",
+      "name": "Recipe: Steamed Fish",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000504.webp",
+      "iconFile": "i1000504.webp",
+      "gameKey": 1000504,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-steamed-seafood": {
+      "itemId": "recipe-steamed-seafood",
+      "name": "Recipe: Steamed Seafood",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001130.webp",
+      "iconFile": "i1001130.webp",
+      "gameKey": 1001130,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "recipe-vegetable-rice-cake": {
+      "itemId": "recipe-vegetable-rice-cake",
+      "name": "Recipe: Vegetable Rice Cake",
+      "category": "consumables",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1000508.webp",
+      "iconFile": "i1000508.webp",
+      "gameKey": 1000508,
+      "source": "crimsondb_game_key",
+      "thglHref": null
+    },
+    "request-to-punish-outlaws-in-muiquun": {
+      "itemId": "request-to-punish-outlaws-in-muiquun",
+      "name": "Request to Punish Outlaws in Muiquun",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001604.webp",
+      "iconFile": "i1001604.webp",
+      "gameKey": "1001604",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_village_muiquun"
+    },
+    "rhetts-poster": {
+      "itemId": "rhetts-poster",
+      "name": "Rhett's Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001793.webp",
+      "iconFile": "i1001793.webp",
+      "gameKey": "1001793",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_her_rhett"
+    },
+    "rohan-coopers-journal": {
+      "itemId": "rohan-coopers-journal",
+      "name": "Rohan Cooper's Journal",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001151.webp",
+      "iconFile": "i1001151.webp",
+      "gameKey": "1001151",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_book_beighen_diary"
+    },
+    "sir-catfishs-journal": {
+      "itemId": "sir-catfishs-journal",
+      "name": "Sir Catfish's Journal",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003541.webp",
+      "iconFile": "i1003541.webp",
+      "gameKey": "1003541",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_food_catfish"
+    },
+    "small-artifact-chest": {
+      "itemId": "small-artifact-chest",
+      "name": "Small Artifact Chest",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006884.webp",
+      "iconFile": "i1006884.webp",
+      "gameKey": "1006884",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_abyssartifact_chest_3"
+    },
+    "small-kuku-atag-design": {
+      "itemId": "small-kuku-atag-design",
+      "name": "Small Kuku A.T.A.G. Design",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002198.webp",
+      "iconFile": "i1002198.webp",
+      "gameKey": "1002198",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_kuku_small_atag"
+    },
+    "tanners-pack-950020": {
+      "itemId": "tanners-pack-950020",
+      "name": "Tanner's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_leather_merchant_backpack_i"
+    },
+    "tanners-pack-950021": {
+      "itemId": "tanners-pack-950021",
+      "name": "Tanner's Pack",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002130.webp",
+      "iconFile": "i1002130.webp",
+      "gameKey": "1002130",
+      "source": "thgl_page_html",
+      "thglHref": "/db/equipment/item_leather_merchant_backpack_i"
+    },
+    "tashkalp-contribution": {
+      "itemId": "tashkalp-contribution",
+      "name": "Tashkalp Contribution",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i53.webp",
+      "iconFile": "i53.webp",
+      "gameKey": "53",
+      "source": "thgl_page_html",
+      "thglHref": "/db/miscellaneous/item_contribution_tashkalpan"
+    },
+    "the-thiefs-second-note": {
+      "itemId": "the-thiefs-second-note",
+      "name": "The Thief's Second Note",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001751.webp",
+      "iconFile": "i1001751.webp",
+      "gameKey": "1001751",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_memo_serkis_falseevidence_2"
+    },
+    "the-thiefs-third-note": {
+      "itemId": "the-thiefs-third-note",
+      "name": "The Thief's Third Note",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001752.webp",
+      "iconFile": "i1001752.webp",
+      "gameKey": "1001752",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_memo_serkis_falseevidence_3"
+    },
+    "timberham-sawmill-for-lease": {
+      "itemId": "timberham-sawmill-for-lease",
+      "name": "Timberham Sawmill For Lease",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1163043.webp",
+      "iconFile": "i1163043.webp",
+      "gameKey": "1163043",
+      "source": "thgl_page_html",
+      "thglHref": "/db/materials/item_wood"
+    },
+    "tinas-poster": {
+      "itemId": "tinas-poster",
+      "name": "Tina's Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002189.webp",
+      "iconFile": "i1002189.webp",
+      "gameKey": "1002189",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_her_tina"
+    },
+    "warning-of-judgment": {
+      "itemId": "warning-of-judgment",
+      "name": "Warning of Judgment",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001803.webp",
+      "iconFile": "i1001803.webp",
+      "gameKey": "1001803",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_memo_judgment"
+    },
+    "warning-written-in-blood": {
+      "itemId": "warning-written-in-blood",
+      "name": "Warning Written in Blood",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1001774.webp",
+      "iconFile": "i1001774.webp",
+      "gameKey": "1001774",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_noticepaper_finale_byron"
+    },
+    "washer-instructions": {
+      "itemId": "washer-instructions",
+      "name": "Washer Instructions",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1002511.webp",
+      "iconFile": "i1002511.webp",
+      "gameKey": "1002511",
+      "source": "thgl_page_html",
+      "thglHref": "/db/documents/item_quest_paper_drugfactory_ii"
+    },
+    "greymane-cloth-cloak-1005446": {
+      "itemId": "greymane-cloth-cloak-1005446",
+      "name": "Greymane Cloth Cloak",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005446.webp",
+      "iconFile": "i1005446.webp",
+      "gameKey": "1005446",
+      "source": "catalog_id_suffix_game_key",
+      "thglHref": null
+    },
+    "heralds-of-a-new-demeniss-poster-1006943": {
+      "itemId": "heralds-of-a-new-demeniss-poster-1006943",
+      "name": "Heralds of a New Demeniss Poster",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006943.webp",
+      "iconFile": "i1006943.webp",
+      "gameKey": "1006943",
+      "source": "catalog_id_suffix_game_key",
+      "thglHref": null
+    },
+    "knight-of-carnage-plate-cloak": {
+      "itemId": "knight-of-carnage-plate-cloak",
+      "name": "Knight of Carnage Plate Cloak",
+      "category": "armor",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003634.webp",
+      "iconFile": "i1003634.webp",
+      "gameKey": "1003634",
+      "source": "thgl_vendor_stock",
+      "thglHref": "/db/equipment/item_luon_platearmor_cloak"
+    },
+    "lost-letter-1003646": {
+      "itemId": "lost-letter-1003646",
+      "name": "Lost Letter",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1003646.webp",
+      "iconFile": "i1003646.webp",
+      "gameKey": "1003646",
+      "source": "catalog_id_suffix_game_key",
+      "thglHref": null
+    },
+    "pact-of-antumbra-1004075": {
+      "itemId": "pact-of-antumbra-1004075",
+      "name": "Pact of Antumbra",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1004075.webp",
+      "iconFile": "i1004075.webp",
+      "gameKey": "1004075",
+      "source": "catalog_id_suffix_game_key",
+      "thglHref": null
+    },
+    "rock-salt": {
+      "itemId": "rock-salt",
+      "name": "Rock Salt",
+      "category": "materials",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006040.webp",
+      "iconFile": "i1006040.webp",
+      "gameKey": "1006040",
+      "source": "thgl_vendor_stock",
+      "thglHref": "/db/miscellaneous/item_trade_rocksalt"
+    },
+    "the-greymanes-bounty-notice-1005529": {
+      "itemId": "the-greymanes-bounty-notice-1005529",
+      "name": "The Greymanes' Bounty Notice",
+      "category": "miscellaneous",
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005529.webp",
+      "iconFile": "i1005529.webp",
+      "gameKey": "1005529",
+      "source": "catalog_id_suffix_game_key",
+      "thglHref": null
+    }
+  },
+  "unresolved": [
+    {
+      "itemId": "bounty-hunters-leather-armor-1000078",
+      "name": "Bounty Hunter's Leather Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "childs-boots",
+      "name": "Child's Boots",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "desert-antumbra-cloth-armor",
+      "name": "Desert Antumbra Cloth Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "desert-marauders-plate-armor-2133055",
+      "name": "Desert Marauder's Plate Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "gorthak-reconnaissance-report",
+      "name": "Gorthak Reconnaissance Report",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "grave-robbers-leather-armor-1000348",
+      "name": "Grave Robber's Leather Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "greymane-cloth-armor-1003916",
+      "name": "Greymane Cloth Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "greymane-cloth-cloak",
+      "name": "Greymane Cloth Cloak",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "greymane-cloth-cloak-1005446",
+      "name": "Greymane Cloth Cloak",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "greymane-tracking-map",
+      "name": "Greymane Tracking Map",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "haldins-hideout",
+      "name": "Haldin's Hideout",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "hall-bio-capsule-design",
+      "name": "H.A.L.L. Bio-Capsule Design",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950061",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950062",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950063",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950064",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950065",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950066",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "healers-pack-950067",
+      "name": "Healer's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "heralds-of-a-new-demeniss-poster-1006943",
+      "name": "Heralds of a New Demeniss Poster",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "herbalists-pack-950027",
+      "name": "Herbalist's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "heresy-warning-flyer",
+      "name": "Heresy Warning Flyer",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "heretic-register",
+      "name": "Heretic Register",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "hunters-pack-950033",
+      "name": "Hunter's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "hydrothermal-vents-ecology-research-records",
+      "name": "Hydrothermal Vents Ecology Research Records",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "internal-naval-investigation-records",
+      "name": "Internal Naval Investigation Records",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "jackals-leather-armor-2133173",
+      "name": "Jackals' Leather Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "jians-letter",
+      "name": "Jian's Letter",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "kharzeks-directive",
+      "name": "Kharzek's Directive",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "knight-of-carnage-plate-cloak",
+      "name": "Knight of Carnage Plate Cloak",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "kuku-rocket-helmet-equipped-by-default",
+      "name": "Kuku Rocket Helmet - Equipped by Default",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_icon_resolved"
+    },
+    {
+      "itemId": "letter-for-damiane",
+      "name": "Letter for Damiane",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "letter-from-grimnir",
+      "name": "Letter from Grimnir",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "letter-regarding-tributes-to-gregor",
+      "name": "Letter Regarding Tributes to Gregor",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "lift-instructions",
+      "name": "Lift Instructions",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "longleaf-forest-patrol-report",
+      "name": "Longleaf Forest Patrol Report",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "lost-letter-1003646",
+      "name": "Lost Letter",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "marnis-bio-capsule-design",
+      "name": "Marni's Bio-Capsule Design",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "master-dus-beliefs",
+      "name": "Master Du's Beliefs",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "merrick-seizure-list",
+      "name": "Merrick Seizure List",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "merricks-letter",
+      "name": "Merrick's Letter",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "mistcloaked-owl-leather-armor-1002358",
+      "name": "Mistcloaked Owl Leather Armor",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "noble-houses-assets-list",
+      "name": "Noble House's Assets List",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "notice-of-arrears",
+      "name": "Notice of Arrears",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "notice-of-bankruptcy",
+      "name": "Notice of Bankruptcy",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "orc-technician-list",
+      "name": "Orc Technician List",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "packaged-rock-salt",
+      "name": "Packaged Rock Salt",
+      "category": "materials",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "pact-of-antumbra-1004075",
+      "name": "Pact of Antumbra",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "poster-scribbled-by-a-madman",
+      "name": "Poster Scribbled by a Madman",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "propulsion-type-breathing-device",
+      "name": "Propulsion-Type Breathing Device",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "quarriers-pack-950043",
+      "name": "Quarrier's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "records-of-tributes-to-gregor",
+      "name": "Records of Tributes to Gregor",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "research-suspension-warning",
+      "name": "Research Suspension Warning",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "righteous-inquisitors-letter",
+      "name": "Righteous Inquisitor's Letter",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "rock-salt",
+      "name": "Rock Salt",
+      "category": "materials",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "rocky-reef-ecology-research-records",
+      "name": "Rocky Reef Ecology Research Records",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "satyros-island-treasure-hunter-recruitment-notice",
+      "name": "Satyros Island Treasure Hunter Recruitment Notice",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "scrap-metal-pack-950076",
+      "name": "Scrap Metal Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "scrap-metal-pack-950077",
+      "name": "Scrap Metal Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "second-piece",
+      "name": "Second Piece",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "seizure-notice",
+      "name": "Seizure Notice",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "shield-constellation-poster",
+      "name": "Shield Constellation Poster",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "skyroot-map",
+      "name": "Skyroot Map",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "slave-contract",
+      "name": "Slave Contract",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "soldier-recruitment-post",
+      "name": "Soldier Recruitment Post",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "solumena-doctrine",
+      "name": "Solumena Doctrine",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "storm-crusher-blueprint",
+      "name": "Storm Crusher Blueprint",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "sunfish",
+      "name": "Sunfish",
+      "category": "materials",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "sylvias-letter-to-elowen",
+      "name": "Sylvia's Letter to Elowen",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "the-greymanes-bounty-notice-1005529",
+      "name": "The Greymanes' Bounty Notice",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "the-thiefs-first-note",
+      "name": "The Thief's First Note",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "third-piece",
+      "name": "Third Piece",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "thunder-crusher-blueprint",
+      "name": "Thunder Crusher Blueprint",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "torn-subjugation-order",
+      "name": "Torn Subjugation Order",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "traitor-hit-list",
+      "name": "Traitor Hit List",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "treason-verdict",
+      "name": "Treason Verdict",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "turnalis-smithy-flyer",
+      "name": "Turnali's Smithy Flyer",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "ultimate-weapon-exterior-blueprint",
+      "name": "Ultimate Weapon Exterior Blueprint",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "ultimate-weapon-interior-blueprint",
+      "name": "Ultimate Weapon Interior Blueprint",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "unfinished-ship-blueprint-part-1",
+      "name": "Unfinished Ship Blueprint Part 1",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "unfinished-ship-blueprint-part-2",
+      "name": "Unfinished Ship Blueprint Part 2",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "warning-for-the-merchant-guild",
+      "name": "Warning for the Merchant Guild",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950053",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950054",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950055",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950056",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950057",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950058",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950059",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950068",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "weaponsmiths-pack-950069",
+      "name": "Weaponsmith's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "wildlife-park-ticket",
+      "name": "Wildlife Park Ticket",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "wisdom-between-donation-and-fruition",
+      "name": "Wisdom Between Donation and Fruition",
+      "category": "miscellaneous",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "woodcutters-pack-950036",
+      "name": "Woodcutter's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "woodcutters-pack-950050",
+      "name": "Woodcutter's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "woodcutters-pack-950071",
+      "name": "Woodcutter's Pack",
+      "category": "armor",
+      "source": null,
+      "reason": "no_thgl_page"
+    },
+    {
+      "itemId": "yellow-tang",
+      "name": "Yellow Tang",
+      "category": "materials",
+      "source": null,
+      "reason": "no_thgl_page"
+    }
+  ]
+}

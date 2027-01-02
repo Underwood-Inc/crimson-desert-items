@@ -1,0 +1,32 @@
+{
+  "comment": "Verified th.gl icon sources for catalog rows not reached by automatic manifest resolution (suffix keys + vendor + name index).",
+  "entries": {
+    "hydrothermal-vents-ecology-research-records": {
+      "thglHref": "/db/documents/item_paper_ocean_hydrothermal_research",
+      "source": "manual_thgl_href"
+    },
+    "rocky-reef-ecology-research-records": {
+      "thglHref": "/db/documents/item_paper_ocean_greatcoral_research",
+      "source": "manual_thgl_href"
+    },
+    "master-dus-beliefs": {
+      "thglHref": "/db/documents/item_masterdoo_scroll",
+      "source": "manual_thgl_href"
+    },
+    "packaged-rock-salt": {
+      "thglHref": "/db/miscellaneous/item_trade_rocksalt",
+      "source": "manual_thgl_href"
+    },
+    "yellow-tang": {
+      "thglHref": "/db/materials/item_food_yellowtang",
+      "source": "manual_thgl_href"
+    },
+    "kuku-rocket-helmet-equipped-by-default": {
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1005487.webp",
+      "iconFile": "i1005487.webp",
+      "gameKey": "1005487",
+      "thglHref": "/db/equipment/item_oongka_rocket_helm",
+      "source": "playwright_network_verified"
+    }
+  }
+}
