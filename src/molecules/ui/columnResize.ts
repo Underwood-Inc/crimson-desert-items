@@ -190,7 +190,16 @@ export function fitColumnsToContainer(
     return result
   }
 
-  const total = buildTableLayoutWidthPx(result)
+  let total = buildTableLayoutWidthPx(result)
+  if (growIndexes.length > 1 && total < containerWidth) {
+    const extra = containerWidth - total
+    const share = extra / growIndexes.length
+    for (const index of growIndexes) {
+      result[index] = clampColumnWidth((result[index] ?? 0) + share, specs[index]!)
+    }
+    return result
+  }
+
   if (total <= containerWidth) return result
   const scale = containerWidth / total
   return specs.map((spec, index) => clampColumnWidth(result[index]! * scale, spec))

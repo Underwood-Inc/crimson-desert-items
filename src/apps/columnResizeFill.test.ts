@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { fitColumnsToContainer } from '../molecules/ui/columnResize.ts'
-import { foodTrustTableSpecs } from '../molecules/ui/tableColumnPresets.ts'
+import { compareTableSpecs, foodTrustTableSpecs } from '../molecules/ui/tableColumnPresets.ts'
 
 describe('fitColumnsToContainer', () => {
   const specs = foodTrustTableSpecs()
@@ -19,5 +19,13 @@ describe('fitColumnsToContainer', () => {
     expect(fitted[1]).toBeGreaterThanOrEqual(112)
     expect(fitted[0]! + fitted[1]!).toBeLessThanOrEqual(360)
     expect(fitted[0]).toBeGreaterThanOrEqual(96)
+  })
+
+  test('compare metric column stays fixed while item columns grow', () => {
+    const compareSpecs = compareTableSpecs(['a', 'b'], 'Metric')
+    const stored = compareSpecs.map((spec) => spec.defaultWidthPx)
+    const fitted = fitColumnsToContainer(640, compareSpecs, stored)
+    expect(fitted[0]).toBe(stored[0])
+    expect(fitted.reduce((sum, width) => sum + width, 0)).toBe(640)
   })
 })

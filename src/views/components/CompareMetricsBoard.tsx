@@ -46,6 +46,7 @@ function CompareMetricsGroupTable({
         className={cls(styles, 'compare-table compare-metrics-table')}
         columns={resizeSpecs}
         scrollClassName={cls(styles, 'compare-scroll')}
+        fillContainer
         renderHead={({ resizeHandleProps }) => (
           <tr>
             <ResizableHtmlTh resizeHandle={resizeHandleProps(0)}>{metricHeadLabel}</ResizableHtmlTh>

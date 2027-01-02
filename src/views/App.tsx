@@ -101,7 +101,11 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
       exitCompareLabel={CATALOG_COPY.exitCompare}
       openDetailsLabel={CATALOG_COPY.openFullDetails}
       onOpenItemDetails={(id) => session.openDetailItem(id)}
-      maxPins={3}
+      maxPins={
+        import.meta.env.VITE_COMPARE_E2E_MAX_PINS
+          ? Number(import.meta.env.VITE_COMPARE_E2E_MAX_PINS)
+          : 3
+      }
       pinLimitText={CATALOG_COPY.pinLimit}
       dismissPinnedWhen={session.craftingOpen}
       activeDetailItemId={session.detailItemId}

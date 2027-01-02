@@ -107,6 +107,7 @@ export function CatalogCompare({
           styles,
           'compare-layout',
           mode === 'cards' ? 'is-cards' : 'is-diff',
+          mode === 'diff' && items.length === 2 && 'is-pair',
           mode === 'cards' && items.length >= 3 && 'is-triple',
         )}
       >

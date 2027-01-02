@@ -53,7 +53,6 @@ export function ResizableHtmlTable({
 
   const tableStyle: CSSProperties = {
     ...resizableTableStyle,
-    width: '100%',
     tableLayout: 'fixed',
   }
 
@@ -94,7 +93,7 @@ export function ResizableHtmlTh({
 }) {
   return (
     <th className={joinClasses(cls(styles, 'resizable-header-cell'), className)}>
-      {children}
+      <span className={cls(styles, 'resizable-header-label')}>{children}</span>
       <ColumnResizeHandle {...resizeHandle} />
     </th>
   )

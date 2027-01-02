@@ -1,5 +1,8 @@
 @use '../../styles/tokens' as tokens;
 
+/** Side-by-side radar + diff table only when the dialog is wide enough for both. */
+$compare-pair-side-by-side-min: 900px;
+
 .compare-card .craft-ingredient-table td:first-child {
 min-width: 11em;
   white-space: nowrap;
@@ -20,6 +23,13 @@ display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.compare-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 14px;
+  align-items: start;
+}
+
 .compare-layout .compare-cards,
 .compare-layout .compare-panel,
 .compare-layout .compare-metrics-board {
@@ -29,7 +39,64 @@ grid-column: 1;
 }
 
 .compare-layout.is-diff {
-align-items: stretch;
+  align-items: stretch;
+}
+
+.compare-layout.is-diff:not(.is-pair) > *:first-child {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  min-width: 0;
+}
+
+.compare-layout.is-diff:not(.is-pair) > *:nth-child(2) {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.compare-layout.is-diff.is-pair {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.compare-layout.is-diff.is-pair > * {
+  grid-column: 1;
+  grid-row: auto;
+  position: static;
+  min-width: 0;
+}
+
+@media (min-width: $compare-pair-side-by-side-min) {
+  .compare-layout.is-diff.is-pair {
+    grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  }
+
+  .compare-layout.is-diff.is-pair > *:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  .compare-layout.is-diff.is-pair > *:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: ($compare-pair-side-by-side-min - 1px)) {
+  .compare-layout.is-diff > * {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+  }
+
+  .compare-layout.is-diff {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .compare-card {
