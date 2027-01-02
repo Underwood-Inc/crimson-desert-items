@@ -5,6 +5,14 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { FoodTrustPointsTable } from '../views/components/FoodTrustPointsTable.tsx'
 import type { FoodTrustRow } from '../molecules/catalog/foodTrustPresentation.ts'
 
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)
+
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: (options: { count: number }) => ({
     getTotalSize: () => options.count * 46,

@@ -206,21 +206,25 @@ export function detailMetricTableSpecs(columns: string[]): ColumnResizeSpec[] {
   }))
 }
 
-export function foodTrustTableSpecs(narrowViewport = false): ColumnResizeSpec[] {
+export const FOOD_TRUST_POINTS_COLUMN_MIN_PX = 112
+
+export function foodTrustTableSpecs(): ColumnResizeSpec[] {
   return [
     {
       id: 'item',
       label: 'Item',
-      defaultWidthPx: narrowViewport ? 200 : 280,
-      minWidthPx: narrowViewport ? 96 : 120,
-      maxWidthPx: 640,
+      defaultWidthPx: 280,
+      minWidthPx: 96,
+      maxWidthPx: 960,
+      fillBehavior: 'grow',
     },
     {
       id: 'points',
       label: 'Trust Points',
-      defaultWidthPx: narrowViewport ? 96 : 120,
-      minWidthPx: 72,
-      maxWidthPx: 200,
+      defaultWidthPx: FOOD_TRUST_POINTS_COLUMN_MIN_PX,
+      minWidthPx: FOOD_TRUST_POINTS_COLUMN_MIN_PX,
+      maxWidthPx: 160,
+      fillBehavior: 'fixed',
     },
   ]
 }

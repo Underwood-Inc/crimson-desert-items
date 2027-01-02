@@ -7,6 +7,11 @@
 .resizable-table-scroll {
   overflow-x: auto;
   max-width: 100%;
+  width: 100%;
+}
+
+.resizable-table-scroll--fill {
+  overflow-x: hidden;
 }
 
 .resizable-table-scroll--sticky-head {

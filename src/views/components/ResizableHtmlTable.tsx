@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode, RefObject } from 'react'
+import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { cls, joinClasses } from '../cls.ts'
 import styles from './ResizableHtmlTable.module.scss'
 import type { ColumnResizeSpec } from '../../molecules/ui/columnResize.ts'
+import { useElementWidth } from '../hooks/useElementWidth.ts'
 import { useResizableColumns, type ResizableColumnsResult } from '../hooks/useResizableColumns.ts'
 import { ColumnResizeHandle } from './ColumnResizeHandle.tsx'
 
@@ -16,6 +17,8 @@ export interface ResizableHtmlTableProps {
   leadingSlot?: ReactNode
   bodyScrollRef?: RefObject<HTMLDivElement | null>
   stickyHeader?: boolean
+  /** Grow/shrink columns to match the scrollport width (`fillBehavior` on column specs). */
+  fillContainer?: boolean
   renderHead: (ctx: {
     resizeHandleProps: ResizableColumnsResult['resizeHandleProps']
   }) => ReactNode
@@ -32,15 +35,20 @@ export function ResizableHtmlTable({
   leadingSlot,
   bodyScrollRef,
   stickyHeader = false,
+  fillContainer = false,
   renderHead,
   renderBody,
 }: ResizableHtmlTableProps) {
+  const localScrollRef = useRef<HTMLDivElement>(null)
+  const scrollRef = bodyScrollRef ?? localScrollRef
+  const containerWidthPx = useElementWidth(fillContainer ? scrollRef : { current: null })
   const { resizeHandleProps, resizableTableStyle, resizableColGroup } = useResizableColumns({
     tableId,
     layoutKey,
     columns,
     leadingFixedPx: 0,
     horizontalPaddingPx,
+    containerWidthPx: fillContainer ? containerWidthPx : undefined,
   })
 
   const tableStyle: CSSProperties = {
@@ -51,12 +59,13 @@ export function ResizableHtmlTable({
   const scrollClass = joinClasses(
     scrollClassName ?? cls(styles, 'resizable-table-scroll'),
     stickyHeader ? cls(styles, 'resizable-table-scroll--sticky-head') : null,
+    fillContainer ? cls(styles, 'resizable-table-scroll--fill') : null,
   )
 
   return (
     <div className={cls(styles, 'resizable-table-root')}>
       {leadingSlot}
-      <div className={scrollClass} ref={bodyScrollRef}>
+      <div className={scrollClass} ref={scrollRef} data-table-scrollport="">
         <table className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')} style={tableStyle}>
           <colgroup>
             {resizableColGroup.map((col) => (

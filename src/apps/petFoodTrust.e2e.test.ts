@@ -128,6 +128,71 @@ function parsePointsLabel(label: string): number {
   return Number(match[1]!.replace(/,/g, ''))
 }
 
+async function assertFoodTrustTableFitsViewport(page: import('playwright').Page, viewportWidth: number) {
+  await page.setViewportSize({ width: viewportWidth, height: 800 })
+  await openPet(page, COOT_ID)
+  await openFoodTrustSection(page)
+
+  const fit = await foodTrustSection(page).evaluate((section) => {
+    const container = section.querySelector('[data-table-scrollport]') as HTMLElement | null
+    const table = section.querySelector('table') as HTMLElement | null
+    if (!container || !table) {
+      return { ok: false as const, reason: 'missing table or scroll container' }
+    }
+    const containerWidth = container.clientWidth
+    const tableWidth = table.getBoundingClientRect().width
+    if (Math.abs(tableWidth - containerWidth) > 2) {
+      return {
+        ok: false as const,
+        reason: `table width ${tableWidth}px !== container ${containerWidth}px`,
+      }
+    }
+    const boundsLeft = container.getBoundingClientRect().left
+    const boundsRight = boundsLeft + containerWidth
+
+    const pointsHeaderButton = section.querySelector(
+      'thead th:last-child button',
+    ) as HTMLElement | null
+    if (pointsHeaderButton) {
+      const label = pointsHeaderButton.querySelector('span') as HTMLElement | null
+      if (label && label.scrollWidth > label.clientWidth + 1) {
+        return { ok: false as const, reason: 'Trust Points header text truncated' }
+      }
+      if (pointsHeaderButton.innerText && !/trust points/i.test(pointsHeaderButton.innerText)) {
+        return { ok: false as const, reason: `header text wrong: ${pointsHeaderButton.innerText}` }
+      }
+      const headerBox = pointsHeaderButton.getBoundingClientRect()
+      if (headerBox.right > boundsRight + 0.5 || headerBox.left < boundsLeft - 0.5) {
+        return { ok: false as const, reason: 'Trust Points header clipped horizontally' }
+      }
+    }
+
+    const pointCells = section.querySelectorAll('tbody tr td:nth-child(2)')
+    let checked = 0
+    for (const cell of pointCells) {
+      const row = cell.closest('tr')
+      if (!row || row.querySelectorAll('td').length < 2) continue
+      const value = cell.textContent?.trim() ?? ''
+      if (!value) continue
+      const box = cell.getBoundingClientRect()
+      if (box.right > boundsRight + 0.5 || box.left < boundsLeft - 0.5) {
+        return { ok: false as const, reason: `points cell clipped: ${value}` }
+      }
+      checked += 1
+      if (checked >= 8) break
+    }
+    if (checked === 0) {
+      return { ok: false as const, reason: 'no visible trust point values' }
+    }
+    return { ok: true as const, containerWidth, tableWidth, visiblePoints: checked }
+  })
+
+  if (!fit.ok) {
+    throw new Error(fit.reason)
+  }
+  return fit
+}
+
 describe('pet food trust points copy', () => {
   test('beaver and black forest rabbit food sections; catalog icon row', async () => {
     const browser = await chromium.launch()
@@ -160,7 +225,7 @@ describe('pet food trust points copy', () => {
         expect(dataRowCount).toBeGreaterThan(0)
         expect(dataRowCount).toBeLessThanOrEqual(COOT_FOOD_ENTRY_COUNT)
         await page.screenshot({
-          path: path.join(artifactsDir, `pet-coot-food-trust-${viewport.name}.png`),
+          path: path.join(artifactsDir, `pet-coot-food-trust-after-${viewport.name}.png`),
           fullPage: true,
         })
 
@@ -238,6 +303,38 @@ describe('pet food trust points copy', () => {
       const filtered = await foodTrustRowTexts(page)
       expect(filtered.length).toBeGreaterThan(0)
       expect(filtered.every((row) => row.toLowerCase().includes('ricefish'))).toBe(true)
+    } finally {
+      await page.close()
+      await browser.close()
+    }
+  }, 180_000)
+
+  test('coot food trust table fits container and shows points at mobile and desktop widths', async () => {
+    const browser = await chromium.launch()
+    const page = await browser.newPage()
+    try {
+      for (const width of [360, 393, 412] as const) {
+        const fit = await assertFoodTrustTableFitsViewport(page, width)
+        expect(fit.visiblePoints).toBeGreaterThan(0)
+      }
+      const desktopFit = await assertFoodTrustTableFitsViewport(page, 1280)
+      expect(desktopFit.tableWidth).toBeGreaterThan(400)
+
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.screenshot({
+        path: path.join(artifactsDir, 'pet-coot-food-trust-after-desktop.png'),
+        fullPage: true,
+      })
+      await page.setViewportSize({ width: 393, height: 852 })
+      await page.screenshot({
+        path: path.join(artifactsDir, 'pet-coot-food-trust-after-393px.png'),
+        fullPage: true,
+      })
+      await page.setViewportSize({ width: 360, height: 800 })
+      await page.screenshot({
+        path: path.join(artifactsDir, 'pet-coot-food-trust-after-360px.png'),
+        fullPage: true,
+      })
     } finally {
       await page.close()
       await browser.close()

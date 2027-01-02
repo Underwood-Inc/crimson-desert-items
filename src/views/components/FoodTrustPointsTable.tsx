@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { FoodTrustRow } from '../../molecules/catalog/foodTrustPresentation.ts'
 import {
@@ -44,7 +43,6 @@ export function FoodTrustPointsTable({
   materialItemId,
   materialIcon,
 }: FoodTrustPointsTableProps) {
-  const narrowViewport = useMediaQuery('(max-width: 480px)')
   const scrollRef = useRef<HTMLDivElement>(null)
   const { sort, onSort, query, setQuery, rows: visibleRows } = useClientTableQuery({
     rows,
@@ -68,7 +66,13 @@ export function FoodTrustPointsTable({
     const imageUrl = iconPath ? iconUrl(iconPath, assetBaseUrl) : null
     return (
       <tr className={cls(detailTableStyles, 'detail-entry-table__row')} key={rowKey}>
-        <td className={joinClasses(cls(detailTableStyles, 'detail-entry-table__td'), cls(detailTableStyles, 'detail-entry-table__td--primary'))}>
+        <td
+          className={joinClasses(
+            cls(detailTableStyles, 'detail-entry-table__td'),
+            cls(detailTableStyles, 'detail-entry-table__td--primary'),
+            cls(styles, 'food-trust-table__item-cell'),
+          )}
+        >
           <CatalogItemAnchor itemId={itemId}>
             <ThumbLabel text={row.name} imageUrl={imageUrl} missingImageText={itemId ? undefined : undefined} highlightSearch />
           </CatalogItemAnchor>
@@ -77,6 +81,7 @@ export function FoodTrustPointsTable({
           className={joinClasses(
             cls(detailTableStyles, 'detail-entry-table__td'),
             cls(detailTableStyles, 'detail-entry-table__td--align-right'),
+            cls(styles, 'food-trust-table__points-cell'),
           )}
         >
           <span className={cls(detailTableStyles, 'detail-entry-table__chance-badge')}>
@@ -120,8 +125,9 @@ export function FoodTrustPointsTable({
       <ResizableHtmlTable
         tableId="pet-food-trust-points"
         className={joinClasses(cls(detailTableStyles, 'detail-entry-table__table'), cls(styles, 'food-trust-table__grid'))}
-        columns={foodTrustTableSpecs(narrowViewport)}
-        layoutKey={narrowViewport ? 'food-trust-narrow-v1' : 'food-trust-v1'}
+        columns={foodTrustTableSpecs()}
+        layoutKey="food-trust-fill-v2"
+        fillContainer
         stickyHeader={shouldVirtualize}
         bodyScrollRef={scrollRef}
         leadingSlot={
@@ -146,6 +152,7 @@ export function FoodTrustPointsTable({
               className={joinClasses(
                 cls(detailTableStyles, 'detail-entry-table__th'),
                 cls(detailTableStyles, 'detail-entry-table__th--align-right'),
+                cls(styles, 'food-trust-table__points-header'),
               )}
               resizeHandle={resizeHandleProps(1)}
             >
