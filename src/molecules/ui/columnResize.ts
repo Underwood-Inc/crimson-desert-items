@@ -3,12 +3,16 @@
 export const COLUMN_RESIZE_STORAGE_VERSION = 1
 export const COLUMN_RESIZE_STORAGE_PREFIX = 'cd-items:column-widths'
 
+export type ColumnFillBehavior = 'grow' | 'fixed'
+
 export interface ColumnResizeSpec {
   id: string
   label: string
   defaultWidthPx: number
   minWidthPx?: number
   maxWidthPx?: number
+  /** When the table fills its container, `fixed` columns keep their stored width (clamped); `grow` absorbs the rest. */
+  fillBehavior?: ColumnFillBehavior
 }
 
 export const DEFAULT_MIN_COLUMN_WIDTH_PX = 48
@@ -135,4 +139,59 @@ export function sumGridTableMinWidthPx(
 export function buildTableLayoutWidthPx(columnWidthsPx: number[], horizontalPaddingPx = 0): number {
   const columns = columnWidthsPx.reduce((sum, width) => sum + width, 0)
   return Math.round(columns + horizontalPaddingPx)
+}
+
+/** Fit resizable columns to a container width; fixed columns stay readable, grow columns take the remainder. */
+export function fitColumnsToContainer(
+  containerWidth: number,
+  specs: ColumnResizeSpec[],
+  storedWidths: number[],
+): number[] {
+  const normalized = normalizeStoredWidths(storedWidths, specs)
+  if (!Number.isFinite(containerWidth) || containerWidth <= 0 || specs.length === 0) {
+    return normalized
+  }
+
+  const hasFill = specs.some((spec) => spec.fillBehavior != null)
+  if (!hasFill) {
+    const total = buildTableLayoutWidthPx(normalized)
+    if (total <= containerWidth) return normalized
+    const scale = containerWidth / total
+    return specs.map((spec, index) => clampColumnWidth(normalized[index]! * scale, spec))
+  }
+
+  const growIndexes = specs
+    .map((spec, index) => (spec.fillBehavior === 'grow' ? index : -1))
+    .filter((index) => index >= 0)
+  const fixedIndexes = specs
+    .map((spec, index) => (spec.fillBehavior === 'fixed' ? index : -1))
+    .filter((index) => index >= 0)
+
+  const result = [...normalized]
+  let fixedSum = 0
+  for (const index of fixedIndexes) {
+    result[index] = clampColumnWidth(normalized[index]!, specs[index]!)
+    fixedSum += result[index]!
+  }
+
+  const soleGrow = growIndexes.length === 1 ? growIndexes[0]! : -1
+  if (soleGrow >= 0) {
+    const growSpec = specs[soleGrow]!
+    let growWidth = containerWidth - fixedSum
+    growWidth = clampColumnWidth(growWidth, growSpec)
+    if (growWidth + fixedSum > containerWidth) {
+      for (const index of fixedIndexes) {
+        result[index] = columnMinWidth(specs[index]!)
+      }
+      fixedSum = fixedIndexes.reduce((sum, index) => sum + result[index]!, 0)
+      growWidth = clampColumnWidth(containerWidth - fixedSum, growSpec)
+    }
+    result[soleGrow] = growWidth
+    return result
+  }
+
+  const total = buildTableLayoutWidthPx(result)
+  if (total <= containerWidth) return result
+  const scale = containerWidth / total
+  return specs.map((spec, index) => clampColumnWidth(result[index]! * scale, spec))
 }

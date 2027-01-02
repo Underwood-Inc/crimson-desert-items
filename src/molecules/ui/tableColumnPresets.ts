@@ -206,6 +206,29 @@ export function detailMetricTableSpecs(columns: string[]): ColumnResizeSpec[] {
   }))
 }
 
+export const FOOD_TRUST_POINTS_COLUMN_MIN_PX = 112
+
+export function foodTrustTableSpecs(): ColumnResizeSpec[] {
+  return [
+    {
+      id: 'item',
+      label: 'Item',
+      defaultWidthPx: 280,
+      minWidthPx: 96,
+      maxWidthPx: 960,
+      fillBehavior: 'grow',
+    },
+    {
+      id: 'points',
+      label: 'Trust Points',
+      defaultWidthPx: FOOD_TRUST_POINTS_COLUMN_MIN_PX,
+      minWidthPx: FOOD_TRUST_POINTS_COLUMN_MIN_PX,
+      maxWidthPx: 160,
+      fillBehavior: 'fixed',
+    },
+  ]
+}
+
 export function craftIngredientTableSpecs(headers: string[]): ColumnResizeSpec[] {
   return headers.map((label, index) => ({
     id: `col-${index}-${label}`,

@@ -1,0 +1,22 @@
+.food-trust-table {
+  margin: 4px 0 8px;
+  width: 100%;
+}
+
+.food-trust-table__grid {
+  width: 100%;
+}
+
+.food-trust-table__item-cell {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.food-trust-table__points-cell,
+.food-trust-table__points-header {
+  white-space: nowrap;
+}
+
+.food-trust-table__spacer td {
+  pointer-events: none;
+}

@@ -117,6 +117,7 @@ export function CatalogDetail({
     [item.metrics.price?.base, priceContext.knownSellCopper, scrapedVendorQuotes],
   )
   const mergedSections = useMemo(() => mergeItemSections(item.sections), [item.sections])
+  const statsBlockProps = { assetBaseUrl, materialItemId, materialIcon }
   const sectionTitleSet = useMemo(
     () => new Set(mergedSections.map((entry) => entry.title.trim())),
     [mergedSections],
@@ -268,7 +269,7 @@ export function CatalogDetail({
       kind: 'node',
       title: CATALOG_COPY.restoredDetails,
       providesOwnHeading: false,
-      node: <StatsBlock assetBaseUrl={assetBaseUrl} chips={[]} lines={[]} entries={restoredDetailEntries} />,
+      node: <StatsBlock {...statsBlockProps} chips={[]} lines={[]} entries={restoredDetailEntries} />,
     })
   }
 
@@ -288,12 +289,7 @@ export function CatalogDetail({
       title: CATALOG_COPY.sellPrice,
       providesOwnHeading: false,
       node: (
-        <StatsBlock
-          assetBaseUrl={assetBaseUrl}
-          chips={[]}
-          lines={[]}
-          entries={[sellPriceSectionEntry(sellCopper)]}
-        />
+        <StatsBlock {...statsBlockProps} chips={[]} lines={[]} entries={[sellPriceSectionEntry(sellCopper)]} />
       ),
     })
   }
@@ -325,11 +321,7 @@ export function CatalogDetail({
       accordionSearchTexts: effectLines,
       providesOwnHeading: false,
       node: (
-        <StatsBlock
-          assetBaseUrl={assetBaseUrl}
-          chips={[]}
-          lines={effectLines}
-        />
+        <StatsBlock {...statsBlockProps} chips={[]} lines={effectLines} />
       ),
     })
   }
@@ -620,7 +612,7 @@ export function CatalogDetail({
       entryCount: entryCount > 0 ? entryCount : undefined,
       node: (
         <StatsBlock
-          assetBaseUrl={assetBaseUrl}
+          {...statsBlockProps}
           chips={presented.chips}
           lines={presented.storedLines}
           entries={presented.entries}
@@ -655,11 +647,7 @@ export function CatalogDetail({
       entryCount: item.mapPoints.length,
       providesOwnHeading: false,
       node: (
-        <StatsBlock
-          assetBaseUrl={assetBaseUrl}
-          chips={[]}
-          lines={item.mapPoints.map((point) => `${point.x}, ${point.y}`)}
-        />
+        <StatsBlock {...statsBlockProps} chips={[]} lines={item.mapPoints.map((point) => `${point.x}, ${point.y}`)} />
       ),
     })
   }
@@ -673,7 +661,7 @@ export function CatalogDetail({
       providesOwnHeading: false,
       node: (
         <StatsBlock
-          assetBaseUrl={assetBaseUrl}
+          {...statsBlockProps}
           chips={presented.chips}
           lines={presented.storedLines}
           entries={presented.entries}
@@ -691,7 +679,7 @@ export function CatalogDetail({
       providesOwnHeading: false,
       node: (
         <StatsBlock
-          assetBaseUrl={assetBaseUrl}
+          {...statsBlockProps}
           chips={presented.chips}
           lines={presented.storedLines}
           entries={presented.entries}

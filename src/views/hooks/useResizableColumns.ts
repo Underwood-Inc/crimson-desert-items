@@ -9,6 +9,7 @@ import {
   resizeColumnByDelta,
   resetColumnAtIndex,
   sumGridTableMinWidthPx,
+  fitColumnsToContainer,
   writeColumnWidthsToStorage,
 } from '../../molecules/ui/columnResize.ts'
 import type { ColumnResizeHandleProps } from '../components/ColumnResizeHandle.tsx'
@@ -20,6 +21,7 @@ export interface UseResizableColumnsOptions {
   leadingFixedPx?: number
   gapPx?: number
   horizontalPaddingPx?: number
+  containerWidthPx?: number
 }
 
 interface ActiveDrag {
@@ -56,6 +58,7 @@ export function useResizableColumns({
   leadingFixedPx = 0,
   gapPx = 8,
   horizontalPaddingPx = 0,
+  containerWidthPx,
 }: UseResizableColumnsOptions): ResizableColumnsResult {
   const specsRef = useRef(columns)
   specsRef.current = columns
@@ -201,22 +204,32 @@ export function useResizableColumns({
   }, [endDrag, isDragging, persistWidths])
 
   const specs = specsRef.current
+  const fillsContainer =
+    containerWidthPx != null &&
+    containerWidthPx > 0 &&
+    specs.some((spec) => spec.fillBehavior != null)
+  const layoutWidths = fillsContainer
+    ? fitColumnsToContainer(containerWidthPx, specs, widths)
+    : widths
+
   const gridTemplateColumns =
-    specs.length > 0 ? buildGridTemplateColumns(leadingFixedPx, widths) : undefined
+    specs.length > 0 ? buildGridTemplateColumns(leadingFixedPx, layoutWidths) : undefined
 
   const tableMinWidthPx =
     leadingFixedPx > 0
-      ? sumGridTableMinWidthPx(leadingFixedPx, gapPx, widths, horizontalPaddingPx)
-      : buildTableLayoutWidthPx(widths, horizontalPaddingPx)
+      ? sumGridTableMinWidthPx(leadingFixedPx, gapPx, layoutWidths, horizontalPaddingPx)
+      : buildTableLayoutWidthPx(layoutWidths, horizontalPaddingPx)
 
-  const resizableTableStyle = {
-    minWidth: `${tableMinWidthPx}px`,
-    width: `${tableMinWidthPx}px`,
-  }
+  const resizableTableStyle = fillsContainer
+    ? { width: '100%', minWidth: '0px' }
+    : {
+        minWidth: `${tableMinWidthPx}px`,
+        width: `${tableMinWidthPx}px`,
+      }
 
   const resizableColGroup = specs.map((spec, index) => ({
     key: spec.id,
-    widthPx: widths[index] ?? spec.defaultWidthPx,
+    widthPx: layoutWidths[index] ?? spec.defaultWidthPx,
   }))
 
   return {

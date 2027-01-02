@@ -1,0 +1,9 @@
+.catalog-item-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.catalog-item-anchor:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}

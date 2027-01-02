@@ -20,6 +20,9 @@ export function isFoodTrustSectionTitle(title: string): boolean {
 }
 
 export function foodTrustPointsEntryCount(presentation: SectionPresentation): number {
+  for (const entry of presentation.entries) {
+    if (entry.kind === 'foodTrustList') return entry.rows.length
+  }
   return presentation.chips.length
 }
 
@@ -122,6 +125,7 @@ export function structuredListEntryCount(presentation: SectionPresentation): num
   for (const entry of presentation.entries) {
     if (entry.kind === 'npcTrustList') return entry.rows.length
     if (entry.kind === 'entryTable') return entry.rows.length
+    if (entry.kind === 'foodTrustList') return entry.rows.length
     if (entry.kind === 'dispatchOperationList') {
       return entry.declaredOperationCount ?? entry.operations.length
     }

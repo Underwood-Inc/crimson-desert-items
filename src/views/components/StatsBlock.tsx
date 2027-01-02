@@ -9,7 +9,9 @@ import { Price } from './Price.tsx'
 import { RecipeIngredientList } from './RecipeIngredientList.tsx'
 import { DetailEntryTable } from './DetailEntryTable.tsx'
 import { CATALOG_COPY } from '../../molecules/catalog/catalogCopy.ts'
+import type { FoodTrustRow } from '../../molecules/catalog/foodTrustPresentation.ts'
 import type { NpcTrustRewardRow } from '../../molecules/catalog/compactListPresentation.ts'
+import { FoodTrustPointsTable } from './FoodTrustPointsTable.tsx'
 import type { DispatchOperationView } from '../../molecules/catalog/dispatchOperationsPresentation.ts'
 import { DetailDispatchOperationList } from './DetailDispatchOperationList.tsx'
 import { SearchHighlightedText } from './SearchHighlightedText.tsx'
@@ -47,6 +49,7 @@ export type StatsBlockEntry =
       operations: DispatchOperationView[]
       declaredOperationCount?: number | null
     }
+  | { kind: 'foodTrustList'; rows: FoodTrustRow[] }
 
 const PRICE_CHIP_LABELS = new Set(['Buy', 'Sell', 'Price', 'Stock'])
 
@@ -191,11 +194,15 @@ export function StatsBlock({
   lines,
   entries,
   assetBaseUrl,
+  materialItemId,
+  materialIcon,
 }: {
   chips: StatsBlockChip[]
   lines: string[]
   entries?: StatsBlockEntry[]
   assetBaseUrl: string
+  materialItemId?: (name: string) => string | null
+  materialIcon?: (name: string) => string | null
 }) {
   const ordered: StatsBlockEntry[] =
     entries ??
@@ -222,6 +229,7 @@ export function StatsBlock({
       operations: DispatchOperationView[]
       declaredOperationCount?: number | null
     }
+    | { kind: 'foodTrustList'; rows: FoodTrustRow[] }
   > = []
 
   for (const entry of ordered) {
@@ -268,6 +276,10 @@ export function StatsBlock({
         operations: entry.operations,
         declaredOperationCount: entry.declaredOperationCount,
       })
+      continue
+    }
+    if (entry.kind === 'foodTrustList') {
+      groups.push({ kind: 'foodTrustList', rows: entry.rows })
     }
   }
 
@@ -347,6 +359,17 @@ export function StatsBlock({
               key={`dispatch-ops-${index}`}
               intro={group.intro}
               operations={group.operations}
+            />
+          )
+        }
+        if (group.kind === 'foodTrustList') {
+          return (
+            <FoodTrustPointsTable
+              key={`food-trust-${index}`}
+              rows={group.rows}
+              assetBaseUrl={assetBaseUrl}
+              materialItemId={materialItemId}
+              materialIcon={materialIcon}
             />
           )
         }

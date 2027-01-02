@@ -1,12 +1,25 @@
 import { useId, useState } from 'react'
+import type { SortDirection } from '../../molecules/ui/tableDataSort.ts'
+import type { TableSortColumn, TableSortState } from '../../molecules/ui/tableDataSort.ts'
 import { cls, joinClasses } from '../cls.ts'
+import { useClientTableQuery } from '../hooks/useClientTableQuery.ts'
 import styles from './DetailEntryTable.module.scss'
 import { SearchHighlightedText } from './SearchHighlightedText.tsx'
+import { SortColumnHeader } from './SortColumnHeader.tsx'
+import { TableSearchField } from './TableSearchField.tsx'
 
 export interface DetailEntryTableColumn {
   id: string
   label: string
   align?: 'left' | 'right'
+}
+
+export interface DetailEntryTableClientQuery {
+  defaultSort: TableSortState
+  columns: TableSortColumn<string[]>[]
+  searchMatch: (row: string[], normalizedQuery: string) => boolean
+  initialDirectionForColumn?: (columnKey: string) => SortDirection
+  searchPlaceholder?: string
 }
 
 export interface DetailEntryTableProps {
@@ -16,6 +29,8 @@ export interface DetailEntryTableProps {
   initialVisibleCount?: number
   expandAllLabel?: (hiddenCount: number, total: number) => string
   collapseLabel?: string
+  /** Opt-in sort + search over string rows (e.g. structured detail tables). */
+  clientQuery?: DetailEntryTableClientQuery
 }
 
 const DEFAULT_INITIAL_VISIBLE = 12
@@ -27,12 +42,25 @@ export function DetailEntryTable({
   initialVisibleCount = DEFAULT_INITIAL_VISIBLE,
   expandAllLabel,
   collapseLabel = 'Show fewer',
+  clientQuery,
 }: DetailEntryTableProps) {
   const tableId = useId()
   const [showAll, setShowAll] = useState(false)
-  const needsDisclosure = rows.length > initialVisibleCount
-  const visibleRows = showAll || !needsDisclosure ? rows : rows.slice(0, initialVisibleCount)
-  const hiddenCount = rows.length - initialVisibleCount
+  const queried = useClientTableQuery({
+    rows,
+    columns: clientQuery?.columns ?? [],
+    defaultSort: clientQuery?.defaultSort ?? { columnKey: '', direction: 'asc' },
+    searchMatch: clientQuery?.searchMatch ?? (() => true),
+    initialDirectionForColumn: clientQuery?.initialDirectionForColumn,
+  })
+  const sortedRows = clientQuery ? queried.rows : rows
+  const needsDisclosure = !clientQuery && sortedRows.length > initialVisibleCount
+  const visibleRows = clientQuery
+    ? sortedRows
+    : showAll || !needsDisclosure
+      ? sortedRows
+      : sortedRows.slice(0, initialVisibleCount)
+  const hiddenCount = sortedRows.length - initialVisibleCount
 
   return (
     <div className={cls(styles, 'detail-entry-table')}>
@@ -40,6 +68,13 @@ export function DetailEntryTable({
         <p className={cls(styles, 'detail-entry-table__intro')}>
           <SearchHighlightedText text={intro} />
         </p>
+      ) : null}
+      {clientQuery ? (
+        <TableSearchField
+          value={queried.query}
+          onChange={queried.setQuery}
+          placeholder={clientQuery.searchPlaceholder}
+        />
       ) : null}
       <div className={cls(styles, 'detail-entry-table__scroll')}>
         <table className={cls(styles, 'detail-entry-table__table')} aria-labelledby={intro ? undefined : tableId}>
@@ -57,7 +92,17 @@ export function DetailEntryTable({
                     column.align === 'right' ? cls(styles, 'detail-entry-table__th--align-right') : null,
                   )}
                 >
-                  {column.label}
+                  {clientQuery ? (
+                    <SortColumnHeader
+                      label={column.label}
+                      sortKey={column.id}
+                      activeKey={queried.sort.columnKey}
+                      direction={queried.sort.direction}
+                      onSort={queried.onSort}
+                    />
+                  ) : (
+                    column.label
+                  )}
                 </th>
               ))}
             </tr>

@@ -35,10 +35,12 @@ export type {
 import type { SectionChip, SectionEntry, SectionPresentation, SectionPresentContext } from './sectionPresentationTypes.ts'
 import {
   isCompactPairListSectionTitle,
+  isFoodTrustSectionTitle,
   isNpcTrustSectionTitle,
   presentCompactPairListSection,
   presentNpcTrustRewardSection,
 } from './compactListPresentation.ts'
+import { presentFoodTrustSection } from './foodTrustPresentation.ts'
 import {
   isDispatchSectionTitle,
   presentDispatchOperationsSection,
@@ -453,6 +455,9 @@ export function presentSection(section: RestoredSection, context?: SectionPresen
   }
   if (CRAFTING_TITLES.has(title) || title === 'Crafting Recipe') {
     return finishSection(section, presentCraftingSection(tokens, title))
+  }
+  if (isFoodTrustSectionTitle(title)) {
+    return polishSectionPresentation(presentFoodTrustSection(tokens))
   }
   if (isNpcTrustSectionTitle(title)) {
     return polishSectionPresentation(presentNpcTrustRewardSection(tokens))

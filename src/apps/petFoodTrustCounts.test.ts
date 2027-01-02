@@ -52,7 +52,7 @@ describe('pet Food’s Trust Points counts', () => {
     const dbCount = countTrustFoodEntries(dbTokens)
 
     const presented = presentSection(section!)
-    const renderedCount = presented.chips.length
+    const renderedCount = foodTrustPointsEntryCount(presented)
     const badgeCount = badgeEntryCount(section!)
 
     expect(dbCount, `${slug} db pairs`).toBe(sourcedCount)

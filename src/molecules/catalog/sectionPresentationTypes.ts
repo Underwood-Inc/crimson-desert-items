@@ -52,6 +52,10 @@ export type SectionEntry =
       operations: DispatchOperationView[]
       declaredOperationCount?: number | null
     }
+  | {
+      kind: 'foodTrustList'
+      rows: Array<{ name: string; points: number | null; pointsLabel: string }>
+    }
 
 export interface SectionPresentation {
   chips: SectionChip[]
