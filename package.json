@@ -6,10 +6,10 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/write-sqlite-asset-version.mjs && vite",
-    "build": "node scripts/apply-abyss-gear-usable-on.mjs && node scripts/write-sqlite-asset-version.mjs && tsc -b && vite build && node scripts/write-service-worker.mjs",
+    "build": "node scripts/apply-catalog-item-integrity.mjs && node scripts/apply-abyss-gear-usable-on.mjs && node scripts/write-sqlite-asset-version.mjs && tsc -b && vite build && node scripts/write-service-worker.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node scripts/write-sqlite-asset-version.mjs && vitest run --coverage --exclude '**/*.e2e.test.ts'",
+    "test": "node scripts/apply-catalog-item-integrity.mjs && node scripts/write-sqlite-asset-version.mjs && vitest run --coverage --exclude '**/*.e2e.test.ts'",
     "test:e2e": "node scripts/write-sqlite-asset-version.mjs && vitest run --maxWorkers=2 src/apps/*.e2e.test.ts",
     "test:all": "pnpm test && pnpm test:e2e",
     "test:watch": "vitest"
