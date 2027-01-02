@@ -151,49 +151,63 @@ afterAll(() => {
   previewProc?.kill('SIGTERM')
 })
 
+async function runLongTaskTypingTest(
+  viewport: (typeof VIEWPORTS)[number],
+  query: string,
+  artifactSuffix: string,
+) {
+  const limits = PERF_THRESHOLDS[viewport.label]
+  const browser = await chromium.launch({ headless: true })
+  const context = await browser.newContext({
+    serviceWorkers: 'block',
+    viewport: { width: viewport.width, height: viewport.height },
+  })
+  const page = await context.newPage()
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', {
+    rate: viewport.width < 500 ? 4 : 1,
+  })
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+
+  if (viewport.width < 500) {
+    await waitForCatalogShell(page)
+    await page.getByRole('button', { name: /search/i }).click()
+    await page.locator('#catalog-search').waitFor({ timeout: 30_000 })
+  } else {
+    await waitForCatalogShell(page)
+  }
+
+  const stats = await measureSearchTyping(page, query)
+
+  await page.getByRole('button', { name: 'Name' }).waitFor({ state: 'visible', timeout: 30_000 })
+  await page.locator('[data-detail-trigger]').first().waitFor({ state: 'visible', timeout: 30_000 })
+  if (query === 's') {
+    expect(await page.locator('[class*="group-card"]').count()).toBe(0)
+  }
+
+  await page.screenshot({
+    path: path.join(artifactsDir, `catalog-search-longtask-${artifactSuffix}-${viewport.label}.png`),
+    fullPage: false,
+  })
+
+  expect(
+    stats.maxLongTaskMs,
+    `max long task ${stats.maxLongTaskMs}ms frame gap ${stats.maxFrameGapMs}ms`,
+  ).toBeLessThanOrEqual(limits.maxLongTaskMs)
+  expect(stats.maxFrameGapMs).toBeLessThanOrEqual(limits.maxFrameGapMs)
+
+  await context.close()
+  await browser.close()
+}
+
 describe('catalog search main-thread budget (Playwright)', () => {
   for (const viewport of VIEWPORTS) {
-    const limits = PERF_THRESHOLDS[viewport.label]
     test(`typing "s" stays within long-task budget (${viewport.label})`, async () => {
-      const browser = await chromium.launch({ headless: true })
-      const context = await browser.newContext({
-        serviceWorkers: 'block',
-        viewport: { width: viewport.width, height: viewport.height },
-      })
-      const page = await context.newPage()
-      const cdp = await context.newCDPSession(page)
-      await cdp.send('Emulation.setCPUThrottlingRate', {
-        rate: viewport.width < 500 ? 4 : 1,
-      })
-      await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      await runLongTaskTypingTest(viewport, 's', 's')
+    }, 300_000)
 
-      if (viewport.width < 500) {
-        await waitForCatalogShell(page)
-        await page.getByRole('button', { name: /search/i }).click()
-        await page.locator('#catalog-search').waitFor({ timeout: 30_000 })
-      } else {
-        await waitForCatalogShell(page)
-      }
-
-      const stats = await measureSearchTyping(page, 's')
-
-      await page.getByRole('button', { name: 'Name' }).waitFor({ state: 'visible', timeout: 30_000 })
-      await page.locator('[data-detail-trigger]').first().waitFor({ state: 'visible', timeout: 30_000 })
-      expect(await page.locator('[class*="group-card"]').count()).toBe(0)
-
-      await page.screenshot({
-        path: path.join(artifactsDir, `catalog-search-longtask-${viewport.label}.png`),
-        fullPage: false,
-      })
-
-      expect(
-        stats.maxLongTaskMs,
-        `max long task ${stats.maxLongTaskMs}ms frame gap ${stats.maxFrameGapMs}ms`,
-      ).toBeLessThanOrEqual(limits.maxLongTaskMs)
-      expect(stats.maxFrameGapMs).toBeLessThanOrEqual(limits.maxFrameGapMs)
-
-      await context.close()
-      await browser.close()
+    test(`typing "racoon" stays within long-task budget (${viewport.label})`, async () => {
+      await runLongTaskTypingTest(viewport, 'racoon', 'racoon')
     }, 300_000)
   }
 

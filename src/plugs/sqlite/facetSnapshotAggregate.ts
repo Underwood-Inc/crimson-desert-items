@@ -11,6 +11,7 @@ import {
   dlcMatches,
   questMatches,
 } from './catalogFilterSql.ts'
+import type { SqlFragment } from './searchSql.ts'
 import type { SqlClient, SqlValue } from './sqlClient.ts'
 
 interface FacetRow {
@@ -88,6 +89,7 @@ export function queryFacetSnapshotAggregated(
   db: SqlClient,
   query: ItemQuery,
   searchText: string,
+  searchClause?: SqlFragment | null,
 ): CatalogFacetSnapshot {
   const neutralQuery: ItemQuery = {
     ...query,
@@ -100,7 +102,7 @@ export function queryFacetSnapshotAggregated(
     acquisitionStatus: 'all',
     usableOn: 'all',
   }
-  const searchFilter = buildCatalogFilterSql(neutralQuery, { searchText })
+  const searchFilter = buildCatalogFilterSql(neutralQuery, { searchText, searchClause })
   const from = catalogFilterFromSql(searchFilter)
   const params = searchFilter.params
 

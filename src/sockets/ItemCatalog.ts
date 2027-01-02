@@ -4,6 +4,7 @@ import type { ItemQuery } from '../atoms/catalogQuery.ts'
 import type { ItemRecord } from '../atoms/itemRecord.ts'
 import type { MetricDefinition } from '../atoms/metricDefinition.ts'
 import type { CraftingCatalogInput, ScrapedPriceQuote } from '../atoms/craftingCatalog.ts'
+import type { FuzzyTermAssist, NameWordFuzzyIndex } from '../molecules/search/nameWordFuzzy.ts'
 
 export interface MetricScale {
   max: number | null
@@ -47,4 +48,6 @@ export interface ItemCatalog {
   getScrapedPriceQuotes(itemId: string): ScrapedPriceQuote[]
   getSellerReadableShops(): ReadonlyMap<string, string>
   getVendorShopAliases(): ReadonlyMap<string, string>
+  getFuzzySearchAssist(): FuzzyTermAssist
+  getNameWordFuzzyIndex(): NameWordFuzzyIndex
 }
