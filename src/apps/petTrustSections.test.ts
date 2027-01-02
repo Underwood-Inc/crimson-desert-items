@@ -2,9 +2,10 @@ import { describe, expect, test } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
+  buildTrustFoodLinesFromTrust,
+  derivedFavoriteFoodEntries,
+  expectedTrustFoodEntries,
   loadPetTrustDataset,
-  mergeTrustFoodLines,
-  trustItemsToLineTokens,
 } from '../../scripts/lib/petTrustSections.mjs'
 import { loadGameItemKeys } from '../../scripts/lib/catalogItemIntegrity.mjs'
 
@@ -34,38 +35,16 @@ describe('pet trust food keys 1004459–1004462', () => {
     expect(entry?.points).toBe(100)
   })
 
-  test('beaver trust lines have no duplicate +100 branch rows', () => {
-    const trustTokens = trustItemsToLineTokens(pets.beaver.trust)
-    expect(trustTokens).toEqual([
-      'Rough Tree Branch',
-      '+100',
-      'Rough and Sturdy Tree Branch',
-      '+100',
-      'Fruit',
-      '+35',
+  test('beaver trust lines: branches +100, Fruit +35 is sole favorite-tier row', () => {
+    const rows = expectedTrustFoodEntries(pets.beaver.trust)
+    expect(rows).toEqual([
+      { name: 'Rough Tree Branch', points: 100, favorite: false },
+      { name: 'Rough and Sturdy Tree Branch', points: 100, favorite: false },
+      { name: 'Fruit', points: 35, favorite: true },
     ])
-    const broken = [
-      'Item #1004459',
-      '+100',
-      'Fruit',
-      '+35',
-      'Item #1004459',
-      '+100',
-      'Item #1004460',
-      '+100',
-      'Raspberry',
-      '+35',
-    ]
-    const merged = mergeTrustFoodLines(broken, pets.beaver.trust)
-    let branchPlus100 = 0
-    for (let i = 0; i < merged.length - 1; i += 2) {
-      if (merged[i] === 'Rough Tree Branch' && merged[i + 1] === '+100') branchPlus100 += 1
-    }
-    expect(branchPlus100).toBe(1)
-    expect(merged).not.toContain('Item #1004459')
-    expect(merged[0]).toBe('Rough Tree Branch')
-    expect(merged[2]).toBe('Rough and Sturdy Tree Branch')
-    expect(merged[4]).toBe('Fruit')
+    expect(derivedFavoriteFoodEntries(pets.beaver.trust)).toEqual([{ name: 'Fruit', points: 35, favorite: true }])
+    const { links } = buildTrustFoodLinesFromTrust(pets.beaver.trust)
+    expect(links).toEqual(['', '', 'favorite'])
   })
 
   test('Fruit is a food group label, not a catalog item id', () => {

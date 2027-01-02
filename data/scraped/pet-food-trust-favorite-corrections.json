@@ -1,0 +1,850 @@
+{
+  "generatedAt": "2027-01-02T09:59:42.233Z",
+  "rule": "favorite link on each trust.items row at min(points); ignore trust.favorite metadata",
+  "petCount": 121,
+  "metadataDisagreesCount": 120,
+  "corrections": [
+    {
+      "pet": "armadillo",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Meat +35; Fruit +35; Vegetable +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "ashen-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "baby-dalmatian",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "baby-wyvern",
+      "oldFavorite": "Hearty Grilled Meat +50",
+      "newFavorites": "Meat +25",
+      "tierPoints": 25,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "badger",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Meat +35; Fruit +35; Mushroom +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "beagle",
+      "oldFavorite": "Sweet Potato +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "beaver",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "black-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "black-forest-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Palmar Leaf +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "black-naped-oriole",
+      "oldFavorite": "Oats +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "blue-jay",
+      "oldFavorite": "Buckwheat +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "boarhound",
+      "oldFavorite": "Lean Bird Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "boarhound-puppy",
+      "oldFavorite": "Lean Bird Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "brown-dog",
+      "oldFavorite": "Lean Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "brown-forest-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Palmar Leaf +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "brown-puppy",
+      "oldFavorite": "Lean Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "chipmunk",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Grains +35; Fruit +35; Vegetable +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "choppy",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Carrot +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "citron-crested-cockatoo",
+      "oldFavorite": "Orange +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "collared-dove",
+      "oldFavorite": "Peas +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "common-tern",
+      "oldFavorite": "Crucian Carp +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "condor",
+      "oldFavorite": "Tough Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "coot",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35; Small Minnow +35; Small Spirlin +35; Small Gudgeon +35; Small Rasbora +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "crake",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35; Snail +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "crow",
+      "oldFavorite": "Oats +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "cuckoo",
+      "oldFavorite": "Corn +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "dalmatian",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "dark-brown-dog",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-fox",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35; Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-goose",
+      "oldFavorite": "Mackerel +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-porcupine",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Small Bone +35; Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Amaranth +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "desert-wheatear",
+      "oldFavorite": "Barley +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "eagle",
+      "oldFavorite": "Lean Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "eastern-sparrowhawk",
+      "oldFavorite": "Tender Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "eclectus-parrot",
+      "oldFavorite": "Elderberry +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "feathered-weasel",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "floppy-eared-bulldog",
+      "oldFavorite": "Cheese +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "flying-squirrel",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Grains +35; Insect +35; Mushroom +35; Acorn +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "forest-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Palmar Leaf +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "fox",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35; Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "goose",
+      "oldFavorite": "Red Tonguesole +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "gray-forest-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Palmar Leaf +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "grebe",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Grains +35; Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "grey-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "grey-parrot",
+      "oldFavorite": "Fig +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "greyhound",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "guard-dog-boarhound",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "gyrfalcon",
+      "oldFavorite": "Marbled Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "hawk",
+      "oldFavorite": "Tough Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "hedgehog",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Fruit +35; Snail +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "husky",
+      "oldFavorite": "Bird Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "hyacinth-macaw",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Desert Melon +15",
+      "tierPoints": 15,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "iron-eagle",
+      "oldFavorite": "Platinum +100",
+      "newFavorites": "Mercury +15",
+      "tierPoints": 15,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "jindo",
+      "oldFavorite": "Sweet Potato +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "kakapo",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Medicinal Herb +40; Medicinal Herb +40; Medicinal Herb +40; Medicinal Herb +40; Medicinal Herb +40",
+      "tierPoints": 40,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "kentish-plover",
+      "oldFavorite": "Beans +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "kitten",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "kiwi-bird",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Raspberry +35; Blackberry +35; Blueberry +35; Elderberry +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "kuku-bird-chick",
+      "oldFavorite": "Fruit +45",
+      "newFavorites": "Fruit +20",
+      "tierPoints": 20,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "little-blue-macaw",
+      "oldFavorite": "Tomato +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "loafy-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "long-haired-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "long-tailed-tit",
+      "oldFavorite": "Buckwheat +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "loon",
+      "oldFavorite": "Tench +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "mallard",
+      "oldFavorite": "Small Blackbrow Bleak +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "meadow-bunting",
+      "oldFavorite": "Wheat +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "meerkat",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Meat +35; Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "mesite",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "owl",
+      "oldFavorite": "Tough Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "parrot",
+      "oldFavorite": "Raspberry +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "partridge",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "patchy-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "patchy-puppy",
+      "oldFavorite": "Tough Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "pigeon",
+      "oldFavorite": "Beans +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "platypus",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Fish +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "pointy-eared-bulldog",
+      "oldFavorite": "Egg +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "porcupine",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Small Bone +35; Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "raccoon",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Meat +35; Fruit +35; Vegetable +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "red-footed-falcon",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "red-panda",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Fruit +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "red-squirrel",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Fruit +35; Insect +35; Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "ringneck-parrot",
+      "oldFavorite": "Strawberry +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "ruddy-shelduck",
+      "oldFavorite": "Small Spirlin +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "saluki",
+      "oldFavorite": "Fine Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "sand-grouse",
+      "oldFavorite": "Lentils +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "seagull",
+      "oldFavorite": "Perch +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "shepherd",
+      "oldFavorite": "Bird Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "short-haired-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "short-haired-kitten",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "skunk",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Meat +35; Fruit +35; Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "skunky",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "slim-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "small-teal",
+      "oldFavorite": "Small Gudgeon +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "smew",
+      "oldFavorite": "Pond Loach +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "snowfield-chipmunk",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Grains +35; Fruit +35; Vegetable +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "snowfield-fox",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Insect +35; Egg +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "snowfield-rabbit",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Hay +35; Rough Tree Branch +35; Palmar Leaf +35; Raspberry +35; Blackberry +35; Blueberry +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "snowfield-weasel",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Egg +35; Meat +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "sparrow",
+      "oldFavorite": "Corn +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "spot-billed-duck",
+      "oldFavorite": "Small Minnow +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "spotted-dog",
+      "oldFavorite": "Marbled Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "steppe-eagle",
+      "oldFavorite": "Lean Meat +35",
+      "newFavorites": "Fish Fillet +10; Fish +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "sun-conure",
+      "oldFavorite": "Blueberry +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "swamphen",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Raspberry +35; Blackberry +35; Blueberry +35; Elderberry +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "tabby-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "tan-puppy",
+      "oldFavorite": "Marbled Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "three-toed-woodpecker",
+      "oldFavorite": "Lentils +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "weasel",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Egg +35; Meat +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "whistling-duck",
+      "oldFavorite": "Small Rasbora +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "white-dog",
+      "oldFavorite": "Tender Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "white-winged-redstart",
+      "oldFavorite": "Wheat +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "wild-duck",
+      "oldFavorite": "Ricefish +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "wolfdog",
+      "oldFavorite": "Tender Meat +35",
+      "newFavorites": "Meat +10; Bird Meat +10; Fruit +10; Vegetable +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "wombat",
+      "oldFavorite": "Golden Apple +100",
+      "newFavorites": "Alchemy Material +35; Vegetable +35",
+      "tierPoints": 35,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "yellow-billed-loon",
+      "oldFavorite": "Threeline Grunt +35",
+      "newFavorites": "Fish +10; Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "yellow-billed-oxpecker",
+      "oldFavorite": "Peas +35",
+      "newFavorites": "Fruit +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    },
+    {
+      "pet": "yellow-cat",
+      "oldFavorite": "Legendary Fish +100",
+      "newFavorites": "Dried Fish +10; Fish +10; Bird Meat +10; Fruit +10; Dairy Product +10",
+      "tierPoints": 10,
+      "source": "crimsondb-pet-trust.json trust.items minimum points tier"
+    }
+  ],
+  "livePageNote": "CrimsonDB pet headers still show trust.favorite (e.g. Boarhound Lean Bird Meat +35); Food list shows expanded +10 meats including Fine Meat.",
+  "metadataEvidence": []
+}

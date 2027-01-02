@@ -35,6 +35,7 @@ export type {
 import type { SectionChip, SectionEntry, SectionPresentation, SectionPresentContext } from './sectionPresentationTypes.ts'
 import {
   isCompactPairListSectionTitle,
+  isFoodTrustSectionTitle,
   isNpcTrustSectionTitle,
   presentCompactPairListSection,
   presentNpcTrustRewardSection,
@@ -109,7 +110,12 @@ function extraTexts(section: RestoredSection): string[] {
       }
     }
   }
-  for (const link of section.links) if (link.trim()) extras.push(link.trim())
+  for (const link of section.links) {
+    const trimmed = link.trim()
+    if (!trimmed) continue
+    if (isFoodTrustSectionTitle(section.title.trim()) && trimmed === 'favorite') continue
+    extras.push(trimmed)
+  }
   return extras
 }
 

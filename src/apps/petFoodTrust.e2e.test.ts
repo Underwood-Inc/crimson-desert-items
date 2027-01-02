@@ -11,8 +11,9 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const artifactsDir = '/opt/cursor/artifacts'
 const BEAVER_ID = 'pet-beaver'
 const COOT_ID = 'pet-coot'
+const BOARHOUND_ID = 'pet-boarhound'
 const BLACK_FOREST_RABBIT_ID = 'pet-black-forest-rabbit'
-const COOT_FOOD_ENTRY_COUNT = 89
+const COOT_FOOD_ENTRY_COUNT = 7
 const ICON_SAMPLE_ITEMS = [
   { id: 'a-blaze-of-red-blossoms', slug: 'a-blaze-of-red-blossoms' },
   { id: 'a-certain-plan', slug: 'a-certain-plan' },
@@ -126,8 +127,24 @@ describe('pet food trust points copy', () => {
         const cootBody = await page.locator('body').innerText()
         expect(cootBody).toContain('Ricefish')
         expect(cootBody).toContain('Insect')
-        expect(cootBody).toContain('Dragonfly')
         expect(cootBody).toContain('Small Rasbora')
+        expect(cootBody).not.toContain('Dragonfly')
+
+        await openPet(page, BOARHOUND_ID)
+        const boarhoundFood = page.getByRole('button', { name: /Food's Trust Points/i })
+        await boarhoundFood.waitFor({ timeout: 60_000 })
+        const boarhoundMainText = await page.locator('main').innerText()
+        expect(boarhoundMainText).toContain('Meat')
+        expect(boarhoundMainText).toContain('Bird Meat')
+        expect(boarhoundMainText).toContain('Dairy Product')
+        const plusTen = await page.locator('main').evaluate((root) => (root.textContent ?? '').split('+10').length - 1)
+        expect(plusTen).toBeGreaterThanOrEqual(5)
+        const foodSectionText = await boarhoundFood.locator('xpath=ancestor::section[1]').innerText()
+        expect(foodSectionText).not.toMatch(/Lean Bird Meat\s*\+35/)
+        await page.screenshot({
+          path: path.join(artifactsDir, `pet-boarhound-food-trust-${viewport.name}.png`),
+          fullPage: true,
+        })
         await cootSection.click()
         await page.waitForTimeout(400)
         const cootChips = page.locator('[class*="StatsBlock"] [class*="chip"], [data-chip]')
