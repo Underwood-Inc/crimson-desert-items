@@ -305,10 +305,11 @@ describe('pet food trust points copy', () => {
 
         await openPet(page, BOARHOUND_ID)
         await openFoodTrustSection(page)
-        expect(await page.getByText('Favorite food', { exact: true }).count()).toBe(0)
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
         const boarhoundFood = foodTrustSection(page)
-        await boarhoundFood.getByPlaceholder('Search food items').fill('favorite +35')
-        await boarhoundFood.getByText('(Favorite +35)').first().waitFor({ timeout: 60_000 })
+        await boarhoundFood.getByPlaceholder('Search food items').fill('Lean Bird Meat')
+        await boarhoundFood.getByText('(Favorite +35)').waitFor({ timeout: 60_000 })
+        expect(await boarhoundFood.locator('tbody tr').filter({ has: page.locator('td') }).count()).toBe(1)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-boarhound-favorite-ux-${viewport.suffix}.png`),
           fullPage: true,
@@ -316,10 +317,11 @@ describe('pet food trust points copy', () => {
 
         await openPet(page, GUARD_DOG_BOARHOUND_ID)
         await openFoodTrustSection(page)
-        expect(await page.getByText('Favorite food', { exact: true }).count()).toBe(0)
+        await page.getByText('Favorite food', { exact: true }).waitFor({ timeout: 30_000 })
         const guardFood = foodTrustSection(page)
-        await guardFood.getByPlaceholder('Search food items').fill('favorite +35')
-        await guardFood.getByText('(Favorite +35)').first().waitFor({ timeout: 60_000 })
+        await guardFood.getByPlaceholder('Search food items').fill('Fine Meat')
+        await guardFood.getByText('(Favorite +35)').waitFor({ timeout: 60_000 })
+        expect(await guardFood.locator('tbody tr').filter({ has: page.locator('td') }).count()).toBe(1)
         await page.screenshot({
           path: path.join(artifactsDir, `pet-guard-dog-boarhound-favorite-ux-${viewport.suffix}.png`),
           fullPage: true,

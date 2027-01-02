@@ -33,7 +33,12 @@ export function buildTrustFoodFromLiveCapture(capture, lookup = {}) {
   const gameKeys = lookup.gameKeys ?? loadGameItemKeys()
   const itemsById = lookup.itemsById ?? new Map()
   const byName = lookup.byName ?? new Map()
-  const { foods, favorite } = resolveLiveCapture(capture, gameKeys, itemsById, byName)
+  const { foods, favorite, collapsedRepeatRows, pointMerges } = resolveLiveCapture(
+    capture,
+    gameKeys,
+    itemsById,
+    byName,
+  )
   const lines = []
   const rowLinks = []
 
@@ -59,13 +64,38 @@ export function buildTrustFoodFromLiveCapture(capture, lookup = {}) {
     }
   }
 
-  const favoriteOnRow = favorite && foods.some((row) => row.name === favorite.name)
-  let linksJson
-  if (favorite && !favoriteOnRow) {
-    linksJson = JSON.stringify({ favorite, rows: rowLinks })
-  } else {
-    linksJson = JSON.stringify(rowLinks)
-  }
+  const linksJson = favorite
+    ? JSON.stringify({ favorite, rows: rowLinks })
+    : JSON.stringify(rowLinks)
 
-  return { lines, linksJson, lineCount: lines.length, favorite, foods }
+  return { lines, linksJson, lineCount: lines.length, favorite, foods, collapsedRepeatRows, pointMerges }
+}
+
+/**
+ * Per-pet dedupe stats for all pets with live captures (121).
+ * @param {Record<string, { foods?: Array<{ name: string, points: number }>, favorite?: unknown }>} [livePages]
+ * @param {object} [lookup]
+ */
+export function summarizePetFoodTrustDedupe(livePages = loadPetFoodTrustLivePages(), lookup = {}) {
+  const gameKeys = lookup.gameKeys ?? loadGameItemKeys()
+  const itemsById = lookup.itemsById ?? new Map()
+  const byName = lookup.byName ?? new Map()
+  const pets = []
+  let totalCollapsed = 0
+  for (const [slug, capture] of Object.entries(livePages)) {
+    if (!capture?.foods?.length) continue
+    const rawCount = capture.foods.length
+    const resolved = resolveLiveCapture(capture, gameKeys, itemsById, byName)
+    const collapsedRepeatRows = resolved.collapsedRepeatRows ?? 0
+    totalCollapsed += collapsedRepeatRows
+    pets.push({
+      slug,
+      rawFoodCount: rawCount,
+      dedupedFoodCount: resolved.foods.length,
+      collapsedRepeatRows,
+      pointMerges: resolved.pointMerges ?? [],
+    })
+  }
+  pets.sort((a, b) => a.slug.localeCompare(b.slug))
+  return { totalPets: pets.length, totalCollapsedRepeatRows: totalCollapsed, pets }
 }

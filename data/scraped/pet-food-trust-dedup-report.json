@@ -1,0 +1,920 @@
+{
+  "totalPets": 121,
+  "totalCollapsedRepeatRows": 54,
+  "pets": [
+    {
+      "slug": "abyss-heuklang",
+      "rawFoodCount": 311,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "armadillo",
+      "rawFoodCount": 117,
+      "dedupedFoodCount": 117,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "ashen-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Mackerel",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "baby-dalmatian",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "baby-wyvern",
+      "rawFoodCount": 8,
+      "dedupedFoodCount": 8,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "badger",
+      "rawFoodCount": 27,
+      "dedupedFoodCount": 27,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "beagle",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "beaver",
+      "rawFoodCount": 17,
+      "dedupedFoodCount": 17,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "black-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Red Tonguesole",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "black-forest-rabbit",
+      "rawFoodCount": 4,
+      "dedupedFoodCount": 4,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "black-naped-oriole",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "blue-jay",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "boarhound",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "boarhound-puppy",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "brown-dog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "brown-forest-rabbit",
+      "rawFoodCount": 4,
+      "dedupedFoodCount": 4,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "brown-puppy",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 312,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "chipmunk",
+      "rawFoodCount": 39,
+      "dedupedFoodCount": 39,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "choppy",
+      "rawFoodCount": 9,
+      "dedupedFoodCount": 9,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "citron-crested-cockatoo",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "collared-dove",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "common-tern",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "condor",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "coot",
+      "rawFoodCount": 88,
+      "dedupedFoodCount": 88,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "crake",
+      "rawFoodCount": 84,
+      "dedupedFoodCount": 83,
+      "collapsedRepeatRows": 1,
+      "pointMerges": []
+    },
+    {
+      "slug": "crow",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "cuckoo",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "dalmatian",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "dark-brown-dog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 312,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-fox",
+      "rawFoodCount": 131,
+      "dedupedFoodCount": 131,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-goose",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-porcupine",
+      "rawFoodCount": 20,
+      "dedupedFoodCount": 20,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-rabbit",
+      "rawFoodCount": 5,
+      "dedupedFoodCount": 5,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "desert-wheatear",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "eagle",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "eastern-sparrowhawk",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "eclectus-parrot",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "feathered-weasel",
+      "rawFoodCount": 3,
+      "dedupedFoodCount": 3,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "floppy-eared-bulldog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "flying-squirrel",
+      "rawFoodCount": 109,
+      "dedupedFoodCount": 109,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "forest-rabbit",
+      "rawFoodCount": 4,
+      "dedupedFoodCount": 4,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "fox",
+      "rawFoodCount": 131,
+      "dedupedFoodCount": 131,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "goose",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "gray-forest-rabbit",
+      "rawFoodCount": 4,
+      "dedupedFoodCount": 4,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "grebe",
+      "rawFoodCount": 105,
+      "dedupedFoodCount": 105,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "grey-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Sockeye Salmon",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "grey-parrot",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "greyhound",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "guard-dog-boarhound",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "gyrfalcon",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "hawk",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "hedgehog",
+      "rawFoodCount": 98,
+      "dedupedFoodCount": 97,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Snail",
+          "keptPoints": 50,
+          "droppedPoints": 35
+        }
+      ]
+    },
+    {
+      "slug": "husky",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "hyacinth-macaw",
+      "rawFoodCount": 1,
+      "dedupedFoodCount": 1,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "iron-eagle",
+      "rawFoodCount": 1,
+      "dedupedFoodCount": 1,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "jindo",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "kakapo",
+      "rawFoodCount": 19,
+      "dedupedFoodCount": 19,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "kentish-plover",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "kitten",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 312,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "kiwi-bird",
+      "rawFoodCount": 86,
+      "dedupedFoodCount": 86,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "kuku-bird-chick",
+      "rawFoodCount": 105,
+      "dedupedFoodCount": 105,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "little-blue-macaw",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "loafy-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Sockeye Salmon",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "long-haired-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Mackerel",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "long-tailed-tit",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "loon",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "mallard",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "meadow-bunting",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "meerkat",
+      "rawFoodCount": 103,
+      "dedupedFoodCount": 103,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "mesite",
+      "rawFoodCount": 97,
+      "dedupedFoodCount": 97,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "owl",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "parrot",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "partridge",
+      "rawFoodCount": 90,
+      "dedupedFoodCount": 90,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "patchy-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Mackerel",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "patchy-puppy",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "pigeon",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "platypus",
+      "rawFoodCount": 18,
+      "dedupedFoodCount": 18,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "pointy-eared-bulldog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "porcupine",
+      "rawFoodCount": 20,
+      "dedupedFoodCount": 20,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "raccoon",
+      "rawFoodCount": 37,
+      "dedupedFoodCount": 37,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "red-footed-falcon",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "red-panda",
+      "rawFoodCount": 18,
+      "dedupedFoodCount": 18,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "red-squirrel",
+      "rawFoodCount": 106,
+      "dedupedFoodCount": 106,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "ringneck-parrot",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "ruddy-shelduck",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "saluki",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "sand-grouse",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "seagull",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "shepherd",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "short-haired-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 312,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "short-haired-kitten",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Small Gudgeon",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "skunk",
+      "rawFoodCount": 21,
+      "dedupedFoodCount": 21,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "skunky",
+      "rawFoodCount": 88,
+      "dedupedFoodCount": 88,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "slim-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Pond Loach",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "small-teal",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "smew",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "snowfield-chipmunk",
+      "rawFoodCount": 39,
+      "dedupedFoodCount": 39,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "snowfield-fox",
+      "rawFoodCount": 132,
+      "dedupedFoodCount": 132,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "snowfield-rabbit",
+      "rawFoodCount": 7,
+      "dedupedFoodCount": 7,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "snowfield-weasel",
+      "rawFoodCount": 8,
+      "dedupedFoodCount": 8,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "sparrow",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "spot-billed-duck",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "spotted-dog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "steppe-eagle",
+      "rawFoodCount": 55,
+      "dedupedFoodCount": 55,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "sun-conure",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "swamphen",
+      "rawFoodCount": 22,
+      "dedupedFoodCount": 22,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "tabby-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Red Seabream",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    },
+    {
+      "slug": "tan-puppy",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "three-toed-woodpecker",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "weasel",
+      "rawFoodCount": 8,
+      "dedupedFoodCount": 8,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "whistling-duck",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "white-dog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "white-winged-redstart",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "wild-duck",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "wolfdog",
+      "rawFoodCount": 257,
+      "dedupedFoodCount": 255,
+      "collapsedRepeatRows": 2,
+      "pointMerges": []
+    },
+    {
+      "slug": "wombat",
+      "rawFoodCount": 20,
+      "dedupedFoodCount": 20,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "yellow-billed-loon",
+      "rawFoodCount": 142,
+      "dedupedFoodCount": 142,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "yellow-billed-oxpecker",
+      "rawFoodCount": 125,
+      "dedupedFoodCount": 125,
+      "collapsedRepeatRows": 0,
+      "pointMerges": []
+    },
+    {
+      "slug": "yellow-cat",
+      "rawFoodCount": 312,
+      "dedupedFoodCount": 311,
+      "collapsedRepeatRows": 1,
+      "pointMerges": [
+        {
+          "name": "Trout",
+          "keptPoints": 35,
+          "droppedPoints": 10
+        }
+      ]
+    }
+  ],
+  "generatedAt": "2027-01-02T12:01:04.803Z"
+}

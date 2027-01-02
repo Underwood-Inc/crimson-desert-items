@@ -60,23 +60,16 @@ export function presentFoodTrustSection(
   headerFavorite?: { name: string; points: number } | null,
 ): SectionPresentation {
   const rows = parseFoodTrustRows(tokens, links)
-  const favoriteOnListRow =
-    headerFavorite?.name != null &&
-    rows.some(
-      (row) => row.name === headerFavorite.name && row.favoriteTrustPoints != null,
-    )
-  const resolvedHeaderFavorite =
-    headerFavorite?.name && !favoriteOnListRow ? headerFavorite : null
   const entries: SectionEntry[] = [
     {
       kind: 'foodTrustList',
       rows,
-      ...(resolvedHeaderFavorite ? { headerFavorite: resolvedHeaderFavorite } : {}),
+      ...(headerFavorite?.name ? { headerFavorite } : {}),
     },
   ]
   const storedLines = [
-    ...(resolvedHeaderFavorite
-      ? [`Favorite food ${resolvedHeaderFavorite.name} +${resolvedHeaderFavorite.points}`]
+    ...(headerFavorite?.name
+      ? [`Favorite food ${headerFavorite.name} +${headerFavorite.points}`]
       : []),
     ...rows.map((row) => {
       const fav = row.favoriteTrustPoints != null ? ` (Favorite +${row.favoriteTrustPoints})` : ''
