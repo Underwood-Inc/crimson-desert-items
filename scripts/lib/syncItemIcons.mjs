@@ -66,10 +66,9 @@ export function applyVariantStemIcons(db, options = {}) {
   const update = db.prepare(`UPDATE items SET icon = ? WHERE id = ?`)
   let updated = 0
   for (const row of db
-    .prepare(
-      `SELECT id, icon FROM items WHERE icon IS NOT NULL AND TRIM(icon) != '' AND id GLOB '*-[0-9][0-9][0-9][0-9][0-9][0-9]'`,
-    )
+    .prepare(`SELECT id, icon FROM items WHERE icon IS NOT NULL AND TRIM(icon) != ''`)
     .all()) {
+    if (!/-\d{6,}$/u.test(row.id)) continue
     const stem = row.id.replace(/-\d{6,}$/u, '')
     const parent = db.prepare(`SELECT icon FROM items WHERE id = ?`).get(stem)
     if (parent?.icon?.trim()) continue

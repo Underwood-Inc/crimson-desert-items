@@ -27,6 +27,13 @@
       "gameKey": "1005487",
       "thglHref": "/db/equipment/item_oongka_rocket_helm",
       "source": "playwright_network_verified"
+    },
+    "propulsion-type-breathing-device": {
+      "cdnUrl": "https://cdn.th.gl/crimson-desert/icons/db/i1006523.webp",
+      "iconFile": "i1006523.webp",
+      "gameKey": "1006523",
+      "thglHref": "/db/equipment/item_diving_propulsion_backpack",
+      "source": "thgl_page_html_verified"
     }
   }
 }

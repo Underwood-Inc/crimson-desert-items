@@ -1,0 +1,2616 @@
+{
+  "generatedAt": "2027-01-02T08:22:13.156Z",
+  "backfillLogFromThisRun": false,
+  "backfillLogEntries": 761,
+  "distinctItemsUpdated": 381,
+  "sampleSize": 10,
+  "sample": [
+    {
+      "itemId": "a-butlers-note",
+      "field": "description",
+      "old": "A butler's last written message.",
+      "new": "A butler's last written message.",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "A butler's last written message.",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "A butler's last written message."
+      }
+    },
+    {
+      "itemId": "acclaimed-silence-of-dawn",
+      "field": "description",
+      "old": "A painting of a forest at dawn. Its warmth and calm seem to flow from the canvas, capturing the artist's signature serene aesthetics beautifully.",
+      "new": "A painting of a forest at dawn. Its warmth and calm seem to flow from the canvas, capturing the artist's signature serene aesthetics beautifully.",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "A painting of a forest at dawn. Its warmth and calm seem to flow from the canvas, capturing the artist's signature serene aesthetics beautifully.",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "A painting of a forest at dawn. Its warmth and calm seem to flow from the canvas, capturing the artist's signature serene aesthetics beautifully."
+      }
+    },
+    {
+      "itemId": "aeserion-longsword",
+      "field": "description",
+      "old": "A sword made with the scales of Aeserion, the Great Serpent. The scales used for this weapon are imbued with a power not of this world. The benevolent god bestowed wisdom upon people in the distant past, and today, he has even offered scales containing his power. This is because he loves the inhabitants of Pywel more than anything else.",
+      "new": "A sword made with the scales of Aeserion, the Great Serpent. The scales used for this weapon are imbued with a power not of this world. The benevolent god bestowed wisdom upon people in the distant past, and today, he has even offered scales containing his power. This is because he loves the inhabitants of Pywel more than anything else.",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "A sword made with the scales of Aeserion, the Great Serpent. The scales used for this weapon are imbued with a power not of this world. The benevolent god bestowed wisdom upon people in the distant past, and today, he has even offered scales containing his power. This is because he loves the inhabitants of Pywel more than anything else.",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "A sword made with the scales of Aeserion, the Great Serpent. The scales used for this weapon are imbued with a power not of this world. The benevolent god bestowed wisdom upon people in the distant past, and today, he has even offered scales containing his power. This is because he loves the inhabitants of Pywel more than anything else."
+      }
+    },
+    {
+      "itemId": "alchemy-formula-lucariss-elixir",
+      "field": "description",
+      "old": "A formula to craft Lucaris's Elixir using a cauldron. [Effect] Increases Elemental Resistance",
+      "new": "A formula to craft Lucaris's Elixir using a cauldron. [Effect] Increases Elemental Resistance",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "A formula to craft Lucaris's Elixir using a cauldron. [Effect] Increases Elemental Resistance",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "A formula to craft Lucaris's Elixir using a cauldron. [Effect] Increases Elemental Resistance"
+      }
+    },
+    {
+      "itemId": "ancient-earring",
+      "field": "rarity",
+      "old": null,
+      "new": "Epic",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "Epic",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "Epic"
+      }
+    },
+    {
+      "itemId": "ankrian-cloth-armor",
+      "field": "rarity",
+      "old": null,
+      "new": "Uncommon",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "Uncommon",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "Uncommon"
+      }
+    },
+    {
+      "itemId": "antumbra-plate-greaves",
+      "field": "tier",
+      "old": null,
+      "new": "3",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "3",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "3"
+      }
+    },
+    {
+      "itemId": "architects-leather-boots",
+      "field": "description",
+      "old": "Leather work boots worn at rough work sites. Reinforced caps keep your toes protected from falling debris, while thick soles resist punctures from sharp materials.",
+      "new": "Leather work boots worn at rough work sites. Reinforced caps keep your toes protected from falling debris, while thick soles resist punctures from sharp materials.",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "Leather work boots worn at rough work sites. Reinforced caps keep your toes protected from falling debris, while thick soles resist punctures from sharp materials.",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "Leather work boots worn at rough work sites. Reinforced caps keep your toes protected from falling debris, while thick soles resist punctures from sharp materials."
+      }
+    },
+    {
+      "itemId": "arkhan-plate-gloves",
+      "field": "description",
+      "old": null,
+      "new": "Armor that is completely broken and can no longer serve its function. Though it cannot be equipped, it can be sold at a shop or donated to the camp.",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "Armor that is completely broken and can no longer serve its function. Though it cannot be equipped, it can be sold at a shop or donated to the camp.",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "Armor that is completely broken and can no longer serve its function. Though it cannot be equipped, it can be sold at a shop or donated to the camp."
+      }
+    },
+    {
+      "itemId": "ashad-plate-armor",
+      "field": "rarity",
+      "old": null,
+      "new": "Rare",
+      "sourceCollection": "catalog_2",
+      "sourceValue": "Rare",
+      "synthetic": true,
+      "verification": {
+        "matchesCurrent": true,
+        "matchesSource": true,
+        "expectedFromSource": "Rare"
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "itemId": "a-butlers-note",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-carpenters-guide-to-sawmill-expansion",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-certain-plan",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-fishermans-recollections",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-grand-door-for-a-grand-house",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-guards-memoir",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-guide-to-talking-with-nobles",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-herbalists-log",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-house-between-rocks",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-hundred-patterns-for-walls",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-hunters-letter",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-mans-note",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-map-left-at-the-torchlight-beacon",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-masters-journal",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-note-rohan-cooper-kept-tucked-inside-his-coat",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-page-from-a-servants-diary",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-painters-regret",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-regulars-letter",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-returning-soldiers-journal",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-sailors-journal-1006666",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-sailors-voyage-log",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-servants-memoir",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-stonemasons-stonework",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-strange-skull",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-suspicious-sculptor",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-travelers-log",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-welcoming-front-door",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-well-with-a-story",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-wifes-letter",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "a-window-open-to-solumen",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abalone-porridge",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abandoned-bell",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abandoned-house-1002316",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abandoned-house-on-the-water",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abandoned-mining-village",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abandoned-ranch",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "about-shais",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "absolute-justice-greatsword",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyss-artifact",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyss-artifact-fabricator",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyss-transporter",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssal-assimilation",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssal-dragon-armor",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssal-fusion",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssal-rays",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssbane-i",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssbane-ii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "abyssbane-iii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "accessories-of-the-world-vol-i",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "accessories-of-the-world-vol-ii",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "accessories-of-the-world-vol-iii",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "accessories-of-the-world-vol-iv",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-a-dairy-cow",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-abundance",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-bighorn-sheep",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-dawnbreak",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-demeniss-soldiers",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-fields-of-color",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-gatekeeper-of-death",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-golden-lands",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-idle-hands",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-lions-majesty",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-mans-best-friend",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-poverty-amidst-plenty",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-prelude-to-war",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-silence-of-dawn",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-stefan-lanford",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-the-great-delesyia",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-the-lamb",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acclaimed-the-mighty-delesyia",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acid-spider-venom",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acorn",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acorn-mace",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "acria-sword",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "admirals-bow-cannon",
+      "field": "category",
+      "catalog_1": "mount-gear",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "adorned-storage",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "adrinas-note",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "adrinas-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "adventurer-constellation-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aegis-i",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aegis-ii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aegis-iii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeronautical-research-base-key",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-bow",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-dagger",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-gear-blueprint",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-greataxe",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-greathammer",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-halberd",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-longsword",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-mace",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-spear",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-sword",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserion-warhammer",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aeserions-scale",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aged-branch",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "air-blaster",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alabaster-curved-sword",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alabaster-dagger",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alabaster-halberd",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alabaster-mace",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alabaster-spear",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-apollonias-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-apollonias-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-apollonias-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-astrids-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-astrids-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-astrids-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-fluvas-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-fluvas-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-fluvas-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-freyas-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-freyas-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-freyas-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-haidens-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-haidens-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-haidens-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-lucariss-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-lucariss-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-lucariss-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-luftiss-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-luftiss-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-luftiss-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-meliaras-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-meliaras-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-meliaras-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-palmar-pill",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alchemy-formula-refined-palmar-pill",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aldens-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alfonso-spear",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alfreds-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alinas-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alliance-progress-report",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alocasia-pot",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alpha-barrel-cannon",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alpha-wolf-helm",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alustins-letter-1003648",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "alustins-letter-1003648",
+      "field": "description",
+      "catalog_1": "A letter from someone about growth.",
+      "catalog_2": "A letter received from a stranger in the street. It is signed by Alustin, the Alchemist.",
+      "appliedNew": "A letter from someone about growth.",
+      "appliedFrom": "catalog_2"
+    },
+    {
+      "itemId": "amaranth",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ambergris",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ammunition-smoke-bomb",
+      "field": "category",
+      "catalog_1": "ammunition",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ammunition-smoke-bomb",
+      "field": "description",
+      "catalog_1": "A projectile that creates a cloud of smoke. Envelops the point of explosion in smoke.",
+      "catalog_2": "A tactical bomb that releases thick smoke to block visibility. Upon detonation, it creates an opaque smoke zone that disrupts enemy sight and aim. Useful for concealing allies' positions or making a quick escape from a battle area by exploiting confusion.",
+      "appliedNew": "A projectile that creates a cloud of smoke. Envelops the point of explosion in smoke.",
+      "appliedFrom": "catalog_2"
+    },
+    {
+      "itemId": "an-account-of-surviving-the-wolf-trackers",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "an-engineers-work-log",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "an-old-mans-request",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-bamboo-stalk",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-earring",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-marine-exploration-footwear-blueprint",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-marine-exploration-pack-blueprint",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-marine-exploration-plating-blueprint",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-reckoning",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-relic",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-retribution",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-ring",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-runic-stone-sconce",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-shell-ring",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-shield",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-tree-branch",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-trees-breath-puppy-cushion",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-wood-pole",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancient-wrath",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancients-chest",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ancients-necklace",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "angel-shark",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anglerfish",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anglers-pack",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anglers-pack-950045",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": "1",
+      "appliedFrom": "catalog_2"
+    },
+    {
+      "itemId": "angular-bismuth-ornament",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "animal-spirit",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "annabellas-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "annes-poster",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-letter",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-1",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-2",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-3",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-4",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-5",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anonymous-note-no-6",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anti-caliburn-signboard",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antique-book-stand",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antler-chair",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antler-tea",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbra-sign",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbra-underground-temple-vol-1",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbra-underground-temple-vol-2",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbra-underground-temple-vol-3",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbra-underground-temple-vol-4",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbras-eye",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "antumbras-ritual-site",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anvil",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "anvil-hill-watchtower",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apollonias-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apollonias-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apollonias-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apothecarys-pack",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apothecarys-pack-950030",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": "1",
+      "appliedFrom": "catalog_2"
+    },
+    {
+      "itemId": "apple",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apple-pack",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apple-tree-pot",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apprentice-cooks-jar-lid",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apprentice-cooks-kitchen-knife",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "apprentice-cooks-ladle",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aptitude-i",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aptitude-ii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aptitude-iii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arben-greatsword",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arched-bright-wooden-window",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arched-dark-wooden-window",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arched-iron-barred-window",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arched-red-wooden-lattice-window",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arched-rustic-wooden-lattice-window",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archery-target",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "architects-cloth-hat",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "architects-cloth-workwear",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "architects-leather-boots",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "architects-leather-gloves",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-1",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-100",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-106",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-107",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-16",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-17",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-18",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-19",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-2",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-25",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-26",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-3",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-35",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-36",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-38",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-39",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-4",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-45",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-46",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-47",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-48",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-5",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-53",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-54",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-59",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-60",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-61",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-62",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-66",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-67",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-7",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-71",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-72",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-77",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-78",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-8",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-82",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-83",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-89",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-90",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-98",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-entry-99",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-i",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-ii",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-iii",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-iv",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-v",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "archive-records-vol-vi",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "areciels-letter",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "areciels-letter-to-lyselia",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arkhan-leather-helm",
+      "field": "tier",
+      "catalog_1": "T2",
+      "catalog_2": "2",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arlem-warhammer",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arlen-musket",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arlen-warhammer",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "armor-fluttering-radiance-plate-boots",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "armor-of-loyal-friendship",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "arms-scholars-note",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "materials",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "aromatic-grand-meal",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "artillery-watchtower",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "artisans-hand",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "artisans-metal-goblet",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "artisans-ornamented-shield",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ascended-incarnate",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ascent-i",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ascent-ii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ascent-iii",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashad-plate-armor",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashad-plate-boots",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashad-plate-cloak",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashad-plate-gloves",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashad-plate-helm",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashclaw-leather-armor",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-blitz",
+      "field": "category",
+      "catalog_1": "abyss-gears",
+      "catalog_2": "abyss-gear",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-execution",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-rift",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "consumables",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-spice-bowl",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-wolfs-leather-armor",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-wolfs-leather-boots",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-wolfs-leather-cloak",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "ashen-wolfs-leather-gloves",
+      "field": "tier",
+      "catalog_1": "T3",
+      "catalog_2": "3",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "asparagus",
+      "field": "category",
+      "catalog_1": "materials",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "assembly-sabotage-plan",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "assistants-note",
+      "field": "category",
+      "catalog_1": "miscellaneous",
+      "catalog_2": "misc-items",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "assorted-braised-fish",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "assorted-meat-and-fish-skewers",
+      "field": "tier",
+      "catalog_1": "T4",
+      "catalog_2": "4",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "assorted-parboiled-seafood",
+      "field": "tier",
+      "catalog_1": "T1",
+      "catalog_2": "1",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "astrids-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "astrids-greater-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "astrids-lesser-elixir",
+      "field": "category",
+      "catalog_1": "consumables",
+      "catalog_2": "alchemy",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "atag-boots-mk-i",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "atag-boots-mk-ii",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    },
+    {
+      "itemId": "atag-boots-mk-iii",
+      "field": "tier",
+      "catalog_1": "T5",
+      "catalog_2": "5",
+      "appliedNew": null,
+      "appliedFrom": null
+    }
+  ],
+  "allSamplesVerified": true
+}

@@ -13,6 +13,10 @@ const MUST_HAVE_ICONS = [
   { id: 'a-blaze-of-red-blossoms', name: 'A Blaze of Red Blossoms' },
   { id: 'a-certain-plan', name: 'A Certain Plan' },
   { id: 'a-guards-memoir', name: "A Guard's Memoir" },
+  { id: 'sunfish', name: 'Sunfish' },
+  { id: 'jians-letter', name: "Jian's Letter" },
+  { id: 'greymane-cloth-cloak', name: 'Greymane Cloth Cloak' },
+  { id: 'propulsion-type-breathing-device', name: 'Propulsion-Type Breathing Device' },
 ]
 
 describe('catalog icon coverage after build:catalog-database', () => {
@@ -30,7 +34,7 @@ describe('catalog icon coverage after build:catalog-database', () => {
     }
 
     expect(audit.emptyIcon).toBe(report.emptyIconCount)
-    expect(audit.emptyIcon).toBeLessThanOrEqual(46)
+    expect(audit.emptyIcon).toBeLessThanOrEqual(2)
     expect(audit.missingFile).toBe(0)
     expect(audit.ok + audit.emptyIcon).toBe(audit.total)
   })

@@ -65,6 +65,7 @@ export function parseThglItemIconFileFromHtml(html) {
 
 export async function fetchUrlBytes(url, options = {}) {
   const response = await fetch(url, {
+    headers: options.headers,
     signal: options.signal ?? AbortSignal.timeout(options.timeoutMs ?? 60_000),
   })
   if (!response.ok) {

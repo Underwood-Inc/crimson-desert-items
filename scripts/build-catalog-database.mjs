@@ -14,6 +14,7 @@ import {
 import { applyPetTrustFoodSections } from './lib/petTrustSections.mjs'
 import { applyCatalogItemIntegrity } from './lib/catalogItemIntegrity.mjs'
 import { applyCoreFieldsFromSource } from './lib/applyCoreFieldsFromSource.mjs'
+import { applyCatalog2IconsFromCrimsonDesert } from './lib/fetchCatalog2Icons.mjs'
 import { auditCatalogDatabase, summarizeAuditForReport } from './lib/catalogDatabaseAudit.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
@@ -39,6 +40,7 @@ runNodeScript('apply-item-taxonomy.mjs')
 const coreFields = applyCoreFieldsFromSource(db)
 const petTrust = applyPetTrustFoodSections(db)
 const thglIcons = await applyThglItemIconsFromManifest(db)
+const catalog2Icons = await applyCatalog2IconsFromCrimsonDesert(db)
 const variantIcons = applyVariantItemIcons(db)
 const variantStemIcons = applyVariantStemIcons(db)
 const icons = applySyncItemIconsFromSource(db)
@@ -46,6 +48,7 @@ const integrity = applyCatalogItemIntegrity(db, { skipPetTrust: true })
 
 runNodeScript('apply-abyss-gear-usable-on.mjs')
 runNodeScript('write-catalog-unsourceable-icons.mjs')
+runNodeScript('write-catalog-core-field-verification.mjs')
 
 const afterDb = new DatabaseSync(dbPath)
 const after = summarizeAuditForReport(auditCatalogDatabase(afterDb))
@@ -59,6 +62,9 @@ console.log(
         thglIconsDownloaded: thglIcons.downloaded ?? 0,
         thglIconsDbUpdated: thglIcons.updated ?? 0,
         thglIconsFailed: thglIcons.failedCount ?? 0,
+        catalog2IconsDownloaded: catalog2Icons.downloaded ?? 0,
+        catalog2IconsDbUpdated: catalog2Icons.updated ?? 0,
+        catalog2IconsFailed: catalog2Icons.failedCount ?? 0,
         variantIconsUpdated: variantIcons.updated,
         variantStemIconsUpdated: variantStemIcons.updated,
         iconsUpdated: icons.updated,
