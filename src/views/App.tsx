@@ -87,7 +87,11 @@ export default function App({ openCatalog, recentSearches, installPrompt, assetB
   const detailMissing = session.detailItemId != null && bootstrap != null && detailItem == null
 
   return (
-    <SearchHighlightProvider search={query.search} facets={highlightFacets}>
+    <SearchHighlightProvider
+      search={query.search}
+      facets={highlightFacets}
+      nameFuzzyIndex={catalog.getNameWordFuzzyIndex()}
+    >
     <DetailTooltipHost<TooltipDetail>
       loadingText={CATALOG_COPY.loadingDetail}
       pinLabel={CATALOG_COPY.pinTooltip}

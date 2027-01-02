@@ -1,5 +1,10 @@
 import type { AtFacet } from './atSuggestions.ts'
 import {
+  resolveFuzzyNameWordsForTerm,
+  type FuzzyTermAssist,
+  type NameWordFuzzyIndex,
+} from './nameWordFuzzy.ts'
+import {
   dropIncompleteAtToken,
   normalizeAtToken,
   parseSearchQuery,
@@ -134,6 +139,9 @@ export function extractHighlightPatterns(
   options?: {
     facets?: ReadonlyArray<AtFacet>
     isCompleteAtToken?: (token: string) => boolean
+    fuzzyAssist?: FuzzyTermAssist
+    /** Name vocabulary only — avoids SQLite on the main thread while highlighting. */
+    nameFuzzyIndex?: NameWordFuzzyIndex
   },
 ): HighlightPattern[] {
   const isComplete = options?.isCompleteAtToken ?? (() => true)
@@ -165,6 +173,26 @@ export function extractHighlightPatterns(
       seenPrefix.add(key)
       patterns.push({ kind: 'prefix', value: prefix })
       return
+    }
+    if (options?.nameFuzzyIndex) {
+      const fuzzyWords = options.nameFuzzyIndex.findFuzzyNameWords(trimmed)
+      if (
+        fuzzyWords.length > 0 &&
+        !options.nameFuzzyIndex.hasExactNameWord(trimmed)
+      ) {
+        for (const word of fuzzyWords) {
+          addLiteral(word)
+        }
+        return
+      }
+    } else if (options?.fuzzyAssist) {
+      const fuzzyWords = resolveFuzzyNameWordsForTerm(trimmed, options.fuzzyAssist)
+      if (fuzzyWords.length > 0) {
+        for (const word of fuzzyWords) {
+          addLiteral(word)
+        }
+        return
+      }
     }
     addLiteral(trimmed)
   }

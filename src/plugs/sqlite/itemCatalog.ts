@@ -23,6 +23,13 @@ import type { SqlClient, SqlValue } from './sqlClient.ts'
 import type { ItemCatalog } from '../../sockets/ItemCatalog.ts'
 import { buildSellerReadableShopIndex } from '../../molecules/catalog/sellerReadableShopIndex.ts'
 import { buildVendorShopAliasIndex } from '../../molecules/catalog/vendorShopAliasIndex.ts'
+import { collectNameWords, NameWordFuzzyIndex } from '../../molecules/search/nameWordFuzzy.ts'
+import { sortItemsByFuzzyRank } from '../../molecules/search/searchFuzzyRank.ts'
+import {
+  buildSingleTermTextSearch,
+  compileSearchWithFuzzy,
+  type FuzzySearchAssist,
+} from './searchSql.ts'
 
 interface CatalogMeta {
   schemaVersion: string
@@ -222,9 +229,57 @@ export class SqliteItemCatalog implements ItemCatalog {
   private metricsByItem: Map<string, Record<string, MetricValue>> | null = null
   private sellerReadableShops: ReadonlyMap<string, string> | null = null
   private vendorShopAliases: ReadonlyMap<string, string> | null = null
+  private fuzzyAssist: FuzzySearchAssist | null = null
+  private nameWordFuzzyIndex: NameWordFuzzyIndex | null = null
+  private readonly termExactMatchMemo = new Map<string, boolean>()
 
   constructor(db: SqlClient) {
     this.db = db
+  }
+
+  private loadNameWordFuzzyIndex(): NameWordFuzzyIndex {
+    if (!this.nameWordFuzzyIndex) {
+      const names = this.db.all<{ name: string }>('SELECT name FROM items')
+      this.nameWordFuzzyIndex = new NameWordFuzzyIndex(collectNameWords(names.map((row) => row.name)))
+    }
+    return this.nameWordFuzzyIndex
+  }
+
+  getNameWordFuzzyIndex(): NameWordFuzzyIndex {
+    return this.loadNameWordFuzzyIndex()
+  }
+
+  getFuzzySearchAssist(): FuzzySearchAssist {
+    if (!this.fuzzyAssist) {
+      const nameIndex = this.loadNameWordFuzzyIndex()
+      this.fuzzyAssist = {
+        findFuzzyNameWords: (term) => nameIndex.findFuzzyNameWords(term),
+        termHasExactSearchMatch: (term) => this.termHasExactSearchMatch(term),
+      }
+    }
+    return this.fuzzyAssist
+  }
+
+  private termHasExactSearchMatch(term: string): boolean {
+    const key = term.toLowerCase()
+    const cached = this.termExactMatchMemo.get(key)
+    if (cached !== undefined) return cached
+    const fragment = buildSingleTermTextSearch(term)
+    if (!fragment) {
+      this.termExactMatchMemo.set(key, false)
+      return false
+    }
+    const row = this.db.get<{ ok: number }>(
+      `SELECT 1 AS ok FROM items i WHERE (${fragment.sql}) LIMIT 1`,
+      fragment.params,
+    )
+    const hit = Boolean(row)
+    this.termExactMatchMemo.set(key, hit)
+    return hit
+  }
+
+  private compiledSearch(searchText: string) {
+    return compileSearchWithFuzzy(searchText, this.getFuzzySearchAssist())
   }
 
   getMeta(): CatalogMeta {
@@ -710,13 +765,19 @@ export class SqliteItemCatalog implements ItemCatalog {
   }
 
   queryFacetSnapshot(query: ItemQuery, searchText = query.search): CatalogFacetSnapshot {
-    return queryFacetSnapshotAggregated(this.db, query, searchText)
+    const compiled = this.compiledSearch(searchText)
+    return queryFacetSnapshotAggregated(this.db, query, searchText, compiled.clause)
   }
 
   queryList(query: ItemQuery, options: { searchText?: string } = {}): ListItem[] {
     const selectedMetric = query.metricKey || ''
     const valueColumn = metricColumn(query.valueSource)
-    const filter = buildCatalogFilterSql(query, { searchText: options.searchText })
+    const searchText = options.searchText ?? query.search
+    const compiled = this.compiledSearch(searchText)
+    const filter = buildCatalogFilterSql(query, {
+      searchText,
+      searchClause: compiled.clause,
+    })
 
     if (query.bestInSlot) {
       if (!selectedMetric) {
@@ -777,9 +838,21 @@ export class SqliteItemCatalog implements ItemCatalog {
       ${order}
     `
 
-    const rows = this.db.all<ItemRow>(sql, [joinMetric, ...filter.params])
+    let rows = this.db.all<ItemRow>(sql, [joinMetric, ...filter.params])
+    if (compiled.fuzzyTermsUsed.length > 0 && !query.bestInSlot) {
+      const metricsByItem = this.loadMetricsByItem()
+      const listItems = rows.map((row) => this.mapListItem(row, metricsByItem))
+      return sortItemsByFuzzyRank(listItems, compiled.fuzzyTermsUsed)
+    }
     const metricsByItem = this.loadMetricsByItem()
-    return rows.map((row) => ({
+    return rows.map((row) => this.mapListItem(row, metricsByItem))
+  }
+
+  private mapListItem(
+    row: ItemRow,
+    metricsByItem: Map<string, Record<string, MetricValue>>,
+  ): ListItem {
+    return {
       id: row.id,
       name: row.name,
       category: row.category,
@@ -805,7 +878,7 @@ export class SqliteItemCatalog implements ItemCatalog {
             tamingMethod: row.taming_method,
           }
         : null,
-    }))
+    }
   }
 
   getItemDetail(itemId: string): ItemRecord | null {

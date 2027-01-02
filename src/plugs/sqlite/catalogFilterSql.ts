@@ -2,7 +2,7 @@ import type { AcquisitionStatusFilter, CharacterFilter, DlcFilter, ItemQuery, Qu
 import type { FacetDimension } from '../../atoms/catalogFacets.ts'
 import { isNoSlotSubcategoryFilter } from '../../molecules/catalog/catalogNavigationState.ts'
 import { SCRAPED_SUBCATEGORY_BADGES } from '../../molecules/catalog/taxonomyNormalization.ts'
-import { buildSearchClause } from './searchSql.ts'
+import { buildSearchClause, type FuzzySearchAssist, type SqlFragment } from './searchSql.ts'
 import type { SqlValue } from './sqlClient.ts'
 
 export interface CatalogFilterSql {
@@ -41,7 +41,12 @@ function pushRarityFilter(where: string[], params: SqlValue[], rarity: string): 
 
 export function buildCatalogFilterSql(
   query: ItemQuery,
-  options: { exclude?: FacetDimension[]; searchText?: string } = {},
+  options: {
+    exclude?: FacetDimension[]
+    searchText?: string
+    searchClause?: SqlFragment | null
+    fuzzyAssist?: FuzzySearchAssist
+  } = {},
 ): CatalogFilterSql {
   const exclude = new Set(options.exclude ?? [])
   const where: string[] = []
@@ -92,7 +97,11 @@ export function buildCatalogFilterSql(
     needsPetJoin = true
   }
 
-  const search = buildSearchClause(options.searchText ?? query.search)
+  const searchText = options.searchText ?? query.search
+  const search =
+    options.searchClause !== undefined
+      ? options.searchClause
+      : buildSearchClause(searchText, options.fuzzyAssist)
   if (search) {
     where.push(search.sql)
     params.push(...search.params)

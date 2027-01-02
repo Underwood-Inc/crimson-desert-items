@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import type { AtFacet } from '../../molecules/search/atSuggestions.ts'
 import { facetMatchesExactly } from '../../molecules/search/atSuggestions.ts'
+import type { NameWordFuzzyIndex } from '../../molecules/search/nameWordFuzzy.ts'
 import {
   extractHighlightPatterns,
   type HighlightPattern,
@@ -20,10 +21,12 @@ const SearchHighlightContext = createContext<SearchHighlightContextValue>({
 export function SearchHighlightProvider({
   search,
   facets,
+  nameFuzzyIndex,
   children,
 }: {
   search: string
   facets: readonly AtFacet[]
+  nameFuzzyIndex?: NameWordFuzzyIndex
   children: ReactNode
 }) {
   const patterns = useMemo(
@@ -31,8 +34,9 @@ export function SearchHighlightProvider({
       extractHighlightPatterns(search, {
         facets,
         isCompleteAtToken: (token) => facetMatchesExactly([...facets], token),
+        nameFuzzyIndex,
       }),
-    [facets, search],
+    [facets, nameFuzzyIndex, search],
   )
   const value = useMemo(
     () => ({

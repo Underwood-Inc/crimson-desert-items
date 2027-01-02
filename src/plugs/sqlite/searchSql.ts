@@ -1,8 +1,21 @@
+import {
+  resolveFuzzyNameWordsForTerm,
+  type FuzzyTermAssist,
+  type FuzzyTermUsage,
+} from '../../molecules/search/nameWordFuzzy.ts'
 import { normalizeAtToken, parseSearchQuery } from '../../molecules/search/parseSearchQuery.ts'
 import { virtualAtTokenSql } from '../../molecules/search/virtualAtSearchSql.ts'
 import type { SqlFragment, SqlValue } from './sqlClient.ts'
 
 export type { SqlFragment } from './sqlClient.ts'
+
+export type FuzzySearchAssist = FuzzyTermAssist
+export type { FuzzyTermUsage }
+
+export interface CompiledSearch {
+  clause: SqlFragment | null
+  fuzzyTermsUsed: FuzzyTermUsage[]
+}
 
 const ITEM_TEXT = `lower(
   i.id || ' ' || i.name || ' ' || i.category || ' ' ||
@@ -180,11 +193,31 @@ function compileTermsFts(terms: string[]): string | null {
   return tokens.length === 1 ? tokens[0]! : `(${tokens.join(' AND ')})`
 }
 
-function likeTerms(terms: string[]): SqlFragment {
+function nameWordLike(word: string): SqlFragment {
+  return {
+    sql: `lower(i.name) LIKE ? ESCAPE '\\'`,
+    params: [`%${escapeLike(word.toLowerCase())}%`],
+  }
+}
+
+function likeTermWithFuzzy(term: string, assist?: FuzzySearchAssist): SqlFragment {
+  const exact = likeTerm(term)
+  if (!assist) return exact
+  const fuzzyWords = resolveFuzzyNameWordsForTerm(term, assist)
+  if (fuzzyWords.length === 0) return exact
+  const nameParts = fuzzyWords.map((word) => nameWordLike(word))
+  const sqlParts = [exact.sql, ...nameParts.map((part) => part.sql)]
+  return {
+    sql: `(${sqlParts.join(' OR ')})`,
+    params: [...exact.params, ...nameParts.flatMap((part) => part.params)],
+  }
+}
+
+function likeTerms(terms: string[], assist?: FuzzySearchAssist): SqlFragment {
   const parts: string[] = []
   const params: SqlValue[] = []
   for (const term of terms) {
-    const fragment = likeTerm(term)
+    const fragment = likeTermWithFuzzy(term, assist)
     parts.push(fragment.sql)
     params.push(...fragment.params)
   }
@@ -192,6 +225,43 @@ function likeTerms(terms: string[]): SqlFragment {
     sql: parts.length === 1 ? parts[0]! : `(${parts.join(' AND ')})`,
     params,
   }
+}
+
+function collectFuzzyTermsUsed(query: string, assist?: FuzzySearchAssist): FuzzyTermUsage[] {
+  if (!assist) return []
+  const parsed = parseSearchQuery(query)
+  const usages: FuzzyTermUsage[] = []
+  const seen = new Set<string>()
+  const consider = (term: string) => {
+    const words = resolveFuzzyNameWordsForTerm(term, assist)
+    if (words.length === 0) return
+    const key = term.toLowerCase()
+    if (seen.has(key)) return
+    seen.add(key)
+    usages.push({ term, nameWords: words })
+  }
+  for (const group of parsed.orGroups) {
+    for (const term of group) consider(term)
+  }
+  for (const clause of parsed.orClauses) {
+    for (const term of clause.terms) consider(term)
+  }
+  return usages
+}
+
+export function compileSearchWithFuzzy(
+  query: string,
+  assist?: FuzzySearchAssist,
+): CompiledSearch {
+  return {
+    clause: buildSearchClause(query, assist),
+    fuzzyTermsUsed: collectFuzzyTermsUsed(query, assist),
+  }
+}
+
+/** Single-term FTS/LIKE probe used to decide whether fuzzy expansion is needed. */
+export function buildSingleTermTextSearch(term: string): SqlFragment | null {
+  return buildTextSearchClause(term)
 }
 
 export function compileFtsQuery(query: string): string | null {
@@ -218,7 +288,7 @@ export function compileFtsQuery(query: string): string | null {
   return parts.length > 0 ? parts.join(' AND ') : null
 }
 
-function buildTextSearchClause(query: string): SqlFragment | null {
+function buildTextSearchClause(query: string, assist?: FuzzySearchAssist): SqlFragment | null {
   const parsed = parseSearchQuery(query)
   if (!parsed.hasContent) return null
 
@@ -233,7 +303,7 @@ function buildTextSearchClause(query: string): SqlFragment | null {
 
   if (parsed.orGroups.length > 0) {
     const groups = parsed.orGroups.map((group) => {
-      const fragment = likeTerms(group)
+      const fragment = likeTerms(group, assist)
       likeParams.push(...fragment.params)
       return `(${fragment.sql})`
     })
@@ -256,7 +326,7 @@ function buildTextSearchClause(query: string): SqlFragment | null {
   }
 }
 
-function buildAtSearchClause(query: string): SqlFragment | null {
+function buildAtSearchClause(query: string, assist?: FuzzySearchAssist): SqlFragment | null {
   const parsed = parseSearchQuery(query)
   if (!parsed.hasContent) return null
 
@@ -278,7 +348,7 @@ function buildAtSearchClause(query: string): SqlFragment | null {
         params.push(...fragment.params)
       }
       if (clause.terms.length > 0) {
-        const like = likeTerms(clause.terms)
+        const like = likeTerms(clause.terms, assist)
         const fts = compileTermsFts(clause.terms)
         if (fts) {
           groupParts.push(`(
@@ -302,11 +372,11 @@ function buildAtSearchClause(query: string): SqlFragment | null {
   }
 }
 
-export function buildSearchClause(query: string): SqlFragment | null {
+export function buildSearchClause(query: string, assist?: FuzzySearchAssist): SqlFragment | null {
   const parsed = parseSearchQuery(query)
   if (!parsed.hasContent) return null
   if (parsed.atTokens.length > 0) {
-    return buildAtSearchClause(query)
+    return buildAtSearchClause(query, assist)
   }
-  return buildTextSearchClause(query)
+  return buildTextSearchClause(query, assist)
 }
