@@ -292,6 +292,43 @@ describe('DetailTooltipHost Alt freeze', () => {
     expect(screen.queryByRole('button', { name: 'Unpin tooltip' })).toBeNull()
   })
 
+  test('dismisses pinned panels when dismissPinnedWhen becomes true', () => {
+    const { rerender } = render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        dismissPinnedWhen={false}
+      >
+        <PinTrigger id="sword" label="Pin sword" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pin sword' }))
+    expect(screen.getByRole('button', { name: 'Unpin tooltip' })).toBeInTheDocument()
+
+    rerender(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        dismissPinnedWhen
+      >
+        <PinTrigger id="sword" label="Pin sword" />
+      </DetailTooltipHost>,
+    )
+    expect(screen.queryByRole('button', { name: 'Unpin tooltip' })).toBeNull()
+  })
+
   test('pins only from the pin button, including while Alt is held', async () => {
     vi.useFakeTimers()
     renderHost()
@@ -308,5 +345,162 @@ describe('DetailTooltipHost Alt freeze', () => {
     })
     expect(screen.getByRole('tooltip')).toHaveTextContent('sword')
     expect(screen.getByRole('button', { name: 'Unpin tooltip' })).toBeInTheDocument()
+  })
+})
+
+describe('DetailTooltipHost compare and chrome', () => {
+  test('opens compare view from pinned panels', () => {
+    render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        renderCompare={(details, close) => (
+          <div role="dialog">
+            <p>Compare {details.map((detail) => detail.name).join(',')}</p>
+            <button type="button" onClick={close}>
+              Close compare
+            </button>
+          </div>
+        )}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+      >
+        <PinTrigger id="one" label="Pin one" />
+        <PinTrigger id="two" label="Pin two" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pin one' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin two' }))
+    const compareButtons = screen.getAllByRole('button', { name: 'Compare' })
+    fireEvent.click(compareButtons[0]!)
+    expect(screen.getByRole('dialog')).toHaveTextContent('one')
+    fireEvent.click(screen.getByRole('button', { name: 'Close compare' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  test('Escape dismisses an open hover tooltip', async () => {
+    vi.useFakeTimers()
+    renderHost()
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Sword' }))
+    expect(screen.getByRole('tooltip')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500)
+    })
+  })
+
+  test('focus and blur control hover without pinning', async () => {
+    vi.useFakeTimers()
+    renderHost()
+    const trigger = screen.getByRole('button', { name: 'Sword' })
+    fireEvent.focus(trigger)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('sword')
+    fireEvent.blur(trigger)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  test('calls onOpenItemDetails from the hover panel', () => {
+    const onOpenItemDetails = vi.fn()
+    render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        onOpenItemDetails={onOpenItemDetails}
+        openDetailsLabel="Open item"
+      >
+        <Trigger id="sword" label="Sword" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Sword' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open item' }))
+    expect(onOpenItemDetails).toHaveBeenCalledWith('sword')
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  test('drags a pinned tooltip and clears drag state on pointer up', () => {
+    render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+      >
+        <PinTrigger id="sword" label="Pin sword" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Pin sword' }))
+    const dragLabel = screen.getByText('Drag')
+    const chrome = dragLabel.closest('[class*="tooltip-chrome"]')
+    expect(chrome).toBeTruthy()
+    fireEvent.pointerDown(chrome!, { clientX: 120, clientY: 80, pointerId: 1 })
+    expect(document.body.classList.contains('is-dragging-tooltip')).toBe(true)
+    fireEvent.pointerMove(window, { clientX: 220, clientY: 160 })
+    fireEvent.pointerUp(window)
+    expect(document.body.classList.contains('is-dragging-tooltip')).toBe(false)
+  })
+
+  test('pins from the hover panel pin control', () => {
+    renderHost()
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Sword' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pin tooltip' }))
+    expect(screen.getByRole('button', { name: 'Unpin tooltip' })).toBeInTheDocument()
+  })
+
+  test('keeps hover open when pointer moves onto the tooltip panel', async () => {
+    vi.useFakeTimers()
+    renderHost()
+    const trigger = screen.getByRole('button', { name: 'Sword' })
+    fireEvent.pointerEnter(trigger)
+    const panel = tooltipPanel()
+    fireEvent.pointerEnter(panel)
+    fireEvent.pointerLeave(trigger)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200)
+    })
+    expect(screen.getByRole('tooltip')).toHaveTextContent('sword')
+    fireEvent.pointerLeave(panel)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(400)
+    })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  test('shows nested material tooltips without compare actions', () => {
+    render(
+      <DetailTooltipHost
+        loadDetail={(id) => ({ name: id.replace(/^mat:/, '') })}
+        renderDetail={(detail) => <p>{detail.name}</p>}
+        loadingText="Loading"
+        pinLabel="Pin tooltip"
+        unpinLabel="Unpin tooltip"
+        dragLabel="Drag"
+        compareLabel="Compare"
+        exitCompareLabel="Exit compare"
+        canCompareDetail={() => false}
+      >
+        <Trigger id="mat:iron-ore" label="Iron Ore" />
+      </DetailTooltipHost>,
+    )
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Iron Ore' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('iron-ore')
+    expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull()
   })
 })

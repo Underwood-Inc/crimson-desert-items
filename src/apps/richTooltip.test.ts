@@ -78,6 +78,15 @@ describe('copper currency sections', () => {
 })
 
 describe('loadTooltipDetail', () => {
+  test('returns null for unknown catalog items and material presentation', () => {
+    expect(loadTooltipDetail(catalog, 'not-a-real-item-id')).toBeNull()
+    const material = loadTooltipDetail(catalog, materialTooltipId('small-bone'))
+    expect(material?.presentation).toBe('material')
+    expect(material?.item?.id).toBe('small-bone')
+    const catalogItem = loadTooltipDetail(catalog, 'bekker-axe')
+    expect(catalogItem?.presentation).toBe('catalog')
+  })
+
   test('loads copper currency from stored item and silver without item record', () => {
     const copper = loadTooltipDetail(catalog, currencyTooltipId('copper'))
     expect(copper?.presentation).toBe('currency')

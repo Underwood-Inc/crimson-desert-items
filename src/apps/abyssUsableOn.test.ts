@@ -59,6 +59,7 @@ describe('abyss usable_on catalog filtering', () => {
 
     const rangedQuery = { ...base, usableOn: 'Ranged Weapons' }
     const rangedItems = bootstrap.catalog.queryList(rangedQuery)
+    expect(rangedItems).toHaveLength(7)
     expect(rangedItems.every((item) => item.usableOn?.includes('Ranged Weapons'))).toBe(true)
   })
 

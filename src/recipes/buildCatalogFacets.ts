@@ -14,6 +14,7 @@ import {
   resolveBestInSlotUi,
   type BestInSlotUiState,
 } from '../molecules/catalog/catalogFilterState.ts'
+import type { ListItem } from '../atoms/catalogList.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
 export interface CatalogFacetContext {
@@ -37,9 +38,12 @@ export function buildCatalogFacetContext(input: {
   usableOnEquipment: string[]
   categoryImages: Record<string, string | null>
   categoryImageUrl: (icon: string | null) => string | null
+  filteredItemsOverride?: ListItem[]
 }): { context: CatalogFacetContext; query: ItemQuery } {
   const snapshot = input.catalog.queryFacetSnapshot(input.query, input.searchText)
-  const filteredItems = input.catalog.queryList(input.query, { searchText: input.searchText })
+  const filteredItems =
+    input.filteredItemsOverride ??
+    input.catalog.queryList(input.query, { searchText: input.searchText })
   const reconciled = reconcileCatalogQuery(input.query, snapshot, filteredItems, input.metrics)
   const query = reconciled.query
   const liveSnapshot = catalogQueriesEqual(query, input.query)

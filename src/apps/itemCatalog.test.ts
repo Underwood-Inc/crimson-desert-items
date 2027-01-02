@@ -314,6 +314,27 @@ describe('SQLite item catalog', () => {
     expect(unknown?.petMountAcquisition?.locationText).toBeNull()
   })
 
+  test('filters usable-on equipment and acquisition status in SQL', () => {
+    const armor = catalog.queryList({
+      ...DEFAULT_QUERY,
+      category: 'abyss_gear',
+      subcategory: '__no_slot__',
+      usableOn: 'Armor',
+    })
+    expect(armor.length).toBeGreaterThan(0)
+    expect(armor.every((row) => row.usableOn?.includes('Armor'))).toBe(true)
+
+    const specific = catalog.queryList({
+      ...DEFAULT_QUERY,
+      category: 'pets',
+      acquisitionStatus: 'specific_source',
+    })
+    expect(specific.length).toBeGreaterThan(0)
+    expect(
+      specific.every((row) => row.petMountAcquisition?.status === 'specific_source'),
+    ).toBe(true)
+  })
+
   test('finds Bear from the stored Greenfield Highlands location text', () => {
     const rows = catalog.queryList({ ...DEFAULT_QUERY, search: '"Greenfield Highlands"' })
     expect(rows.some((row) => row.id === 'mount-bear')).toBe(true)

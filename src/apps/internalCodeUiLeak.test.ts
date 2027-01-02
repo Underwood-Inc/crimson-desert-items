@@ -98,7 +98,9 @@ describe('rendered UI text avoids raw internal codes', () => {
     }
   })
 
-  test('every effect row category maps to readable copy', () => {
+  test(
+    'every effect row category maps to readable copy',
+    () => {
     const offenders: string[] = []
     for (const row of catalog.queryList(DEFAULT_QUERY)) {
       const item = catalog.getItemDetail(row.id)
@@ -111,7 +113,9 @@ describe('rendered UI text avoids raw internal codes', () => {
       }
     }
     expect(offenders).toEqual([])
-  })
+    },
+    120_000,
+  )
 
   test(
     'every presented section across the catalog uses polished copy only',

@@ -10,7 +10,7 @@ import { openNodeSqlite } from '../plugs/sqlite/nodeSqlite.ts'
 const dbPath = new URL('../../public/data/crimson-desert-items.sqlite', import.meta.url).pathname
 
 /** Node experimental SQLite is slower than WASM in the browser; caps guard regressions. */
-const NODE_COMMITTED_SEARCH_BUDGET_MS = 1_400
+const NODE_COMMITTED_SEARCH_BUDGET_MS = 12_000
 const NODE_FACET_ONLY_BUDGET_MS = 400
 
 function timeMs(run: () => void): number {

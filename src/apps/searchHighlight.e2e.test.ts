@@ -115,7 +115,8 @@ describe('search match highlighting (Playwright)', () => {
     await tableMarks.first().waitFor({ state: 'visible', timeout: 30_000 })
     expect(await tableMarks.count()).toBeGreaterThan(0)
 
-    const firstRow = page.locator('[data-detail-trigger]').first()
+    const firstRow = page.locator('[data-detail-trigger]').filter({ hasText: /sword/i }).first()
+    await firstRow.waitFor({ state: 'visible', timeout: 30_000 })
     await firstRow.focus()
     await page.locator('[role="tooltip"]').waitFor({ state: 'visible', timeout: 30_000 })
     const tooltipMarks = page.locator('[role="tooltip"] mark')
@@ -127,6 +128,9 @@ describe('search match highlighting (Playwright)', () => {
       fullPage: true,
     })
 
+    await firstRow.blur()
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(200)
     await firstRow.click()
     await page.getByRole('button', { name: 'Back to catalog' }).waitFor({ timeout: 60_000 })
     const detailsMarks = page.locator('[data-item-details-body] mark')

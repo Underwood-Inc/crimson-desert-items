@@ -275,6 +275,7 @@ export function DetailCard({
                     text={meta.text}
                     imageUrl={meta.imageUrl}
                     missingImageText={meta.missingImageText}
+                    highlightSearch
                   />
                 ) : (
                   <SearchHighlightedText text={meta.text} />

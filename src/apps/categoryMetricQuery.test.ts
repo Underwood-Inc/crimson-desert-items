@@ -3,7 +3,10 @@ import type { MetricDefinition } from '../atoms/metricDefinition.ts'
 import type { ItemQuery } from '../atoms/catalogQuery.ts'
 import { DEFAULT_QUERY } from '../molecules/catalog/queryItems.ts'
 import {
+  defaultBestInSlotMetricKey,
+  isMetricValidForCategory,
   mergeCategoryMetricPatch,
+  metricCountForCategory,
   metricsAvailableForCategory,
   primaryMetricKeyForCategory,
   resolveEffectiveCatalogQuery,
@@ -81,6 +84,23 @@ describe('category-scoped metric query helpers', () => {
     const effective = resolveEffectiveCatalogQuery(query, metrics, counts)
     expect(effective.bestInSlotSuspended).toBe(true)
     expect(effective.query.bestInSlot).toBe(false)
+  })
+
+  test('defaultBestInSlotMetricKey falls back to configured default', () => {
+    expect(metricCountForCategory(counts, 'all', 'attack')).toBe(0)
+    expect(isMetricValidForCategory('attack', counts, 'all', metrics)).toBe(true)
+    expect(isMetricValidForCategory('missing', counts, 'weapons', metrics)).toBe(false)
+    expect(defaultBestInSlotMetricKey(metrics, counts, 'consumables')).toBeTruthy()
+  })
+
+  test('mergeCategoryMetricPatch is a no-op when category is unchanged', () => {
+    const patch = mergeCategoryMetricPatch(
+      { ...DEFAULT_QUERY, category: 'weapons', metricKey: 'attack' },
+      { rarity: 'Rare' },
+      metrics,
+      counts,
+    )
+    expect(patch).toEqual({ rarity: 'Rare' })
   })
 
   test('keeps best-in-slot when the category and metric are valid', () => {

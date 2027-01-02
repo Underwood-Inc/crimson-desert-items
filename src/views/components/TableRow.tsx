@@ -71,6 +71,7 @@ export function TableRow({
                 text={cell.text}
                 imageUrl={cell.imageUrl}
                 missingImageText={cell.missingImageText}
+                highlightSearch
               />
             ) : (
               cell.node ?? <SearchHighlightedText text={cell.text} />

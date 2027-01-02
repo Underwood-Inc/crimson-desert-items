@@ -1,4 +1,4 @@
-import { SortableTable, type SortableTableRow } from '../components/SortableTable.tsx'
+import { SortableTable } from '../components/SortableTable.tsx'
 import { TableRow } from '../components/TableRow.tsx'
 import { clsAllowGlobal } from '../cls.ts'
 import appStyles from '../App.module.scss'
@@ -19,6 +19,7 @@ import type { ListItem, ListRow } from '../../atoms/catalogList.ts'
 import type { MetricDefinition } from '../../atoms/metricDefinition.ts'
 import type { MetricValueSource } from '../../atoms/metricValue.ts'
 import type { SortDirection, SortKey } from '../../atoms/catalogQuery.ts'
+import { useCallback } from 'react'
 import { useDetailTooltip } from '../tooltip/DetailTooltipHost.tsx'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 
@@ -222,6 +223,10 @@ function CatalogItemRow({
   )
 }
 
+type CatalogVirtualRow =
+  | { id: string; kind: 'group'; groupLabel: string; groupCountText: string }
+  | { id: string; kind: 'item'; listRow: Extract<ListRow, { kind: 'item' }> }
+
 export function CatalogTable({
   rows,
   metric,
@@ -242,7 +247,7 @@ export function CatalogTable({
   const narrowTable = useMediaQuery(NARROW_TABLE_QUERY)
   const metricSortKey = metric?.key ?? 'metric'
   const usableOnRowHeight = showUsableOn && narrowTable ? 76 : 52
-  const tableRows: SortableTableRow[] = rows.map((row) =>
+  const virtualRows: CatalogVirtualRow[] = rows.map((row) =>
     row.kind === 'group'
       ? {
           id: row.id,
@@ -253,20 +258,37 @@ export function CatalogTable({
       : {
           id: row.id,
           kind: 'item',
-          content: (
-            <CatalogItemRow
-              item={row.item}
-              rank={row.rank}
-              metric={metric}
-              valueSource={valueSource}
-              categoryImages={categoryImages}
-              showAcquisition={showAcquisition}
-              showUsableOn={showUsableOn}
-              assetBaseUrl={assetBaseUrl}
-              onOpenItem={onOpenItem}
-            />
-          ),
+          listRow: row,
         },
+  )
+
+  const renderItemRow = useCallback(
+    (row: CatalogVirtualRow) => {
+      if (row.kind !== 'item') return null
+      const { item, rank } = row.listRow
+      return (
+        <CatalogItemRow
+          item={item}
+          rank={rank}
+          metric={metric}
+          valueSource={valueSource}
+          categoryImages={categoryImages}
+          showAcquisition={showAcquisition}
+          showUsableOn={showUsableOn}
+          assetBaseUrl={assetBaseUrl}
+          onOpenItem={onOpenItem}
+        />
+      )
+    },
+    [
+      assetBaseUrl,
+      categoryImages,
+      metric,
+      onOpenItem,
+      showAcquisition,
+      showUsableOn,
+      valueSource,
+    ],
   )
 
   return (
@@ -283,7 +305,8 @@ export function CatalogTable({
       sortKey={sortKey}
       sortDirection={sortDirection}
       onSort={onSort}
-      rows={tableRows}
+      rows={virtualRows}
+      renderItemRow={renderItemRow}
       emptyState={{
         heading: CATALOG_COPY.emptyHeading,
         explanation: emptyResultsExplanation(search),

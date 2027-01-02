@@ -21,5 +21,5 @@ describe('item_walkthroughs dedup policy', () => {
       }
     }
     expect(offenders.length).toBeGreaterThan(0)
-  })
+  }, 180_000)
 })

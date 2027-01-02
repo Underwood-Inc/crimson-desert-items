@@ -28,15 +28,22 @@ import {
   type CatalogRestoreSnapshot,
 } from '../molecules/catalog/catalogUrlState.ts'
 import {
+  effectiveNavigationDrill,
   normalizeDrillPath,
   queryPatchFromDrill,
+  slotKeyToSubcategoryFilter,
 } from '../molecules/catalog/catalogNavigationState.ts'
 import { DEFAULT_QUERY, EMPTY_DRILL } from '../molecules/catalog/queryItems.ts'
 import { buildAtFacets, facetMatchesExactly } from '../molecules/search/atSuggestions.ts'
 import { dropIncompleteAtToken } from '../molecules/search/parseSearchQuery.ts'
-import { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
-import { listCatalog } from '../recipes/listCatalog.ts'
+import {
+  computeCatalogSlice,
+  computeCatalogSliceSync,
+  catalogSliceWorkerEnabled,
+} from '../plugs/sqlite/catalogSliceWorkerClient.ts'
 import { loadCatalog, type CatalogBootstrap } from '../recipes/loadCatalog.ts'
+import type { CatalogListing } from '../recipes/listCatalog.ts'
+import type { buildCatalogFacetContext } from '../recipes/buildCatalogFacets.ts'
 import type { InstallPrompt } from '../sockets/InstallPrompt.ts'
 import type { ItemCatalog } from '../sockets/ItemCatalog.ts'
 
@@ -156,30 +163,72 @@ export function useCatalogSession(
     )
   }, [bootstrap, deferredSearch])
 
+  /** Item table SQL tracks committed search immediately (worker-backed); facets stay deferred. */
+  const listingQuery = query
+
   const facetQuery = useMemo(
     () => ({ ...query, search: deferredSearch }),
     [query, deferredSearch],
   )
 
-  const facetBundle = useMemo(() => {
-    if (!bootstrap) return null
-    return buildCatalogFacetContext({
-      catalog: bootstrap.catalog,
-      query: facetQuery,
-      searchText: facetSearchText,
-      categories: bootstrap.categories,
-      subcategories: bootstrap.catalog.listSubcategories(query.category),
-      allSubcategories: bootstrap.allSubcategories,
-      metrics: bootstrap.metrics,
-      characters: bootstrap.characters,
-      usableOnEquipment: bootstrap.usableOnEquipment,
-      categoryImages: bootstrap.categoryImages,
-      categoryImageUrl: () => null,
-    })
-  }, [bootstrap, facetQuery, facetSearchText])
+  const deferredFacetQuery = useDeferredValue(facetQuery)
+  const deferredFacetSearchText = useDeferredValue(facetSearchText)
+
+  const [catalogSlice, setCatalogSlice] = useState<{
+    listing: CatalogListing | null
+    facetBundle: ReturnType<typeof buildCatalogFacetContext> | null
+    sliceFacetQuery: ItemQuery | null
+  }>({ listing: null, facetBundle: null, sliceFacetQuery: null })
+  const catalogSliceRequest = useRef(0)
+  const hadListingRef = useRef(false)
 
   useEffect(() => {
-    if (!facetBundle) return
+    if (!bootstrap) {
+      hadListingRef.current = false
+      setCatalogSlice({ listing: null, facetBundle: null, sliceFacetQuery: null })
+      return
+    }
+    const requestId = (catalogSliceRequest.current += 1)
+    const input = {
+      bootstrap,
+      facetQuery: listingQuery,
+      drill,
+      deferredFacetQuery,
+      deferredFacetSearchText,
+    }
+    const apply = (result: Awaited<ReturnType<typeof computeCatalogSlice>>) => {
+      if (requestId !== catalogSliceRequest.current) return
+      setCatalogSlice({
+        listing: result.listing,
+        facetBundle: result.facetBundle,
+        sliceFacetQuery: input.deferredFacetQuery,
+      })
+    }
+    if (catalogSliceWorkerEnabled()) {
+      if (!hadListingRef.current) {
+        apply(computeCatalogSliceSync(input))
+        hadListingRef.current = true
+      }
+      void computeCatalogSlice(input)
+        .then((result) => {
+          startTransition(() => apply(result))
+        })
+        .catch(() => {
+          if (requestId !== catalogSliceRequest.current) return
+          startTransition(() => apply(computeCatalogSliceSync(input)))
+        })
+      return
+    }
+    apply(computeCatalogSliceSync(input))
+  }, [bootstrap, drill, listingQuery, deferredFacetQuery, deferredFacetSearchText])
+
+  const listing = catalogSlice.listing
+  const facetBundle = catalogSlice.facetBundle
+
+  useEffect(() => {
+    if (!facetBundle || !catalogSlice.sliceFacetQuery) return
+    if (!catalogQueriesEqual(deferredFacetQuery, facetQuery)) return
+    if (!catalogQueriesEqual(deferredFacetQuery, catalogSlice.sliceFacetQuery)) return
     const reconciled = facetBundle.query
     setQuery((current) => {
       const currentView = { ...current, search: reconciled.search }
@@ -192,28 +241,36 @@ export function useCatalogSession(
         ? current
         : next
     })
-  }, [facetBundle])
+  }, [facetBundle, catalogSlice.sliceFacetQuery, deferredFacetQuery, facetQuery])
 
-  const resolvedQuery = facetBundle?.query ?? query
-  const facetContext = facetBundle?.context ?? null
+  const sliceMatchesDeferred =
+    catalogSlice.sliceFacetQuery != null &&
+    catalogQueriesEqual(deferredFacetQuery, catalogSlice.sliceFacetQuery)
+  const facetInputSynced =
+    catalogQueriesEqual(deferredFacetQuery, facetQuery) && sliceMatchesDeferred
+  const resolvedQuery = facetInputSynced ? (facetBundle?.query ?? facetQuery) : facetQuery
+  const facetContext = facetInputSynced ? (facetBundle?.context ?? null) : null
 
-  const listing = useMemo(() => {
-    if (!bootstrap) return null
-    return listCatalog({
-      catalog: bootstrap.catalog,
-      query: resolvedQuery,
-      drill,
-      metrics: bootstrap.metrics,
-      meta: bootstrap.meta,
-      categories: bootstrap.categories,
-      allSubcategories: bootstrap.allSubcategories,
-      rarities: bootstrap.rarities,
-      tiers: bootstrap.tiers,
-      characters: bootstrap.characters,
-      categoryMetricCounts: bootstrap.categoryMetricCounts,
-      adjustmentNotes: facetContext?.adjustmentNotes,
-    })
-  }, [bootstrap, resolvedQuery, drill, facetContext?.adjustmentNotes])
+  const displayQuery = useMemo(() => {
+    const navigation = effectiveNavigationDrill(resolvedQuery, drill)
+    if (!navigation.category) return resolvedQuery
+    return {
+      ...resolvedQuery,
+      category: navigation.category,
+      subcategory:
+        navigation.slot === null ? 'all' : slotKeyToSubcategoryFilter(navigation.slot),
+    }
+  }, [resolvedQuery, drill])
+
+  const listingForView = useMemo(() => {
+    if (!listing) return null
+    const notes = facetContext?.adjustmentNotes ?? []
+    if (notes.length === 0) return listing
+    return {
+      ...listing,
+      summaryLines: [...notes, ...listing.summaryLines],
+    }
+  }, [listing, facetContext?.adjustmentNotes])
 
   useEffect(() => {
     if (pendingScrollRestore.current == null) return
@@ -307,10 +364,10 @@ export function useCatalogSession(
   }
 
   const catalogRestoreSnapshot = (): CatalogRestoreSnapshot => ({
-    query: resolvedQuery,
+    query: displayQuery,
     drill,
     scrollY: window.scrollY,
-    searchDraft: resolvedQuery.search,
+    searchDraft: displayQuery.search,
   })
 
   const openDetailItem = (itemId: string) => {
@@ -348,7 +405,7 @@ export function useCatalogSession(
   return {
     bootstrap,
     error,
-    query: resolvedQuery,
+    query: displayQuery,
     applySearch,
     searchSyncToken,
     drill,
@@ -357,7 +414,7 @@ export function useCatalogSession(
     craftingOpen,
     setCraftingOpen,
     metricsByKey,
-    listing,
+    listing: listingForView,
     facetContext,
     updateQuery,
     sortBy,
