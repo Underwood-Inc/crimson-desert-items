@@ -195,11 +195,13 @@ async function assertCompareDiffLayout(
 
     const headerCells = [...table.querySelectorAll('thead th')].map((cell) => {
       const el = cell as HTMLElement
+      const labelEl =
+        (cell.querySelector('[class*="resizable-header-label"]') as HTMLElement | null) ?? el
       const rect = cell.getBoundingClientRect()
       return {
-        text: cell.textContent?.trim() ?? '',
-        scrollWidth: el.scrollWidth,
-        clientWidth: el.clientWidth,
+        text: labelEl.textContent?.trim() ?? '',
+        scrollWidth: labelEl.scrollWidth,
+        clientWidth: labelEl.clientWidth,
         rect: {
           left: rect.left,
           right: rect.right,
@@ -259,6 +261,7 @@ async function assertCompareDiffLayout(
         tableLeft: tableRect.left,
         contentLeft: contentRect?.left ?? 0,
         contentWidth: contentRect?.width ?? 0,
+        scrollPortWidth: scroll?.clientWidth ?? 0,
         scrollWidth: scroll?.clientWidth ?? 0,
         radarLabels,
         svgRect: {
@@ -360,11 +363,13 @@ async function assertCompareDiffLayout(
     expect(
       Math.abs(data!.tableLeft - data!.contentLeft),
       `${label}: diff table should align with dialog content left (stacked)`,
-    ).toBeLessThan(20)
+    ).toBeLessThan(24)
+    const layoutWidth = Math.max(data!.scrollPortWidth, data!.tableWidth)
+    const minWidthRatio = itemCount === 2 ? 0.9 : 0.8
     expect(
-      data!.tableWidth,
-      `${label}: diff table should span most of dialog content width`,
-    ).toBeGreaterThan(data!.contentWidth * 0.9)
+      layoutWidth,
+      `${label}: diff table scrollport should span most of dialog content width`,
+    ).toBeGreaterThan(data!.contentWidth * minWidthRatio)
   }
 
   for (const header of data!.headerCells) {

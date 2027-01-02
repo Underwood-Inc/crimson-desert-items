@@ -92,6 +92,8 @@ grid-column: 1;
     grid-column: 1;
     grid-row: auto;
     position: static;
+    width: 100%;
+    max-width: 100%;
   }
 
   .compare-layout.is-diff {
