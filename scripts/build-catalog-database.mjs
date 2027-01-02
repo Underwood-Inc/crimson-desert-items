@@ -38,13 +38,14 @@ console.log('Catalog database build — before:', JSON.stringify(before, null, 2
 runNodeScript('apply-item-taxonomy.mjs')
 
 const coreFields = applyCoreFieldsFromSource(db)
-const petTrust = applyPetTrustFoodSections(db)
 const thglIcons = await applyThglItemIconsFromManifest(db)
 const catalog2Icons = await applyCatalog2IconsFromCrimsonDesert(db)
 const variantIcons = applyVariantItemIcons(db)
 const variantStemIcons = applyVariantStemIcons(db)
 const icons = applySyncItemIconsFromSource(db)
 const integrity = applyCatalogItemIntegrity(db, { skipPetTrust: true })
+/** After integrity so Item # → name resolution does not overwrite live-page food rows. */
+const petTrust = applyPetTrustFoodSections(db)
 
 runNodeScript('apply-abyss-gear-usable-on.mjs')
 runNodeScript('write-catalog-unsourceable-icons.mjs')

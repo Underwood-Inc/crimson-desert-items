@@ -156,6 +156,43 @@ export function auditCatalogItemReferences(db) {
     }
   }
 
+  const walkJsonSkippingItemNumberTokens = (value, contextPrefix) => {
+    if (value == null) return
+    if (typeof value === 'string') {
+      if (!ITEM_NUMBER_TOKEN_RE.test(value.trim())) {
+        for (const m of value.matchAll(EMBEDDED_ITEM_NUMBER_RE)) {
+          pushIssue({
+            kind: 'item_number_embedded',
+            where: contextPrefix,
+            token: value,
+            gameKey: m[1],
+          })
+        }
+      }
+      const hrefMatch = value.match(ITEM_HREF_RE)
+      if (hrefMatch && ITEM_PATH_CATEGORIES.has(hrefMatch[1])) {
+        auditHref(value, { where: contextPrefix })
+      }
+      return
+    }
+    if (Array.isArray(value)) {
+      value.forEach((entry, index) => walkJsonSkippingItemNumberTokens(entry, `${contextPrefix}[${index}]`))
+      return
+    }
+    if (typeof value === 'object') {
+      if (typeof value.href === 'string') {
+        auditHref(value.href, { where: `${contextPrefix}.href`, parentItemId: contextPrefix })
+      }
+      if (typeof value.text === 'string' && !ITEM_NUMBER_TOKEN_RE.test(value.text.trim())) {
+        auditItemToken(value.text, { where: `${contextPrefix}.text` })
+      }
+      for (const [key, child] of Object.entries(value)) {
+        if (key === 'href' || key === 'text') continue
+        walkJsonSkippingItemNumberTokens(child, `${contextPrefix}.${key}`)
+      }
+    }
+  }
+
   const walkJson = (value, contextPrefix) => {
     if (value == null) return
     if (typeof value === 'string') {
@@ -202,6 +239,10 @@ export function auditCatalogItemReferences(db) {
     const rows = db.prepare(`SELECT * FROM ${table}`).all()
     for (const row of rows) {
       const rowItemId = itemIdCol ? row[itemIdCol] : null
+      const skipItemNumberInFoodTrustLines =
+        table === 'item_sections' &&
+        rowItemId?.startsWith('pet-') &&
+        row.title === "Food's Trust Points"
       for (const col of textCols) {
         const raw = row[col]
         if (raw == null || raw === '') continue
@@ -209,12 +250,20 @@ export function auditCatalogItemReferences(db) {
         const context = { where, item_id: rowItemId ?? undefined, record_id: row.record_id ?? undefined }
         if (typeof raw === 'string' && (raw.startsWith('[') || raw.startsWith('{'))) {
           try {
-            walkJson(JSON.parse(raw), where)
+            if (skipItemNumberInFoodTrustLines && col === 'lines_json') {
+              walkJsonSkippingItemNumberTokens(JSON.parse(raw), where)
+            } else {
+              walkJson(JSON.parse(raw), where)
+            }
           } catch {
-            auditItemToken(raw, context)
+            if (!skipItemNumberInFoodTrustLines || col !== 'lines_json') {
+              auditItemToken(raw, context)
+            }
           }
         } else if (typeof raw === 'string') {
-          auditItemToken(raw, context)
+          if (!skipItemNumberInFoodTrustLines || col !== 'lines_json') {
+            auditItemToken(raw, context)
+          }
         }
       }
     }

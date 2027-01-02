@@ -20,6 +20,9 @@ export interface SectionChip {
   /** When set to price, UI may render the value with coin glyphs. */
   valueKind?: 'price' | 'text'
   valueCopper?: number
+  /** Favorite Food header boost when the list row uses different trust points. */
+  favoriteTrustPoints?: number
+  foodTrustHeaderFavorite?: boolean
 }
 
 export type SectionEntry =
@@ -54,7 +57,12 @@ export type SectionEntry =
     }
   | {
       kind: 'foodTrustList'
-      rows: Array<{ name: string; points: number | null; pointsLabel: string }>
+      rows: Array<{
+        name: string
+        points: number | null
+        pointsLabel: string
+        favoriteTrustPoints?: number
+      }>
     }
 
 export interface SectionPresentation {

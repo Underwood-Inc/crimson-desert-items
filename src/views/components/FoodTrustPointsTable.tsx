@@ -76,6 +76,11 @@ export function FoodTrustPointsTable({
           <CatalogItemAnchor itemId={itemId}>
             <ThumbLabel text={row.name} imageUrl={imageUrl} missingImageText={itemId ? undefined : undefined} highlightSearch />
           </CatalogItemAnchor>
+          {row.favoriteTrustPoints != null ? (
+            <span className={cls(styles, 'food-trust-table__favorite-marker')}>
+              (Favorite +{row.favoriteTrustPoints})
+            </span>
+          ) : null}
         </td>
         <td
           className={joinClasses(

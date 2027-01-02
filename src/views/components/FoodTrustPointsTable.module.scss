@@ -12,6 +12,13 @@
   overflow-wrap: anywhere;
 }
 
+.food-trust-table__favorite-marker {
+  margin-left: 0.35rem;
+  font-size: 0.85em;
+  color: var(--cd-muted, #8a8f98);
+  white-space: nowrap;
+}
+
 .food-trust-table__points-cell,
 .food-trust-table__points-header {
   white-space: nowrap;

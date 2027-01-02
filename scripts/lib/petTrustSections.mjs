@@ -1,9 +1,15 @@
 /**
- * Rebuild catalog "Food's Trust Points" section lines from sourced CrimsonDB pet trust data,
- * preserving catalog_1 food-group expansions from scraped section baseline (pre-merge lines_json).
+ * Pet Food's Trust Points: applied from per-pet live CrimsonDB page captures
+ * (`data/scraped/pet-food-trust-live-pages.json`). Legacy bundle/baseline helpers remain for tooling.
  */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { buildItemLookup } from './catalogItemIntegrity.mjs'
+import {
+  buildTrustFoodFromLiveCapture,
+  loadPetFoodTrustLivePages,
+} from './petFoodTrustLiveApply.mjs'
+import { loadGameItemKeys } from './petFoodTrustResolve.mjs'
 
 const PET_TRUST_PATH = fileURLToPath(
   new URL('../../data/scraped/crimsondb-pet-trust.json', import.meta.url),
@@ -146,12 +152,13 @@ export function sourcedTrustFoodEntryCount(baselineLines, trust, groupLabels) {
  * @param {import('node:sqlite').DatabaseSync} db
  */
 export function applyPetTrustFoodSections(db, options = {}) {
-  const pets = loadPetTrustDataset(options.petTrustPath)
-  const baseline = loadPetFoodTrustSectionBaseline(options.baselinePath)
-  const groupLabels = collectTrustGroupLabels(pets)
+  const livePages = loadPetFoodTrustLivePages(options.livePagesPath)
+  const gameKeys = loadGameItemKeys(options.gameKeysPath)
+  const { itemsById, byName } = buildItemLookup(db)
+  const lookup = { gameKeys, itemsById, byName }
   const rows = db
     .prepare(
-      `SELECT record_id, position, item_id, title, lines_json, links_json
+      `SELECT record_id, position, item_id, title, lines_json, links_json, line_count
        FROM item_sections
        WHERE title = 'Food''s Trust Points' AND item_id LIKE 'pet-%'`,
     )
@@ -162,26 +169,17 @@ export function applyPetTrustFoodSections(db, options = {}) {
   )
 
   let updated = 0
+  let skipped = 0
   for (const row of rows) {
     const slug = petSlugFromItemId(row.item_id)
-    const pet = slug ? pets[slug] : null
-    if (!pet?.trust?.items?.length) continue
-
-    const base = baseline.get(row.item_id)
-    let existing = base?.lines ?? []
-    if (!existing.length) {
-      try {
-        existing = JSON.parse(row.lines_json ?? '[]')
-      } catch {
-        existing = []
-      }
+    const capture = slug ? livePages[slug] : null
+    if (!capture?.foods?.length) {
+      skipped += 1
+      continue
     }
-    if (!Array.isArray(existing)) continue
 
-    const merged = buildTrustFoodLines(existing, pet.trust, groupLabels)
-    const json = JSON.stringify(merged)
-    const lineCount = merged.length
-    const linksJson = '[]'
+    const { lines, linksJson, lineCount } = buildTrustFoodFromLiveCapture(capture, lookup)
+    const json = JSON.stringify(lines)
     if (json === row.lines_json && (row.links_json ?? '[]') === linksJson && row.line_count === lineCount) {
       continue
     }
@@ -191,5 +189,7 @@ export function applyPetTrustFoodSections(db, options = {}) {
     updated += 1
   }
 
-  return { petTrustSectionUpdates: updated }
+  return { petTrustSectionUpdates: updated, petTrustSectionSkipped: skipped }
 }
+
+export { buildTrustFoodFromLiveCapture, loadPetFoodTrustLivePages } from './petFoodTrustLiveApply.mjs'

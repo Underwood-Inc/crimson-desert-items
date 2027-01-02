@@ -21,6 +21,8 @@ export interface RestoredSection {
   lineTokens: Array<string | number>
   tables: RestoredTable[]
   links: string[]
+  /** CrimsonDB “Favorite Food” header when it is not a row in the food list. */
+  foodTrustHeaderFavorite?: { name: string; points: number } | null
 }
 
 export interface RestoredWalkthrough {

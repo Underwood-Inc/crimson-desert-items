@@ -69,6 +69,20 @@ describe('FoodTrustPointsTable', () => {
     expect(within(dataRows[1]!).getByText('Gamma Treat')).toBeTruthy()
   })
 
+  test('shows in-row favorite marker without changing trust points column', () => {
+    render(
+      <FoodTrustPointsTable
+        rows={[{ name: 'Hay', points: 35, pointsLabel: '+35', favoriteTrustPoints: 100 }]}
+        assetBaseUrl="/"
+        materialItemId={() => 'hay'}
+        materialIcon={() => null}
+      />,
+    )
+    expect(screen.getByText('Hay')).toBeTruthy()
+    expect(screen.getByText('+35')).toBeTruthy()
+    expect(screen.getByText('(Favorite +100)')).toBeTruthy()
+  })
+
   test('search narrows visible rows', async () => {
     const user = userEvent.setup()
     render(

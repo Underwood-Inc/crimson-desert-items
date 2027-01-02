@@ -201,13 +201,48 @@ function parseStoredTables(
   }
 }
 
+function parseFoodTrustLinksJson(
+  value: string | null,
+  title: string,
+): { links: string[]; foodTrustHeaderFavorite?: { name: string; points: number } | null } {
+  if (title !== "Food's Trust Points" || !value) {
+    return { links: parseStoredLinks(value) }
+  }
+  try {
+    const parsed = JSON.parse(value) as unknown
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      !Array.isArray(parsed) &&
+      'rows' in parsed &&
+      Array.isArray((parsed as { rows: unknown }).rows)
+    ) {
+      const record = parsed as {
+        favorite?: { name?: string; points?: number } | null
+        rows: unknown[]
+      }
+      const fav =
+        record.favorite?.name && typeof record.favorite.points === 'number'
+          ? { name: record.favorite.name, points: record.favorite.points }
+          : null
+      return { links: parseStoredLinks(JSON.stringify(record.rows)), foodTrustHeaderFavorite: fav }
+    }
+  } catch {
+    /* fall through */
+  }
+  return { links: parseStoredLinks(value) }
+}
+
 function parseStoredLinks(value: string | null): string[] {
   if (!value) return []
   try {
     const parsed = JSON.parse(value) as unknown
     if (!Array.isArray(parsed)) return parseStoredLines(value)
     return parsed.flatMap((entry) => {
-      if (typeof entry === 'string') return entry.trim() ? [entry] : []
+      if (typeof entry === 'string') {
+        if (entry === '') return ['']
+        return entry.trim() ? [entry] : []
+      }
       if (entry && typeof entry === 'object' && 'text' in entry) {
         const text = String((entry as { text: unknown }).text ?? '').trim()
         return text ? [text] : []
@@ -1095,18 +1130,26 @@ export class SqliteItemCatalog implements ItemCatalog {
          ORDER BY collection, position`,
         [itemId],
       )
-      .map((row) => ({
-        collection: row.collection,
-        title: row.title?.trim() ?? '',
-        lines: uniqueLines([
-          ...parseStoredLines(row.lines_json),
-          ...parseStoredLines(row.tables_json),
-          ...parseStoredLines(row.links_json),
-        ]),
-        lineTokens: parseStoredTokens(row.lines_json),
-        tables: parseStoredTables(row.tables_json),
-        links: parseStoredLinks(row.links_json),
-      }))
+      .map((row) => {
+        const title = row.title?.trim() ?? ''
+        const { links, foodTrustHeaderFavorite } = parseFoodTrustLinksJson(
+          row.links_json,
+          title,
+        )
+        return {
+          collection: row.collection,
+          title,
+          lines: uniqueLines([
+            ...parseStoredLines(row.lines_json),
+            ...parseStoredLines(row.tables_json),
+            ...parseStoredLinks(row.links_json),
+          ]),
+          lineTokens: parseStoredTokens(row.lines_json),
+          tables: parseStoredTables(row.tables_json),
+          links,
+          foodTrustHeaderFavorite,
+        }
+      })
   }
 
   private readWalkthroughs(itemId: string) {
