@@ -200,7 +200,10 @@ function parseStoredLinks(value: string | null): string[] {
     const parsed = JSON.parse(value) as unknown
     if (!Array.isArray(parsed)) return parseStoredLines(value)
     return parsed.flatMap((entry) => {
-      if (typeof entry === 'string') return entry.trim() ? [entry] : []
+      if (typeof entry === 'string') {
+        if (entry === '') return ['']
+        return entry.trim() ? [entry] : []
+      }
       if (entry && typeof entry === 'object' && 'text' in entry) {
         const text = String((entry as { text: unknown }).text ?? '').trim()
         return text ? [text] : []
