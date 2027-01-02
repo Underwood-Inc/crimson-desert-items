@@ -1,0 +1,17 @@
+.food-trust-table {
+  margin: 4px 0 8px;
+}
+
+.food-trust-table__grid {
+  width: 100%;
+}
+
+.food-trust-table__spacer td {
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .food-trust-table {
+    margin-inline: 0;
+  }
+}

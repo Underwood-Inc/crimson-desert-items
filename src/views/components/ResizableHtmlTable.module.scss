@@ -1,6 +1,22 @@
 @use '../../styles/tokens' as tokens;
 
-.resizable-table-scroll {
-overflow-x: auto;
+.resizable-table-root {
   max-width: 100%;
+}
+
+.resizable-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.resizable-table-scroll--sticky-head {
+  overflow-y: auto;
+  max-height: min(70vh, 520px);
+}
+
+.resizable-table-scroll--sticky-head thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
 }

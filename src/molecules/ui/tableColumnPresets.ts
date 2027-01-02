@@ -206,6 +206,25 @@ export function detailMetricTableSpecs(columns: string[]): ColumnResizeSpec[] {
   }))
 }
 
+export function foodTrustTableSpecs(narrowViewport = false): ColumnResizeSpec[] {
+  return [
+    {
+      id: 'item',
+      label: 'Item',
+      defaultWidthPx: narrowViewport ? 200 : 280,
+      minWidthPx: narrowViewport ? 96 : 120,
+      maxWidthPx: 640,
+    },
+    {
+      id: 'points',
+      label: 'Trust Points',
+      defaultWidthPx: narrowViewport ? 96 : 120,
+      minWidthPx: 72,
+      maxWidthPx: 200,
+    },
+  ]
+}
+
 export function craftIngredientTableSpecs(headers: string[]): ColumnResizeSpec[] {
   return headers.map((label, index) => ({
     id: `col-${index}-${label}`,

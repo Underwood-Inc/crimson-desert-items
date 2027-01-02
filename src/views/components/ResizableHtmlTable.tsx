@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 import { cls, joinClasses } from '../cls.ts'
 import styles from './ResizableHtmlTable.module.scss'
 import type { ColumnResizeSpec } from '../../molecules/ui/columnResize.ts'
@@ -12,6 +12,10 @@ export interface ResizableHtmlTableProps {
   columns: ColumnResizeSpec[]
   horizontalPaddingPx?: number
   scrollClassName?: string
+  /** Optional controls rendered above the horizontal scrollport (search fields, hints). */
+  leadingSlot?: ReactNode
+  bodyScrollRef?: RefObject<HTMLDivElement | null>
+  stickyHeader?: boolean
   renderHead: (ctx: {
     resizeHandleProps: ResizableColumnsResult['resizeHandleProps']
   }) => ReactNode
@@ -25,6 +29,9 @@ export function ResizableHtmlTable({
   columns,
   horizontalPaddingPx = 0,
   scrollClassName,
+  leadingSlot,
+  bodyScrollRef,
+  stickyHeader = false,
   renderHead,
   renderBody,
 }: ResizableHtmlTableProps) {
@@ -41,19 +48,25 @@ export function ResizableHtmlTable({
     tableLayout: 'fixed',
   }
 
-  const scrollClass = scrollClassName ?? cls(styles, 'resizable-table-scroll')
+  const scrollClass = joinClasses(
+    scrollClassName ?? cls(styles, 'resizable-table-scroll'),
+    stickyHeader ? cls(styles, 'resizable-table-scroll--sticky-head') : null,
+  )
 
   return (
-    <div className={scrollClass}>
-      <table className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')} style={tableStyle}>
-        <colgroup>
-          {resizableColGroup.map((col) => (
-            <col key={col.key} style={{ width: `${col.widthPx}px` }} />
-          ))}
-        </colgroup>
-        <thead>{renderHead({ resizeHandleProps })}</thead>
-        <tbody>{renderBody()}</tbody>
-      </table>
+    <div className={cls(styles, 'resizable-table-root')}>
+      {leadingSlot}
+      <div className={scrollClass} ref={bodyScrollRef}>
+        <table className={[className, cls(styles, 'is-resizable-columns')].filter(Boolean).join(' ')} style={tableStyle}>
+          <colgroup>
+            {resizableColGroup.map((col) => (
+              <col key={col.key} style={{ width: `${col.widthPx}px` }} />
+            ))}
+          </colgroup>
+          <thead>{renderHead({ resizeHandleProps })}</thead>
+          <tbody>{renderBody()}</tbody>
+        </table>
+      </div>
     </div>
   )
 }
