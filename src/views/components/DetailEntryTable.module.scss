@@ -1,3 +1,5 @@
+@use '../../styles/tokens' as tokens;
+
 .detail-entry-table {
   margin: 4px 0 8px;
 }
@@ -5,7 +7,7 @@
 .detail-entry-table__intro {
   margin: 0 0 14px;
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: tokens.$font-size-body;
   line-height: 1.55;
 }
 
@@ -19,7 +21,7 @@
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.82rem;
+  font-size: tokens.$font-size-body;
   line-height: 1.45;
 }
 
@@ -36,7 +38,8 @@
 }
 
 .detail-entry-table__th {
-  padding: 0 12px 10px 0;
+  padding: tokens.$detail-entry-header-padding-block tokens.$detail-entry-cell-padding-inline-end
+    tokens.$detail-entry-header-padding-block 0;
   text-align: left;
   font-size: 0.7rem;
   font-weight: 600;
@@ -44,11 +47,12 @@
   text-transform: uppercase;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
+  vertical-align: bottom;
 }
 
 .detail-entry-table__th--align-right {
   text-align: right;
-  padding-right: 4px;
+  padding-right: tokens.$detail-entry-cell-padding-inline-end-tight;
 }
 
 .detail-entry-table__row:nth-child(even) {
@@ -56,7 +60,8 @@
 }
 
 .detail-entry-table__td {
-  padding: 11px 12px 11px 0;
+  padding: tokens.$detail-entry-cell-padding-block tokens.$detail-entry-cell-padding-inline-end
+    tokens.$detail-entry-cell-padding-block 0;
   vertical-align: top;
   color: var(--text-secondary);
   border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
@@ -64,7 +69,7 @@
 
 .detail-entry-table__td--align-right {
   text-align: right;
-  padding-right: 4px;
+  padding-right: tokens.$detail-entry-cell-padding-inline-end-tight;
 }
 
 .detail-entry-table__td--primary {

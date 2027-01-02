@@ -34,6 +34,16 @@ $shell-panel-inset: 16px;
 $shell-content-gap: 12px;
 $shell-content-gap-narrow: 8px;
 
+/** Shared readable body copy size for detail surfaces, tables, and accordion panels. */
+$font-size-body: 0.82rem;
+
+/** Detail entry tables: align header cell padding with body cells. */
+$detail-entry-cell-padding-block: 11px;
+$detail-entry-cell-padding-inline-end: 12px;
+$detail-entry-cell-padding-inline-end-tight: 4px;
+$detail-entry-header-padding-block: 10px;
+$sort-header-label-gap: 8px;
+
 $z-tooltip: 100000;
 $z-side-sheet: 100010;
 $z-pin-notice: 100020;

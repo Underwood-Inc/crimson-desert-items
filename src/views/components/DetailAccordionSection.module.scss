@@ -1,3 +1,5 @@
+@use '../../styles/tokens' as tokens;
+
 .detail-accordion-section {
   border-top: 1px solid var(--border);
   padding-top: 8px;
@@ -26,7 +28,7 @@
   background: transparent;
   color: var(--rarity-accent, var(--text-secondary));
   font: inherit;
-  font-size: 0.75rem;
+  font-size: tokens.$font-size-body;
   letter-spacing: 0.04em;
   text-transform: none;
   text-align: left;
@@ -91,6 +93,8 @@
 
 .detail-accordion-section__panel {
   min-width: 0;
+  font-size: tokens.$font-size-body;
+  line-height: 1.45;
 }
 
 .detail-accordion-section__panel > h3:first-child {

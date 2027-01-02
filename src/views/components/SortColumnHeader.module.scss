@@ -3,7 +3,7 @@
 .sort-header {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: tokens.$sort-header-label-gap;
   flex: 1;
   min-width: 0;
   border: 0;
